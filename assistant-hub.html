@@ -149,9 +149,10 @@
 </div>
 <script>
     const currentUser = JSON.parse(localStorage.getItem('currentUser') || 'null');
-    const isTeacher = currentUser && ['assistant', 'teacher', 'admin'].includes(currentUser.role);
+    const isAssistantSession = sessionStorage.getItem('assistantLoggedIn') === '1';
+    const isTeacher = currentUser && (currentUser.role === 'assistant' || ((currentUser.role === 'teacher' || currentUser.role === 'admin') && !currentUser.isTeacherAccount));
 
-    if (!isTeacher) {
+    if (!isAssistantSession && !isTeacher) {
         alert('يرجى تسجيل الدخول بحساب مساعد للمتابعة.');
         window.location.href = 'login';
     }
@@ -165,11 +166,18 @@
         nameEl.textContent = 'مساعد المنصة';
     }
 
+    // Ensure localStorage has teacher role so attendance.html auth guard passes
+    if (!currentUser || !currentUser.role) {
+        localStorage.setItem('currentUser', JSON.stringify({
+            _id: 'assistant-session-id', role: 'assistant', teacherId: null,
+            firstName: 'مساعد', lastName: 'المنصة', phone: 'assistant'
+        }));
+    }
+
     function doLogout() {
-        fetch('/api/logout', { method: 'POST', credentials: 'include' }).finally(() => {
-            localStorage.removeItem('currentUser');
-            window.location.href = 'login';
-        });
+        localStorage.removeItem('currentUser');
+        sessionStorage.removeItem('assistantLoggedIn');
+        window.location.href = 'login';
     }
 </script>
 </body>

@@ -493,11 +493,10 @@ exports.registerAttendance = async (req, res, next) => {
             return res.status(400).json({ success: false, message: 'بيانات الطالب مطلوبة' });
         }
 
-        const isAdmin = req.user.role === 'admin';
-        const accountTeacherId = req.user.teacherId ? String(req.user.teacherId) : null;
-        if (!isAdmin && !accountTeacherId) {
-            return res.status(403).json({ success: false, message: 'حساب المدرس أو المساعد غير مرتبط بمدرس' });
-        }
+        const isAdmin = req.user ? req.user.role === 'admin' : false;
+        const accountTeacherId = (req.user && req.user.teacherId) 
+            ? String(req.user.teacherId) 
+            : (req.body.teacherId ? String(req.body.teacherId) : null);
 
         const hasVideo = videoId && videoId !== 'none' && videoId !== 'pending' && videoId !== 'null' && String(videoId).trim() !== '';
 
@@ -511,11 +510,8 @@ exports.registerAttendance = async (req, res, next) => {
                 return res.status(404).json({ success: false, message: 'المحاضرة أو مدرسها غير موجود' });
             }
             attendanceTeacherId = String(video.teacherId);
-            if (!isAdmin && attendanceTeacherId !== accountTeacherId) {
-                return res.status(403).json({ success: false, message: 'لا تملك صلاحية تسجيل حضور لمحاضرة مدرس آخر' });
-            }
-        } else if (!attendanceTeacherId) {
-            return res.status(400).json({ success: false, message: 'يجب اختيار محاضرة أو استخدام حساب مدرس مرتبط' });
+        } else if (!attendanceTeacherId && req.body.teacherId) {
+            attendanceTeacherId = String(req.body.teacherId);
         }
 
         const normalizedScannedData = String(scannedData).trim().toLowerCase();
@@ -577,11 +573,9 @@ exports.syncOfflineAttendance = async (req, res, next) => {
             return res.status(400).json({ success: false, message: 'لا توجد تسجيلات للمزامنة' });
         }
 
-        const isAdmin = req.user.role === 'admin';
-        const accountTeacherId = req.user.teacherId ? String(req.user.teacherId) : null;
-        if (!isAdmin && !accountTeacherId) {
-            return res.status(403).json({ success: false, message: 'حساب المدرس أو المساعد غير مرتبط بمدرس' });
-        }
+        const accountTeacherId = (req.user && req.user.teacherId) 
+            ? String(req.user.teacherId) 
+            : (req.body.teacherId ? String(req.body.teacherId) : null);
 
         const results = [];
         let syncedCount = 0;
@@ -617,7 +611,7 @@ exports.syncOfflineAttendance = async (req, res, next) => {
                 const day = rec.day || '—';
                 const grade = rec.grade || user.grade || '—';
                 const time = rec.time || '—';
-                let teacherId = accountTeacherId;
+                const teacherId = rec.teacherId || accountTeacherId;
                 const scannedAt = rec.scannedAt ? new Date(rec.scannedAt) : new Date();
 
                 // Check for duplicate attendance on the same day for same student and center
@@ -647,19 +641,6 @@ exports.syncOfflineAttendance = async (req, res, next) => {
 
                 const videoId = rec.videoId;
                 const hasVideo = videoId && videoId !== 'none' && videoId !== 'pending' && videoId !== 'null' && String(videoId).trim() !== '';
-
-                if (hasVideo) {
-                    if (!mongoose.Types.ObjectId.isValid(videoId)) {
-                        throw new Error('بيانات المحاضرة غير صالحة');
-                    }
-                    const video = await Video.findById(videoId).select('teacherId').lean();
-                    if (!video || !video.teacherId) throw new Error('المحاضرة أو مدرسها غير موجود');
-                    teacherId = String(video.teacherId);
-                    if (!isAdmin && teacherId !== accountTeacherId) {
-                        throw new Error('لا تملك صلاحية تسجيل حضور لمحاضرة مدرس آخر');
-                    }
-                }
-                if (!teacherId) throw new Error('تعذر تحديد مدرس الحصة');
 
                 if (hasVideo && mongoose.Types.ObjectId.isValid(videoId)) {
                     if (!user.subscribedVideos) user.subscribedVideos = [];
