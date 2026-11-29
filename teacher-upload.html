@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>رفع محاضرة | EDGE Academy</title>
+  <link rel="icon" href="imges/logo-light-mode.png">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+  <style>
+    :root{--ink:#102244;--muted:#6b7a99;--line:#dce7fb;--blue:#1769d8;--cyan:#18b8ae;--surface:#fff;--bg:#eff5ff;--danger:#c4364e}
+    *{box-sizing:border-box} body{margin:0;font-family:Tahoma,Arial,sans-serif;color:var(--ink);background:radial-gradient(circle at 15% 5%,#d9f7f2 0,transparent 28%),var(--bg)}
+    .top{height:78px;background:rgba(255,255,255,.9);border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 clamp(18px,5vw,70px);position:sticky;top:0;z-index:5;backdrop-filter:blur(15px)}
+    .brand{display:flex;align-items:center;gap:12px;text-decoration:none;color:var(--ink);font-weight:900}.brand img{width:90px;max-height:42px;object-fit:contain}.top-actions{display:flex;gap:10px;align-items:center}.btn{border:0;border-radius:11px;padding:11px 16px;font:inherit;font-weight:800;cursor:pointer;text-decoration:none;display:inline-flex;gap:7px;align-items:center;justify-content:center}.btn.secondary{background:#eaf2ff;color:var(--blue)}.btn.primary{background:linear-gradient(100deg,var(--blue),var(--cyan));color:#fff;box-shadow:0 10px 22px #1769d83d}.btn:disabled{opacity:.6;cursor:wait}
+    main{max-width:1120px;margin:42px auto;padding:0 20px}.hero{display:flex;justify-content:space-between;gap:25px;align-items:center;margin-bottom:22px}.eyebrow{color:var(--cyan);font-size:.85rem;font-weight:900}.hero h1{font-size:clamp(1.65rem,4vw,2.35rem);margin:7px 0}.hero p{color:var(--muted);margin:0;line-height:1.8}.teacher-tag{background:#fff;border:1px solid var(--line);box-shadow:0 8px 24px #163d7010;border-radius:16px;padding:14px 18px;min-width:190px}.teacher-tag b{display:block}.teacher-tag span{color:var(--muted);font-size:.85rem}
+    .layout{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:22px}.card{background:var(--surface);border:1px solid var(--line);border-radius:22px;box-shadow:0 15px 36px #163d7010}.form-card{padding:28px}.card-title{font-size:1.18rem;font-weight:900;margin:0 0 4px}.card-sub{color:var(--muted);font-size:.87rem;margin:0 0 24px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}.field{display:flex;flex-direction:column;gap:8px}.field.full{grid-column:1/-1}.field label{font-weight:800;font-size:.9rem}.field input,.field select,.field textarea{border:1px solid #cfdbef;border-radius:11px;min-height:46px;padding:10px 12px;font:inherit;color:var(--ink);background:#fbfdff;outline:none}.field textarea{min-height:76px;resize:vertical}.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--blue);box-shadow:0 0 0 3px #1769d81b}.hint{font-size:.77rem;color:var(--muted);line-height:1.55}.checks{display:flex;flex-wrap:wrap;gap:8px}.check{border:1px solid var(--line);border-radius:9px;padding:8px 10px;background:#f9fbff;font-size:.85rem}.check input{accent-color:var(--blue);margin-left:5px}.submit-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:24px;padding-top:18px;border-top:1px solid var(--line)}.message{display:none;border-radius:11px;padding:11px 13px;font-weight:700;font-size:.9rem}.message.ok{display:block;background:#e8fbf5;color:#087b63}.message.err{display:block;background:#fff0f2;color:var(--danger)}
+    aside{padding:20px;height:max-content}.side-head{display:flex;align-items:center;gap:10px;margin-bottom:14px}.side-head i{background:#e6f2ff;color:var(--blue);padding:9px;border-radius:10px;font-size:1.25rem}.course-list{display:grid;gap:9px}.course{padding:12px;border:1px solid var(--line);border-radius:12px}.course b{display:block;font-size:.92rem}.course span{font-size:.78rem;color:var(--muted)}.empty{color:var(--muted);font-size:.88rem;line-height:1.8}.loading{padding:40px;text-align:center;color:var(--muted)}
+    @media(max-width:800px){.layout{grid-template-columns:1fr}.hero{align-items:flex-start;flex-direction:column}.teacher-tag{width:100%}.grid{grid-template-columns:1fr}.top{height:auto;min-height:68px;padding:12px 16px}.brand img{width:70px}.top-actions .btn{padding:9px 11px;font-size:.82rem}.submit-row{align-items:stretch;flex-direction:column}}
+  </style>
+</head>
+<body>
+  <header class="top"><a class="brand" href="teacher-dashboard"><img src="imges/logo-light-mode.png" alt="EDGE Academy"><span>مساحة المدرس</span></a><div class="top-actions"><a class="btn secondary" href="teacher-dashboard"><i class="ti ti-layout-dashboard"></i> لوحة المدرس</a><button class="btn secondary" type="button" onclick="logout()"><i class="ti ti-logout"></i> خروج</button></div></header>
+  <main>
+    <section class="hero"><div><div class="eyebrow">إدارة محتواك</div><h1>أضف محاضرة جديدة</h1><p>المحاضرة ستُربط بحسابك وكورساتك فقط، ولا يمكن إضافتها إلى محتوى مدرس آخر.</p></div><div class="teacher-tag"><b id="teacherName">جاري التحميل...</b><span id="teacherSubject">—</span></div></section>
+    <div id="loadState" class="loading card">جارِ تجهيز مساحة المحتوى...</div>
+    <section class="layout" id="workspace" hidden>
+      <form class="card form-card" id="videoForm">
+        <h2 class="card-title">بيانات المحاضرة</h2><p class="card-sub">الحقول بعلامة * مطلوبة. استخدم رابط الفيديو الذي تملكه فقط.</p>
+        <div class="grid">
+          <div class="field full"><label for="title">عنوان المحاضرة *</label><input id="title" name="title" required maxlength="180" placeholder="مثال: المحاضرة الأولى — الباب الأول"></div>
+          <div class="field full"><label for="link">رابط الفيديو *</label><input id="link" name="link" type="url" required placeholder="https://..."><span class="hint">يدعم روابط منصات الاستضافة أو رابط المشاهدة الخاص بك.</span></div>
+          <div class="field"><label for="courseId">الكورس التابع له</label><select id="courseId" name="courseId"><option value="">محاضرة منفردة (بدون كورس)</option></select></div>
+          <div class="field"><label for="price">سعر المحاضرة (جنيه)</label><input id="price" name="price" type="number" min="0" step="1" placeholder="اتركه فارغًا إن كانت ضمن كورس"></div>
+          <div class="field"><label for="playlistName">اسم القائمة / الوحدة</label><input id="playlistName" name="playlistName" maxlength="100" placeholder="مثال: الوحدة الأولى"></div>
+          <div class="field"><label for="requiredExamId">امتحان مطلوب قبله</label><select id="requiredExamId" name="requiredExamId"><option value="">لا يوجد امتحان مطلوب</option></select></div>
+          <div class="field"><label for="startDate">تاريخ الإتاحة</label><input id="startDate" name="startDate" type="date"></div>
+          <div class="field"><label for="endDate">تاريخ انتهاء الإتاحة</label><input id="endDate" name="endDate" type="date"></div>
+          <div class="field"><label for="releaseAfterDays">تُفتح بعد الاشتراك بـ (أيام)</label><input id="releaseAfterDays" name="releaseAfterDays" type="number" min="0" step="1" value="0"></div>
+          <div class="field"><label for="image">صورة غلاف المحاضرة</label><input id="image" name="image" type="file" accept="image/jpeg,image/png,image/webp"><span class="hint">يمكن تركه عند اختيار كورس له صورة؛ يستخدم غلاف الكورس تلقائيًا.</span></div>
+          <div class="field"><label for="scheduleIndex">حصة السنتر (اختياري)</label><select id="scheduleIndex" name="scheduleIndex"><option value="">بدون ربط بسنتر</option></select></div>
+          <div class="field full"><label>الصفوف المتاحة</label><div class="checks" id="gradesList"></div><span class="hint">اختر الصفوف التي ستظهر لها المحاضرة.</span></div>
+          <div class="field full"><label for="examLink">رابط امتحان خارجي (اختياري)</label><input id="examLink" name="examLink" type="url" placeholder="https://..."></div>
+          <div class="field"><label for="bookletFiles">ملفات المذكرة (اختياري)</label><input id="bookletFiles" name="bookletFiles" type="file" multiple accept=".pdf,.docx,image/jpeg,image/png,image/webp"><span class="hint">PDF أو DOCX أو صورة.</span></div>
+          <div class="field"><label for="homeworkFiles">ملفات الواجب (اختياري)</label><input id="homeworkFiles" name="homeworkFiles" type="file" multiple accept=".pdf,.docx,image/jpeg,image/png,image/webp"><span class="hint">PDF أو DOCX أو صورة.</span></div>
+        </div>
+        <div class="submit-row"><div id="message" class="message" role="alert"></div><button id="submitButton" class="btn primary" type="submit"><i class="ti ti-cloud-upload"></i> نشر المحاضرة</button></div>
+      </form>
+      <aside class="card"><div class="side-head"><i class="ti ti-books"></i><div><b>كورساتي</b><div class="hint">تظهر هنا كورساتك فقط</div></div></div><div class="course-list" id="courseList"></div><div class="side-head" style="margin-top:22px"><i class="ti ti-video"></i><div><b>محاضراتك الأخيرة</b><div class="hint">آخر ما أضفته إلى محتواك</div></div></div><div class="course-list" id="recentVideos"></div></aside>
+    </section>
+  </main>
+  <script>
+    const API = window.location.origin + (window.location.pathname.includes('/masar') ? '/masar' : '');
+    const user = JSON.parse(localStorage.getItem('currentUser') || 'null');
+    const standardGrades = ['الصف الأول الإعدادي','الصف الثاني الإعدادي','الصف الثالث الإعدادي','الصف الأول الثانوي','الصف الثاني الثانوي','الصف الثالث الثانوي'];
+    let workspace = null;
+    function escapeHtml(value=''){const d=document.createElement('div');d.textContent=String(value);return d.innerHTML}
+    function logout(){fetch(`${API}/api/logout`,{method:'POST'}).catch(()=>{}).finally(()=>{localStorage.removeItem('currentUser');location.href='login'})}
+    function showMessage(text,type){const box=document.getElementById('message');box.textContent=text;box.className=`message ${type}`}
+    function renderWorkspace(data){workspace=data;document.getElementById('teacherName').textContent=data.teacher.name||'المعلم';document.getElementById('teacherSubject').textContent=data.teacher.subjectAr||'مدرس';
+      const courseSelect=document.getElementById('courseId');const courseList=document.getElementById('courseList');
+      if(data.courses.length){courseSelect.insertAdjacentHTML('beforeend',data.courses.map(c=>`<option value="${c._id}">${escapeHtml(c.title)}</option>`).join(''));courseList.innerHTML=data.courses.map(c=>`<div class="course"><b>${escapeHtml(c.title)}</b><span>${Number(c.price||0)} جنيه · ${c.grades?.join('، ')||'كل الصفوف'}</span></div>`).join('')}else{courseList.innerHTML='<p class="empty">لا توجد كورسات مضافة لحسابك بعد. يمكنك إضافة محاضرة منفردة الآن.</p>'}
+      const exams=document.getElementById('requiredExamId');exams.insertAdjacentHTML('beforeend',data.exams.map(e=>`<option value="${e._id}">${escapeHtml(e.title)}</option>`).join(''));
+      const schedule=document.getElementById('scheduleIndex');schedule.insertAdjacentHTML('beforeend',(data.teacher.schedule||[]).map((s,i)=>`<option value="${i}">${escapeHtml([s.center,s.grade,s.day,s.time].filter(Boolean).join(' · '))}</option>`).join(''));
+      const grades=data.teacher.grades?.length?data.teacher.grades:standardGrades;document.getElementById('gradesList').innerHTML=grades.map(g=>`<label class="check"><input type="checkbox" name="grades" value="${escapeHtml(g)}" ${data.teacher.grades?.includes(g)?'checked':''}>${escapeHtml(g)}</label>`).join('');
+      renderRecentVideos();
+      document.getElementById('loadState').hidden=true;document.getElementById('workspace').hidden=false;
+    }
+    function renderRecentVideos(){const list=document.getElementById('recentVideos');const videos=(workspace?.videos||[]).slice(0,6);list.innerHTML=videos.length?videos.map(v=>{const course=workspace.courses.find(c=>String(c._id)===String(v.courseId));return `<div class="course"><b>${escapeHtml(v.title)}</b><span>${escapeHtml(course?.title||'محاضرة منفردة')} · ${new Date(v.createdAt).toLocaleDateString('ar-EG')}</span></div>`}).join(''):'<p class="empty">لم تضف محاضرات بعد.</p>'}
+    document.getElementById('courseId').addEventListener('change',()=>{const course=workspace?.courses.find(c=>String(c._id)===document.getElementById('courseId').value);document.querySelectorAll('input[name="grades"]').forEach(box=>{const label=box.closest('label');const available=!course?.grades?.length||course.grades.includes(box.value);label.hidden=!available;if(!available)box.checked=false})});
+    async function load(){if(!user||user.role!=='teacher'||!user.teacherId){location.href='login';return}try{const r=await fetch(`${API}/api/teacher-content`);const data=await r.json();if(!r.ok||!data.success)throw new Error(data.message||'تعذر تحميل البيانات');renderWorkspace(data)}catch(e){document.getElementById('loadState').textContent=e.message||'تعذر تحميل مساحة المحتوى';}}
+    document.getElementById('videoForm').addEventListener('submit',async event=>{event.preventDefault();const button=document.getElementById('submitButton');const fd=new FormData(event.currentTarget);const chosenCourse=workspace.courses.find(course=>String(course._id)===String(fd.get('courseId')));const cover=fd.get('image');const hasCover=cover instanceof File&&cover.size>0;if(!fd.getAll('grades').length){showMessage('اختر صفًا دراسيًا واحدًا على الأقل.','err');return}if(!hasCover&&!chosenCourse?.imagePath){showMessage('أضف صورة غلاف أو اختر كورسًا له صورة.','err');return}button.disabled=true;showMessage('جارِ نشر المحاضرة...','ok');try{const r=await fetch(`${API}/api/teacher-content/videos`,{method:'POST',body:fd,credentials:'include'});const data=await r.json();if(!r.ok||!data.success)throw new Error(data.message||'تعذر إضافة المحاضرة');workspace.videos.unshift(data.video);event.currentTarget.reset();document.querySelectorAll('input[name="grades"]').forEach(box=>box.checked=(workspace.teacher.grades||[]).includes(box.value));document.querySelectorAll('input[name="grades"]').forEach(box=>box.closest('label').hidden=false);renderRecentVideos();showMessage('تمت إضافة المحاضرة بنجاح. ستظهر ضمن محتواك الآن.','ok')}catch(e){showMessage(e.message||'حدث خطأ، حاول مرة أخرى.','err')}finally{button.disabled=false}});
+    load();
+  </script>
+</body>
+</html>

@@ -12,7 +12,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.47.0/tabler-icons.min.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
-    <link rel="stylesheet" href="style.css?v=20261126-v20">
+    <link rel="stylesheet" href="style.css?v=20261126-v21">
     <style>
         body {
             font-family: 'Cairo', sans-serif;
@@ -594,7 +594,6 @@
 
 <script>
     // ══════════════ CONFIG ══════════════
-    const SESSION_KEY = 'assistantLoggedIn';
     const API = window.location.origin + (window.location.pathname.includes('/masar') ? '/masar' : '');
 
     // Student questions, names and lecture titles are user supplied. Escape
@@ -622,36 +621,15 @@
     }
 
     // ══════════════ AUTH ══════════════
-    // Accept: (1) DB-authenticated teacher in localStorage, OR (2) static session login
+    // The server session, not a page-only password, authorizes assistant access.
     function checkAuth() {
         const currentUser = JSON.parse(localStorage.getItem('currentUser') || 'null');
         const isTeacher = currentUser && (currentUser.role === 'assistant' || currentUser.role === 'teacher' || currentUser.role === 'admin');
-        const isSession = sessionStorage.getItem(SESSION_KEY) === '1';
-        return { isTeacher, isSession, currentUser };
+        return { isTeacher, currentUser };
     }
 
     function doLogin() {
-        const ASSISTANT_ACCOUNTS = [
-            { username: 'assistant', password: 'masar2024@' },
-            { username: 'helper',    password: 'helper2024@' },
-            { username: 'ziyad',     password: 'ziyad@masar25' }
-        ];
-        const user = document.getElementById('assistantUser').value.trim();
-        const pass = document.getElementById('assistantPass').value;
-        const match = ASSISTANT_ACCOUNTS.find(a => a.username === user && a.password === pass);
-        if (match) {
-            sessionStorage.setItem(SESSION_KEY, '1');
-            // Also store teacher role in localStorage so attendance.html works
-            if (!localStorage.getItem('currentUser')) {
-                localStorage.setItem('currentUser', JSON.stringify({
-                    _id: 'assistant-session-id', role: 'assistant', teacherId: null,
-                    firstName: 'مساعد', lastName: 'المنصة', phone: user
-                }));
-            }
-            showDash();
-        } else {
-            document.getElementById('loginError').style.display = 'block';
-        }
+        window.location.href = 'login';
     }
 
     
@@ -671,12 +649,10 @@
     }
 
     function doLogout() {
-        sessionStorage.removeItem(SESSION_KEY);
-        // Only clear if it was an assistant-session account, not a real teacher
-        const cu = JSON.parse(localStorage.getItem('currentUser') || 'null');
-        if (cu && cu._id === 'assistant-session-id') localStorage.removeItem('currentUser');
-        document.getElementById('dashPage').style.display = 'none';
-        document.getElementById('loginPage').style.display = 'flex';
+        fetch(`${API}/api/logout`, { method: 'POST', credentials: 'include' }).finally(() => {
+            localStorage.removeItem('currentUser');
+            location.href = 'login';
+        });
     }
 
     function showDash() {
@@ -692,9 +668,9 @@
         loadQuestions();
     }
 
-    // Auto-login if already authenticated as teacher
-    const { isTeacher, isSession } = checkAuth();
-    if (isTeacher || isSession) {
+    // Auto-login if already authenticated as teacher/assistant
+    const { isTeacher } = checkAuth();
+    if (isTeacher) {
         showDash();
     }
 

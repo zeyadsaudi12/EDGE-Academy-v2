@@ -15,7 +15,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Outfit:wght@600;700;800;900&display=swap" rel="stylesheet">
     <!-- Platform Base Stylesheet -->
-    <link rel="stylesheet" href="style.css?v=20261126-v20">
+    <link rel="stylesheet" href="style.css?v=20261126-v21">
     <!-- Icons -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -1298,6 +1298,7 @@
             <!-- Center: Navigation -->
             <nav class="header-center">
                 <a href="teacher-dashboard" class="nav-link-item active" style="color:var(--dash-primary); font-weight:800;">📊 لوحة المعلم</a>
+                <a href="teacher-upload" class="nav-link-item">🎬 إضافة محاضرة</a>
                 <a href="assistant-dashboard" class="nav-link-item">👥 متابعة الطلاب والسناتر</a>
                 <a href="attendance" class="nav-link-item">📲 بوابة التحضير</a>
                 <a href="assistant" class="nav-link-item">💬 أسئلة الطلاب</a>
@@ -1314,6 +1315,7 @@
                     </button>
                     <div class="user-dropdown-menu" id="userMenu">
                         <a href="teacher-dashboard" class="menu-item" style="color:var(--dash-primary); font-weight:800;">📊 لوحة المعلم</a>
+                        <a href="teacher-upload" class="menu-item">🎬 إضافة محاضرة</a>
                         <div class="menu-item balance-item"><span>💰 الرصيد:</span><span id="userPoints">0</span> ج.م</div>
                         <hr>
                         <button onclick="handleLogout()" class="menu-item logout-btn">🚪 تسجيل خروج</button>
@@ -2014,6 +2016,7 @@
                 const data = await res.json();
                 if (!res.ok || !data.success) throw new Error(data.message || 'تعذر جلب البيانات');
                 dashData = data;
+                window._dashTeacher = data.teacher || null;
                 renderTeacherDashboard(data);
             } catch (err) {
                 document.getElementById('dashLoader').innerHTML = `
@@ -2097,14 +2100,21 @@
             // Render DOM lists & tables BEFORE Chart.js so a Chart error never hides real data
             const rlL = document.getElementById('recentLecturesList');
             if (rlL) {
-                rlL.innerHTML = recLec.length ? recLec.map(l => `
+                // Fallback: if analytics.recentLectures empty, use window._dashVideos
+                const recLecFinal = recLec.length ? recLec :
+                    (window._dashVideos || []).slice(0, 6).map(v => ({
+                        title: v.title || v.name || 'محاضرة',
+                        teacherName: (window._dashTeacher && (window._dashTeacher.name || window._dashTeacher.fullName)) || '',
+                        price: v.price != null ? v.price : 0
+                    }));
+                rlL.innerHTML = recLecFinal.length ? recLecFinal.map(l => `
                     <div class="recent-item-row">
                         <div>
                             <div class="recent-item-title">${escapeHtml(l.title)}</div>
                             <div class="recent-item-sub">${escapeHtml(l.teacherName || '')} | ${l.price != null ? l.price + ' ج' : 'مجانية'}</div>
                         </div>
                     </div>
-                `).join('') : '<div style="text-align:center; padding:24px; color:var(--dash-muted); font-size:0.9rem; font-weight:700;">لا توجد محاضرات مضافة بعد.</div>';
+                `).join('') : '<div style="text-align:center; padding:24px; color:var(--dash-muted); font-size:0.9rem; font-weight:700; opacity:0.7;">لا توجد محاضرات مضافة بعد.</div>';
             }
 
             const rtL = document.getElementById('recentTeachersList');
@@ -2642,6 +2652,7 @@
             renderAttendanceTable(attendances);
 
             // Render Videos
+            window._dashVideos = videos;
             renderVideosAccordion(videos);
 
             // Render Exams

@@ -769,7 +769,7 @@
             .results-toolbar { width: 100%; justify-content: space-between; }
         }
     </style>
-    <link rel="stylesheet" href="style.css?v=20261126-v20">
+    <link rel="stylesheet" href="style.css?v=20261126-v21">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 </head>
 <body>
@@ -1025,10 +1025,9 @@
     // ─── AUTH & SETUP ───
     const API = window.location.origin;
     const currentUser = JSON.parse(localStorage.getItem('currentUser') || 'null');
-    const isAssistantSession = sessionStorage.getItem('assistantLoggedIn') === '1';
-    const isAllowedRole = currentUser && (currentUser.role === 'assistant' || ((currentUser.role === 'teacher' || currentUser.role === 'admin') && !currentUser.isTeacherAccount));
+    const isAllowedRole = currentUser && ['assistant', 'teacher', 'admin'].includes(currentUser.role);
 
-    if (!isAssistantSession && !isAllowedRole) {
+    if (!isAllowedRole) {
         alert('جلسة الدخول غير صالحة، يرجى تسجيل الدخول أولاً.');
         window.location.href = 'login';
     }
@@ -1056,9 +1055,10 @@
     }
 
     function doLogout() {
-        localStorage.removeItem('currentUser');
-        sessionStorage.removeItem('assistantLoggedIn');
-        window.location.href = 'login';
+        fetch(`${API}/api/logout`, { method: 'POST', credentials: 'include' }).finally(() => {
+            localStorage.removeItem('currentUser');
+            window.location.href = 'login';
+        });
     }
 
     // ─── STATE ───

@@ -177,6 +177,9 @@ exports.getVideoById = async (req, res, next) => {
     try {
         const video = await Video.findById(req.params.id);
         if (!video) return res.status(404).json({ success: false, message: 'الفيديو غير موجود' });
+        if (['teacher', 'assistant'].includes(req.user.role) && String(video.teacherId || '') !== String(req.user.teacherId || '')) {
+            return res.status(403).json({ success: false, message: 'لا تملك صلاحية الوصول إلى محتوى مدرس آخر' });
+        }
         const isPrivileged = ['admin', 'teacher', 'assistant'].includes(req.user.role);
         if (video.hidden && !isPrivileged) return res.status(404).json({ success: false, message: 'الفيديو غير موجود' });
         if (!isPrivileged && Array.isArray(video.grades) && video.grades.length && !video.grades.includes(req.user.grade)) {
