@@ -3,6 +3,7 @@ const Teacher = require('../models/teacher.model');
 const User = require('../models/user.model');
 const { cloudinary } = require('../middleware/upload');
 const crypto = require('crypto');
+const { sendTeacherCredentialsEmail } = require('../services/email.service');
 
 const ALLOWED_SUBJECTS = new Set([
     'اللغة العربية', 'اللغة الإنجليزية', 'الرياضيات', 'العلوم', 'الفيزياء',
@@ -17,6 +18,7 @@ const ALLOWED_GRADES = new Set([
 ]);
 
 const PHONE_PATTERN = /^01[0125]\d{8}$/;
+const EMAIL_PATTERN = /^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]{2,}$/;
 const NAME_PATTERN = /^[A-Za-z\u0621-\u063A\u0641-\u064A\u0670\u0649\s.'-]+$/u;
 
 function normalizeName(value) {
@@ -40,13 +42,16 @@ async function generateAssistantPhone() {
     return phone;
 }
 
-function validApplication({ fullName, subject, grades, phone, whatsapp, applicantType, organization }) {
+function validApplication({ fullName, subject, grades, email, phone, whatsapp, applicantType, organization }) {
     const name = normalizeName(fullName);
     const nameParts = name.split(' ').filter(Boolean);
     let selectedGrades = Array.isArray(grades) ? [...new Set(grades.map(String))] : [];
 
     if (!NAME_PATTERN.test(name)) {
         return { error: 'اكتب الاسم بحروف عربية أو إنجليزية صحيحة.' };
+    }
+    if (!EMAIL_PATTERN.test(email)) {
+        return { error: 'اكتب بريداً إلكترونياً صحيحاً لاستلام بيانات الحسابين بعد الموافقة.' };
     }
     if (applicantType === 'teacher' && nameParts.length < 4) {
         return { error: 'اكتب الاسم الرباعي بحروف عربية أو إنجليزية فقط.' };
@@ -69,7 +74,7 @@ function validApplication({ fullName, subject, grades, phone, whatsapp, applican
     if (!PHONE_PATTERN.test(phone) || !PHONE_PATTERN.test(whatsapp)) {
         return { error: 'رقم الهاتف ورقم واتساب يجب أن يكونا رقمين مصريين صحيحين.' };
     }
-    return { name, selectedGrades };
+    return { name, selectedGrades, email: String(email).trim().toLowerCase() };
 }
 
 exports.createApplication = async (req, res, next) => {
@@ -81,11 +86,12 @@ exports.createApplication = async (req, res, next) => {
         const grades = Array.isArray(rawGrades) ? rawGrades : (rawGrades ? [rawGrades] : []);
         const phone = String(req.body.phone || '').trim();
         const whatsapp = String(req.body.whatsapp || '').trim();
+        const email = String(req.body.email || '').trim().toLowerCase();
         const organization = String(req.body.organization || '').trim();
         const title = String(req.body.title || '').trim();
         const website = String(req.body.website || '').trim();
 
-        const validation = validApplication({ fullName, subject, grades, phone, whatsapp, applicantType, organization });
+        const validation = validApplication({ fullName, subject, grades, email, phone, whatsapp, applicantType, organization });
         if (validation.error) {
             await removeUploadedPhoto(req.file);
             return res.status(400).json({ success: false, message: validation.error });
@@ -100,7 +106,7 @@ exports.createApplication = async (req, res, next) => {
 
         const existing = await TeacherApplication.findOne({
             status: 'pending',
-            $or: [{ phone }, { whatsapp }]
+            $or: [{ phone }, { whatsapp }, { email: validation.email }]
         });
         if (existing) {
             await removeUploadedPhoto(req.file);
@@ -115,6 +121,7 @@ exports.createApplication = async (req, res, next) => {
             website,
             subject,
             grades: validation.selectedGrades,
+            email: validation.email,
             phone,
             whatsapp,
             photoPath: req.file.path,
@@ -223,9 +230,28 @@ exports.approveApplication = async (req, res, next) => {
         application.teacherId = teacher._id;
         await application.save();
 
+        // The account creation is complete before delivery. Mail provider
+        // failures must not roll back approved accounts or lose the request.
+        const emailDelivery = await sendTeacherCredentialsEmail({
+            to: application.email,
+            teacherName: application.fullName,
+            teacherAccount: { phone: application.phone, password: teacherPassword },
+            assistantAccount: { phone: assistantPhone, password: assistantPassword }
+        });
+
+        const emailMessage = emailDelivery.sent
+            ? ` تم إرسال بيانات الحسابين إلى ${application.email}.`
+            : emailDelivery.reason === 'missing_email'
+                ? ' لم يُرسل البريد لأن الطلب القديم لا يحتوي على عنوان بريد؛ انسخ البيانات الظاهرة للمدير.'
+                : emailDelivery.reason === 'not_configured'
+                    ? ' لم يُرسل البريد: أضف RESEND_API_KEY و EMAIL_FROM في إعدادات Vercel.'
+                    : ' تعذر إرسال البريد حالياً؛ انسخ البيانات الظاهرة للمدير وتحقق من إعداد خدمة البريد.';
+
         res.json({
             success: true,
-            message: 'تم قبول الطلب وإنشاء حساب المدرس وحساب المساعد.',
+            emailSent: emailDelivery.sent,
+            recipientEmail: application.email || '',
+            message: `تم قبول الطلب وإنشاء حساب المدرس وحساب المساعد.${emailMessage}`,
             teacher,
             teacherAccount: { phone: application.phone, password: teacherPassword },
             assistantAccount: { phone: assistantPhone, password: assistantPassword }

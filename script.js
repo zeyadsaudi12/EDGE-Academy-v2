@@ -1558,8 +1558,10 @@ async function handleTeacherApplication(event) {
 
     const phone = form.elements.phone.value.trim();
     const whatsapp = form.elements.whatsapp.value.trim();
+    const email = form.elements.email.value.trim().toLowerCase();
     const photo = form.elements.photo.files[0];
     const phonePattern = /^01[0125]\d{8}$/;
+    const emailPattern = /^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]{2,}$/;
     const namePattern = /^[A-Za-z\u0621-\u063A\u0641-\u064A\u0670\u0649\s.'-]+$/u;
     const submitButton = form.querySelector('button[type="submit"]');
 
@@ -1589,6 +1591,11 @@ async function handleTeacherApplication(event) {
         showRegistrationMessage('أدخل رقم هاتف ورقم واتساب مصريين صحيحين.', 'error');
         return false;
     }
+    if (!emailPattern.test(email)) {
+        showRegistrationMessage('اكتب بريداً إلكترونياً صحيحاً لاستلام بيانات الدخول.', 'error');
+        form.elements.email.focus();
+        return false;
+    }
     if (!photo || !['image/jpeg', 'image/png', 'image/webp'].includes(photo.type)) {
         showRegistrationMessage('ارفع صورة أو شعار واضح بصيغة JPG أو PNG أو WEBP.', 'error');
         return false;
@@ -1614,6 +1621,7 @@ async function handleTeacherApplication(event) {
         grades.forEach(grade => formData.append('grades', grade));
         formData.append('phone', phone);
         formData.append('whatsapp', whatsapp);
+        formData.append('email', email);
         formData.append('photo', photo);
 
         const response = await fetch(`${API_URL}/api/teacher-applications`, {
