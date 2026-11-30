@@ -2033,6 +2033,7 @@
                 position: relative;
             }
         </style>
+        <link rel="stylesheet" href="admin-modern.css">
     </head>
 
     <body>
@@ -2093,7 +2094,7 @@
 
                     <!-- Logout -->
                     <button class="masar-logout-btn" onclick="window.location.href='/'">
-                        <i class="ti ti-logout"></i> خروج
+                        <i class="ti ti-logout"></i><span>خروج</span>
                     </button>
                 </div>
             </div>
@@ -2129,124 +2130,99 @@
                 </div>
             </div>
 
-            <nav class="sidebar-nav">
-                <div class="nav-group-title">الأمن والرقابة</div>
-    <button class="nav-item" onclick="showSection('violations', this)">
-        <i class="ti ti-shield-alert"></i>
-        سجل الاختراقات
-        <span class="nav-badge" id="nav-violations-count" style="background: var(--accent2);">0</span>
-    </button>
+            <nav class="sidebar-nav" aria-label="أقسام لوحة الإدارة">
                 <div class="nav-group-title">الرئيسية</div>
                 <button class="nav-item active" onclick="showSection('overview', this)">
-                    <i class="ti ti-layout-dashboard"></i>
-                    نظرة عامة
+                    <i class="ti ti-layout-dashboard"></i> نظرة عامة
                 </button>
-                <button class="nav-item" onclick="showSection('users', this)">
-                    <i class="ti ti-users"></i>
-                    الطلاب
+
+                <div class="nav-group-title">إدارة الطلاب</div>
+                <button class="nav-item nav-users" onclick="showSection('users', this)">
+                    <i class="ti ti-users"></i> الطلاب
                     <span class="nav-badge" id="nav-users-count">0</span>
                 </button>
-                
-                <div class="nav-group-title">المحتوى</div>
-                <button class="nav-item" onclick="showSection('add-video', this)">
-                    <i class="ti ti-video-plus"></i>
-                    إضافة فيديو
+                <button class="nav-item" onclick="showSection('online', this)">
+                    <i class="ti ti-wifi"></i> المتصلون الآن
+                    <span class="nav-badge" id="nav-online-count" style="background: var(--green);">0</span>
+                </button>
+
+                <div class="nav-group-title">المحتوى التعليمي</div>
+                <button class="nav-item nav-add-video" onclick="showSection('add-video', this)">
+                    <i class="ti ti-video-plus"></i> إضافة فيديو
                 </button>
                 <button class="nav-item" onclick="showSection('manage-videos', this)">
-                    <i class="ti ti-video-off"></i>
-                    التحكم بالفيديوهات
+                    <i class="ti ti-video-off"></i> التحكم بالفيديوهات
                 </button>
-                <div class="nav-group-title">الكورسات</div>
-                <button class="nav-item" onclick="showSection('add-course', this)">
-                    <i class="ti ti-book-upload"></i>
-                    إضافة كورس
+                <button class="nav-item nav-add-course" onclick="showSection('add-course', this)">
+                    <i class="ti ti-book-upload"></i> إضافة كورس
                 </button>
                 <button class="nav-item" onclick="showSection('manage-courses', this)">
-                    <i class="ti ti-books"></i>
-                    عرض الكورسات
+                    <i class="ti ti-books"></i> عرض الكورسات
                     <span class="nav-badge" id="nav-courses-count">0</span>
                 </button>
                 <div class="nav-dropdown" id="nav-teachers-dropdown">
                     <button class="nav-dropdown-toggle" onclick="toggleTeachersDropdown()">
-                        <i class="ti ti-school"></i>
-                        إدارة المعلمين
+                        <i class="ti ti-school"></i> إدارة المعلمين
                         <span class="arrow"><i class="ti ti-chevron-down"></i></span>
                     </button>
                     <div class="nav-dropdown-menu">
                         <button class="nav-sub-item" id="nav-sub-add-teacher" onclick="showTeacherSubSection('add-teacher', this)">
-                            <i class="ti ti-user-plus"></i>
-                            إضافة معلمين
+                            <i class="ti ti-user-plus"></i> إضافة معلمين
                         </button>
                         <button class="nav-sub-item" id="nav-sub-edit-teachers" onclick="showTeacherSubSection('edit-teachers', this)">
-                            <i class="ti ti-users"></i>
-                            تعديل معلمين
+                            <i class="ti ti-users"></i> تعديل معلمين
                         </button>
                         <button class="nav-sub-item" id="nav-sub-teacher-applications" onclick="showTeacherSubSection('teacher-applications', this)">
-                            <i class="ti ti-hourglass"></i>
-                            طلبات الانضمام
+                            <i class="ti ti-hourglass"></i> طلبات الانضمام
                             <span class="nav-badge" id="nav-teacher-applications-count">0</span>
                         </button>
                     </div>
                 </div>
 
-                <div class="nav-group-title">الأكواد</div>
+                <div class="nav-group-title">الأكواد والاشتراكات</div>
                 <button class="nav-item" onclick="showSection('codes', this)">
-                    <i class="ti ti-ticket"></i>
-                    إدارة الأكواد
+                    <i class="ti ti-ticket"></i> إدارة الأكواد
                     <span class="nav-badge" id="nav-codes-count">0</span>
                 </button>
                 <button class="nav-item" onclick="showSection('generate-codes', this)">
-                    <i class="ti ti-qrcode"></i>
-                    توليد أكواد
+                    <i class="ti ti-qrcode"></i> توليد أكواد
                 </button>
 
-                <div class="nav-group-title">النظام</div>
-                <button class="nav-item" onclick="showSection('online', this)">
-                    <i class="ti ti-wifi"></i>
-                    المتصلون الآن
-                    <span class="nav-badge" id="nav-online-count" style="background: var(--green);">0</span>
-                </button>
-
-                <div class="nav-group-title">الامتحانات</div>
+                <div class="nav-group-title">الاختبارات والأنشطة</div>
                 <div class="nav-dropdown" id="nav-exams-dropdown">
                     <button class="nav-dropdown-toggle" onclick="toggleExamsDropdown()">
-                        <i class="ti ti-clipboard-check"></i>
-                        الامتحانات
+                        <i class="ti ti-clipboard-check"></i> الامتحانات
                         <span class="arrow"><i class="ti ti-chevron-down"></i></span>
                     </button>
                     <div class="nav-dropdown-menu">
                         <button class="nav-sub-item" id="nav-sub-add-exam" onclick="showExamSubSection('add-exam', this)">
-                            <i class="ti ti-clipboard-plus"></i>
-                            إضافة امتحانات
+                            <i class="ti ti-clipboard-plus"></i> إضافة امتحانات
                         </button>
                         <button class="nav-sub-item" id="nav-sub-manage-exams" onclick="showExamSubSection('manage-exams', this); if (typeof switchExamManageTab==='function') switchExamManageTab('list');">
-                            <i class="ti ti-clipboard-list"></i>
-                            إدارة الامتحانات
+                            <i class="ti ti-clipboard-list"></i> إدارة الامتحانات
                             <span class="nav-badge" id="nav-exams-count">0</span>
                         </button>
                         <button class="nav-sub-item" id="nav-sub-exam-results" onclick="showExamSubSection('manage-exams', this); if (typeof switchExamManageTab==='function') switchExamManageTab('results');">
-                            <i class="ti ti-chart-bar"></i>
-                            نتائج الامتحانات
+                            <i class="ti ti-chart-bar"></i> نتائج الامتحانات
                         </button>
                     </div>
                 </div>
-
-                <div class="nav-group-title">الأنشطة والألعاب</div>
                 <button class="nav-item" onclick="showSection('play-study', this); loadAdminPlayStudy();">
-                    <i class="ti ti-device-gamepad"></i>
-                    إدارة Play & Study
+                    <i class="ti ti-device-gamepad"></i> إدارة Play & Study
                 </button>
 
-                <div class="nav-group-title">الإعلانات</div>
+                <div class="nav-group-title">إعدادات المنصة</div>
                 <button class="nav-item" onclick="showSection('banners', this)">
-                    <i class="ti ti-photo"></i>
-                    إعلانات الهيرو
+                    <i class="ti ti-photo"></i> إعلانات الهيرو
+                </button>
+                <button class="nav-item" onclick="showSection('ai-assistant', this); loadRagFiles();">
+                    <i class="ti ti-robot"></i> ملفات المساعد الذكي
                 </button>
 
-                <div class="nav-group-title">المساعد الذكي</div>
-                <button class="nav-item" onclick="showSection('ai-assistant', this); loadRagFiles();">
-                    <i class="ti ti-robot"></i>
-                    ملفات المساعد الذكي
+                <div class="nav-group-title">الحماية والرقابة</div>
+                <button class="nav-item" onclick="showSection('violations', this)">
+                    <i class="ti ti-shield-alert"></i> سجل الاختراقات
+                    <span class="nav-badge" id="nav-violations-count" style="background: var(--accent2);">0</span>
                 </button>
             </nav>
 
@@ -2257,6 +2233,7 @@
                 </button>
             </div>
         </aside>
+        <button class="sidebar-backdrop" type="button" onclick="toggleSidebar()" aria-label="إغلاق القائمة"></button>
 
         <!-- ==================== MAIN ==================== -->
         <main class="main">
@@ -2280,6 +2257,14 @@
 
                 <!-- ===== OVERVIEW ===== -->
                 <div id="section-overview" class="section active">
+                    <div class="overview-heading">
+                        <div>
+                            <span class="overview-eyebrow"><i class="ti ti-sparkles"></i> مساحة إدارة EDGE Academy</span>
+                            <h2>ملخص المنصة</h2>
+                            <p>تابع النشاط اليومي، وادخل بسرعة إلى أهم مهام الإدارة.</p>
+                        </div>
+                        <div class="overview-heading-icon"><i class="ti ti-layout-dashboard"></i></div>
+                    </div>
                     <div class="kpi-grid">
                         <div class="kpi-card red">
                             <div class="kpi-icon"><i class="ti ti-users"></i></div>
@@ -2307,34 +2292,59 @@
                         </div>
                     </div>
 
-                    <!-- Recent users -->
-                    <div class="table-card">
-                        <div class="table-header">
-                            <div>
-                                <h3>آخر الطلاب المسجلين</h3>
-                                <p>أحدث 5 طلاب انضموا للمنصة</p>
+                    <div class="overview-layout">
+                        <!-- Recent users -->
+                        <div class="table-card overview-recent-card">
+                            <div class="table-header">
+                                <div>
+                                    <h3>آخر الطلاب المسجلين</h3>
+                                    <p>أحدث 5 طلاب انضموا للمنصة</p>
+                                </div>
+                                <button class="topbar-btn"
+                                    onclick="showSection('users', document.querySelector('.nav-users'))">
+                                    <i class="ti ti-arrow-left"></i> عرض الكل
+                                </button>
                             </div>
-                            <button class="topbar-btn"
-                                onclick="showSection('users', document.querySelector('.nav-item:nth-child(2)'))">
-                                <i class="ti ti-arrow-left"></i> عرض الكل
-                            </button>
+                            <div class="table-responsive overview-table-scroll">
+                                <table>
+                                    <thead>
+                                        <tr>
+                                            <th>الطالب</th>
+                                            <th>رقم الهاتف</th>
+                                            <th>الصف</th>
+                                            <th>المحافظة</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="overview-users-table">
+                                        <tr>
+                                            <td colspan="4" style="text-align:center; padding: 30px; color: var(--txt3);">جاري التحميل...</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
                         </div>
-                        <table>
-                            <thead>
-                                <tr>
-                                    <th>الطالب</th>
-                                    <th>رقم الهاتف</th>
-                                    <th>الصف</th>
-                                    <th>المحافظة</th>
-                                </tr>
-                            </thead>
-                            <tbody id="overview-users-table">
-                                <tr>
-                                    <td colspan="4" style="text-align:center; padding: 30px; color: var(--txt3);">جاري
-                                        التحميل...</td>
-                                </tr>
-                            </tbody>
-                        </table>
+                        <aside class="overview-actions-card">
+                            <div class="overview-actions-heading">
+                                <span class="overview-eyebrow">ابدأ بسرعة</span>
+                                <h3>اختصارات الإدارة</h3>
+                                <p>المهام الأكثر استخداماً في مكان واحد.</p>
+                            </div>
+                            <button class="overview-action" onclick="showSection('add-video', document.querySelector('.nav-add-video'))">
+                                <span class="overview-action-icon blue"><i class="ti ti-video-plus"></i></span>
+                                <span><strong>إضافة فيديو</strong><small>ارفع محاضرة جديدة</small></span>
+                                <i class="ti ti-arrow-left overview-action-arrow"></i>
+                            </button>
+                            <button class="overview-action" onclick="showSection('add-course', document.querySelector('.nav-add-course'))">
+                                <span class="overview-action-icon teal"><i class="ti ti-book-upload"></i></span>
+                                <span><strong>إنشاء كورس</strong><small>أضف كورساً للمنصة</small></span>
+                                <i class="ti ti-arrow-left overview-action-arrow"></i>
+                            </button>
+                            <button class="overview-action" onclick="showTeacherSubSection('teacher-applications', document.getElementById('nav-sub-teacher-applications'))">
+                                <span class="overview-action-icon gold"><i class="ti ti-user-check"></i></span>
+                                <span><strong>طلبات المدرسين</strong><small>راجع طلبات الانضمام</small></span>
+                                <i class="ti ti-arrow-left overview-action-arrow"></i>
+                            </button>
+                        </aside>
                     </div>
                 </div>
                         <!-- ===== VIOLATIONS SECTION ===== -->
@@ -4406,6 +4416,8 @@
                 // Close sidebar on mobile
                 const sb = document.querySelector('.sidebar');
                 if (sb) sb.classList.remove('active');
+                document.querySelector('.sidebar-backdrop')?.classList.remove('visible');
+                document.body.classList.remove('sidebar-open');
 
                 window.scrollTo({ top: 0, behavior: 'instant' });
 
@@ -4504,6 +4516,8 @@
                 // Close sidebar on mobile
                 const sb = document.querySelector('.sidebar');
                 if (sb) sb.classList.remove('active');
+                document.querySelector('.sidebar-backdrop')?.classList.remove('visible');
+                document.body.classList.remove('sidebar-open');
             }
 
             // ===== EXAMS DROPDOWN =====
@@ -4568,6 +4582,8 @@
                 // Close sidebar on mobile
                 const sb = document.querySelector('.sidebar');
                 if (sb) sb.classList.remove('active');
+                document.querySelector('.sidebar-backdrop')?.classList.remove('visible');
+                document.body.classList.remove('sidebar-open');
             }
 
             // ===== LOAD DATA =====
@@ -4905,7 +4921,11 @@
 
             // فتح وإغلاق القائمة الجانبية في الموبايل
             window.toggleSidebar = function () {
-                document.querySelector('.sidebar').classList.toggle('active');
+                const sidebar = document.querySelector('.sidebar');
+                if (!sidebar) return;
+                const isOpen = sidebar.classList.toggle('active');
+                document.querySelector('.sidebar-backdrop')?.classList.toggle('visible', isOpen);
+                document.body.classList.toggle('sidebar-open', isOpen);
             };
 
             function populateTeacherSelectAdmin() {
