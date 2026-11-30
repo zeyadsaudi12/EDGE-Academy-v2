@@ -121,7 +121,7 @@ async function callGemini(systemPrompt, userPrompt, history = []) {
  * @param {Array} sessionHistory - سجل المحادثة (اختياري)
  * @returns {Promise<{answer: string, sources: Array<{file: string, page: number}>}>}
  */
-async function answerQuestion(question, sessionHistory = [], platformContext = '') {
+async function answerQuestion(question, sessionHistory = [], platformContext = '', manualContext = '') {
     if (!question || !question.trim()) {
         return { answer: 'الرجاء كتابة سؤالك.', sources: [] };
     }
@@ -138,10 +138,12 @@ async function answerQuestion(question, sessionHistory = [], platformContext = '
     const relevantResults = searchResults.filter(r => r.distance <= SIMILARITY_THRESHOLD);
     const pdfContext = relevantResults.length ? buildContext(relevantResults) : '';
     const livePlatformContext = String(platformContext || '').trim();
+    const curatedKnowledgeContext = String(manualContext || '').trim();
 
     const userPrompt = USER_PROMPT
         .replace('{platformContext}', livePlatformContext || 'لا توجد بيانات مباشرة مطلوبة لهذا السؤال.')
         .replace('{pdfContext}', pdfContext || 'لا توجد معلومات مرتبطة بالسؤال في الملفات المرفوعة.')
+        .replace('{manualContext}', curatedKnowledgeContext || 'لا توجد معلومة يدوية مرتبطة بالسؤال.')
         .replace('{question}', question.trim());
 
     // --- الخطوة 3: استدعاء Gemini ---
@@ -156,7 +158,8 @@ async function answerQuestion(question, sessionHistory = [], platformContext = '
     // --- الخطوة 4: إرجاع مصادر كل جزء من الإجابة ---
     const sources = [
         ...extractSources(relevantResults),
-        ...(livePlatformContext ? [{ file: 'بيانات المنصة المباشرة', page: null, type: 'platform' }] : [])
+        ...(livePlatformContext ? [{ file: 'بيانات المنصة المباشرة', page: null, type: 'platform' }] : []),
+        ...(curatedKnowledgeContext ? [{ file: 'المعلومات التي أضافها مسؤول المنصة', page: null, type: 'manual' }] : [])
     ];
     return { answer, sources };
 }

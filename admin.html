@@ -2200,8 +2200,8 @@
                 <button class="nav-item" onclick="showSection('banners', this)">
                     <i class="ti ti-photo"></i> إعلانات الهيرو
                 </button>
-                <button class="nav-item" onclick="showSection('ai-assistant', this); loadRagFiles();">
-                    <i class="ti ti-robot"></i> ملفات المساعد الذكي
+                <button class="nav-item" onclick="showSection('ai-assistant', this); loadChatKnowledge(); loadRagFiles();">
+                    <i class="ti ti-robot"></i> معرفة المساعد الذكي
                 </button>
 
                 <div class="nav-group-title">الحماية والرقابة</div>
@@ -3787,16 +3787,51 @@
                 <div id="section-ai-assistant" class="section" style="padding:28px 32px; display:none;">
                     <h2 style="font-size:20px;font-weight:700;margin-bottom:20px;display:flex;align-items:center;gap:10px;">
                         <i class="ti ti-robot" style="color:var(--teal);font-size:26px;"></i>
-                        إدارة ملفات المساعد الذكي
+                        إدارة معرفة المساعد الذكي
                     </h2>
 
-                    <!-- رفع ملف جديد -->
+                    <!-- إضافة معرفة مباشرة بدون رفع ملفات -->
+                    <div style="background:var(--bg2);border:1px solid var(--border2);border-radius:var(--radius);padding:24px;margin-bottom:24px;">
+                        <h3 id="chat-knowledge-form-title" style="font-size:15px;font-weight:700;margin-bottom:8px;color:var(--txt);">✍️ أضف معلومة أو سؤال وجواب للبوت</h3>
+                        <p style="font-size:12px;color:var(--txt3);margin-bottom:16px;">اكتب المعلومات هنا مباشرة. البوت سيبحث في العنوان والسؤال والكلمات المفتاحية ليستخدم الإجابة المناسبة. لا تضع بيانات شخصية أو كلمات مرور.</p>
+                        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px;">
+                            <label style="font-size:12px;color:var(--txt2);">عنوان المعلومة *
+                                <input id="chat-knowledge-title" type="text" maxlength="120" placeholder="مثال: التواصل مع الدعم الفني" style="display:block;width:100%;margin-top:6px;padding:11px 12px;border:1px solid var(--border2);border-radius:9px;background:var(--bg3);color:var(--txt);">
+                            </label>
+                            <label style="font-size:12px;color:var(--txt2);">سؤال متوقع
+                                <input id="chat-knowledge-question" type="text" maxlength="500" placeholder="مثال: ازاي أكلم الدعم؟" style="display:block;width:100%;margin-top:6px;padding:11px 12px;border:1px solid var(--border2);border-radius:9px;background:var(--bg3);color:var(--txt);">
+                            </label>
+                            <label style="font-size:12px;color:var(--txt2);grid-column:1/-1;">كلمات مفتاحية، افصل بينها بفاصلة
+                                <input id="chat-knowledge-keywords" type="text" maxlength="500" placeholder="دعم، مساعدة، رقم الهاتف، تواصل" style="display:block;width:100%;margin-top:6px;padding:11px 12px;border:1px solid var(--border2);border-radius:9px;background:var(--bg3);color:var(--txt);">
+                            </label>
+                            <label style="font-size:12px;color:var(--txt2);grid-column:1/-1;">الإجابة التي تريد أن يستخدمها البوت *
+                                <textarea id="chat-knowledge-answer" maxlength="4000" rows="5" placeholder="اكتب الإجابة بوضوح، ويمكنك إضافة خطوات أو تفاصيل مهمة." style="display:block;width:100%;margin-top:6px;padding:11px 12px;border:1px solid var(--border2);border-radius:9px;background:var(--bg3);color:var(--txt);resize:vertical;"></textarea>
+                            </label>
+                        </div>
+                        <label style="display:flex;align-items:center;gap:8px;margin-top:12px;color:var(--txt2);font-size:12px;cursor:pointer;">
+                            <input id="chat-knowledge-active" type="checkbox" checked> فعّالة ويستطيع البوت استخدامها
+                        </label>
+                        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px;">
+                            <button id="chat-knowledge-save" onclick="saveChatKnowledge()" class="btn-primary" style="padding:10px 18px;">حفظ المعلومة</button>
+                            <button id="chat-knowledge-cancel" onclick="cancelChatKnowledgeEdit()" class="btn-ghost" style="display:none;padding:10px 18px;">إلغاء التعديل</button>
+                        </div>
+                    </div>
+
+                    <div style="background:var(--bg2);border:1px solid var(--border2);border-radius:var(--radius);padding:24px;margin-bottom:24px;">
+                        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px;">
+                            <h3 style="font-size:15px;font-weight:700;color:var(--txt);">🧠 المعلومات المحفوظة للبوت</h3>
+                            <button onclick="loadChatKnowledge()" class="btn-ghost" style="padding:7px 12px;">تحديث القائمة</button>
+                        </div>
+                        <div id="chat-knowledge-list"><p style="color:var(--txt3);text-align:center;padding:20px;">جاري تحميل المعلومات...</p></div>
+                    </div>
+
+                    <!-- رفع ملف PDF (اختياري) -->
                     <div style="background:var(--bg2);border:1px solid var(--border2);border-radius:var(--radius);padding:24px;margin-bottom:24px;">
                         <h3 style="font-size:15px;font-weight:600;margin-bottom:16px;color:var(--txt);">
-                            📤 رفع ملف PDF جديد
+                            📤 ملفات PDF (اختياري)
                         </h3>
                         <p style="font-size:12px;color:var(--txt3);margin-bottom:14px;">
-                            المساعد يستخدم تلقائياً بيانات الكورسات والمحاضرات والمدرسين الحالية من المنصة، بجانب ملفات PDF التي ترفعها للتفاصيل والسياسات. أسعار الكورسات وتوفرها تُقرأ مباشرة من بيانات المنصة.
+                            لست بحاجة إلى PDF. استخدم النموذج بالأعلى لإضافة الأسئلة والإجابات مباشرة، أو ارفع ملفاً اختيارياً للمعلومات الطويلة. بيانات الكورسات والمدرسين الحالية تُقرأ تلقائياً من المنصة.
                         </p>
                         <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;">
                             <label style="
@@ -3842,7 +3877,7 @@
                     <!-- ملاحظة -->
                     <div style="background:rgba(46,196,182,.08);border:1px solid rgba(46,196,182,.3);border-radius:var(--radius-sm);padding:14px 18px;margin-top:20px;">
                         <p style="font-size:12px;color:var(--teal);margin:0;">
-                            💡 <strong>مصادر المساعد:</strong> بيانات المنصة المباشرة + ملفات PDF المرفوعة. لا تحتاج إلى PDF لكي يجيب عن أسماء الكورسات والمدرسين وأسعارها الحالية.
+                                💡 <strong>مصادر المساعد:</strong> المعلومات التي تضيفها هنا + بيانات المنصة الحالية + ملفات PDF الاختيارية.
                         </p>
                     </div>
                 </div>
@@ -8398,6 +8433,150 @@ async function adminResetPlayerEnergy(recordId, playerName) {
 /* ------------------------------------------------------------------ *
  *  RAG Admin Panel – رفع وحذف ملفات PDF للمساعد الذكي                *
  * ------------------------------------------------------------------ */
+
+let chatKnowledgeEntries = [];
+let editingChatKnowledgeId = '';
+
+function chatKnowledgeRequestOptions(method = 'GET', body) {
+    const token = localStorage.getItem('token') || sessionStorage.getItem('token') || '';
+    const options = { method, headers: { Authorization: `Bearer ${token}` } };
+    if (body !== undefined) {
+        options.headers['Content-Type'] = 'application/json';
+        options.body = JSON.stringify(body);
+    }
+    return options;
+}
+
+async function loadChatKnowledge() {
+    const container = document.getElementById('chat-knowledge-list');
+    if (!container) return;
+    container.innerHTML = '<p style="color:var(--txt3);text-align:center;padding:20px;">⏳ جاري تحميل المعلومات...</p>';
+    try {
+        const apiBase = typeof API !== 'undefined' ? API : '';
+        const response = await fetch(`${apiBase}/api/admin/chat-knowledge`, chatKnowledgeRequestOptions());
+        const data = await response.json();
+        if (!response.ok || !data.success) throw new Error(data.message || 'تعذر تحميل المعلومات');
+        chatKnowledgeEntries = Array.isArray(data.entries) ? data.entries : [];
+        renderChatKnowledge();
+    } catch (error) {
+        container.innerHTML = `<p style="color:#ef4444;text-align:center;padding:20px;">❌ ${escapeHtml(error.message)}</p>`;
+    }
+}
+
+function renderChatKnowledge() {
+    const container = document.getElementById('chat-knowledge-list');
+    if (!container) return;
+    if (!chatKnowledgeEntries.length) {
+        container.innerHTML = '<p style="color:var(--txt3);text-align:center;padding:24px;">لا توجد معلومات مضافة بعد. ابدأ بإضافة سؤال وإجابته من النموذج بالأعلى.</p>';
+        return;
+    }
+    container.innerHTML = chatKnowledgeEntries.map(entry => `
+        <article class="rag-file-card" style="align-items:flex-start;gap:14px;">
+            <div style="min-width:0;flex:1;">
+                <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                    <strong style="color:var(--txt);font-size:14px;">${escapeHtml(entry.title)}</strong>
+                    <span style="font-size:10px;padding:3px 8px;border-radius:20px;background:${entry.active ? 'rgba(16,185,129,.13)' : 'rgba(148,163,184,.14)'};color:${entry.active ? '#10b981' : 'var(--txt3)'};">${entry.active ? 'فعّالة' : 'متوقفة'}</span>
+                </div>
+                ${entry.question ? `<p style="font-size:12px;color:var(--txt2);margin:8px 0 4px;">السؤال: ${escapeHtml(entry.question)}</p>` : ''}
+                ${entry.keywords ? `<p style="font-size:11px;color:var(--txt3);margin:4px 0;">كلمات مفتاحية: ${escapeHtml(entry.keywords)}</p>` : ''}
+                <p style="font-size:12px;color:var(--txt2);margin:8px 0 0;white-space:pre-wrap;">${escapeHtml(entry.answer)}</p>
+            </div>
+            <div style="display:flex;gap:6px;flex-shrink:0;">
+                <button class="btn-ghost" style="padding:6px 10px;" onclick="editChatKnowledge('${entry._id}')" title="تعديل">تعديل</button>
+                <button class="rag-delete-btn" onclick="deleteChatKnowledge('${entry._id}')"><i class="ti ti-trash"></i> حذف</button>
+            </div>
+        </article>
+    `).join('');
+}
+
+function clearChatKnowledgeForm() {
+    ['title', 'question', 'keywords', 'answer'].forEach(key => {
+        const input = document.getElementById(`chat-knowledge-${key}`);
+        if (input) input.value = '';
+    });
+    const active = document.getElementById('chat-knowledge-active');
+    if (active) active.checked = true;
+    editingChatKnowledgeId = '';
+    document.getElementById('chat-knowledge-form-title').textContent = '✍️ أضف معلومة أو سؤال وجواب للبوت';
+    document.getElementById('chat-knowledge-save').textContent = 'حفظ المعلومة';
+    document.getElementById('chat-knowledge-cancel').style.display = 'none';
+}
+
+function editChatKnowledge(id) {
+    const entry = chatKnowledgeEntries.find(item => item._id === id);
+    if (!entry) return;
+    editingChatKnowledgeId = id;
+    document.getElementById('chat-knowledge-title').value = entry.title || '';
+    document.getElementById('chat-knowledge-question').value = entry.question || '';
+    document.getElementById('chat-knowledge-keywords').value = entry.keywords || '';
+    document.getElementById('chat-knowledge-answer').value = entry.answer || '';
+    document.getElementById('chat-knowledge-active').checked = entry.active !== false;
+    document.getElementById('chat-knowledge-form-title').textContent = '✏️ تعديل معلومة البوت';
+    document.getElementById('chat-knowledge-save').textContent = 'حفظ التعديل';
+    document.getElementById('chat-knowledge-cancel').style.display = 'inline-flex';
+    document.getElementById('chat-knowledge-title').focus();
+}
+
+function cancelChatKnowledgeEdit() {
+    clearChatKnowledgeForm();
+}
+
+async function saveChatKnowledge() {
+    const payload = {
+        title: document.getElementById('chat-knowledge-title').value.trim(),
+        question: document.getElementById('chat-knowledge-question').value.trim(),
+        keywords: document.getElementById('chat-knowledge-keywords').value.trim(),
+        answer: document.getElementById('chat-knowledge-answer').value.trim(),
+        active: document.getElementById('chat-knowledge-active').checked
+    };
+    if (!payload.title || !payload.answer) {
+        Swal.fire({ icon: 'warning', title: 'أكمل البيانات المطلوبة', text: 'العنوان والإجابة مطلوبان.' });
+        return;
+    }
+
+    const button = document.getElementById('chat-knowledge-save');
+    button.disabled = true;
+    button.textContent = '⏳ جاري الحفظ...';
+    try {
+        const apiBase = typeof API !== 'undefined' ? API : '';
+        const url = `${apiBase}/api/admin/chat-knowledge${editingChatKnowledgeId ? `/${encodeURIComponent(editingChatKnowledgeId)}` : ''}`;
+        const response = await fetch(url, chatKnowledgeRequestOptions(editingChatKnowledgeId ? 'PUT' : 'POST', payload));
+        const data = await response.json();
+        if (!response.ok || !data.success) throw new Error(data.message || 'تعذر حفظ المعلومة');
+        clearChatKnowledgeForm();
+        await loadChatKnowledge();
+        Swal.fire({ icon: 'success', title: 'تم حفظ المعلومة', text: 'أصبحت متاحة للبوت.', timer: 1700, showConfirmButton: false });
+    } catch (error) {
+        Swal.fire({ icon: 'error', title: 'لم يتم الحفظ', text: error.message });
+    } finally {
+        button.disabled = false;
+        button.textContent = editingChatKnowledgeId ? 'حفظ التعديل' : 'حفظ المعلومة';
+    }
+}
+
+async function deleteChatKnowledge(id) {
+    const entry = chatKnowledgeEntries.find(item => item._id === id);
+    const result = await Swal.fire({
+        title: 'حذف المعلومة؟',
+        text: `سيُحذف "${entry?.title || 'هذه المعلومة'}" من معرفة البوت.`,
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonText: 'نعم، احذف',
+        cancelButtonText: 'إلغاء',
+        confirmButtonColor: '#ef4444'
+    });
+    if (!result.isConfirmed) return;
+    try {
+        const apiBase = typeof API !== 'undefined' ? API : '';
+        const response = await fetch(`${apiBase}/api/admin/chat-knowledge/${encodeURIComponent(id)}`, chatKnowledgeRequestOptions('DELETE'));
+        const data = await response.json();
+        if (!response.ok || !data.success) throw new Error(data.message || 'تعذر حذف المعلومة');
+        await loadChatKnowledge();
+        Swal.fire({ icon: 'success', title: 'تم حذف المعلومة', timer: 1400, showConfirmButton: false });
+    } catch (error) {
+        Swal.fire({ icon: 'error', title: 'لم يتم الحذف', text: error.message });
+    }
+}
 
 /** تحميل قائمة الملفات المرفوعة */
 async function loadRagFiles() {

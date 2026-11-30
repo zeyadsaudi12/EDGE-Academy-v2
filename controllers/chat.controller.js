@@ -11,6 +11,7 @@ const Course = require('../models/course.model');
 const Video = require('../models/video.model');
 const Teacher = require('../models/teacher.model');
 const { answerQuestion } = require('../services/rag.service');
+const { searchKnowledge, formatKnowledgeContext } = require('../services/chatKnowledge.service');
 
 // ─── Session Store: تخزين آخر 5 رسائل لكل sessionId في الذاكرة ──────────────
 // (بسيط وكافي — يُفضَّل Redis في الإنتاج)
@@ -136,7 +137,9 @@ async function buildPlatformContext(user) {
             'محاضرات مستقلة:',
             standaloneVideos.join('\n') || '- لا توجد محاضرات مستقلة ظاهرة حاليًا.',
             'المدرسون:',
-            visibleTeachers.join('\n') || '- لا يوجد مدرسون ظاهرون حاليًا.'
+            visibleTeachers.join('\n') || '- لا يوجد مدرسون ظاهرون حاليًا.',
+            'الدعم الفني:',
+            'رقم التواصل مع الدعم الفني: 01556448880.'
         ].join('\n');
         platformContextCache.set(cacheKey, { value: context, expiresAt: Date.now() + PLATFORM_CONTEXT_TTL_MS });
         if (platformContextCache.size > 100) {
@@ -151,11 +154,14 @@ async function buildPlatformContext(user) {
 }
 
 function isPlatformQuestion(message) {
-    return /(كورس|كورسات|محاضرة|محاضرات|درس|دروس|فيديو|فيديوهات|مدرس|معلم|مادة|مواد|سعر|بكام|اشتراك|مشترك|متاح|صف|مرحلة|جدول|موعد|مواعيد|امتحان|اختبار|رياضيات|عربي|انجليزي|إنجليزي|فيزياء|كيمياء|أحياء|علوم|تاريخ|جغرافيا|برمجة)/i.test(message);
+    return /(كورس|كورسات|محاضرة|محاضرات|درس|دروس|فيديو|فيديوهات|مدرس|معلم|مادة|مواد|سعر|بكام|اشتراك|مشترك|متاح|صف|مرحلة|جدول|موعد|مواعيد|امتحان|اختبار|رياضيات|عربي|انجليزي|إنجليزي|فيزياء|كيمياء|أحياء|علوم|تاريخ|جغرافيا|برمجة|دعم|مساعدة|تواصل|رقم)/i.test(message);
 }
 
 async function getPlatformContextForQuestion(message, user) {
     if (!isPlatformQuestion(message)) return '';
+    if (/(الدعم الفني|الدعم|خدمة العملاء|تواصل.*(دعم|منصة)|رقم.*(دعم|تواصل|هاتف|تليفون|واتساب|المنصة)|واتساب.*(دعم|المنصة))/.test(message)) {
+        return 'الدعم الفني:\nرقم التواصل مع الدعم الفني: 01556448880.';
+    }
 
     let timeoutId;
     try {
@@ -174,6 +180,9 @@ async function getPlatformContextForQuestion(message, user) {
 
 function fallbackReply(message, platformContext = '') {
     const text = message.toLowerCase().trim();
+    if (/(الدعم الفني|الدعم|خدمة العملاء|تواصل.*(دعم|منصة)|رقم.*(دعم|تواصل|هاتف|تليفون|واتساب|المنصة)|واتساب.*(دعم|المنصة))/.test(text)) {
+        return 'تقدر تتواصل مع الدعم الفني على الرقم 01556448880. المصدر: بيانات المنصة الحالية.';
+    }
     if (/(ازيك|عامل ايه|شخبارك|أهلاً|اهلا|مرحبا|سلام عليكم|السلام عليكم|صباح الخير|مساء الخير|هلا)/.test(text)) {
         return 'أهلاً بك يا بطل! 👋 أنا روبوت EDGE، مساعدك الذكي في منصة EDGE Academy. أنا هنا لمساعدتك في أي سؤال عن الكورسات، المحاضرات، الامتحانات، وشحن الأكواد.. اسألني أي وقت!';
     }
@@ -251,11 +260,14 @@ exports.reply = async (req, res) => {
     // Load current catalogue data only for questions that need platform facts.
     // This keeps ordinary chat and jokes from adding database traffic.
     const platformContext = await getPlatformContextForQuestion(message, req.user);
+    const isCasualMessage = /(ازيك|عامل ايه|شخبارك|أهلاً|اهلا|مرحبا|سلام عليكم|السلام عليكم|صباح الخير|مساء الخير|هلا|شكرا|شكراً|تسلم|الله يخليك|نكت|اضحك|ضحكني)/i.test(message);
+    const knowledge = isCasualMessage ? { matches: [], best: null } : await searchKnowledge(message);
+    const manualContext = formatKnowledgeContext(knowledge.matches);
 
     // ─── المسار الأساسي: RAG من ملفات PDF ───────────────────────────────────
     if (process.env.GEMINI_API_KEY) {
         try {
-            const { answer, sources } = await answerQuestion(message, sessionHistory, platformContext);
+            const { answer, sources } = await answerQuestion(message, sessionHistory, platformContext, manualContext);
 
             if (answer) {
                 const updatedHistory = [
@@ -279,7 +291,9 @@ exports.reply = async (req, res) => {
     }
 
     // ─── Fallback: كتالوج المنصة أو ردود جاهزة ──────────────────────────────
-    const fallback = fallbackReply(message, platformContext);
+    const fallback = knowledge.best && (knowledge.best.score >= 0.8 || knowledge.best.exactPhrase)
+        ? `${knowledge.best.entry.answer}\n\nالمصدر: المعلومات التي أضافها مسؤول المنصة.`
+        : fallbackReply(message, platformContext);
 
     // تحديث سجل الجلسة أيضاً في الـ fallback
     const updatedHistory = [
@@ -292,7 +306,9 @@ exports.reply = async (req, res) => {
     return res.json({
         success: true,
         reply: fallback,
-        sources: [],
+        sources: knowledge.best && (knowledge.best.score >= 0.8 || knowledge.best.exactPhrase)
+            ? [{ file: 'المعلومات التي أضافها مسؤول المنصة', page: null, type: 'manual' }]
+            : [],
         timestamp,
         provider: 'fallback'
     });

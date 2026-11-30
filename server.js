@@ -108,6 +108,8 @@ const chatRoutes = require('./routes/chat.routes');
 app.use('/api/chat', chatRoutes);
 const ragRoutes = require('./routes/rag.routes');
 app.use('/api/admin/rag', ragRoutes);
+const chatKnowledgeRoutes = require('./routes/chatKnowledge.routes');
+app.use('/api/admin/chat-knowledge', chatKnowledgeRoutes);
 
 // ============================================================
 // CLEAN URLs: Redirect *.html, *.php, /index to clean extensionless URLs
