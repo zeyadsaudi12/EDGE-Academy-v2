@@ -1,3 +1,5 @@
+const nodemailer = require('nodemailer');
+
 const RESEND_EMAILS_URL = 'https://api.resend.com/emails';
 
 function escapeHtml(value) {
@@ -18,10 +20,36 @@ function getPublicAppUrl() {
     }
 }
 
+function getEmailProvider() {
+    const smtpUser = String(process.env.EMAIL_SMTP_USER || '').trim();
+    const smtpPass = String(process.env.EMAIL_SMTP_PASS || '').trim();
+
+    if (smtpUser && smtpPass) {
+        const port = Number(process.env.EMAIL_SMTP_PORT) || 465;
+        const secureSetting = String(process.env.EMAIL_SMTP_SECURE || '').toLowerCase();
+        return {
+            type: 'smtp',
+            host: process.env.EMAIL_SMTP_HOST || 'smtp.gmail.com',
+            port,
+            secure: secureSetting ? secureSetting === 'true' : port === 465,
+            user: smtpUser,
+            pass: smtpPass.replace(/\s+/g, ''),
+            from: process.env.EMAIL_FROM || `EDGE Academy <${smtpUser}>`
+        };
+    }
+
+    if (process.env.RESEND_API_KEY && process.env.EMAIL_FROM) {
+        return { type: 'resend', apiKey: process.env.RESEND_API_KEY, from: process.env.EMAIL_FROM };
+    }
+
+    return null;
+}
+
 async function sendTeacherCredentialsEmail({ to, teacherName, teacherAccount, assistantAccount }) {
     const recipient = String(to || '').trim().toLowerCase();
     if (!recipient) return { sent: false, reason: 'missing_email' };
-    if (!process.env.RESEND_API_KEY || !process.env.EMAIL_FROM) {
+    const provider = getEmailProvider();
+    if (!provider) {
         return { sent: false, reason: 'not_configured' };
     }
 
@@ -75,14 +103,35 @@ async function sendTeacherCredentialsEmail({ to, teacherName, teacherAccount, as
 </html>`;
 
     try {
+        if (provider.type === 'smtp') {
+            const transporter = nodemailer.createTransport({
+                host: provider.host,
+                port: provider.port,
+                secure: provider.secure,
+                auth: { user: provider.user, pass: provider.pass },
+                connectionTimeout: 10000,
+                greetingTimeout: 10000,
+                socketTimeout: 15000
+            });
+
+            await transporter.sendMail({
+                from: provider.from,
+                to: recipient,
+                subject,
+                text,
+                html
+            });
+            return { sent: true };
+        }
+
         const response = await fetch(RESEND_EMAILS_URL, {
             method: 'POST',
             headers: {
-                Authorization: `Bearer ${process.env.RESEND_API_KEY}`,
+                Authorization: `Bearer ${provider.apiKey}`,
                 'Content-Type': 'application/json'
             },
             body: JSON.stringify({
-                from: process.env.EMAIL_FROM,
+                from: provider.from,
                 to: [recipient],
                 subject,
                 text,
@@ -96,7 +145,7 @@ async function sendTeacherCredentialsEmail({ to, teacherName, teacherAccount, as
         }
         return { sent: true };
     } catch (error) {
-        console.warn('Teacher credentials email delivery failed:', error.name || 'EmailServiceError');
+        console.warn('Teacher credentials email delivery failed:', error.code || error.name || 'EmailServiceError');
         return { sent: false, reason: 'provider_unavailable' };
     }
 }

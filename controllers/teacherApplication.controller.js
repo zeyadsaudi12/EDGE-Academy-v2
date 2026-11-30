@@ -244,7 +244,7 @@ exports.approveApplication = async (req, res, next) => {
             : emailDelivery.reason === 'missing_email'
                 ? ' لم يُرسل البريد لأن الطلب القديم لا يحتوي على عنوان بريد؛ انسخ البيانات الظاهرة للمدير.'
                 : emailDelivery.reason === 'not_configured'
-                    ? ' لم يُرسل البريد: أضف RESEND_API_KEY و EMAIL_FROM في إعدادات Vercel.'
+                    ? ' لم يُرسل البريد: أكمل إعداد Gmail SMTP أو أضف RESEND_API_KEY و EMAIL_FROM في إعدادات Vercel.'
                     : ' تعذر إرسال البريد حالياً؛ انسخ البيانات الظاهرة للمدير وتحقق من إعداد خدمة البريد.';
 
         res.json({
