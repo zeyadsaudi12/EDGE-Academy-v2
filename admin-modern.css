@@ -552,7 +552,11 @@ select:focus-visible {
 }
 
 @media (max-width: 992px) {
-    .masar-nav-links { display: none !important; }
+    .masar-nav-links {
+        display: flex !important;
+        flex: 0 0 auto;
+        justify-content: center;
+    }
     .sidebar-toggle-btn { display: inline-flex !important; margin: 0 !important; }
     .sidebar {
         top: 72px;
@@ -628,6 +632,14 @@ select:focus-visible {
     .kpi-card { min-height: 128px; padding: 12px; }
     .table-header h3 { font-size: 12px; }
     .table-header p { max-width: 190px; line-height: 1.5; }
+}
+
+@media (max-width: 360px) {
+    .masar-nav-inner { gap: 4px; }
+    .masar-logo img { max-width: 74px; }
+    .masar-link { padding: 8px; font-size: 0; }
+    .masar-link i { margin: 0; font-size: 18px; }
+    .masar-nav-actions { gap: 4px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
