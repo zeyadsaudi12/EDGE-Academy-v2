@@ -130,7 +130,7 @@ let heroSliderTimer = null;
 
 // ==========================================
 
-document.addEventListener('DOMContentLoaded', async () => {
+document.addEventListener('DOMContentLoaded', () => {
 
     const currentUser = getStoredCurrentUser();
 
@@ -138,6 +138,10 @@ document.addEventListener('DOMContentLoaded', async () => {
     // Authentication UI must never depend on the courses/teachers API.
     updateNavbarAuth(currentUser);
     initGuestGradeFilters(currentUser);
+
+    // Keep slow API responses from delaying the page and mobile navigation.
+    const catalogueLoad = loadDataFromDB();
+    void loadHomeBanners();
 
     if (currentUser && !localStorage.getItem('masar_device_id')) {
         const randomDevId = 'dev_' + Math.random().toString(36).substring(2, 15) + Math.random().toString(36).substring(2, 15);
@@ -155,9 +159,6 @@ document.addEventListener('DOMContentLoaded', async () => {
     // Init 3D canvas animation on auth pages (login/register)
 
     initAuthCanvas();
-
-    // Load catalogue data separately from the session UI.
-    await loadDataFromDB();
 
     // Heartbeat to keep user online
 
@@ -195,21 +196,18 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     initMasarChatbot(currentUser);
 
-    // Load dynamic announcements (banners)
-
-    await loadHomeBanners();
-
-    // Render client lists
-
-    renderTeachers();
-
-    renderSubjects();
-
-    renderVideos();
-
-    // Render courses library page (courses.html)
-
-    renderCoursesLibrary();
+    // Render API-backed lists when the catalogue arrives. The rest of the
+    // page is ready immediately, even on a slow mobile connection.
+    catalogueLoad.then(() => {
+        renderTeachers();
+        renderSubjects();
+        renderVideos();
+        renderCoursesLibrary();
+        if (document.getElementById('codes-list')) {
+            displayCodes();
+            populateVideoSelect();
+        }
+    });
 
     // Registration Form setup
 
@@ -240,14 +238,6 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
 
 
-
-    if (document.getElementById('codes-list')) {
-
-        displayCodes();
-
-        populateVideoSelect();
-
-    }
 
     // Bind dummy links in footer and language switcher to beautiful SweetAlerts
 
@@ -545,53 +535,62 @@ function initAuthCanvas() {
 
 async function loadDataFromDB() {
 
-    try {
-
-        const [videoRes, codeRes, teacherRes, followerRes, courseRes] = await Promise.all([
-
-            fetch(`${API_URL}/api/videos`),
-
-            fetch(`${API_URL}/api/codes`),
-
-            fetch(`${API_URL}/api/teachers`),
-
-            fetch(`${API_URL}/api/teachers/follower-counts`),
-
-            fetch(`${API_URL}/api/courses`).catch(() => null)
-
-        ]);
-
-        videos = await videoRes.json();
-        window._allVideos = videos; // sync for watchVideo free-check
-
-        codes = await codeRes.json();
-
-        teachers = await teacherRes.json();
-
-        teacherFollowerCounts = await followerRes.json();
-
-        if (courseRes && courseRes.ok) {
-            const rawCourses = await courseRes.json();
-            courses = Array.isArray(rawCourses) ? rawCourses : (rawCourses.courses || rawCourses.data || []);
-            window._allCourses = courses;
+    const storedArray = (key) => {
+        try {
+            const value = JSON.parse(localStorage.getItem(key) || '[]');
+            return Array.isArray(value) ? value : [];
+        } catch (_) {
+            return [];
         }
+    };
+    const asList = (result, key, fallback) => {
+        if (result.status !== 'fulfilled') return fallback;
+        const value = result.value;
+        if (Array.isArray(value)) return value;
+        if (Array.isArray(value?.[key])) return value[key];
+        if (Array.isArray(value?.data)) return value.data;
+        return fallback;
+    };
 
-    } catch (err) {
+    const results = await Promise.allSettled([
+        fetchJsonWithTimeout(`${API_URL}/api/videos`),
+        fetchJsonWithTimeout(`${API_URL}/api/codes`),
+        fetchJsonWithTimeout(`${API_URL}/api/teachers`),
+        fetchJsonWithTimeout(`${API_URL}/api/teachers/follower-counts`),
+        fetchJsonWithTimeout(`${API_URL}/api/courses`)
+    ]);
 
-        console.warn('Network error: Loading client data from localStorage fallback');
+    videos = asList(results[0], 'videos', storedArray('videos'));
+    codes = asList(results[1], 'codes', storedArray('codes'));
+    teachers = asList(results[2], 'teachers', teachers);
+    if (results[3].status === 'fulfilled' && results[3].value && typeof results[3].value === 'object') {
+        teacherFollowerCounts = results[3].value.counts || results[3].value;
+    }
+    courses = asList(results[4], 'courses', courses);
 
-        videos = JSON.parse(localStorage.getItem('videos')) || [];
+    window._allVideos = videos;
+    window._allCourses = courses;
 
-        codes = JSON.parse(localStorage.getItem('codes')) || [];
-
-        teachers = [];
-
-        courses = [];
-
-        teacherFollowerCounts = {};
-
+    if (results.some(result => result.status === 'rejected')) {
+        console.warn('Some catalogue data could not be loaded; rendering available data.');
     }
 
+}
+
+async function fetchJsonWithTimeout(url, timeoutMs = 5000) {
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
+
+    try {
+        const response = await fetch(url, {
+            signal: controller.signal,
+            credentials: 'same-origin'
+        });
+        if (!response.ok) throw new Error(`Request failed (${response.status}): ${url}`);
+        return await response.json();
+    } finally {
+        clearTimeout(timeoutId);
+    }
 }
 
 // ==========================================
@@ -2650,9 +2649,7 @@ async function loadHomeBanners() {
 
     try {
 
-        const res = await fetch(`${API_URL}/api/banners`);
-
-        const data = await res.json();
+        const data = await fetchJsonWithTimeout(`${API_URL}/api/banners`, 5000);
 
         if (data.success && data.banners.length > 0) {
 

@@ -8,7 +8,7 @@
 
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" href="style.css?v=20261126-v21">
+    <link rel="stylesheet" href="style.css?v=20261130-v22">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <title>EDGE Academy</title>
     <style>
@@ -206,13 +206,13 @@
             <div class="hero-slide hero-slide--default active" id="defaultSlide">
                 <div class="hero-text-box">
                     <div id="userGreeting" style="display: none;">
-                        <h2 class="welcome-label"> </h2>
+                        <h2 class="welcome-label">مرحباً بك في</h2>
                         <h1 class="dynamic-name" id="userNamePlaceholder"></h1>
                     </div>
                     <div id="guestGreeting">
-                        <h1 class="main-title"> </h1>
+                        <h1 class="main-title">ابدأ رحلتك التعليمية مع EDGE Academy</h1>
                     </div>
-                    <p class="sub-title">   </p>
+                    <p class="sub-title">كورسات ومحاضرات تساعدك على التفوق في كل مرحلة</p>
                     <div class="title-separator"></div>
                 </div>
             </div>
@@ -286,7 +286,7 @@
             </div>
 
             <div class="teachers-carousel-wrap">
-                <div class="teachers-grid" id="teachersGrid"></div>
+                <div class="teachers-grid" id="teachersGrid"><div class="home-loading-state" role="status">جارٍ تحميل المعلمين...</div></div>
             </div>
 
             <div class="teachers-dots-container" id="teachersDots"></div>
@@ -317,6 +317,7 @@
     
     <div class="subjects-container">
         <div class="subjects-wrapper" id="subjectsWrapper">
+            <div class="home-loading-state" role="status">جارٍ تحميل المواد الدراسية...</div>
             <!-- الكروت ستظهر هنا بواسطة JS -->
         </div>
     </div>
@@ -348,6 +349,7 @@
             </div>
         </div>
         <div class="video-grid" id="latest-videos">
+            <div class="home-loading-state" role="status">جارٍ تحميل الكورسات والمحاضرات...</div>
             <!-- الكورسات ستظهر هنا بواسطة JS -->
         </div>
         <div class="course-carousel-dots" id="latestVideosDots" aria-label="التنقل بين الكورسات"></div>
@@ -404,7 +406,7 @@
 
 <!-- SweetAlert2 -->
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-<script src="script.js?v=20261103-v3" defer></script>
+<script src="script.js?v=20261130-v4" defer></script>
 <script src="disable-inspect.js" defer></script>
 
 </body>
