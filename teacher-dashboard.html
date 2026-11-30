@@ -1897,7 +1897,12 @@
     <!-- Scripting Logic -->
     <script>
         const API = window.location.origin + (window.location.pathname.includes('/masar') ? '/masar' : '');
-        const currentUser = JSON.parse(localStorage.getItem('currentUser') || 'null');
+        let currentUser = null;
+        try {
+            currentUser = JSON.parse(localStorage.getItem('currentUser') || 'null');
+        } catch (_) {
+            localStorage.removeItem('currentUser');
+        }
 
         let dashData = null;
         let attendanceMode = 'centers'; // 'centers' or 'govs'
@@ -1918,7 +1923,9 @@
         }
 
         function logout() {
+            fetch(`${API}/api/logout`, { method: 'POST', credentials: 'include' }).catch(() => {});
             localStorage.removeItem('currentUser');
+            localStorage.removeItem('token');
             sessionStorage.removeItem('assistantLoggedIn');
             location.href = 'login';
         }
@@ -2011,6 +2018,12 @@
                 }
 
                 const res = await fetch(`${API}/api/teachers/dashboard/${targetTeacherId}?userId=${currentUser._id}`, { credentials: 'include' });
+                if (res.status === 401) {
+                    localStorage.removeItem('currentUser');
+                    localStorage.removeItem('token');
+                    window.location.href = 'login';
+                    return;
+                }
                 const data = await res.json();
                 if (!res.ok || !data.success) throw new Error(data.message || 'تعذر جلب البيانات');
                 dashData = data;

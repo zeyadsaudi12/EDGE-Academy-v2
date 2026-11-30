@@ -456,12 +456,8 @@
     <div class="login-card">
         <div class="login-logo">🎓</div>
         <h2>بوابة المساعد</h2>
-        <p>سجّل دخولك لعرض أسئلة الطلاب والرد عليها</p>
-
-        <input type="text" class="login-input" id="assistantUser" placeholder="اسم المستخدم" />
-        <input type="password" class="login-input" id="assistantPass" placeholder="كلمة المرور" onkeydown="if(event.key==='Enter') doLogin()" />
-        <button class="login-btn" onclick="doLogin()">دخول <i class="ti ti-arrow-left"></i></button>
-        <div class="login-error" id="loginError">اسم المستخدم أو كلمة المرور غير صحيحة</div>
+        <p>سجّل الدخول بحساب المدرس أو المساعد المعتمد من صفحة المنصة.</p>
+        <a href="login" class="login-btn">الانتقال لتسجيل الدخول <i class="ti ti-arrow-left"></i></a>
     </div>
 </div>
 
@@ -594,8 +590,8 @@
 
 <script>
     // ══════════════ CONFIG ══════════════
-    const SESSION_KEY = 'assistantLoggedIn';
     const API = window.location.origin + (window.location.pathname.includes('/masar') ? '/masar' : '');
+    sessionStorage.removeItem('assistantLoggedIn');
 
     // Student questions, names and lecture titles are user supplied. Escape
     // them before inserting into innerHTML.
@@ -604,7 +600,6 @@
     }
 
     let allQuestions = [];
-    let resolvedIds = JSON.parse(localStorage.getItem('resolvedQuestions') || '[]');
     let currentStatusFilter = 'all';
 
     function setStatusFilter(filter, btn) {
@@ -622,36 +617,23 @@
     }
 
     // ══════════════ AUTH ══════════════
-    // Accept: (1) DB-authenticated teacher in localStorage, OR (2) static session login
     function checkAuth() {
-        const currentUser = JSON.parse(localStorage.getItem('currentUser') || 'null');
-        const isTeacher = currentUser && (currentUser.role === 'assistant' || currentUser.role === 'teacher' || currentUser.role === 'admin');
-        const isSession = sessionStorage.getItem(SESSION_KEY) === '1';
-        return { isTeacher, isSession, currentUser };
+        let currentUser = null;
+        try {
+            currentUser = JSON.parse(localStorage.getItem('currentUser') || 'null');
+        } catch (_) {
+            localStorage.removeItem('currentUser');
+        }
+        if (currentUser?._id === 'assistant-session-id') {
+            localStorage.removeItem('currentUser');
+            currentUser = null;
+        }
+        const isStaff = Boolean(currentUser && ['assistant', 'teacher', 'admin'].includes(currentUser.role));
+        return { isStaff, currentUser };
     }
 
     function doLogin() {
-        const ASSISTANT_ACCOUNTS = [
-            { username: 'assistant', password: 'masar2024@' },
-            { username: 'helper',    password: 'helper2024@' },
-            { username: 'ziyad',     password: 'ziyad@masar25' }
-        ];
-        const user = document.getElementById('assistantUser').value.trim();
-        const pass = document.getElementById('assistantPass').value;
-        const match = ASSISTANT_ACCOUNTS.find(a => a.username === user && a.password === pass);
-        if (match) {
-            sessionStorage.setItem(SESSION_KEY, '1');
-            // Also store teacher role in localStorage so attendance.html works
-            if (!localStorage.getItem('currentUser')) {
-                localStorage.setItem('currentUser', JSON.stringify({
-                    _id: 'assistant-session-id', role: 'assistant', teacherId: null,
-                    firstName: 'مساعد', lastName: 'المنصة', phone: user
-                }));
-            }
-            showDash();
-        } else {
-            document.getElementById('loginError').style.display = 'block';
-        }
+        window.location.href = 'login';
     }
 
     
@@ -671,16 +653,18 @@
     }
 
     function doLogout() {
-        sessionStorage.removeItem(SESSION_KEY);
-        // Only clear if it was an assistant-session account, not a real teacher
-        const cu = JSON.parse(localStorage.getItem('currentUser') || 'null');
-        if (cu && cu._id === 'assistant-session-id') localStorage.removeItem('currentUser');
-        document.getElementById('dashPage').style.display = 'none';
-        document.getElementById('loginPage').style.display = 'flex';
+        fetch(`${API}/api/logout`, { method: 'POST', credentials: 'include' }).catch(() => {});
+        localStorage.removeItem('currentUser');
+        localStorage.removeItem('token');
+        window.location.href = 'login';
     }
 
     function showDash() {
-        const { currentUser } = checkAuth();
+        const { isStaff, currentUser } = checkAuth();
+        if (!isStaff) {
+            window.location.href = 'login';
+            return;
+        }
         const nameEl = document.getElementById('navUserName') || document.getElementById('assistantNameDisplay');
         if (nameEl && currentUser && currentUser.firstName) {
             nameEl.textContent = currentUser.firstName + ' ' + (currentUser.lastName || '');
@@ -692,10 +676,14 @@
         loadQuestions();
     }
 
-    // Auto-login if already authenticated as teacher
-    const { isTeacher, isSession } = checkAuth();
-    if (isTeacher || isSession) {
+    // Open the dashboard shell only for a recognized staff profile. The API
+    // still verifies the signed session before returning private data.
+    const { isStaff } = checkAuth();
+    if (isStaff) {
         showDash();
+    } else {
+        document.getElementById('loginPage').style.display = 'flex';
+        document.getElementById('dashPage').style.display = 'none';
     }
 
     // ══════════════ DATA ══════════════
@@ -712,6 +700,12 @@
             const res = await fetch(`${API}/api/video-questions?${queryParams.toString()}`, {
                 credentials: 'include'
             });
+            if (res.status === 401) {
+                localStorage.removeItem('currentUser');
+                localStorage.removeItem('token');
+                window.location.href = 'login';
+                return;
+            }
             const data = await res.json();
             if (data.success && Array.isArray(data.data)) {
                 allQuestions = data.data;
@@ -728,9 +722,9 @@
         const query = document.getElementById('searchInput').value.trim().toLowerCase();
         let list = allQuestions;
         if (currentStatusFilter === 'pending') {
-            list = list.filter(q => !resolvedIds.includes(q._id));
+            list = list.filter(q => q.status !== 'answered');
         } else if (currentStatusFilter === 'resolved') {
-            list = list.filter(q => resolvedIds.includes(q._id));
+            list = list.filter(q => q.status === 'answered');
         }
         if (query) {
             list = list.filter(q =>
@@ -750,7 +744,7 @@
 
         document.getElementById('questions-grid').innerHTML = list.map(q => {
             const initial = (q.studentName || 'ط')[0];
-            const isResolved = resolvedIds.includes(q._id);
+            const isResolved = q.status === 'answered';
             const waText = encodeURIComponent(`أهلاً ${q.studentName}، بخصوص سؤالك عن محاضرة (${q.videoTitle}):\n"${q.question}"\n\nالرد:\n`);
             const waLink = `https://wa.me/2${encodeURIComponent(q.studentPhone || '')}?text=${waText}`;
             const formattedDate = formatQuestionDate(q.createdAt);
@@ -768,29 +762,50 @@
                 <div class="q-video-tag"><i class="ti ti-video"></i> ${escapeHtml(q.videoTitle || '—')}</div>
                 <div class="q-text">${escapeHtml(q.question)}</div>
                 <div class="q-actions">
-                    <a class="btn-wa" href="${waLink}" target="_blank" onclick="markResolved('${q._id}')">
+                    <a class="btn-wa" href="${waLink}" target="_blank" rel="noopener noreferrer">
                         <i class="fab fa-whatsapp" style="font-size:1rem;"></i> رد عبر الواتساب
                     </a>
-                    <button class="btn-done" onclick="markResolved('${q._id}')">
-                        <i class="ti ti-check"></i> تم
+                    <button class="btn-done" onclick="updateQuestionStatus('${q._id}', '${isResolved ? 'pending' : 'answered'}')">
+                        <i class="ti ${isResolved ? 'ti-rotate' : 'ti-check'}"></i> ${isResolved ? 'إعادة للانتظار' : 'تم الرد'}
                     </button>
                 </div>
             </div>`;
         }).join('');
     }
 
-    function markResolved(id) {
-        if (!resolvedIds.includes(id)) {
-            resolvedIds.push(id);
-            localStorage.setItem('resolvedQuestions', JSON.stringify(resolvedIds));
-        }
+    async function updateQuestionStatus(id, status) {
         const card = document.getElementById('card-' + id);
-        if (card) {
-            card.classList.add('resolved');
-            const nameEl = card.querySelector('.q-name');
-            if (nameEl && !nameEl.querySelector('.badge-done')) {
-                nameEl.innerHTML += ' <span class="badge-done">✔ تم الرد</span>';
+        const button = card?.querySelector('.btn-done');
+        if (button) button.disabled = true;
+        try {
+            const response = await fetch(`${API}/api/video-questions/${encodeURIComponent(id)}/status`, {
+                method: 'PATCH',
+                credentials: 'include',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ status })
+            });
+            if (response.status === 401) {
+                localStorage.removeItem('currentUser');
+                localStorage.removeItem('token');
+                window.location.href = 'login';
+                return;
             }
+            const data = await response.json();
+            if (!response.ok || !data.success) throw new Error(data.message || 'تعذر حفظ حالة الرد');
+            const question = allQuestions.find(item => String(item._id) === String(id));
+            if (question) question.status = data.data?.status || status;
+            renderGrid();
+        } catch (error) {
+            if (button) button.disabled = false;
+            let notice = document.querySelector('[data-question-action-error]');
+            if (!notice) {
+                notice = document.createElement('div');
+                notice.className = 'empty-state';
+                notice.dataset.questionActionError = 'true';
+                notice.setAttribute('role', 'alert');
+                document.getElementById('questions-grid').prepend(notice);
+            }
+            notice.textContent = error.message || 'تعذر حفظ حالة الرد';
         }
     }
 

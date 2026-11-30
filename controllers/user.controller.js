@@ -3,6 +3,7 @@ const Code = require('../models/code.model');
 const Course = require('../models/course.model');
 const Video = require('../models/video.model');
 const Attendance = require('../models/attendance.model');
+const Teacher = require('../models/teacher.model');
 const mongoose = require('mongoose');
 const { cloudinary } = require('../middleware/upload');
 
@@ -493,31 +494,44 @@ exports.registerAttendance = async (req, res, next) => {
             return res.status(400).json({ success: false, message: 'بيانات الطالب مطلوبة' });
         }
 
-        const isAdmin = req.user ? req.user.role === 'admin' : false;
-        const accountTeacherId = (req.user && req.user.teacherId) 
-            ? String(req.user.teacherId) 
-            : (req.body.teacherId ? String(req.body.teacherId) : null);
+        const isAdmin = req.user.role === 'admin';
+        const accountTeacherId = isAdmin
+            ? String(req.body.teacherId || '')
+            : String(req.user.teacherId || '');
+        if (!mongoose.Types.ObjectId.isValid(accountTeacherId)) {
+            return res.status(403).json({ success: false, message: 'الحساب غير مرتبط بمدرس معتمد' });
+        }
+        if (!Number.isFinite(scannedAt.getTime())) {
+            return res.status(400).json({ success: false, message: 'تاريخ تسجيل الحضور غير صالح' });
+        }
+
+        const teacherExists = await Teacher.exists({ _id: accountTeacherId });
+        if (!teacherExists) {
+            return res.status(404).json({ success: false, message: 'المدرس غير موجود' });
+        }
 
         const hasVideo = videoId && videoId !== 'none' && videoId !== 'pending' && videoId !== 'null' && String(videoId).trim() !== '';
 
-        let attendanceTeacherId = accountTeacherId;
+        const attendanceTeacherId = accountTeacherId;
+        let video = null;
         if (hasVideo) {
             if (!mongoose.Types.ObjectId.isValid(videoId)) {
                 return res.status(400).json({ success: false, message: 'بيانات المحاضرة غير صالحة' });
             }
-            const video = await Video.findById(videoId).select('teacherId').lean();
+            video = await Video.findById(videoId).select('teacherId').lean();
             if (!video || !video.teacherId) {
                 return res.status(404).json({ success: false, message: 'المحاضرة أو مدرسها غير موجود' });
             }
-            attendanceTeacherId = String(video.teacherId);
-        } else if (!attendanceTeacherId && req.body.teacherId) {
-            attendanceTeacherId = String(req.body.teacherId);
+            if (String(video.teacherId) !== attendanceTeacherId) {
+                return res.status(403).json({ success: false, message: 'المحاضرة لا تتبع المدرس المحدد' });
+            }
         }
 
         const normalizedScannedData = String(scannedData).trim().toLowerCase();
         const username = normalizedScannedData.includes('@') ? normalizedScannedData.split('@')[0] : normalizedScannedData;
 
         const user = await User.findOne({
+            role: 'student',
             $or: [
                 { username: new RegExp('^' + username.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '$', 'i') },
                 { phone: username },
@@ -535,6 +549,26 @@ exports.registerAttendance = async (req, res, next) => {
                 user.subscribedVideos.push(videoId);
                 await user.save();
             }
+        }
+
+        const startOfDay = new Date(scannedAt);
+        startOfDay.setHours(0, 0, 0, 0);
+        const endOfDay = new Date(scannedAt);
+        endOfDay.setHours(23, 59, 59, 999);
+        const existing = await Attendance.findOne({
+            studentId: user._id,
+            teacherId: attendanceTeacherId,
+            center: center || '—',
+            scannedAt: { $gte: startOfDay, $lte: endOfDay }
+        }).lean();
+        if (existing) {
+            return res.json({
+                success: true,
+                isDuplicate: true,
+                message: 'الطالب مسجل بالفعل في هذا السنتر اليوم.',
+                studentName: existing.studentName,
+                hasVideo
+            });
         }
 
         const attendance = new Attendance({
@@ -572,28 +606,77 @@ exports.syncOfflineAttendance = async (req, res, next) => {
         if (!Array.isArray(records) || records.length === 0) {
             return res.status(400).json({ success: false, message: 'لا توجد تسجيلات للمزامنة' });
         }
+        if (records.length > 250) {
+            return res.status(413).json({ success: false, message: 'أرسل 250 تسجيلاً كحد أقصى في كل مزامنة' });
+        }
 
-        const accountTeacherId = (req.user && req.user.teacherId) 
-            ? String(req.user.teacherId) 
-            : (req.body.teacherId ? String(req.body.teacherId) : null);
+        const isAdmin = req.user.role === 'admin';
+        const accountTeacherId = isAdmin ? '' : String(req.user.teacherId || '');
+        if (!isAdmin && !mongoose.Types.ObjectId.isValid(accountTeacherId)) {
+            return res.status(403).json({ success: false, message: 'الحساب غير مرتبط بمدرس معتمد' });
+        }
 
         const results = [];
         let syncedCount = 0;
         let duplicateCount = 0;
         let failedCount = 0;
+        const teacherExistsCache = new Map();
+        const videoCache = new Map();
 
-        for (const rec of records) {
+        const pushResult = (index, result) => results.push({ index, ...result });
+
+        for (const [index, rawRecord] of records.entries()) {
+            const rec = rawRecord && typeof rawRecord === 'object' ? rawRecord : {};
             try {
                 const scannedData = rec.studentId || rec.scannedData;
                 if (!scannedData) {
                     failedCount++;
+                    pushResult(index, { success: false, message: 'بيانات الطالب مطلوبة' });
                     continue;
+                }
+
+                const teacherId = isAdmin
+                    ? String(rec.teacherId || req.body.teacherId || '')
+                    : accountTeacherId;
+                if (!mongoose.Types.ObjectId.isValid(teacherId)) {
+                    failedCount++;
+                    pushResult(index, { studentId: scannedData, success: false, message: 'المدرس المحدد غير صالح' });
+                    continue;
+                }
+                if (!teacherExistsCache.has(teacherId)) {
+                    teacherExistsCache.set(teacherId, Boolean(await Teacher.exists({ _id: teacherId })));
+                }
+                if (!teacherExistsCache.get(teacherId)) {
+                    failedCount++;
+                    pushResult(index, { studentId: scannedData, success: false, message: 'المدرس غير موجود' });
+                    continue;
+                }
+
+                const videoId = rec.videoId;
+                const hasVideo = videoId && videoId !== 'none' && videoId !== 'pending' && videoId !== 'null' && String(videoId).trim() !== '';
+                let video = null;
+                if (hasVideo) {
+                    if (!mongoose.Types.ObjectId.isValid(videoId)) {
+                        failedCount++;
+                        pushResult(index, { studentId: scannedData, success: false, message: 'بيانات المحاضرة غير صالحة' });
+                        continue;
+                    }
+                    if (!videoCache.has(String(videoId))) {
+                        videoCache.set(String(videoId), await Video.findById(videoId).select('teacherId').lean());
+                    }
+                    video = videoCache.get(String(videoId));
+                    if (!video || String(video.teacherId || '') !== teacherId) {
+                        failedCount++;
+                        pushResult(index, { studentId: scannedData, success: false, message: 'المحاضرة لا تتبع المدرس المحدد' });
+                        continue;
+                    }
                 }
 
                 const normalizedScannedData = String(scannedData).trim().toLowerCase();
                 const username = normalizedScannedData.includes('@') ? normalizedScannedData.split('@')[0] : normalizedScannedData;
 
                 const user = await User.findOne({
+                    role: 'student',
                     $or: [
                         { username: new RegExp('^' + username.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '$', 'i') },
                         { phone: username },
@@ -603,7 +686,7 @@ exports.syncOfflineAttendance = async (req, res, next) => {
 
                 if (!user) {
                     failedCount++;
-                    results.push({ studentId: scannedData, success: false, message: 'الطالب غير مسجل بالمنصة' });
+                    pushResult(index, { studentId: scannedData, success: false, message: 'الطالب غير مسجل بالمنصة' });
                     continue;
                 }
 
@@ -611,8 +694,20 @@ exports.syncOfflineAttendance = async (req, res, next) => {
                 const day = rec.day || '—';
                 const grade = rec.grade || user.grade || '—';
                 const time = rec.time || '—';
-                const teacherId = rec.teacherId || accountTeacherId;
                 const scannedAt = rec.scannedAt ? new Date(rec.scannedAt) : new Date();
+                if (!Number.isFinite(scannedAt.getTime())) {
+                    failedCount++;
+                    pushResult(index, { studentId: scannedData, success: false, message: 'تاريخ تسجيل الحضور غير صالح' });
+                    continue;
+                }
+
+                if (hasVideo) {
+                    if (!user.subscribedVideos) user.subscribedVideos = [];
+                    if (!user.subscribedVideos.map(String).includes(String(videoId))) {
+                        user.subscribedVideos.push(videoId);
+                        await user.save();
+                    }
+                }
 
                 // Check for duplicate attendance on the same day for same student and center
                 const startOfDay = new Date(scannedAt);
@@ -629,7 +724,7 @@ exports.syncOfflineAttendance = async (req, res, next) => {
 
                 if (existing) {
                     duplicateCount++;
-                    results.push({
+                    pushResult(index, {
                         studentId: scannedData,
                         studentName: existing.studentName,
                         success: true,
@@ -637,17 +732,6 @@ exports.syncOfflineAttendance = async (req, res, next) => {
                         message: 'مسجل مسبقاً لهذا اليوم'
                     });
                     continue;
-                }
-
-                const videoId = rec.videoId;
-                const hasVideo = videoId && videoId !== 'none' && videoId !== 'pending' && videoId !== 'null' && String(videoId).trim() !== '';
-
-                if (hasVideo && mongoose.Types.ObjectId.isValid(videoId)) {
-                    if (!user.subscribedVideos) user.subscribedVideos = [];
-                    if (!user.subscribedVideos.map(String).includes(String(videoId))) {
-                        user.subscribedVideos.push(videoId);
-                        await user.save();
-                    }
                 }
 
                 const attendance = new Attendance({
@@ -666,7 +750,7 @@ exports.syncOfflineAttendance = async (req, res, next) => {
 
                 await attendance.save();
                 syncedCount++;
-                results.push({
+                pushResult(index, {
                     studentId: scannedData,
                     studentName: attendance.studentName,
                     success: true,
@@ -675,7 +759,7 @@ exports.syncOfflineAttendance = async (req, res, next) => {
 
             } catch (err) {
                 failedCount++;
-                results.push({ studentId: rec.studentId, success: false, error: err.message });
+                pushResult(index, { studentId: rec.studentId || rec.scannedData, success: false, message: 'تعذر حفظ تسجيل الحضور' });
             }
         }
 
@@ -685,6 +769,7 @@ exports.syncOfflineAttendance = async (req, res, next) => {
             duplicateCount,
             failedCount,
             totalRecords: records.length,
+            results,
             message: `تمت مزامنة ${syncedCount} تسجيل حضور بنجاح.`
         });
     } catch (err) {

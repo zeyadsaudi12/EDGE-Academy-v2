@@ -965,8 +965,14 @@
 
 <script>
     // ===== الحاجز الأمني لبوابة الحضور السنتر =====
-    const currentUser = JSON.parse(localStorage.getItem('currentUser'));
-    if (!currentUser || (currentUser.role !== 'assistant' && currentUser.role !== 'teacher' && currentUser.role !== 'admin')) {
+    let currentUser = {};
+    try {
+        currentUser = JSON.parse(localStorage.getItem('currentUser') || 'null') || {};
+    } catch (_) {
+        localStorage.removeItem('currentUser');
+    }
+    const isStaff = ['assistant', 'teacher', 'admin'].includes(currentUser.role);
+    if (!isStaff) {
         alert('🚫 غير مصرح بالدخول: هذه البوابة مخصصة للمعلمين والمساعدين المعتمدين فقط.');
         window.location.href = 'login';
     }
@@ -978,24 +984,42 @@
     let attendedCount = 0;
     let _teacherSchedule = []; // مصفوفة لحفظ جدول الحصص الفعلي للمدرس
     let _allVideos = [];
-    let _activeTeacherId = null;
+    let _activeTeacherId = currentUser.teacherId || null;
     let isSyncing = false;
 
-    const QUEUE_STORAGE_KEY = 'EDGE_OFFLINE_ATTENDANCE_QUEUE';
-    const SCHEDULE_CACHE_KEY = 'EDGE_OFFLINE_SCHEDULE_CACHE';
-    const VIDEOS_CACHE_KEY = 'EDGE_OFFLINE_VIDEOS_CACHE';
+    const staffStorageScope = [
+        currentUser.role || 'guest',
+        currentUser._id || 'anonymous',
+        currentUser.teacherId || (currentUser.role === 'admin' ? 'all-teachers' : 'unlinked')
+    ].map(value => String(value).replace(/[^a-zA-Z0-9_-]/g, '_')).join(':');
+    const QUEUE_STORAGE_KEY = `EDGE_OFFLINE_ATTENDANCE_QUEUE:${staffStorageScope}`;
+    const SCHEDULE_CACHE_KEY = `EDGE_OFFLINE_SCHEDULE_CACHE:${staffStorageScope}`;
+    const VIDEOS_CACHE_KEY = `EDGE_OFFLINE_VIDEOS_CACHE:${staffStorageScope}`;
 
-    const normalizeArabic = value => String(value || '')
-        .replace(/[أإآ]/g, 'ا').replace(/ى/g, 'ي').replace(/\s+/g, ' ').trim().toLowerCase();
+    function migrateLegacyCache(oldKey, newKey, isOwnedRow) {
+        if (localStorage.getItem(newKey) !== null) return;
+        try {
+            const oldRows = JSON.parse(localStorage.getItem(oldKey) || '[]');
+            if (!Array.isArray(oldRows)) return;
+            const ownedRows = oldRows.filter(isOwnedRow);
+            if (ownedRows.length) localStorage.setItem(newKey, JSON.stringify(ownedRows));
+        } catch (_) {}
+    }
 
-    const meaningfulNameWords = value => normalizeArabic(value)
-        .replace(/[^ء-يa-z0-9\s]/g, ' ').split(' ')
-        .filter(word => word.length >= 3 && !['مساعد', 'التعليمي', 'استاذ', 'الاستاذ'].includes(word));
+    const isOwnedLegacyRow = row => {
+        const rowTeacherId = String(row?.teacherId || '');
+        if (currentUser.role === 'admin') return /^[a-f\d]{24}$/i.test(rowTeacherId);
+        return Boolean(_activeTeacherId && rowTeacherId === String(_activeTeacherId));
+    };
+    migrateLegacyCache('EDGE_OFFLINE_ATTENDANCE_QUEUE', QUEUE_STORAGE_KEY, isOwnedLegacyRow);
+    migrateLegacyCache('EDGE_OFFLINE_SCHEDULE_CACHE', SCHEDULE_CACHE_KEY, isOwnedLegacyRow);
+    migrateLegacyCache('EDGE_OFFLINE_VIDEOS_CACHE', VIDEOS_CACHE_KEY, isOwnedLegacyRow);
 
     // دوال إدارة قائمة الانتظار أوفلاين
     function getOfflineQueue() {
         try {
-            return JSON.parse(localStorage.getItem(QUEUE_STORAGE_KEY) || '[]');
+            const queue = JSON.parse(localStorage.getItem(QUEUE_STORAGE_KEY) || '[]');
+            return Array.isArray(queue) ? queue : [];
         } catch (e) {
             return [];
         }
@@ -1075,12 +1099,14 @@
 
     // محرك المزامنة التلقائية واليدوية
     async function syncOfflineAttendanceQueue() {
-        if (isSyncing || !navigator.onLine) return;
+        if (!isStaff || !hasAttendanceScope() || isSyncing || !navigator.onLine) return;
         const queue = getOfflineQueue();
         if (!queue || queue.length === 0) {
             updateNetworkStatusUI();
             return;
         }
+        const batch = queue.slice(0, 250);
+        const queuedTail = queue.slice(batch.length);
 
         isSyncing = true;
         updateNetworkStatusUI();
@@ -1088,22 +1114,59 @@
         try {
             const res = await fetch(`${API}/api/attendance/sync-offline`, {
                 method: 'POST',
+                credentials: 'include',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ records: queue })
+                body: JSON.stringify({ records: batch })
             });
 
+            if (res.status === 401) {
+                localStorage.removeItem('currentUser');
+                localStorage.removeItem('token');
+                window.location.href = 'login';
+                return;
+            }
             if (!res.ok) {
                 throw new Error(`Sync error: status ${res.status}`);
             }
 
             const data = await res.json();
-            if (data.success) {
-                saveOfflineQueue([]);
-                document.querySelectorAll('.sync-tag.pending').forEach(el => {
-                    el.className = 'sync-tag synced';
-                    el.innerHTML = '<i class="ti ti-cloud-check"></i> تم الرفع للموقع';
+            if (data.success && Array.isArray(data.results)) {
+                const resultsByIndex = new Map(data.results
+                    .filter(result => Number.isInteger(result.index) && result.index >= 0 && result.index < batch.length)
+                    .map(result => [result.index, result]));
+                if (resultsByIndex.size !== batch.length) {
+                    throw new Error('Incomplete sync response');
+                }
+
+                const failedBatchRecords = [];
+                batch.forEach((record, index) => {
+                    const result = resultsByIndex.get(index);
+                    if (result.success) {
+                        const tag = document.getElementById(`tag-${record.id}`);
+                        if (tag) {
+                            tag.className = 'sync-tag synced';
+                            tag.innerHTML = '<i class="ti ti-cloud-check"></i> تم الرفع للموقع';
+                        }
+                    } else {
+                        failedBatchRecords.push(record);
+                    }
                 });
-                showAlert(`🚀 تمت مزامنة ورفع ${data.syncedCount || queue.length} تسجيل حضور للموقع بنجاح!`, 'green');
+                // Scanning can continue while the upload is in flight. Keep
+                // any records added after this batch started syncing.
+                const submittedRecordIds = new Set(batch.map(record => String(record.id || '')));
+                const addedDuringSync = getOfflineQueue().filter(record => !submittedRecordIds.has(String(record.id || '')));
+                const remainingQueue = [...failedBatchRecords, ...addedDuringSync];
+                saveOfflineQueue(remainingQueue);
+                if (remainingQueue.length) {
+                    const failedBatchCount = failedBatchRecords.length;
+                    const syncedBatchCount = batch.length - failedBatchCount;
+                    const message = addedDuringSync.length
+                        ? `تمت معالجة ${syncedBatchCount} سجل، تعذر ${failedBatchCount}، ويوجد ${addedDuringSync.length} سجل في انتظار المزامنة التالية.`
+                        : `تمت مزامنة ${syncedBatchCount} سجل، وما زال ${failedBatchCount} سجل يحتاج للمحاولة مرة أخرى.`;
+                    showAlert(`⚠️ ${message}`, 'orange');
+                } else {
+                    showAlert(`🚀 تمت مزامنة ${batch.length} تسجيل حضور بنجاح!`, 'green');
+                }
             } else {
                 showAlert(`⚠️ تعذر اكتمال المزامنة: ${data.message}`, 'orange');
             }
@@ -1123,9 +1186,19 @@
         syncOfflineAttendanceQueue();
     }
 
+    function hasAttendanceScope() {
+        return currentUser.role === 'admin' || Boolean(_activeTeacherId);
+    }
+
     // تحميل جدول حصص المدرس والفيديوهات تلقائياً عند فتح الصفحة
     document.addEventListener('DOMContentLoaded', async () => {
+        if (!isStaff) return;
         updateNetworkStatusUI();
+        if (currentUser.role !== 'admin' && !_activeTeacherId) {
+            populateScheduleFilters();
+            showAlert('⚠️ حساب المساعد غير مرتبط بمدرس. اطلب من الإدارة ربط الحساب أولاً.', 'orange');
+            return;
+        }
 
         window.addEventListener('online', () => {
             updateNetworkStatusUI();
@@ -1143,61 +1216,46 @@
         }, 25000);
 
         try {
-            // 1. جلب بيانات المدرسين للعثور على جدول هذا المدرس
-            const tRes = await fetch(`${API}/api/teachers`);
+            const isAdmin = currentUser.role === 'admin';
+            _activeTeacherId = isAdmin ? null : String(_activeTeacherId);
+
+            // لا نستخدم الاسم أو رقم الهاتف لاختيار مدرس؛ الربط المعتمد هو teacherId فقط.
+            const teachersUrl = isAdmin ? `${API}/api/teachers?includeHidden=true` : `${API}/api/teachers`;
+            const tRes = await fetch(teachersUrl, { credentials: 'include' });
+            if (!tRes.ok) throw new Error(`Teachers request failed: ${tRes.status}`);
             const teachers = await tRes.json();
-            
-            // إذا كان المستخدم مساعداً عاماً (teacherId=null) نعرض حصص كل المدرسين
-            if (!currentUser.teacherId) {
-                _teacherSchedule = [];
-                teachers.forEach(teacher => {
-                    if (teacher.schedule && teacher.schedule.length > 0) {
-                        _teacherSchedule.push(...teacher.schedule.map(sch => ({ ...sch, teacherId: String(teacher._id) })));
-                    }
-                });
-                window._isGeneralAssistant = true;
+
+            if (!Array.isArray(teachers)) throw new Error('Invalid teachers response');
+            const toScheduleRows = (teacher) => (teacher.schedule || []).map(sch => ({
+                ...sch,
+                centerName: sch.centerName || sch.center || '',
+                teacherId: String(teacher._id)
+            }));
+
+            if (isAdmin) {
+                _teacherSchedule = teachers.flatMap(toScheduleRows);
             } else {
-                let activeTeacher = teachers.find(t => String(t._id) === String(currentUser.teacherId));
-                const teacherNameHint = currentUser.teacherNameHint ||
-                    (currentUser.phone === '050068792049' ? 'وائل لاشين' : '');
-                if (!activeTeacher && teacherNameHint) {
-                    const hint = normalizeArabic(teacherNameHint);
-                    activeTeacher = teachers.find(t => {
-                        const teacherName = normalizeArabic(t.name);
-                        return teacherName.includes(hint) || hint.includes(teacherName);
-                    });
-                }
-                if (!activeTeacher) {
-                    const assistantWords = meaningfulNameWords(`${currentUser.firstName || ''} ${currentUser.lastName || ''}`);
-                    activeTeacher = teachers.find(teacher => {
-                        const teacherWords = meaningfulNameWords(teacher.name);
-                        return teacherWords.filter(word => assistantWords.includes(word)).length >= 2;
-                    });
-                }
-                if (activeTeacher && activeTeacher.schedule && activeTeacher.schedule.length > 0) {
-                    _activeTeacherId = String(activeTeacher._id);
-                    _teacherSchedule = activeTeacher.schedule.map(sch => ({ ...sch, teacherId: _activeTeacherId }));
-                    if (String(currentUser.teacherId) !== _activeTeacherId) {
-                        currentUser.teacherId = _activeTeacherId;
-                        currentUser.teacherNameHint = teacherNameHint || activeTeacher.name;
-                        localStorage.setItem('currentUser', JSON.stringify(currentUser));
-                    }
-                }
+                const activeTeacher = teachers.find(teacher => String(teacher._id) === _activeTeacherId);
+                if (!activeTeacher) throw new Error('Linked teacher was not found');
+                _teacherSchedule = toScheduleRows(activeTeacher);
             }
 
             // حفظ الجدول محلياً لدعم العمل أوفلاين في قاعات وسناتر السرداب
             if (_teacherSchedule && _teacherSchedule.length > 0) {
                 localStorage.setItem(SCHEDULE_CACHE_KEY, JSON.stringify(_teacherSchedule));
+            } else {
+                localStorage.setItem(SCHEDULE_CACHE_KEY, '[]');
             }
 
             populateScheduleFilters();
 
             // 2. جلب الفيديوهات وتخزينها لفلترتها لاحقاً حسب الحصة المختارة
-            const vRes = await fetch(`${API}/api/videos`);
-            _allVideos = await vRes.json();
-            if (_allVideos && _allVideos.length > 0) {
-                localStorage.setItem(VIDEOS_CACHE_KEY, JSON.stringify(_allVideos));
-            }
+            const vRes = await fetch(`${API}/api/videos`, { credentials: 'include' });
+            if (!vRes.ok) throw new Error(`Videos request failed: ${vRes.status}`);
+            const videos = await vRes.json();
+            if (!Array.isArray(videos)) throw new Error('Invalid videos response');
+            _allVideos = isAdmin ? videos : videos.filter(video => String(video.teacherId || '') === _activeTeacherId);
+            localStorage.setItem(VIDEOS_CACHE_KEY, JSON.stringify(_allVideos));
 
             // محاولة رفع أي حضور معلق سابقاً تلقائياً
             if (navigator.onLine && getOfflineQueue().length > 0) {
@@ -1209,14 +1267,23 @@
             const cachedSched = localStorage.getItem(SCHEDULE_CACHE_KEY);
             if (cachedSched) {
                 try {
-                    _teacherSchedule = JSON.parse(cachedSched);
+                    const cachedRows = JSON.parse(cachedSched);
+                    _teacherSchedule = Array.isArray(cachedRows)
+                        ? cachedRows.filter(row => currentUser.role === 'admin' || String(row.teacherId || '') === _activeTeacherId)
+                        : [];
                     populateScheduleFilters();
                     showAlert('⚡ وضع أوفلاين: تم تحميل جدول الحصص من الذاكرة المؤقتة!', 'orange');
                 } catch(e) {}
             }
             const cachedVids = localStorage.getItem(VIDEOS_CACHE_KEY);
             if (cachedVids) {
-                try { _allVideos = JSON.parse(cachedVids); } catch(e) {}
+                try {
+                    const cachedRows = JSON.parse(cachedVids);
+                    _allVideos = Array.isArray(cachedRows)
+                        ? cachedRows.filter(video => currentUser.role === 'admin' || String(video.teacherId || '') === _activeTeacherId)
+                        : [];
+                    populateVideoOptions();
+                } catch(e) {}
             }
         }
     });
@@ -1359,6 +1426,10 @@
 
     // بدء / إنهاء جلسة التحضير
     function toggleSession() {
+        if (!isStaff || !hasAttendanceScope()) {
+            showAlert('⚠️ حسابك غير مرتبط بمدرس معتمد لتسجيل الحضور.', 'orange');
+            return;
+        }
         const btn = document.getElementById('action-btn');
         const container = document.getElementById('qr-reader-container');
 
@@ -1435,6 +1506,10 @@
 
     // إرسال كود الطالب المسحوب يدوياً (مع دعم أوفلاين كامل والمزامنة التلقائية)
     async function submitManualAttendance() {
+        if (!isStaff || !hasAttendanceScope()) {
+            showAlert('⚠️ حسابك غير مرتبط بمدرس معتمد لتسجيل الحضور.', 'orange');
+            return;
+        }
         const studentIdInput = document.getElementById('manual-student-id');
         const studentId = studentIdInput.value.trim();
         const activeSched = selectedSchedule();
@@ -1500,11 +1575,19 @@
 
             const res = await fetch(`${API}/api/attendance/scan`, {
                 method: 'POST',
+                credentials: 'include',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(record),
                 signal: controller.signal
             });
             clearTimeout(timeoutId);
+
+            if (res.status === 401) {
+                localStorage.removeItem('currentUser');
+                localStorage.removeItem('token');
+                window.location.href = 'login';
+                return;
+            }
 
             const data = await res.json();
             submitBtn.disabled = false;
@@ -1512,7 +1595,9 @@
 
             if (data.success) {
                 playBeep(true);
-                showAlert(`✅ تم تسجيل حضور الطالب (${data.studentName}) بنجاح!`, 'green');
+                showAlert(data.isDuplicate
+                    ? `ℹ️ الطالب (${data.studentName}) مسجل بالفعل في هذا السنتر اليوم.`
+                    : `✅ تم تسجيل حضور الطالب (${data.studentName}) بنجاح!`, data.isDuplicate ? 'orange' : 'green');
                 addLogToTable(data.studentName, activeSched.centerName, 'synced', recordId);
                 studentIdInput.value = '';
                 studentIdInput.focus();
@@ -1534,7 +1619,7 @@
 
     // عند مسح QR بنجاح (مع دعم أوفلاين كامل والمزامنة التلقائية)
     async function onScanSuccess(studentId) {
-        if (!isSessionActive) return;
+        if (!isSessionActive || !isStaff || !hasAttendanceScope()) return;
 
         scannerInstance.pause();
 
@@ -1578,16 +1663,26 @@
 
             const res = await fetch(`${API}/api/attendance/scan`, {
                 method: 'POST',
+                credentials: 'include',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(record),
                 signal: controller.signal
             });
             clearTimeout(timeoutId);
 
+            if (res.status === 401) {
+                localStorage.removeItem('currentUser');
+                localStorage.removeItem('token');
+                window.location.href = 'login';
+                return;
+            }
+
             const data = await res.json();
             if (data.success) {
                 playBeep(true);
-                showAlert(`✅ تم تسجيل حضور الطالب (${data.studentName}) بنجاح!`, 'green');
+                showAlert(data.isDuplicate
+                    ? `ℹ️ الطالب (${data.studentName}) مسجل بالفعل في هذا السنتر اليوم.`
+                    : `✅ تم تسجيل حضور الطالب (${data.studentName}) بنجاح!`, data.isDuplicate ? 'orange' : 'green');
                 addLogToTable(data.studentName, activeSched.centerName, 'synced', recordId);
             } else {
                 playBeep(false);
@@ -1647,8 +1742,7 @@
         } else if (window.history.length > 1) {
             window.history.back();
         } else {
-            const user = JSON.parse(localStorage.getItem('currentUser') || '{}');
-            if (user.role === 'teacher') {
+            if (currentUser.role === 'teacher') {
                 window.location.href = 'teacher-dashboard';
             } else {
                 window.location.href = 'assistant-hub';
@@ -1657,6 +1751,7 @@
     }
 
     function handleLogout() {
+        fetch(`${API}/api/logout`, { method: 'POST', credentials: 'include' }).catch(() => {});
         localStorage.removeItem('currentUser');
         localStorage.removeItem('token');
         localStorage.removeItem('assistantLoggedIn');

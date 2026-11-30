@@ -4,7 +4,6 @@ const User = require('../models/user.model');
 const mongoose = require('mongoose');
 
 async function getQuestionScope(userId) {
-    if (userId === 'admin-master-id') return { admin: true };
     if (!mongoose.Types.ObjectId.isValid(userId)) return null;
     const user = await User.findById(userId).select('role teacherId').lean();
     if (!user) return null;
@@ -99,6 +98,42 @@ exports.getAllQuestions = async (req, res, next) => {
         }).sort({ createdAt: -1 }).lean();
 
         res.json({ success: true, data: questions });
+    } catch (err) {
+        next(err);
+    }
+};
+
+// PATCH /api/video-questions/:id/status
+exports.updateQuestionStatus = async (req, res, next) => {
+    try {
+        if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
+            return res.status(400).json({ success: false, message: 'معرف سؤال غير صالح' });
+        }
+
+        const status = String(req.body.status || '');
+        if (!['pending', 'answered'].includes(status)) {
+            return res.status(400).json({ success: false, message: 'حالة السؤال غير صالحة' });
+        }
+
+        const scope = await getQuestionScope(String(req.user._id));
+        if (!scope) return res.status(403).json({ success: false, message: 'غير مصرح بتعديل السؤال' });
+
+        const question = await VideoQuestion.findById(req.params.id);
+        if (!question) return res.status(404).json({ success: false, message: 'السؤال غير موجود' });
+
+        if (!scope.admin && String(question.teacherId || '') !== scope.teacherId) {
+            const video = await Video.findById(question.videoId).select('teacherId').lean();
+            if (!video || String(video.teacherId || '') !== scope.teacherId) {
+                return res.status(403).json({ success: false, message: 'لا تملك صلاحية تعديل هذا السؤال' });
+            }
+        }
+
+        question.status = status;
+        await question.save();
+        return res.json({
+            success: true,
+            data: { _id: String(question._id), status: question.status }
+        });
     } catch (err) {
         next(err);
     }

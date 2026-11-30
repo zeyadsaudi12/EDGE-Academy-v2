@@ -4,19 +4,10 @@ const userController = require('../controllers/user.controller');
 const upload = require('../middleware/upload');
 const { authenticate, allowRoles, ownUserOr } = require('../middleware/auth');
 
-const optionalOrRequiredAuth = (req, res, next) => {
-    const authHeader = req.headers.authorization;
-    if (authHeader && authHeader.startsWith('Bearer ')) {
-        return authenticate(req, res, () => allowRoles('admin', 'teacher', 'assistant')(req, res, next));
-    }
-    if (req.body && (req.body.teacherId || (Array.isArray(req.body.records) && req.body.records.length > 0 && req.body.records[0].teacherId))) {
-        return next();
-    }
-    return authenticate(req, res, () => allowRoles('admin', 'teacher', 'assistant')(req, res, next));
-};
+const staffRoles = allowRoles('admin', 'teacher', 'assistant');
 
-router.post('/grant-attendance', optionalOrRequiredAuth, userController.registerAttendance);
-router.post('/sync-attendance', optionalOrRequiredAuth, userController.syncOfflineAttendance);
+router.post('/grant-attendance', authenticate, staffRoles, userController.registerAttendance);
+router.post('/sync-attendance', authenticate, staffRoles, userController.syncOfflineAttendance);
 
 router.get('/', authenticate, allowRoles('admin'), userController.getAllUsers);
 router.get('/:id', authenticate, ownUserOr('admin'), userController.getUserById);

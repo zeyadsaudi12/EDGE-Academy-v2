@@ -1531,8 +1531,13 @@
     </style>
 
     <script>
-        const API = window.location.origin;
-        const currentUser = JSON.parse(localStorage.getItem('currentUser') || 'null');
+        const API = window.location.origin + (window.location.pathname.includes('/masar') ? '/masar' : '');
+        let currentUser = null;
+        try {
+            currentUser = JSON.parse(localStorage.getItem('currentUser') || 'null');
+        } catch (_) {
+            localStorage.removeItem('currentUser');
+        }
 
         // Auth Guard: Assistant, Teacher, or Admin
         if (!currentUser || (currentUser.role !== 'assistant' && currentUser.role !== 'teacher' && currentUser.role !== 'admin')) {
@@ -1575,7 +1580,9 @@ function handleLogout() {
 }
 
 function logout() {
+            fetch(`${API}/api/logout`, { method: 'POST', credentials: 'include' }).catch(() => {});
             localStorage.removeItem('currentUser');
+            localStorage.removeItem('token');
             sessionStorage.removeItem('assistantLoggedIn');
             window.location.href = 'login';
         }
@@ -1596,7 +1603,9 @@ function logout() {
         document.addEventListener('DOMContentLoaded', async () => {
             try {
                 const urlParams = new URLSearchParams(window.location.search);
-                targetTeacherId = urlParams.get('teacherId') || currentUser.teacherId;
+                targetTeacherId = currentUser.role === 'admin'
+                    ? (urlParams.get('teacherId') || null)
+                    : currentUser.teacherId;
 
                 // If admin without teacherId, pick first teacher
                 if (!targetTeacherId && currentUser.role === 'admin') {
@@ -1612,7 +1621,13 @@ function logout() {
                 }
 
                 // Fetch Dashboard Data strictly for this teacher
-                const res = await fetch(`${API}/api/teachers/dashboard/${targetTeacherId}?userId=${currentUser._id}`);
+                const res = await fetch(`${API}/api/teachers/dashboard/${targetTeacherId}?userId=${currentUser._id}`, { credentials: 'include' });
+                if (res.status === 401) {
+                    localStorage.removeItem('currentUser');
+                    localStorage.removeItem('token');
+                    window.location.href = 'login';
+                    return;
+                }
                 const data = await res.json();
 
                 if (!res.ok || !data.success) {

@@ -1023,12 +1023,19 @@
 
 <script>
     // ─── AUTH & SETUP ───
-    const API = window.location.origin;
-    const currentUser = JSON.parse(localStorage.getItem('currentUser') || 'null');
-    const isAssistantSession = sessionStorage.getItem('assistantLoggedIn') === '1';
-    const isAllowedRole = currentUser && (currentUser.role === 'assistant' || ((currentUser.role === 'teacher' || currentUser.role === 'admin') && !currentUser.isTeacherAccount));
+    const API = window.location.origin + (window.location.pathname.includes('/masar') ? '/masar' : '');
+    let currentUser = null;
+    try {
+        currentUser = JSON.parse(localStorage.getItem('currentUser') || 'null');
+    } catch (_) {
+        localStorage.removeItem('currentUser');
+    }
+    const isAllowedRole = currentUser && (
+        currentUser.role === 'assistant' ||
+        ((currentUser.role === 'teacher' || currentUser.role === 'admin') && !currentUser.isTeacherAccount)
+    );
 
-    if (!isAssistantSession && !isAllowedRole) {
+    if (!isAllowedRole) {
         alert('جلسة الدخول غير صالحة، يرجى تسجيل الدخول أولاً.');
         window.location.href = 'login';
     }
@@ -1056,7 +1063,9 @@
     }
 
     function doLogout() {
+        fetch(`${API}/api/logout`, { method: 'POST', credentials: 'include' }).catch(() => {});
         localStorage.removeItem('currentUser');
+        localStorage.removeItem('token');
         sessionStorage.removeItem('assistantLoggedIn');
         window.location.href = 'login';
     }
@@ -1104,6 +1113,12 @@
             }
 
             const res = await fetch(`${API}/api/exams?${params.toString()}`, { credentials: 'include' });
+            if (res.status === 401) {
+                localStorage.removeItem('currentUser');
+                localStorage.removeItem('token');
+                window.location.href = 'login';
+                return;
+            }
             const data = await res.json();
 
             if (!data.success) {
