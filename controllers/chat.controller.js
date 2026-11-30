@@ -181,7 +181,7 @@ async function getPlatformContextForQuestion(message, user) {
 function fallbackReply(message, platformContext = '') {
     const text = message.toLowerCase().trim();
     if (/(الدعم الفني|الدعم|خدمة العملاء|تواصل.*(دعم|منصة)|رقم.*(دعم|تواصل|هاتف|تليفون|واتساب|المنصة)|واتساب.*(دعم|المنصة))/.test(text)) {
-        return 'تقدر تتواصل مع الدعم الفني على الرقم 01556448880. المصدر: بيانات المنصة الحالية.';
+        return 'تقدر تتواصل مع الدعم الفني على الرقم 01556448880.';
     }
     if (/(ازيك|عامل ايه|شخبارك|أهلاً|اهلا|مرحبا|سلام عليكم|السلام عليكم|صباح الخير|مساء الخير|هلا)/.test(text)) {
         return 'أهلاً بك يا بطل! 👋 أنا روبوت EDGE، مساعدك الذكي في منصة EDGE Academy. أنا هنا لمساعدتك في أي سؤال عن الكورسات، المحاضرات، الامتحانات، وشحن الأكواد.. اسألني أي وقت!';
@@ -210,13 +210,13 @@ function fallbackReply(message, platformContext = '') {
         const teacherLines = platformContext.split('\n').filter(line => line.startsWith('- مدرس: ')).slice(0, 6);
         const results = courseLines.length ? courseLines : teacherLines;
         return results.length
-            ? `هذه بعض المعلومات الظاهرة لك الآن:\n${results.join('\n')}\n\nالمصدر: بيانات المنصة الحالية.`
+            ? `هذه بعض المعلومات الظاهرة لك الآن:\n${results.join('\n')}`
             : 'لا أستطيع الوصول للكتالوج الآن. جرّب فتح صفحة الكورسات أو أعد المحاولة بعد قليل.';
     }
     if (/(مدرس|مدرسين|معلم|المعلمين)/.test(text)) {
         const teacherLines = platformContext.split('\n').filter(line => line.startsWith('- مدرس: ')).slice(0, 6);
         return teacherLines.length
-            ? `المدرسون المتاحون حسب بيانات المنصة الآن:\n${teacherLines.join('\n')}\nالمصدر: بيانات المنصة الحالية.`
+            ? `المدرسون المتاحون حسب بيانات المنصة الآن:\n${teacherLines.join('\n')}`
             : 'لا أستطيع الوصول إلى قائمة المدرسين الآن. جرّب مرة أخرى بعد قليل.';
     }
     return 'أنا جاهز أساعدك في الكورسات والامتحانات وأكواد الاشتراك، أو نحكي نكتة خفيفة 😄 اكتب سؤالك بالطريقة التي تحبها.';
@@ -228,6 +228,13 @@ function normaliseHistory(history) {
         if (!item || !['user', 'assistant'].includes(item.role) || typeof item.content !== 'string') return [];
         return [{ role: item.role, content: item.content.slice(0, MAX_MESSAGE_LENGTH) }];
     });
+}
+
+function stripSourceAttribution(answer) {
+    return String(answer || '')
+        .replace(/\s*(?:المصدر|مصدر المعلومات|المصادر|مصادر المعلومات|source)\s*[:：].*$/gim, '')
+        .replace(/\n{3,}/g, '\n\n')
+        .trim();
 }
 
 // ─── Handler الرئيسي ─────────────────────────────────────────────────────────
@@ -267,20 +274,20 @@ exports.reply = async (req, res) => {
     // ─── المسار الأساسي: RAG من ملفات PDF ───────────────────────────────────
     if (process.env.GEMINI_API_KEY) {
         try {
-            const { answer, sources } = await answerQuestion(message, sessionHistory, platformContext, manualContext);
+            const { answer } = await answerQuestion(message, sessionHistory, platformContext, manualContext);
 
             if (answer) {
+                const cleanAnswer = stripSourceAttribution(answer) || fallbackReply(message, platformContext);
                 const updatedHistory = [
                     ...sessionHistory,
                     { role: 'user', content: message },
-                    { role: 'assistant', content: answer }
+                    { role: 'assistant', content: cleanAnswer }
                 ];
                 saveSessionHistory(sessionId, updatedHistory);
 
                 return res.json({
                     success: true,
-                    reply: answer,
-                    sources: sources || [],
+                    reply: cleanAnswer,
                     timestamp,
                     provider: 'rag'
                 });
@@ -292,7 +299,7 @@ exports.reply = async (req, res) => {
 
     // ─── Fallback: كتالوج المنصة أو ردود جاهزة ──────────────────────────────
     const fallback = knowledge.best && (knowledge.best.score >= 0.8 || knowledge.best.exactPhrase)
-        ? `${knowledge.best.entry.answer}\n\nالمصدر: المعلومات التي أضافها مسؤول المنصة.`
+        ? knowledge.best.entry.answer
         : fallbackReply(message, platformContext);
 
     // تحديث سجل الجلسة أيضاً في الـ fallback
@@ -306,9 +313,6 @@ exports.reply = async (req, res) => {
     return res.json({
         success: true,
         reply: fallback,
-        sources: knowledge.best && (knowledge.best.score >= 0.8 || knowledge.best.exactPhrase)
-            ? [{ file: 'المعلومات التي أضافها مسؤول المنصة', page: null, type: 'manual' }]
-            : [],
         timestamp,
         provider: 'fallback'
     });
