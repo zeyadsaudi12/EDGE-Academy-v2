@@ -7193,3 +7193,495 @@ img, video, iframe {
     }
 }
 
+
+/* == Auth Form Row Mobile Override (v21) == */
+/* Force 2-column grid for name fields on all mobile */
+@media (max-width: 599px) {
+    body.auth-body .form-row {
+        display: grid !important;
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 8px !important;
+        margin-bottom: 8px !important;
+        width: 100% !important;
+        min-width: 0 !important;
+        box-sizing: border-box !important;
+    }
+    body.auth-body .form-row .form-group {
+        min-width: 0 !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        box-sizing: border-box !important;
+    }
+    body.auth-body .form-row .form-group input,
+    body.auth-body .form-row .form-group select {
+        width: 100% !important;
+        min-width: 0 !important;
+        max-width: 100% !important;
+        box-sizing: border-box !important;
+    }
+}
+
+/* ── Unified responsive safeguards (phone, tablet, and short landscape) ── */
+html,
+body {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: clip;
+    -webkit-text-size-adjust: 100%;
+}
+
+body {
+    min-width: 0;
+    min-height: 100vh;
+    min-height: 100svh;
+}
+
+img,
+video,
+canvas,
+iframe,
+svg {
+    max-width: 100%;
+}
+
+main,
+section,
+article,
+aside,
+.container,
+.header-inner,
+.royal-wrapper,
+.royal-content,
+.tp-hero-container,
+.watch-page-root,
+.watch-left-col,
+.courses-library-grid {
+    min-width: 0;
+}
+
+input,
+select,
+textarea {
+    max-width: 100%;
+}
+
+@media (max-width: 767px) {
+    body {
+        min-height: 100dvh;
+    }
+
+    body:not(.auth-body):not(.secure-video-page) {
+        padding-top: calc(72px + env(safe-area-inset-top)) !important;
+    }
+
+    header {
+        padding: calc(10px + env(safe-area-inset-top)) 12px 10px !important;
+    }
+
+    .header-inner {
+        width: 100% !important;
+        gap: 6px !important;
+        padding-inline: 10px !important;
+    }
+
+    .header-right,
+    .header-left {
+        min-width: 0;
+        flex-shrink: 0;
+    }
+
+    .header-brand .logo-img {
+        width: auto;
+        max-width: clamp(76px, 25vw, 112px) !important;
+        height: 30px !important;
+    }
+
+    .hamburger-btn {
+        width: 40px !important;
+        height: 40px !important;
+        min-width: 40px;
+    }
+
+    .mobile-nav-menu {
+        max-height: calc(100dvh - 88px - env(safe-area-inset-top));
+        overscroll-behavior: contain;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    .teachers-header-text,
+    .catalogue-section-heading > *,
+    .section-main-title,
+    .section-title {
+        min-width: 0;
+        overflow-wrap: anywhere;
+    }
+
+    .teachers-section-header,
+    .teachers-header-actions,
+    .catalogue-section-heading,
+    .catalogue-section-controls,
+    .subject-row-header,
+    .courses-filter-bar {
+        min-width: 0;
+        flex-wrap: wrap;
+    }
+
+    .catalogue-section-controls {
+        max-width: 100%;
+        gap: 10px;
+    }
+
+    .catalogue-grade-filter,
+    .catalogue-grade-filter select,
+    .courses-search-wrap,
+    .courses-search-input {
+        min-width: 0 !important;
+        max-width: 100%;
+    }
+
+    .home-page .teachers-grid {
+        touch-action: pan-x;
+        overscroll-behavior-x: contain;
+        scroll-padding-inline: 8px;
+    }
+
+    .home-page .teacher-card {
+        flex: 0 0 min(280px, calc(100vw - 32px)) !important;
+        width: min(280px, calc(100vw - 32px)) !important;
+        min-width: 0 !important;
+        scroll-snap-align: center;
+    }
+
+    .video-grid,
+    .subjects-wrapper,
+    .courses-wrapper,
+    .teachers-grid {
+        max-width: 100%;
+        overscroll-behavior-x: contain;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    .video-grid .course-card,
+    .video-grid .video-card,
+    .courses-wrapper .course-card {
+        flex-basis: min(280px, calc(100vw - 32px)) !important;
+        width: min(280px, calc(100vw - 32px)) !important;
+        min-width: 0 !important;
+        max-width: calc(100vw - 32px) !important;
+    }
+
+    #latest-videos .course-card-featured,
+    #latest-videos.video-grid .course-card-featured {
+        flex-basis: min(88vw, calc(100vw - 32px)) !important;
+        width: min(88vw, calc(100vw - 32px)) !important;
+        min-width: 0 !important;
+        max-width: calc(100vw - 32px) !important;
+    }
+
+    .subject-card {
+        flex-basis: min(252px, calc(100vw - 32px)) !important;
+        width: min(252px, calc(100vw - 32px));
+        min-width: 0 !important;
+        max-width: calc(100vw - 32px);
+    }
+
+    #latestVideosDots {
+        max-width: 100%;
+        overflow-x: auto;
+        justify-content: safe center;
+        flex-wrap: nowrap;
+        padding-inline: 8px;
+        scrollbar-width: none;
+        touch-action: pan-x;
+        overscroll-behavior-x: contain;
+    }
+
+    #latestVideosDots::-webkit-scrollbar {
+        display: none;
+    }
+
+    #latestVideosDots .course-carousel-dot {
+        flex: 0 0 auto;
+    }
+
+    .tp-hero-details {
+        width: 100%;
+        min-width: 0;
+    }
+
+    .tp-courses-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .royal-wrapper {
+        width: 100%;
+        padding-inline: clamp(12px, 4vw, 24px) !important;
+    }
+
+    .courses-library-grid {
+        grid-template-columns: minmax(0, 1fr) !important;
+        padding-inline: clamp(12px, 4vw, 20px) !important;
+    }
+
+    .courses-library-grid .course-card,
+    .teachers-page .teachers-grid > *,
+    .tp-courses-grid > * {
+        min-width: 0 !important;
+        max-width: 100%;
+    }
+
+    .watch-page-root {
+        width: 100%;
+        padding: 12px !important;
+        gap: 16px !important;
+    }
+
+    .watch-topbar {
+        min-height: 64px;
+        height: auto;
+        padding-inline: 12px;
+        gap: 8px;
+    }
+
+    .watch-topbar-actions {
+        min-width: 0;
+        gap: 6px;
+    }
+
+    .watch-back-btn {
+        padding-inline: 10px;
+        white-space: nowrap;
+    }
+
+    .watch-details-area {
+        padding: clamp(12px, 4vw, 18px) !important;
+    }
+
+    .watch-info-cards {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    }
+
+    .video-title-display,
+    .watch-video-title {
+        overflow-wrap: anywhere;
+    }
+
+    .table-container,
+    .admin-table-wrapper,
+    .table-responsive {
+        width: 100%;
+        max-width: 100%;
+        overflow-x: auto !important;
+        overscroll-behavior-x: contain;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    table {
+        display: block;
+        width: 100%;
+        max-width: 100%;
+        min-width: 0 !important;
+        overflow-x: auto;
+        white-space: nowrap;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    .modal-box,
+    .modal-card,
+    [role="dialog"] {
+        width: min(96vw, 720px);
+        max-width: 96vw;
+        max-height: calc(100dvh - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+        overflow: auto;
+        overscroll-behavior: contain;
+    }
+
+    input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+    select,
+    textarea {
+        font-size: 16px !important;
+    }
+
+    .masar-chatbot-btn {
+        right: max(12px, env(safe-area-inset-right)) !important;
+        bottom: max(12px, env(safe-area-inset-bottom)) !important;
+        width: 54px !important;
+        height: 54px !important;
+        min-width: 54px !important;
+        min-height: 54px !important;
+        display: grid !important;
+        place-items: center !important;
+        padding: 0 !important;
+        border: 1px solid rgba(255, 255, 255, 0.88) !important;
+        border-radius: 50% !important;
+        background: linear-gradient(145deg, #24c7d9, #1767d2 72%) !important;
+        box-shadow: 0 8px 22px rgba(20, 95, 190, 0.34) !important;
+        filter: none !important;
+        animation: none !important;
+    }
+
+    .masar-chatbot-btn:focus-visible {
+        outline: 3px solid rgba(255, 255, 255, 0.95) !important;
+        outline-offset: 3px;
+    }
+
+    .masar-chatbot-btn .edge-robot-bubble {
+        display: none !important;
+    }
+
+    .masar-chatbot-btn .edge-robot-inner {
+        width: 40px !important;
+        height: 40px !important;
+        justify-content: center !important;
+    }
+
+    .masar-chatbot-btn .edge-robot-antenna,
+    .masar-chatbot-btn .edge-robot-torso,
+    .masar-chatbot-btn .edge-robot-thruster {
+        display: none !important;
+    }
+
+    .masar-chatbot-btn .edge-robot-head {
+        width: 38px !important;
+        height: 34px !important;
+        margin: 0 !important;
+        border-radius: 12px !important;
+    }
+
+    .masar-chatbot-btn .edge-robot-screen {
+        width: 29px !important;
+        height: 16px !important;
+        gap: 4px !important;
+        border-radius: 6px !important;
+    }
+
+    .masar-chatbot-btn .edge-robot-eye {
+        width: 5px !important;
+        height: 7px !important;
+    }
+
+    .masar-chatbot-window {
+        right: max(10px, env(safe-area-inset-right)) !important;
+        left: max(10px, env(safe-area-inset-left)) !important;
+        bottom: calc(88px + env(safe-area-inset-bottom)) !important;
+        width: auto !important;
+        height: min(72dvh, 620px) !important;
+        max-height: calc(100dvh - 112px - env(safe-area-inset-top) - env(safe-area-inset-bottom)) !important;
+    }
+}
+
+@media (max-width: 420px) {
+    .header-inner {
+        gap: 4px !important;
+        padding-inline: 8px !important;
+    }
+
+    .header-brand .logo-img {
+        max-width: 82px !important;
+        height: 27px !important;
+    }
+
+    .language-switcher {
+        padding-inline: 7px !important;
+        min-width: 32px;
+    }
+
+    .teachers-header-actions {
+        display: grid !important;
+        grid-template-columns: minmax(0, 1fr) auto;
+        width: 100%;
+        gap: 8px;
+    }
+
+    .teachers-header-actions .catalogue-grade-filter {
+        grid-column: 1 / -1;
+        width: 100%;
+    }
+
+    .teachers-header-actions .teachers-nav-buttons {
+        grid-column: 2;
+        grid-row: 2;
+        justify-content: flex-end;
+    }
+
+    .teachers-header-actions .teachers-all-btn {
+        grid-column: 1;
+        grid-row: 2;
+        justify-content: center;
+        min-width: 0;
+    }
+
+    .catalogue-section-controls {
+        width: 100%;
+    }
+
+    .catalogue-section-controls .catalogue-grade-filter {
+        flex: 1 1 100%;
+    }
+
+    .catalogue-section-controls .catalogue-grade-filter select {
+        width: 100%;
+    }
+
+    .subject-row-block {
+        padding: 16px 14px;
+    }
+
+    .watch-info-cards {
+        grid-template-columns: minmax(0, 1fr) !important;
+    }
+}
+
+@media (max-width: 359px) {
+    .header-brand .logo-img {
+        max-width: 72px !important;
+    }
+
+    .theme-capsule {
+        gap: 2px !important;
+        padding-inline: 4px !important;
+    }
+
+    .teachers-header-actions .teachers-all-btn {
+        padding-inline: 10px !important;
+        font-size: 0.78rem !important;
+    }
+
+    .watch-topbar-actions .theme-switcher {
+        width: 30px !important;
+        height: 30px !important;
+    }
+}
+
+@media (max-height: 520px) and (orientation: landscape) {
+    .hero-banner {
+        height: auto !important;
+        min-height: 210px !important;
+        padding-block: 22px !important;
+    }
+
+    .mobile-nav-menu {
+        max-height: calc(100dvh - 76px - env(safe-area-inset-top));
+    }
+
+    .modal-box,
+    .modal-card,
+    [role="dialog"] {
+        max-height: calc(100dvh - 16px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html:focus-within {
+        scroll-behavior: auto;
+    }
+
+    *,
+    *::before,
+    *::after {
+        scroll-behavior: auto !important;
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+}
