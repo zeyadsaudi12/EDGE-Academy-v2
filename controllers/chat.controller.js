@@ -1,7 +1,6 @@
 /**
  * controllers/chat.controller.js
- * الـ Chat Controller المُحدَّث — يعتمد على نظام RAG (PDF-based) أساساً
- * مع fallback على المنطق القديم (كتالوج المنصة) لو ChromaDB مش متاح
+ * مساعد المنصة: يدمج بيانات الكتالوج المباشرة مع ملفات PDF عند توفرها
  */
 
 const MAX_MESSAGE_LENGTH = 1200;
@@ -10,12 +9,15 @@ const MAX_CATALOGUE_ITEMS = 30;
 
 const Course = require('../models/course.model');
 const Video = require('../models/video.model');
+const Teacher = require('../models/teacher.model');
 const { answerQuestion } = require('../services/rag.service');
 
 // ─── Session Store: تخزين آخر 5 رسائل لكل sessionId في الذاكرة ──────────────
 // (بسيط وكافي — يُفضَّل Redis في الإنتاج)
 const sessionStore = new Map();
 const SESSION_TTL_MS = 30 * 60 * 1000; // 30 دقيقة
+const platformContextCache = new Map();
+const PLATFORM_CONTEXT_TTL_MS = 15 * 1000;
 
 function getSessionHistory(sessionId) {
     if (!sessionId) return [];
@@ -60,11 +62,27 @@ function compactText(value, limit = 220) {
 
 async function buildPlatformContext(user) {
     const includeHidden = user?.role === 'admin';
+    const scopedTeacherId = ['teacher', 'assistant'].includes(user?.role) && user?.teacherId
+        ? String(user.teacherId)
+        : '';
+    const subscriptionSignature = [
+        ...(user?.subscribedCourses || []).map(item => String(item?.courseId || item?._id || item)),
+        ...(user?.subscribedVideos || []).map(item => String(item?.videoId || item?._id || item))
+    ].sort().join(',');
+    const cacheKey = [user?._id || 'guest', user?.role || 'guest', user?.grade || '', scopedTeacherId, subscriptionSignature].join('|');
+    const cached = platformContextCache.get(cacheKey);
+    if (cached && cached.expiresAt > Date.now()) return cached.value;
+
     const courseFilter = includeHidden ? {} : { hidden: { $ne: true } };
     const videoFilter = includeHidden ? {} : { hidden: { $ne: true } };
+    if (scopedTeacherId) {
+        courseFilter.teacherId = scopedTeacherId;
+        videoFilter.teacherId = scopedTeacherId;
+    }
+    const teacherFilter = includeHidden ? {} : { hidden: { $ne: true } };
 
     try {
-        const [allCourses, allVideos] = await Promise.all([
+        const [allCourses, allVideos, allTeachers] = await Promise.all([
             Course.find(courseFilter)
                 .select('title description price grades hidden')
                 .sort({ createdAt: -1 })
@@ -74,6 +92,11 @@ async function buildPlatformContext(user) {
                 .select('title price grades courseId playlistName startDate endDate closed releaseAfterDays hidden')
                 .sort({ createdAt: -1 })
                 .limit(MAX_CATALOGUE_ITEMS * 2)
+                .lean(),
+            Teacher.find(teacherFilter)
+                .select('name subjectAr grades hidden')
+                .sort({ name: 1 })
+                .limit(100)
                 .lean()
         ]);
 
@@ -88,29 +111,64 @@ async function buildPlatformContext(user) {
         const courseSummaries = visibleCourses.map(course => {
             const lessonCount = visibleVideos.filter(video => String(video.courseId) === String(course._id)).length;
             const status = subscriptionIds.has(String(course._id)) ? 'مشترك به بالفعل' : 'غير مشترك به';
-            return `- ${compactText(course.title, 90)} | السعر: ${readablePrice(course.price)} | الصفوف: ${(course.grades || []).join('، ') || 'كل الصفوف'} | عدد المحاضرات الظاهر: ${lessonCount} | الحالة: ${status}${course.description ? ` | التفاصيل: ${compactText(course.description)}` : ''}`;
+            return `- كورس: ${compactText(course.title, 90)} | السعر: ${readablePrice(course.price)} | الصفوف: ${(course.grades || []).join('، ') || 'كل الصفوف'} | عدد المحاضرات الظاهر: ${lessonCount} | الحالة: ${status}${course.description ? ` | التفاصيل: ${compactText(course.description)}` : ''}`;
         });
         const standaloneVideos = visibleVideos
             .filter(video => !video.courseId)
             .slice(0, MAX_CATALOGUE_ITEMS)
-            .map(video => `- ${compactText(video.title, 90)} | السعر: ${readablePrice(video.price)} | الصفوف: ${(video.grades || []).join('، ') || 'كل الصفوف'}${video.startDate ? ` | يبدأ: ${video.startDate}` : ''}${video.endDate ? ` | ينتهي: ${video.endDate}` : ''}${video.closed ? ' | مغلق حاليًا' : ''}${directVideoIds.has(String(video._id)) ? ' | مشترك به بالفعل' : ''}`);
+            .map(video => `- محاضرة: ${compactText(video.title, 90)} | السعر: ${readablePrice(video.price)} | الصفوف: ${(video.grades || []).join('، ') || 'كل الصفوف'}${video.startDate ? ` | يبدأ: ${video.startDate}` : ''}${video.endDate ? ` | ينتهي: ${video.endDate}` : ''}${video.closed ? ' | مغلقة حاليًا' : ''}${directVideoIds.has(String(video._id)) ? ' | مشترك بها بالفعل' : ''}`);
+        const visibleTeachers = allTeachers
+            .filter(teacher =>
+                (!scopedTeacherId || String(teacher._id) === scopedTeacherId)
+                && (!user?.grade || !Array.isArray(teacher.grades) || teacher.grades.length === 0 || teacher.grades.includes(user.grade))
+            )
+            .slice(0, MAX_CATALOGUE_ITEMS)
+            .map(teacher => `- مدرس: ${compactText(teacher.name, 90)} | المادة: ${compactText(teacher.subjectAr, 90)} | الصفوف: ${(teacher.grades || []).join('، ') || 'كل الصفوف'}`);
 
         const identity = user
-            ? `المستخدم الحالي: ${[user.firstName, user.secondName, user.thirdName, user.lastName].filter(Boolean).join(' ')}. الدور: ${user.role}. الصف: ${user.grade || 'غير محدد'}.`
+            ? `دور المستخدم الحالي: ${user.role}. الصف الدراسي: ${user.grade || 'غير محدد'}.`
             : 'المستخدم الحالي زائر غير مسجل؛ لا تدّعِ معرفة صفه أو اشتراكاته.';
-        return [
+        const context = [
             identity,
-            `الكتالوج المتاح في هذه اللحظة: ${visibleCourses.length} كورس و${visibleVideos.length} محاضرة ظاهرة ضمن نتائج السياق.`,
+            `الكتالوج المتاح الآن: ${visibleCourses.length} كورس، ${visibleVideos.length} محاضرة، ${visibleTeachers.length} مدرس.`,
             'الكورسات:',
             courseSummaries.join('\n') || '- لا توجد كورسات ظاهرة حاليًا.',
             'محاضرات مستقلة:',
-            standaloneVideos.join('\n') || '- لا توجد محاضرات مستقلة ظاهرة حاليًا.'
+            standaloneVideos.join('\n') || '- لا توجد محاضرات مستقلة ظاهرة حاليًا.',
+            'المدرسون:',
+            visibleTeachers.join('\n') || '- لا يوجد مدرسون ظاهرون حاليًا.'
         ].join('\n');
+        platformContextCache.set(cacheKey, { value: context, expiresAt: Date.now() + PLATFORM_CONTEXT_TTL_MS });
+        if (platformContextCache.size > 100) {
+            const oldestKey = platformContextCache.keys().next().value;
+            if (oldestKey) platformContextCache.delete(oldestKey);
+        }
+        return context;
     } catch (error) {
         console.error('Chat platform context unavailable:', error.name);
-        return user
-            ? `المستخدم الحالي مسجل بدور ${user.role} وصف ${user.grade || 'غير محدد'}. بيانات الكتالوج غير متاحة مؤقتًا.`
-            : 'بيانات الكتالوج غير متاحة مؤقتًا.';
+        return '';
+    }
+}
+
+function isPlatformQuestion(message) {
+    return /(كورس|كورسات|محاضرة|محاضرات|درس|دروس|فيديو|فيديوهات|مدرس|معلم|مادة|مواد|سعر|بكام|اشتراك|مشترك|متاح|صف|مرحلة|جدول|موعد|مواعيد|امتحان|اختبار|رياضيات|عربي|انجليزي|إنجليزي|فيزياء|كيمياء|أحياء|علوم|تاريخ|جغرافيا|برمجة)/i.test(message);
+}
+
+async function getPlatformContextForQuestion(message, user) {
+    if (!isPlatformQuestion(message)) return '';
+
+    let timeoutId;
+    try {
+        return await Promise.race([
+            buildPlatformContext(user),
+            new Promise(resolve => {
+                timeoutId = setTimeout(() => resolve(''), 2500);
+            })
+        ]);
+    } catch (_) {
+        return '';
+    } finally {
+        clearTimeout(timeoutId);
     }
 }
 
@@ -136,11 +194,21 @@ function fallbackReply(message, platformContext = '') {
     if (/(كود|شحن|تفعيل)/.test(text)) return 'لتفعيل كود محاضرة، افتح المحاضرة من الكورسات ثم أدخل كود الشحن في المكان المخصص. تأكد أن الكود يخص نفس المحاضرة.';
     if (/(امتحان|اختبار|درجات)/.test(text)) return 'هتلاقي الامتحانات من قسم «الامتحانات». اختَر الامتحان المناسب لصفك، وجهّز اتصال إنترنت ثابت قبل البدء.';
     if (/(فيديو|محاضرة|مش شغال|لا تعمل)/.test(text)) return 'جرّب تحديث الصفحة، وتأكد أنك مشترك في المحاضرة وأن اتصال الإنترنت ثابت. لو استمرت المشكلة، أرسل للدعم اسم المحاضرة وصورة للخطأ.';
-    if (/(كورس|كورسات|مادة|متاح|سعر|بكام)/.test(text)) {
-        const courseLines = platformContext.split('\n').filter(line => line.startsWith('- ')).slice(0, 4);
-        return courseLines.length
-            ? `هذه بعض المحتويات الظاهرة لك الآن:\n${courseLines.join('\n')}\n\nاسألني باسم الكورس لو حابب تفاصيل أدق.`
+    if (/(كورس|كورسات|درس|دروس|محاضرة|محاضرات|مادة|مواد|متاح|سعر|بكام|رياضيات|عربي|انجليزي|إنجليزي|فيزياء|كيمياء|أحياء|علوم|تاريخ|جغرافيا|برمجة)/.test(text)) {
+        const courseLines = platformContext.split('\n')
+            .filter(line => line.startsWith('- كورس: ') || line.startsWith('- محاضرة: '))
+            .slice(0, 4);
+        const teacherLines = platformContext.split('\n').filter(line => line.startsWith('- مدرس: ')).slice(0, 6);
+        const results = courseLines.length ? courseLines : teacherLines;
+        return results.length
+            ? `هذه بعض المعلومات الظاهرة لك الآن:\n${results.join('\n')}\n\nالمصدر: بيانات المنصة الحالية.`
             : 'لا أستطيع الوصول للكتالوج الآن. جرّب فتح صفحة الكورسات أو أعد المحاولة بعد قليل.';
+    }
+    if (/(مدرس|مدرسين|معلم|المعلمين)/.test(text)) {
+        const teacherLines = platformContext.split('\n').filter(line => line.startsWith('- مدرس: ')).slice(0, 6);
+        return teacherLines.length
+            ? `المدرسون المتاحون حسب بيانات المنصة الآن:\n${teacherLines.join('\n')}\nالمصدر: بيانات المنصة الحالية.`
+            : 'لا أستطيع الوصول إلى قائمة المدرسين الآن. جرّب مرة أخرى بعد قليل.';
     }
     return 'أنا جاهز أساعدك في الكورسات والامتحانات وأكواد الاشتراك، أو نحكي نكتة خفيفة 😄 اكتب سؤالك بالطريقة التي تحبها.';
 }
@@ -180,12 +248,15 @@ exports.reply = async (req, res) => {
 
     const timestamp = new Date().toISOString();
 
+    // Load current catalogue data only for questions that need platform facts.
+    // This keeps ordinary chat and jokes from adding database traffic.
+    const platformContext = await getPlatformContextForQuestion(message, req.user);
+
     // ─── المسار الأساسي: RAG من ملفات PDF ───────────────────────────────────
     if (process.env.GEMINI_API_KEY) {
         try {
-            const { answer, sources } = await answerQuestion(message, sessionHistory);
+            const { answer, sources } = await answerQuestion(message, sessionHistory, platformContext);
 
-            // لو الـ RAG جاوب (سواء وجد معلومة أو قال غير متوفرة)، نرجع إجابته مباشرة دون الرجوع للردود الافتراضية
             if (answer) {
                 const updatedHistory = [
                     ...sessionHistory,
@@ -208,11 +279,6 @@ exports.reply = async (req, res) => {
     }
 
     // ─── Fallback: كتالوج المنصة أو ردود جاهزة ──────────────────────────────
-    const platformContext = await Promise.race([
-        buildPlatformContext(req.user),
-        new Promise(resolve => setTimeout(() => resolve(''), 2000))
-    ]).catch(() => '');
-
     const fallback = fallbackReply(message, platformContext);
 
     // تحديث سجل الجلسة أيضاً في الـ fallback

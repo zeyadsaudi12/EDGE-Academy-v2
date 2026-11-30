@@ -22,8 +22,13 @@ const connectDB = async () => {
     connectionPromise = mongoose.connect(process.env.MONGODB_URI, {
         serverSelectionTimeoutMS: 10000,
         connectTimeoutMS: 10000,
-        maxPoolSize: 10,            // Reuse connections in the pool
-        minPoolSize: 1,
+        // Vercel can keep multiple warm function instances alive at once.
+        // A smaller, on-demand pool limits aggregate sockets on the M0 tier.
+        maxPoolSize: 5,
+        minPoolSize: 0,
+        maxConnecting: 2,
+        maxIdleTimeMS: 60000,
+        waitQueueTimeoutMS: 10000,
         socketTimeoutMS: 45000,
         family: 4,                  // Force IPv4 — faster on Vercel
     }).then(conn => {

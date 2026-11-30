@@ -11,9 +11,6 @@ const { GoogleGenerativeAI } = require('@google/generative-ai');
 // نرفض أي نتيجة distance أعلى من هذا الحد (يعني مفيش ارتباط كافي)
 const SIMILARITY_THRESHOLD = 0.75;
 
-// رسالة الرد عند عدم وجود معلومات
-const NOT_FOUND_MSG = 'عذراً، هذه المعلومة غير متوفرة في الملفات المتاحة حالياً على EDGE Academy.';
-
 // حد أقصى لعدد الرسائل السابقة المُرسلة مع الـ prompt
 const MAX_HISTORY = 5;
 
@@ -124,52 +121,43 @@ async function callGemini(systemPrompt, userPrompt, history = []) {
  * @param {Array} sessionHistory - سجل المحادثة (اختياري)
  * @returns {Promise<{answer: string, sources: Array<{file: string, page: number}>}>}
  */
-async function answerQuestion(question, sessionHistory = []) {
+async function answerQuestion(question, sessionHistory = [], platformContext = '') {
     if (!question || !question.trim()) {
         return { answer: 'الرجاء كتابة سؤالك.', sources: [] };
     }
 
-    // --- الخطوة 1: بحث دلالي في ChromaDB ---
-    let searchResults;
+    // --- الخطوة 1: البحث في ملفات PDF، مع استمرار العمل إذا تعذر مصدرها ---
+    let searchResults = [];
     try {
         searchResults = await searchDocuments(question, 4);
     } catch (err) {
         console.error('[RAG] خطأ في البحث:', err.message);
-        // لو ChromaDB مش شغال، نرد برسالة واضحة بدون استدعاء LLM
-        return {
-            answer: 'عذراً، خدمة البحث في الملفات غير متاحة مؤقتاً. الرجاء المحاولة لاحقاً.',
-            sources: []
-        };
     }
 
-    // --- الخطوة 2: فلترة النتائج بناءً على حد الـ distance ---
+    // --- الخطوة 2: تكوين سياق واحد من ملف PDF وبيانات المنصة الحية ---
     const relevantResults = searchResults.filter(r => r.distance <= SIMILARITY_THRESHOLD);
+    const pdfContext = relevantResults.length ? buildContext(relevantResults) : '';
+    const livePlatformContext = String(platformContext || '').trim();
 
-    // لو مفيش نتائج قريبة كفاية → رد فوري بدون استدعاء LLM (توفير في التكلفة)
-    if (relevantResults.length === 0) {
-        return { answer: NOT_FOUND_MSG, sources: [] };
-    }
-
-    // --- الخطوة 3: بناء الـ context والـ prompt ---
-    const context = buildContext(relevantResults);
     const userPrompt = USER_PROMPT
-        .replace('{context}', context)
+        .replace('{platformContext}', livePlatformContext || 'لا توجد بيانات مباشرة مطلوبة لهذا السؤال.')
+        .replace('{pdfContext}', pdfContext || 'لا توجد معلومات مرتبطة بالسؤال في الملفات المرفوعة.')
         .replace('{question}', question.trim());
 
-    // --- الخطوة 4: استدعاء Gemini (مجاني) ---
+    // --- الخطوة 3: استدعاء Gemini ---
     let answer;
     try {
         answer = await callGemini(SYSTEM_PROMPT, userPrompt, sessionHistory);
     } catch (err) {
         console.error('[RAG] خطأ في استدعاء Gemini:', err.message);
-        return {
-            answer: 'عذراً، حدث خطأ في معالجة سؤالك. الرجاء المحاولة مرة أخرى.',
-            sources: []
-        };
+        return { answer: null, sources: [] };
     }
 
-    // --- الخطوة 5: استخراج المصادر وإرجاع النتيجة ---
-    const sources = extractSources(relevantResults);
+    // --- الخطوة 4: إرجاع مصادر كل جزء من الإجابة ---
+    const sources = [
+        ...extractSources(relevantResults),
+        ...(livePlatformContext ? [{ file: 'بيانات المنصة المباشرة', page: null, type: 'platform' }] : [])
+    ];
     return { answer, sources };
 }
 
