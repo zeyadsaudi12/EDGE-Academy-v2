@@ -84,6 +84,10 @@ body {
     gap: 8px;
 }
 
+#adminNavbar .language-switcher {
+    display: none !important;
+}
+
 .masar-theme-toggle {
     padding: 6px 9px;
     border-radius: 999px;
