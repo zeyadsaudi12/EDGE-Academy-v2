@@ -8,6 +8,7 @@ const MAX_HISTORY_ITEMS = 5; // آخر 5 رسائل فقط تُرسل في ال�
 const MAX_CATALOGUE_ITEMS = 30;
 
 const Course = require('../models/course.model');
+const Code = require('../models/code.model');
 const Video = require('../models/video.model');
 const Teacher = require('../models/teacher.model');
 const { answerQuestion } = require('../services/rag.service');
@@ -45,9 +46,10 @@ function isPrivileged(user) {
     return ['admin', 'teacher', 'assistant'].includes(user?.role);
 }
 
-function readablePrice(value) {
+function readablePrice(value, requiresCode = false, openLabel = 'مجاني') {
     const price = Number(value);
-    return Number.isFinite(price) && price > 0 ? `${price} جنيه` : 'مجاني';
+    if (Number.isFinite(price) && price > 0) return `${price} جنيه`;
+    return requiresCode ? 'مجاني بكود' : openLabel;
 }
 
 function courseMatchesStudent(course, user) {
@@ -85,7 +87,7 @@ async function buildPlatformContext(user) {
     try {
         const [allCourses, allVideos, allTeachers] = await Promise.all([
             Course.find(courseFilter)
-                .select('title description price grades hidden')
+                .select('title description price requiresCode grades hidden')
                 .sort({ createdAt: -1 })
                 .limit(MAX_CATALOGUE_ITEMS)
                 .lean(),
@@ -101,6 +103,19 @@ async function buildPlatformContext(user) {
                 .lean()
         ]);
 
+        const legacyZeroPriceIds = allCourses
+            .filter(course => Number(course.price) === 0 && course.requiresCode == null)
+            .map(course => course._id);
+        const codedLegacyCourseIds = legacyZeroPriceIds.length
+            ? new Set((await Code.distinct('videoId', { videoId: { $in: legacyZeroPriceIds } })).map(String))
+            : new Set();
+        allCourses.forEach(course => {
+            if (course.requiresCode == null) {
+                course.requiresCode = Number(course.price) === 0 && codedLegacyCourseIds.has(String(course._id));
+            }
+            course.isFreeOpen = course.price == null || (Number(course.price) === 0 && !course.requiresCode);
+        });
+
         const visibleCourses = allCourses.filter(course => courseMatchesStudent(course, user));
         const visibleCourseIds = new Set(visibleCourses.map(course => String(course._id)));
         const visibleVideos = allVideos.filter(video =>
@@ -111,8 +126,8 @@ async function buildPlatformContext(user) {
         const directVideoIds = new Set((user?.subscribedVideos || []).map(String));
         const courseSummaries = visibleCourses.map(course => {
             const lessonCount = visibleVideos.filter(video => String(video.courseId) === String(course._id)).length;
-            const status = subscriptionIds.has(String(course._id)) ? 'مشترك به بالفعل' : 'غير مشترك به';
-            return `- كورس: ${compactText(course.title, 90)} | السعر: ${readablePrice(course.price)} | الصفوف: ${(course.grades || []).join('، ') || 'كل الصفوف'} | عدد المحاضرات الظاهر: ${lessonCount} | الحالة: ${status}${course.description ? ` | التفاصيل: ${compactText(course.description)}` : ''}`;
+            const status = course.isFreeOpen ? 'مفتوح للجميع بدون اشتراك' : (subscriptionIds.has(String(course._id)) ? 'مشترك به بالفعل' : 'غير مشترك به');
+            return `- كورس: ${compactText(course.title, 90)} | السعر: ${readablePrice(course.price, course.requiresCode, 'مجاني ومفتوح')} | الصفوف: ${(course.grades || []).join('، ') || 'كل الصفوف'} | عدد المحاضرات الظاهر: ${lessonCount} | الحالة: ${status}${course.description ? ` | التفاصيل: ${compactText(course.description)}` : ''}`;
         });
         const standaloneVideos = visibleVideos
             .filter(video => !video.courseId)

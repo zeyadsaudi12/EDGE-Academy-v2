@@ -8,7 +8,7 @@
 
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" href="style.css?v=20261204-v31">
+    <link rel="stylesheet" href="style.css?v=20261204-v35">
     <link rel="stylesheet" href="video-security.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <title>مشاهدة المحاضرة | EDGE Academy</title>
@@ -23,73 +23,16 @@
 
 body.secure-video-page {
     background: var(--bg);
-    margin: 0; padding: 0;
+    margin: 0; padding: 104px 0 0;
     overflow-x: hidden;
     transition: background-color 0.3s ease;
-}
-
-/* ── Topbar ── */
-.watch-topbar {
-    position: sticky; top: 0; z-index: 500;
-    background: var(--header-inner);
-    border-bottom: 1px solid var(--border);
-    padding: 0 4%;
-    height: 76px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 14px;
-    box-shadow: 0 4px 20px rgba(0,0,0,0.03);
-    backdrop-filter: blur(10px);
-    transition: all 0.3s ease;
-}
-
-.watch-topbar-logo {
-    display: flex; align-items: center; gap: 10px;
-    text-decoration: none;
-    color: var(--text-dark);
-    font-weight: 800; font-size: 1.05rem;
-    flex-shrink: 0;
-}
-
-.watch-topbar-logo img { width: 34px; height: 34px; object-fit: contain; }
-
-.watch-topbar-title {
-    flex: 1;
-    font-size: 0.95rem; font-weight: 700;
-    color: var(--gray);
-    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-    text-align: center;
-    max-width: 500px;
-}
-
-.watch-topbar-actions {
-    display: flex; align-items: center; gap: 10px; flex-shrink: 0;
-}
-
-.watch-back-btn {
-    display: flex; align-items: center; gap: 8px;
-    background: var(--surface-alt);
-    border: 1px solid var(--border);
-    color: var(--text-dark);
-    padding: 8px 16px;
-    border-radius: 50px;
-    font-size: 0.85rem; font-weight: 700;
-    cursor: pointer; text-decoration: none;
-    transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
-}
-.watch-back-btn:hover {
-    background: var(--text-dark);
-    color: var(--bg);
-    border-color: var(--text-dark);
-    transform: translateX(-3px);
 }
 
 /* ── Page Root ── */
 .watch-page-root {
     display: grid;
     grid-template-columns: 1fr var(--watch-sidebar-w);
-    min-height: calc(100vh - 64px);
+    min-height: calc(100vh - 104px);
     gap: 28px;
     padding: 28px 4%;
     box-sizing: border-box;
@@ -442,11 +385,15 @@ body.secure-video-page {
 }
 
 @media (max-width: 640px) {
-    .watch-topbar-title { display: none; }
     .watch-details-area { padding: 18px; }
     .watch-video-title { font-size: 1.15rem; }
     .watch-meta-bar { flex-direction: column; align-items: flex-start; }
     .watch-info-cards { grid-template-columns: repeat(2, 1fr); }
+}
+
+@media (max-width: 768px) {
+    body.secure-video-page { padding-top: calc(72px + env(safe-area-inset-top)); }
+    .watch-page-root { min-height: calc(100svh - 72px - env(safe-area-inset-top)); }
 }
 
 @media (max-width: 480px) {
@@ -456,19 +403,78 @@ body.secure-video-page {
 </head>
 <body class="secure-video-page">
 
-<!-- ── Topbar ── -->
-<nav class="watch-topbar">
-    <div class="watch-topbar-title" id="topbarTitle">جاري التحميل...</div>
-    <div class="watch-topbar-actions">
-        <button class="icon-btn theme-switcher" data-theme="light"
-            style="background:var(--surface-alt);border:1px solid var(--border);border-radius:8px;width:33px;height:33px;cursor:pointer;font-size:1rem;">☀</button>
-        <button class="icon-btn theme-switcher" data-theme="dark"
-            style="background:var(--surface-alt);border:1px solid var(--border);border-radius:8px;width:33px;height:33px;cursor:pointer;font-size:1rem;">🌙</button>
-        <a href="javascript:history.back()" class="watch-back-btn">
-            <i class="fas fa-arrow-right"></i> رجوع
-        </a>
+<header>
+    <div class="header-inner">
+        <div class="header-right">
+            <a href="/" class="header-brand" aria-label="EDGE Academy الرئيسية">
+                <img src="imges/logo-light-mode.png" alt="EDGE Academy" class="logo-img logo-light">
+                <img src="imges/logo-dark-mode.png" alt="EDGE Academy" class="logo-img logo-dark">
+            </a>
+            <button type="button" class="language-switcher" aria-label="تبديل اللغة" title="Switch Language">
+                <span>EN</span>
+                <svg class="lang-globe-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                    stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <line x1="2" y1="12" x2="22" y2="12"></line>
+                    <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+                </svg>
+            </button>
+        </div>
+        <nav class="header-center" aria-label="التنقل الرئيسي">
+            <a href="/" class="nav-link-item">الرئيسية</a>
+            <a href="teachers" class="nav-link-item">المعلمين</a>
+            <a href="subjects" class="nav-link-item">المواد الدراسية</a>
+            <a href="courses" class="nav-link-item active">الكورسات</a>
+            <a href="exams" class="nav-link-item">الامتحانات</a>
+            <a href="play-study" class="nav-link-item play-study-nav-btn">🎮 Play &amp; Study</a>
+            <a href="admin" class="nav-link-item admin-portal-nav-btn" id="adminPortalNavBtn" style="display:none;">
+                <i class="fas fa-crown" aria-hidden="true"></i> صفحة الادمن
+            </a>
+        </nav>
+        <div class="header-left">
+            <nav class="header-actions" id="authActions" aria-label="حساب الزائر">
+                <a href="login" class="btn-outline">تسجيل الدخول</a>
+                <a href="register" class="btn-fill">سجل الآن</a>
+            </nav>
+            <div class="user-dropdown-container" id="userDropdownArea" style="display:none;">
+                <button class="user-menu-btn" onclick="toggleUserMenu()">
+                    <span id="navUserName">الطالب</span><span class="user-icon-circle">👤</span>
+                </button>
+                <div class="user-dropdown-menu" id="userMenu">
+                    <a href="admin" class="menu-item" id="adminMenuLink" style="display:none;">👑 صفحة الادمن</a>
+                    <a href="profile" class="menu-item">👤 البروفايل</a>
+                    <div class="menu-item balance-item"><span>💰 الرصيد:</span> <span id="userPoints">0</span> ج.م</div>
+                    <hr>
+                    <button onclick="handleLogout()" class="menu-item logout-btn">🚪 تسجيل خروج</button>
+                </div>
+            </div>
+            <div class="theme-capsule" aria-label="تبديل المظهر">
+                <button class="icon-btn theme-switcher" data-theme="light" aria-label="وضع النهار" title="وضع النهار">☀</button>
+                <button class="icon-btn theme-switcher" data-theme="dark" aria-label="وضع الظلام" title="وضع الظلام">🌙</button>
+            </div>
+            <button class="hamburger-btn" onclick="toggleMobileMenu()" aria-label="القائمة">
+                <i class="fas fa-bars" aria-hidden="true"></i>
+            </button>
+        </div>
     </div>
-</nav>
+    <div class="mobile-nav-menu" id="mobileNavMenu">
+        <a href="admin" class="mobile-nav-link" id="mobileAdminLink" style="display:none;">👑 صفحة الادمن</a>
+        <a href="/" class="mobile-nav-link">🏠 الرئيسية</a>
+        <a href="teachers" class="mobile-nav-link">👨‍🏫 المعلمين</a>
+        <a href="subjects" class="mobile-nav-link">📚 المواد الدراسية</a>
+        <a href="courses" class="mobile-nav-link active">🎥 الكورسات</a>
+        <a href="exams" class="mobile-nav-link">📝 الامتحانات</a>
+        <a href="play-study" class="mobile-nav-link play-study-nav-btn">🎮 Play &amp; Study</a>
+        <div class="mobile-menu-auth" id="mobileAuthGuest">
+            <a href="login" class="btn-outline" style="text-align:center;">تسجيل الدخول</a>
+            <a href="register" class="btn-fill" style="text-align:center;">سجل الآن</a>
+        </div>
+        <div class="mobile-menu-auth" id="mobileAuthUser" style="display:none;">
+            <a href="profile" class="mobile-nav-link">👤 البروفايل</a>
+            <button onclick="handleLogout()" class="mobile-nav-link" style="background:none;border:none;cursor:pointer;width:100%;text-align:right;color:var(--text-dark);font-family:inherit;">🚪 تسجيل خروج</button>
+        </div>
+    </div>
+</header>
 
 <!-- ── Page Root ── -->
 <div class="watch-page-root">
@@ -998,7 +1004,6 @@ body.secure-video-page {
             }
 
             document.getElementById('videoTitle').textContent = video.title;
-            document.getElementById('topbarTitle').textContent = video.title;
             currentVideoTitle = video.title;
             document.getElementById('remainingViews').textContent = codeStr === 'FREE_ACCESS' ? '∞' : (verifyData.remainingViews ?? 3);
 

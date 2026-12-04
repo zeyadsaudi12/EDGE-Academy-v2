@@ -3110,12 +3110,13 @@ function renderVideos() {
         return String(e.courseId || e._id || '');
     }).filter(Boolean) : [];
     const enrolledVideoIds = currentUser ? (currentUser.subscribedVideos || []).map(v => String(v)) : [];
+    const isAdmin = currentUser && (currentUser.role === 'admin' || currentUser.isAdmin === true);
 
     container.innerHTML = itemsToDisplay.map((item, index) => {
         const itemId = String(item._id);
         const isStandaloneVideo = item._isStandaloneVideo === true;
         const isSubscribed = isStandaloneVideo ? enrolledVideoIds.includes(itemId) : enrolledCourseIds.includes(itemId);
-        const isFreeOpen = (item.price === null || item.price === undefined);
+        const isFreeOpen = item.isFreeOpen === true || item.price === null || item.price === undefined || (Number(item.price) === 0 && item.requiresCode !== true);
         const destUrl = isStandaloneVideo ? `watch?videoId=${itemId}&code=ALREADY_SUBSCRIBED` : `course-view?id=${itemId}`;
         const subscribeUrl = isStandaloneVideo ? `javascript:watchVideo('${itemId}')` : (isSubscribed ? destUrl : `course-view?id=${itemId}&activate=1`);
 
@@ -3125,7 +3126,7 @@ function renderVideos() {
         const priceBadgeClass = isFreeOpen ? 'course-price-badge-overlay free' : 'course-price-badge-overlay';
 
         const enterBtn = isStandaloneVideo
-            ? `<a href="javascript:watchVideo('${itemId}')" class="btn-enter" onclick="event.stopPropagation()">${isSubscribed ? 'مشاهدة المحاضرة' : 'الاشتراك في المحاضرة'}</a>`
+            ? `<a href="javascript:watchVideo('${itemId}')" class="btn-enter" onclick="event.stopPropagation()">${isSubscribed || isFreeOpen || isAdmin ? 'مشاهدة المحاضرة' : 'الاشتراك في المحاضرة'}</a>`
             : `<a href="${destUrl}" class="btn-enter" onclick="event.stopPropagation()">الدخول للكورس</a>`;
 
         let actionButtonHTML;
@@ -3133,9 +3134,9 @@ function renderVideos() {
             actionButtonHTML = `<a href="${isStandaloneVideo ? `javascript:watchVideo('${itemId}')` : destUrl}" class="btn-join" onclick="event.stopPropagation()">
                 <i class="fas fa-play"></i> ${isStandaloneVideo ? (isSubscribed ? 'مشاهدة المحاضرة' : 'الاشتراك مجاناً') : 'مشاهدة الكورس مجاناً !'}
             </a>`;
-        } else if (isSubscribed) {
+        } else if (isSubscribed || (!isStandaloneVideo && isAdmin)) {
             actionButtonHTML = `<a href="${isStandaloneVideo ? `javascript:watchVideo('${itemId}')` : destUrl}" class="btn-join btn-enrolled-green" onclick="event.stopPropagation()">
-                <i class="fas fa-check-circle"></i> أنت مشترك بالفعل
+                <i class="fas fa-play"></i> ${isStandaloneVideo ? 'مشاهدة المحاضرة' : 'الدخول للكورس'}
             </a>`;
         } else {
             actionButtonHTML = `<a href="${subscribeUrl}" class="btn-join" onclick="event.stopPropagation()">
@@ -3169,10 +3170,7 @@ function renderVideos() {
                         ${cardDate ? `<span class="course-date"><i class="far fa-calendar-alt"></i> ${cardDate}</span>` : ''}
                     </div>
                     <div class="course-price course-price-prominent">${priceLabelText}</div>
-                    <div class="course-btns">
-                        ${enterBtn}
-                        ${actionButtonHTML}
-                    </div>
+                    <div class="course-btns">${isFreeOpen || isSubscribed || isAdmin ? enterBtn : actionButtonHTML}</div>
                 </div>
             </div>
         `;
@@ -3308,6 +3306,7 @@ function applyCoursesFilter() {
     const searchTerm = searchInput ? searchInput.value.trim().toLowerCase() : '';
     const currentUser = JSON.parse(localStorage.getItem('currentUser'));
     const enrolledCourseIds = currentUser ? (currentUser.subscribedCourses || []).map(e => String(e.courseId || e._id || '')).filter(Boolean) : [];
+    const isAdmin = currentUser && (currentUser.role === 'admin' || currentUser.isAdmin === true);
 
     let filtered = _coursesLibraryData;
 
@@ -3339,7 +3338,7 @@ function applyCoursesFilter() {
     grid.innerHTML = filtered.map(course => {
         const courseId = String(course._id);
         const isSubscribed = enrolledCourseIds.includes(courseId);
-        const isFreeOpen = (course.price === null || course.price === undefined);
+        const isFreeOpen = course.isFreeOpen === true || course.price === null || course.price === undefined || (Number(course.price) === 0 && course.requiresCode !== true);
         const destUrl = `course-view?id=${courseId}`;
         const subscribeUrl = isSubscribed ? destUrl : `course-view?id=${courseId}&activate=1`;
 
@@ -3354,10 +3353,8 @@ function applyCoursesFilter() {
         const details = String(course.description || '').trim();
 
         let actionBtn;
-        if (isFreeOpen) {
-            actionBtn = `<a href="${destUrl}" class="btn-join" onclick="event.stopPropagation()"><i class="fas fa-play"></i> مشاهدة مجاناً</a>`;
-        } else if (isSubscribed) {
-            actionBtn = `<a href="${destUrl}" class="btn-join btn-enrolled-green" onclick="event.stopPropagation()"><i class="fas fa-check-circle"></i> أنت مشترك</a>`;
+        if (isFreeOpen || isSubscribed || isAdmin) {
+            actionBtn = `<a href="${destUrl}" class="btn-enter" onclick="event.stopPropagation()"><i class="fas fa-play"></i> الدخول للكورس</a>`;
         } else {
             actionBtn = `<a href="${subscribeUrl}" class="btn-join" onclick="event.stopPropagation()">الاشتراك في الكورس</a>`;
         }

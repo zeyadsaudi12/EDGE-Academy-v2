@@ -1,6 +1,8 @@
 const Video = require('../models/video.model');
 const User = require('../models/user.model');
 const Teacher = require('../models/teacher.model');
+const Course = require('../models/course.model');
+const Code = require('../models/code.model');
 const mongoose = require('mongoose');
 
 const isTrue = value => value === true || value === 1 || value === '1' || value === 'true';
@@ -184,8 +186,19 @@ exports.getVideoById = async (req, res, next) => {
         }
         const subscribed = (req.user.subscribedVideos || []).some(id => String(id) === String(video._id));
         const courseSubscribed = video.courseId && (req.user.subscribedCourses || []).some(e => String(e.courseId) === String(video.courseId));
-        const isFree = Number(video.price || 0) === 0;
-        if (!isPrivileged && !subscribed && !courseSubscribed && !isFree) {
+        let hasCourseAccess = false;
+        if (!isPrivileged && video.courseId) {
+            const course = await Course.findById(video.courseId).select('price requiresCode').lean();
+            if (course) {
+                const hasLegacyCourseCodes = Number(course.price) === 0 && course.requiresCode == null
+                    ? Boolean(await Code.exists({ videoId: course._id }))
+                    : false;
+                const isOpenCourse = course.price == null || (Number(course.price) === 0 && course.requiresCode !== true && !hasLegacyCourseCodes);
+                hasCourseAccess = isOpenCourse || Boolean(courseSubscribed);
+            }
+        }
+        const isFreeStandaloneVideo = !video.courseId && Number(video.price || 0) === 0;
+        if (!isPrivileged && !subscribed && !hasCourseAccess && !isFreeStandaloneVideo) {
             return res.status(403).json({ success: false, message: 'يلزم اشتراك صالح لمشاهدة هذه المحاضرة' });
         }
         if (video.teacherId && mongoose.Types.ObjectId.isValid(video.teacherId) && req.query.includeHidden !== 'true') {

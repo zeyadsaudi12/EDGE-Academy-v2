@@ -3031,7 +3031,8 @@
                                             </div>
                                             <div class="form-field">
                                                 <label>سعر الكورس (جنيه)</label>
-                                                <input type="number" name="price" id="ac-price" placeholder="اتركه فارغاً للمجاني" min="0">
+                                                <input type="number" name="price" id="ac-price" placeholder="اتركه فارغًا للكورس المفتوح" min="0">
+                                                <small style="display:block;margin-top:6px;color:var(--txt3);">اترك السعر فارغًا لفتح الكورس للجميع، واختر «بكود (0)» فقط إذا أردت تفعيلًا بكود.</small>
                                                 <div class="price-preset-group">
                                                     <button type="button" class="price-preset-btn" onclick="document.getElementById('ac-price').value=''">مجاني</button>
                                                     <button type="button" class="price-preset-btn" onclick="document.getElementById('ac-price').value='0'">بكود (0)</button>
@@ -7807,7 +7808,10 @@
                 return;
             }
             tbody.innerHTML = courses.map(c => {
-                const price     = c.price == null ? '<span style="color:var(--teal)">مجاني</span>' : `<strong>${c.price}</strong> ج`;
+                const isOpenCourse = c.isFreeOpen === true || c.price == null || (Number(c.price) === 0 && c.requiresCode !== true);
+                const price     = isOpenCourse
+                    ? '<span style="color:var(--teal)">مجاني ومفتوح</span>'
+                    : (Number(c.price) === 0 ? '<span style="color:var(--gold)">مجاني بكود</span>' : `<strong>${c.price}</strong> ج`);
                 const hidden    = c.hidden || c.isHidden;
                 const vidCount  = c.videoCount || (c.videoIds || c.videos || []).length;
                 const grades    = (c.grades || []).map(g => g.replace('الصف ', '')).join('، ') || '-';
@@ -7916,7 +7920,7 @@
                     }
                 }
                 if (!course) {
-                    course = { _id: courseId, title: 'كورس', price: 0 };
+                    course = { _id: courseId, title: 'كورس', price: null, isFreeOpen: true };
                 }
                 _activeCourseEditId = course._id || courseId;
 
@@ -7928,7 +7932,7 @@
                 const headerTitle = document.getElementById('edit-course-modal-title-header');
                 if (headerTitle) headerTitle.textContent = course.title || course.name || '';
                 const priceEl = document.getElementById('edit-course-price');
-                if (priceEl) priceEl.value = course.price ?? '';
+                if (priceEl) priceEl.value = course.isFreeOpen ? '' : (course.price ?? '');
                 const descEl = document.getElementById('edit-course-desc');
                 if (descEl) descEl.value = course.description || '';
                 const hiddenEl = document.getElementById('edit-course-hidden');

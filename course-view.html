@@ -794,9 +794,10 @@
     function renderCourse(course, videos) {
         const user = currentUser();
         const isAdmin = user && user.role === 'admin';
-        isEnrolled = isEnrolled || isAdmin;
+        const isOpen = course.isFreeOpen === true || course.price == null || (Number(course.price) === 0 && course.requiresCode !== true);
+        const hasAccess = isEnrolled || isOpen || isAdmin;
         const grades = Array.isArray(course.grades) ? course.grades : [];
-        const priceText = Number(course.price) > 0 ? `${course.price} جنيه` : 'الاشتراك بكود';
+        const priceText = isOpen ? 'مجاني' : (Number(course.price) > 0 ? `${course.price} جنيه` : 'مجاني بكود');
         const teacher = course.teacherName ? `
             <div class="cv-teacher-row">
                 <img class="cv-teacher-avatar" src="${escapeHtml(imageUrl(course.teacherImage))}" alt="${escapeHtml(course.teacherName)}" onerror="this.src='imges/st.jpg'">
@@ -806,7 +807,7 @@
         document.getElementById('cvBreadcrumbCurrent').textContent = course.title;
         document.getElementById('cvHeaderCard').innerHTML = `
             <h1 class="cv-course-title">${escapeHtml(course.title)}</h1>${teacher}
-            <div class="cv-tags-bar"><span class="cv-badge"><i class="fas fa-video"></i> ${videos.length} محاضرة</span>${grades.map(grade => `<span class="cv-badge"><i class="fas fa-graduation-cap"></i> ${escapeHtml(grade)}</span>`).join('')}${isEnrolled ? '<span class="cv-badge badge-enrolled"><i class="fas fa-check-circle"></i> مشترك في الكورس</span>' : ''}</div>
+            <div class="cv-tags-bar"><span class="cv-badge"><i class="fas fa-video"></i> ${videos.length} محاضرة</span>${grades.map(grade => `<span class="cv-badge"><i class="fas fa-graduation-cap"></i> ${escapeHtml(grade)}</span>`).join('')}${isOpen ? '<span class="cv-badge"><i class="fas fa-unlock"></i> مفتوح للجميع</span>' : (isEnrolled ? '<span class="cv-badge badge-enrolled"><i class="fas fa-check-circle"></i> مشترك في الكورس</span>' : '')}</div>
             ${course.description ? `<p class="cv-desc-box">${escapeHtml(course.description)}</p>` : ''}`;
         document.getElementById('cvLecturesCountBadge').textContent = `${videos.length} محاضرة`;
         document.getElementById('cvSidebarCol').innerHTML = `
@@ -814,7 +815,7 @@
                 <div class="cv-summary-thumb-box"><img class="cv-summary-thumb" src="${escapeHtml(imageUrl(course.imagePath))}" alt="${escapeHtml(course.title)}" onerror="this.src='imges/st.jpg'"><span class="cv-summary-price-badge">${priceText}</span></div>
                 <div class="cv-summary-body"><div class="cv-summary-price-text">${priceText}</div>
                     <ul class="cv-features-list"><li><i class="fas fa-check-circle"></i> ${videos.length} محاضرة داخل الكورس</li><li><i class="fas fa-check-circle"></i> متابعة المحتوى حسب موعد الإتاحة</li><li><i class="fas fa-check-circle"></i> مشاهدة من المنصة في أي وقت</li></ul>
-                    <div class="cv-summary-actions">${isEnrolled ? '<div class="cv-enrolled-banner"><i class="fas fa-check-circle"></i> الكورس مفعّل بحسابك</div>' : '<button class="cv-btn-subscribe-main" onclick="openActivationModal()"><i class="fas fa-key"></i> تفعيل الكورس</button>'}</div>
+                    <div class="cv-summary-actions">${isOpen ? '<div class="cv-enrolled-banner"><i class="fas fa-unlock"></i> الكورس مفتوح ومتاح مجانًا</div>' : (isEnrolled ? '<div class="cv-enrolled-banner"><i class="fas fa-check-circle"></i> الكورس مفعّل بحسابك</div>' : (isAdmin ? '<div class="cv-enrolled-banner"><i class="fas fa-user-shield"></i> لديك صلاحية إدارة الكورس</div>' : '<button class="cv-btn-subscribe-main" onclick="openActivationModal()"><i class="fas fa-key"></i> تفعيل الكورس</button>'))}</div>
                 </div>
             </aside>`;
 
@@ -829,7 +830,9 @@
             const remaining = !unlocked && video.daysRemaining ? `<span><i class="fas fa-hourglass-half"></i> متاح بعد ${video.daysRemaining} يوم</span>` : '';
             const action = unlocked
                 ? `<a class="cv-play-btn" href="watch?videoId=${encodeURIComponent(video._id)}&code=ALREADY_SUBSCRIBED"><i class="fas fa-play"></i> مشاهدة</a>`
-                : `<button class="cv-lock-pill" onclick="openActivationModal()"><i class="fas fa-lock"></i> ${isEnrolled ? 'غير متاح بعد' : 'فعّل الكورس'}</button>`;
+                : (hasAccess
+                    ? '<button class="cv-lock-pill" disabled><i class="fas fa-clock"></i> غير متاح بعد</button>'
+                    : '<button class="cv-lock-pill" onclick="openActivationModal()"><i class="fas fa-lock"></i> فعّل الكورس</button>');
             return `<article class="cv-v-item ${unlocked ? 'unlocked' : ''}"><div class="cv-v-num">${index + 1}</div><img class="cv-v-thumbnail" src="${escapeHtml(imageUrl(video.imagePath || course.imagePath))}" alt="" onerror="this.src='imges/st.jpg'"><div class="cv-v-details"><div class="cv-v-title">${escapeHtml(video.title)}</div><div class="cv-v-meta">${meta}${remaining}</div></div><div class="cv-v-action-btn">${action}</div></article>`;
         }).join('');
     }
@@ -853,7 +856,7 @@
             courseData = data.course;
             isEnrolled = Boolean(data.isEnrolled);
             renderCourse(courseData, data.videos || []);
-            if (params.get('activate') === '1' && !isEnrolled) window.openActivationModal();
+            if (params.get('activate') === '1' && !isEnrolled && !courseData.isFreeOpen) window.openActivationModal();
         } catch (error) {
             console.error('Course load error:', error);
             showError(error.message || 'تعذّر الاتصال بالخادم.');
@@ -863,7 +866,7 @@
     window.openActivationModal = function () {
         const user = currentUser();
         if (!user || !user._id) { window.location.href = 'login'; return; }
-        if (isEnrolled) return;
+        if (isEnrolled || courseData?.isFreeOpen) return;
         document.getElementById('cvModalFeedback').textContent = '';
         document.getElementById('cvBuyModal').classList.add('active');
         setTimeout(() => document.getElementById('cvModalCodeInput').focus(), 100);

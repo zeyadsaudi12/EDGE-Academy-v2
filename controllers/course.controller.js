@@ -2,11 +2,41 @@ const Course = require('../models/course.model');
 const Video = require('../models/video.model');
 const User = require('../models/user.model');
 const Teacher = require('../models/teacher.model');
+const Code = require('../models/code.model');
 const mongoose = require('mongoose');
 const { cloudinary } = require('../middleware/upload');
 
 const isTrue = value => value === true || value === 1 || value === '1' || value === 'true';
 const hasValidCourseId = id => mongoose.Types.ObjectId.isValid(id);
+
+function parseCoursePrice(value) {
+    if (value === undefined || value === null || String(value).trim() === '') {
+        return { valid: true, price: null };
+    }
+    const price = Number(value);
+    return Number.isFinite(price) && price >= 0
+        ? { valid: true, price }
+        : { valid: false, price: null };
+}
+
+async function attachCourseAccessInfo(courses) {
+    const list = Array.isArray(courses) ? courses : [courses];
+    const legacyZeroPriceIds = list
+        .filter(course => Number(course.price) === 0 && course.requiresCode == null)
+        .map(course => course._id);
+    const codedCourseIds = legacyZeroPriceIds.length
+        ? await Code.distinct('videoId', { videoId: { $in: legacyZeroPriceIds } })
+        : [];
+    const codedCourseIdSet = new Set(codedCourseIds.map(String));
+
+    list.forEach(course => {
+        if (course.requiresCode == null) {
+            course.requiresCode = Number(course.price) === 0 && codedCourseIdSet.has(String(course._id));
+        }
+        course.isFreeOpen = course.price == null || (Number(course.price) === 0 && !course.requiresCode);
+    });
+    return Array.isArray(courses) ? list : list[0];
+}
 
 function extractCloudinaryPublicId(url) {
     if (!url || !url.includes('cloudinary.com')) return null;
@@ -30,6 +60,7 @@ exports.getCourses = async (req, res, next) => {
         let courses = await Course.find(includeHidden ? {} : { hidden: { $ne: true } })
             .sort({ createdAt: -1 })
             .lean();
+        await attachCourseAccessInfo(courses);
 
         // The old implementation did two database requests *per course*
         // (video count + teacher lookup), which made the catalogue take many
@@ -85,6 +116,7 @@ exports.getCourseById = async (req, res, next) => {
         }
         const course = await Course.findById(req.params.id).lean();
         if (!course) return res.status(404).json({ success: false, message: 'الكورس غير موجود' });
+        await attachCourseAccessInfo(course);
         const isAdminCatalogue = req.query.includeHidden === 'true' && req.user?.role === 'admin';
         if (course.hidden && !isAdminCatalogue) {
             return res.status(404).json({ success: false, message: 'الكورس غير موجود' });
@@ -117,6 +149,8 @@ exports.getCourseById = async (req, res, next) => {
 exports.createCourse = async (req, res, next) => {
     try {
         const { title, description, price, teacherId, grades, hidden } = req.body;
+        const parsedPrice = parseCoursePrice(price);
+        if (!parsedPrice.valid) return res.status(400).json({ success: false, message: 'سعر الكورس غير صالح' });
         const imagePath = req.file ? req.file.path : '';
         const rawGrades = req.body['grades[]'] || grades;
         const gradesArr = Array.isArray(rawGrades) ? rawGrades : (rawGrades ? rawGrades.split(',').map(s => s.trim()) : []);
@@ -124,7 +158,8 @@ exports.createCourse = async (req, res, next) => {
         const course = new Course({
             title,
             description: description || '',
-            price: Number(price) || 0,
+            price: parsedPrice.price,
+            requiresCode: parsedPrice.price === 0,
             teacherId: teacherId || null,
             grades: gradesArr,
             imagePath,
@@ -148,7 +183,12 @@ exports.updateCourse = async (req, res, next) => {
         const updateData = {};
         if (title !== undefined) updateData.title = title;
         if (description !== undefined) updateData.description = description;
-        if (price !== undefined) updateData.price = Number(price);
+        if (price !== undefined) {
+            const parsedPrice = parseCoursePrice(price);
+            if (!parsedPrice.valid) return res.status(400).json({ success: false, message: 'سعر الكورس غير صالح' });
+            updateData.price = parsedPrice.price;
+            updateData.requiresCode = parsedPrice.price === 0;
+        }
         if (teacherId !== undefined) updateData.teacherId = teacherId;
         const rawGrades = req.body['grades[]'] || grades;
         if (rawGrades !== undefined) updateData.grades = Array.isArray(rawGrades) ? rawGrades : rawGrades.split(',').map(s => s.trim());
@@ -206,6 +246,7 @@ exports.getCourseVideosForStudent = async (req, res, next) => {
         }
         const course = await Course.findById(req.params.id).lean();
         if (!course) return res.status(404).json({ success: false, message: 'الكورس غير موجود' });
+        await attachCourseAccessInfo(course);
         if (course.teacherId && mongoose.Types.ObjectId.isValid(course.teacherId)) {
             const teacher = await Teacher.findById(course.teacherId).select('hidden').lean();
             if (teacher && teacher.hidden) return res.status(404).json({ success: false, message: 'الكورس غير موجود' });
@@ -241,13 +282,17 @@ exports.getCourseVideosForStudent = async (req, res, next) => {
         }
 
         const now = new Date();
+        const isFreeOpen = course.isFreeOpen;
+        const accessStartedAt = isEnrolled && purchasedAt
+            ? purchasedAt
+            : (isFreeOpen ? new Date(course.createdAt || now) : null);
         const videosWithStatus = videos.map(v => {
             let isUnlocked = false;
             let unlocksAt = null;
             let daysRemaining = null;
 
-            if (isEnrolled && purchasedAt) {
-                const unlockDate = new Date(purchasedAt);
+            if (accessStartedAt) {
+                const unlockDate = new Date(accessStartedAt);
                 unlockDate.setDate(unlockDate.getDate() + (v.releaseAfterDays || 0));
                 isUnlocked = now >= unlockDate;
                 unlocksAt = unlockDate.toISOString();
@@ -269,7 +314,7 @@ exports.getCourseVideosForStudent = async (req, res, next) => {
             };
         });
 
-        res.json({ success: true, course, videos: videosWithStatus, isEnrolled });
+        res.json({ success: true, course, videos: videosWithStatus, isEnrolled, isOpen: isFreeOpen });
     } catch (err) {
         next(err);
     }
@@ -279,7 +324,6 @@ exports.getCourseVideosForStudent = async (req, res, next) => {
 exports.subscribeToCourse = async (req, res, next) => {
     try {
         const mongoose = require('mongoose');
-        const Code = require('../models/code.model');
         const { codeStr } = req.body;
         const effectiveUserId = req.user?._id;
         const userId = effectiveUserId ? String(effectiveUserId) : null;
@@ -294,6 +338,14 @@ exports.subscribeToCourse = async (req, res, next) => {
 
         const course = await Course.findById(courseId);
         if (!course || course.hidden) return res.status(404).json({ success: false, message: 'الكورس غير موجود' });
+
+        const hasCourseCodes = course.requiresCode == null && Number(course.price) === 0
+            ? Boolean(await Code.exists({ videoId: courseId }))
+            : false;
+        const isFreeOpen = course.price == null || (Number(course.price) === 0 && course.requiresCode !== true && !hasCourseCodes);
+        if (isFreeOpen) {
+            return res.status(400).json({ success: false, message: 'هذا الكورس مفتوح ومتاح بدون اشتراك أو كود' });
+        }
 
         // التحقق من الكود
         const code = await Code.findOne({ code: codeStr, videoId: courseId });

@@ -283,6 +283,18 @@ exports.buyCourseBalance = async (req, res, next) => {
         const course = await Course.findById(courseId);
         if (!course || course.hidden) return res.status(404).json({ success: false, message: 'الكورس غير موجود' });
 
+        const hasLegacyCourseCodes = Number(course.price) === 0 && course.requiresCode == null
+            ? Boolean(await Code.exists({ videoId: courseId }))
+            : false;
+        const requiresCode = course.requiresCode === true || hasLegacyCourseCodes;
+        const isOpenCourse = course.price == null || (Number(course.price) === 0 && !requiresCode);
+        if (isOpenCourse) {
+            return res.status(400).json({ success: false, message: 'هذا الكورس مفتوح ومتاح بدون شراء' });
+        }
+        if (requiresCode) {
+            return res.status(400).json({ success: false, message: 'هذا الكورس يتطلب كود التفعيل الخاص به' });
+        }
+
         const user = await User.findById(studentId);
         if (!user) return res.status(404).json({ success: false, message: 'الطالب غير موجود' });
         if (user.role === 'student' && Array.isArray(course.grades) && course.grades.length && !course.grades.includes(user.grade)) {

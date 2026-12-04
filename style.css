@@ -7547,23 +7547,6 @@ textarea {
         gap: 16px !important;
     }
 
-    .watch-topbar {
-        min-height: 64px;
-        height: auto;
-        padding-inline: 12px;
-        gap: 8px;
-    }
-
-    .watch-topbar-actions {
-        min-width: 0;
-        gap: 6px;
-    }
-
-    .watch-back-btn {
-        padding-inline: 10px;
-        white-space: nowrap;
-    }
-
     .watch-details-area {
         padding: clamp(12px, 4vw, 18px) !important;
     }
@@ -7758,10 +7741,6 @@ textarea {
         font-size: 0.78rem !important;
     }
 
-    .watch-topbar-actions .theme-switcher {
-        width: 30px !important;
-        height: 30px !important;
-    }
 }
 
 @media (max-height: 520px) and (orientation: landscape) {

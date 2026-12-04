@@ -510,6 +510,9 @@
     function renderCourses() {
         const grid = document.getElementById('tpCoursesGrid');
         const search = document.getElementById('tpSearchInput').value.trim().toLowerCase();
+        const user = (() => { try { return JSON.parse(localStorage.getItem('currentUser') || 'null'); } catch (_) { return null; } })();
+        const enrolledCourseIds = new Set((user?.subscribedCourses || []).map(entry => String(entry.courseId || entry._id || entry)));
+        const isAdmin = user?.role === 'admin' || user?.isAdmin === true;
         const filteredCourses = teacherCourses.filter(course => isForGrade(course, activeGrade) && (!search || `${course.title || ''} ${course.description || ''}`.toLowerCase().includes(search)));
         const filteredVideos = teacherStandaloneVideos.filter(video => isForGrade(video, activeGrade) && (!search || `${video.title || ''}`.toLowerCase().includes(search)));
         document.getElementById('tpCoursesCountText').textContent = `${filteredCourses.length + filteredVideos.length} محتوى`;
@@ -518,11 +521,13 @@
             return;
         }
         const courseCards = filteredCourses.map(course => {
-            const price = Number(course.price) > 0 ? `${course.price} جنيه` : 'الاشتراك بكود';
+            const isFreeOpen = course.isFreeOpen === true || course.price == null || (Number(course.price) === 0 && course.requiresCode !== true);
+            const price = isFreeOpen ? 'مجاني' : (Number(course.price) > 0 ? `${course.price} جنيه` : 'مجاني بكود');
+            const hasAccess = isFreeOpen || enrolledCourseIds.has(String(course._id)) || isAdmin;
             const lectures = Number(course.videoCount) || 0;
             return `<article class="course-card" style="cursor:pointer;" onclick="location.href='course-view?id=${encodeURIComponent(course._id)}'">
                 <div class="course-thumb-wrap"><span class="course-price-badge-overlay">${price}</span><img src="${escapeHtml(imageUrl(course.imagePath))}" class="course-thumb" alt="${escapeHtml(course.title)}" onerror="this.onerror=null;this.src='imges/st.jpg'"></div>
-                <div class="course-body"><h3 class="course-title">${escapeHtml(course.title)}</h3><p style="color:var(--gray);font-size:.87rem;min-height:42px;margin:6px 0 12px;">${escapeHtml(course.description || 'كورس تعليمي شامل')}</p><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;"><span class="course-price" style="margin:0;">${price}</span><span style="font-size:.82rem;color:var(--gray);"><i class="fas fa-video"></i> ${lectures} محاضرة</span></div><a class="btn-enter" href="course-view?id=${encodeURIComponent(course._id)}" onclick="event.stopPropagation()">عرض الكورس</a></div>
+                <div class="course-body"><h3 class="course-title">${escapeHtml(course.title)}</h3><p style="color:var(--gray);font-size:.87rem;min-height:42px;margin:6px 0 12px;">${escapeHtml(course.description || 'كورس تعليمي شامل')}</p><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;"><span class="course-price" style="margin:0;">${price}</span><span style="font-size:.82rem;color:var(--gray);"><i class="fas fa-video"></i> ${lectures} محاضرة</span></div><a class="${hasAccess ? 'btn-enter' : 'btn-join'}" href="course-view?id=${encodeURIComponent(course._id)}${hasAccess ? '' : '&activate=1'}" onclick="event.stopPropagation()">${hasAccess ? 'الدخول للكورس' : 'الاشتراك في الكورس'}</a></div>
             </article>`;
         }).join('');
         const videoCards = filteredVideos.map(video => {
