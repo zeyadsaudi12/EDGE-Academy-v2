@@ -7896,7 +7896,7 @@ textarea {
     margin: 0;
     overflow: hidden;
     border-radius: 0;
-    background: #f4f6f9;
+    background: #fff;
 }
 
 .home-page .teachers-section .teacher-card-number {
@@ -7905,8 +7905,8 @@ textarea {
     top: 10px;
     right: 10px;
     display: grid;
-    width: 38px;
-    height: 38px;
+    width: 34px;
+    height: 34px;
     place-items: center;
     border: 2px solid rgba(255, 255, 255, .9);
     border-radius: 50%;
@@ -7933,9 +7933,9 @@ textarea {
 }
 
 .home-page .teachers-section .teacher-avatar img {
-    object-fit: contain;
-    object-position: center;
-    background: #f4f6f9;
+    object-fit: cover;
+    object-position: center 35%;
+    background: #fff;
 }
 
 .home-page .teachers-section .teacher-name {
@@ -8095,7 +8095,8 @@ textarea {
 
 /* EDGE home sections: teacher cards, FAQ and platform benefits */
 .home-page .teachers-section .teacher-card-meta {
-    min-height: 56px;
+    min-height: 80px;
+    padding: 10px 13px;
 }
 
 .home-page .teachers-section .teacher-card-info {
@@ -8108,6 +8109,9 @@ textarea {
     overflow: hidden;
     -webkit-box-orient: vertical;
     -webkit-line-clamp: 2;
+    font-size: .96rem;
+    line-height: 1.35;
+    white-space: normal;
 }
 
 .home-page .teachers-section .teacher-subject {
