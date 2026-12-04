@@ -13,16 +13,16 @@
     <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;500;600;700;800;900&family=Outfit:wght@600;700;800;900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Outfit:wght@600;700;800;900&display=swap" rel="stylesheet">
     <!-- Platform Base Stylesheet -->
-    <link rel="stylesheet" href="style.css?v=20261204-v34">
+    <link rel="stylesheet" href="style.css?v=20261204-v31">
     <!-- Icons -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <!-- Chart.js -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <!-- Platform script (theme + language + auth) — NO defer so functions are available to inline scripts -->
-    <script src="script.js?v=20261204-v10"></script>
+    <script src="script.js?v=20261103-v3"></script>
 
     <style>
         /* ── Custom Teacher Dashboard Layout ── */
@@ -50,7 +50,7 @@
         body {
             background-color: var(--dash-bg) !important;
             color: var(--dash-text);
-            font-family: 'Alexandria', 'Cairo', -apple-system, sans-serif;
+            font-family: 'Cairo', -apple-system, sans-serif;
             min-height: 100vh;
             margin: 0;
             padding: 0;
@@ -1716,10 +1716,8 @@
                             <i class="ti ti-search"></i>
                             <input type="text" id="searchVideosInput" placeholder="ابحث باسم الفيديو أو الحصة..." oninput="filterVideosTab()">
                         </div>
-                        <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
-                            <div style="font-weight:800; color:var(--dash-muted); font-size:0.92rem;">
-                                إجمالي الفيديوهات: <b id="tabVideosCount">0</b>
-                            </div>
+                        <div style="font-weight:800; color:var(--dash-muted); font-size:0.92rem;">
+                            إجمالي الفيديوهات: <b id="tabVideosCount">0</b>
                         </div>
                     </div>
                     <div id="videosAccordionWrap">
