@@ -1038,17 +1038,22 @@ body.light-mode .appearance-preview-surface {
     min-height: 44px;
 }
 
-/* Add teacher: wider layout with clear identity, subject, and grade groups. */
+/* Add teacher: regular page flow, shared controls, and provider-specific fields. */
 #section-add-teacher > .teacher-add-panel {
-    width: min(100%, 1120px);
-    max-width: 1120px !important;
-    margin-inline: auto;
-    border-radius: 20px;
-    box-shadow: var(--shadow);
+    width: 100%;
+    max-width: none !important;
+    margin: 0;
+    overflow: visible;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
 }
 
 #section-add-teacher .form-panel-header {
-    padding: clamp(18px, 2vw, 26px);
+    padding: 8px 0 18px;
+    margin-bottom: 20px;
+    border-bottom: 1px solid var(--border2);
 }
 
 #section-add-teacher .form-panel-icon {
@@ -1076,7 +1081,7 @@ body.light-mode .appearance-preview-surface {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 18px;
-    padding: clamp(18px, 2.2vw, 28px);
+    padding: 0;
 }
 
 #section-add-teacher .teacher-add-body > .form-row {
@@ -1084,11 +1089,15 @@ body.light-mode .appearance-preview-surface {
     margin: 0;
 }
 
-#section-add-teacher .teacher-add-name { grid-column: 1; grid-row: 1; }
-#section-add-teacher .teacher-add-bio { grid-column: 2; grid-row: 1; }
-#section-add-teacher .teacher-add-subjects { grid-column: 1 / -1; grid-row: 2; }
-#section-add-teacher .teacher-add-image { grid-column: 1; grid-row: 3; }
-#section-add-teacher .teacher-add-grades { grid-column: 2; grid-row: 3; }
+#section-add-teacher .teacher-add-kind { grid-column: 1 / -1; grid-row: 1; }
+#section-add-teacher .teacher-add-name { grid-column: 1; grid-row: 2; }
+#section-add-teacher .teacher-add-bio { grid-column: 2; grid-row: 2; }
+#section-add-teacher .teacher-add-subjects { grid-column: 1 / -1; grid-row: 3; }
+#section-add-teacher .teacher-add-details { grid-column: 1 / -1; grid-row: 4; }
+#section-add-teacher .teacher-add-image { grid-column: 1; grid-row: 4; }
+#section-add-teacher .teacher-add-grades { grid-column: 2; grid-row: 4; }
+#section-add-teacher .teacher-add-form[data-provider-type="professor"] .teacher-add-image,
+#section-add-teacher .teacher-add-form[data-provider-type="company"] .teacher-add-image { grid-column: 1 / -1; grid-row: 5; }
 
 #section-add-teacher .form-field label {
     margin-bottom: 8px;
@@ -1111,6 +1120,23 @@ body.light-mode .appearance-preview-surface {
     border: 1px solid var(--border2);
     border-radius: 16px;
     background: var(--bg3);
+}
+
+#section-add-teacher .teacher-provider-details-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    padding: 16px;
+    border: 1px solid var(--border2);
+    border-radius: 16px;
+    background: var(--bg3);
+}
+
+#section-add-teacher .teacher-add-kind select {
+    min-height: 48px;
+    border-color: color-mix(in srgb, var(--accent) 40%, var(--border2));
+    background-color: var(--bg2);
+    font-weight: 700;
 }
 
 #section-add-teacher .teacher-selection-help {
@@ -1195,9 +1221,11 @@ body.light-mode .appearance-preview-surface {
 
 @media (max-width: 900px) {
     #section-add-teacher .teacher-add-body { grid-template-columns: minmax(0, 1fr); }
+    #section-add-teacher .teacher-add-kind,
     #section-add-teacher .teacher-add-name,
     #section-add-teacher .teacher-add-bio,
     #section-add-teacher .teacher-add-subjects,
+    #section-add-teacher .teacher-add-details,
     #section-add-teacher .teacher-add-image,
     #section-add-teacher .teacher-add-grades {
         grid-column: 1;
@@ -1208,8 +1236,9 @@ body.light-mode .appearance-preview-surface {
 }
 
 @media (max-width: 560px) {
-    #section-add-teacher .form-panel-header { padding: 16px; }
-    #section-add-teacher .teacher-add-body { gap: 14px; padding: 16px; }
+    #section-add-teacher .form-panel-header { padding: 4px 0 15px; margin-bottom: 16px; }
+    #section-add-teacher .teacher-add-body { gap: 14px; }
+    #section-add-teacher .teacher-provider-details-grid { grid-template-columns: minmax(0, 1fr); gap: 12px; }
     #section-add-teacher .teacher-selection-block,
     #section-add-teacher .teacher-image-field { padding: 13px; }
     #section-add-teacher #teacher-subjects-pills,

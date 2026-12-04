@@ -1992,7 +1992,7 @@
                 position: relative;
             }
         </style>
-        <link rel="stylesheet" href="admin-modern.css?v=20261205-v6">
+        <link rel="stylesheet" href="admin-modern.css?v=20261205-v7">
         <link rel="stylesheet" href="edge-components.css?v=20261205-v1">
 </head>
 
@@ -2813,20 +2813,30 @@
                         <div class="form-panel-header">
                             <div class="form-panel-icon"><i class="ti ti-user-plus"></i></div>
                             <div>
-                                <h3>إضافة معلم جديد</h3>
-                                <p>أضف معلماً وحدد مواده وصفوفه</p>
+                                <h3 id="teacher-add-title">إضافة مدرس مدارس</h3>
+                                <p id="teacher-add-description">أدخل بيانات المدرس وحدد مواده وصفوفه الدراسية</p>
                             </div>
                         </div>
-                        <form class="teacher-add-form" onsubmit="handleAdminAddTeacher(event)">
+                        <form class="teacher-add-form" data-provider-type="teacher" onsubmit="handleAdminAddTeacher(event)" onreset="setTimeout(toggleAdminAddTeacherType, 0)">
                             <div class="form-body teacher-add-body">
+                                <div class="form-row full teacher-add-kind">
+                                    <div class="form-field">
+                                        <label for="teacher-provider-type">نوع الإضافة *</label>
+                                        <select id="teacher-provider-type" required onchange="toggleAdminAddTeacherType()">
+                                            <option value="teacher">مدرس مدارس</option>
+                                            <option value="professor">محاضر جامعي</option>
+                                            <option value="company">شركة / أكاديمية</option>
+                                        </select>
+                                    </div>
+                                </div>
                                 <div class="form-row full teacher-add-name">
                                     <div class="form-field">
-                                        <label for="teacher-name">اسم المعلم *</label>
+                                        <label id="teacher-name-label" for="teacher-name">اسم المدرس *</label>
                                         <input type="text" id="teacher-name" placeholder="مثال: أ. محمد أحمد" required>
                                     </div>
                                 </div>
                                 <div class="form-row full teacher-add-subjects">
-                                    <div class="form-field teacher-selection-block">
+                                    <div class="form-field teacher-selection-block" id="teacher-school-subjects">
                                         <label>المواد الدراسية *</label>
                                         <small class="teacher-selection-help">اختار مادة أو أكثر لتظهر للطلاب تحت تصنيفاتها</small>
                                         <div class="grades-grid" id="teacher-subjects-pills">
@@ -2848,22 +2858,43 @@
                                             <label class="grade-pill"><input type="checkbox" name="teacher-subject-check" value="البرمجة"><span class="dot"></span> البرمجة</label>
                                         </div>
                                     </div>
+                                    <div class="form-field teacher-selection-block" id="teacher-provider-subject-field" style="display:none;">
+                                        <label id="teacher-provider-subject-label" for="teacher-provider-subject">المادة أو التخصص *</label>
+                                        <small class="teacher-selection-help">اكتب التخصص أو مجالات الشركة، وافصل بين أكثر من مجال بعلامة |</small>
+                                        <input type="text" id="teacher-provider-subject" placeholder="مثال: هندسة البرمجيات | الذكاء الاصطناعي" maxlength="500">
+                                    </div>
                                 </div>
                                 <div class="form-row full teacher-add-bio">
                                     <div class="form-field">
-                                        <label for="teacher-bio">نبذة عن المعلم *</label>
+                                        <label id="teacher-bio-label" for="teacher-bio">نبذة عن المدرس *</label>
                                         <input type="text" id="teacher-bio" placeholder="خبرة 10 سنوات..." required>
+                                    </div>
+                                </div>
+                                <div class="form-row full teacher-add-details" id="teacher-provider-details" style="display:none;">
+                                    <div class="teacher-provider-details-grid">
+                                        <div class="form-field">
+                                            <label id="teacher-organization-label" for="teacher-organization">الجامعة / الجهة</label>
+                                            <input type="text" id="teacher-organization" placeholder="اسم الجامعة أو الجهة">
+                                        </div>
+                                        <div class="form-field">
+                                            <label for="teacher-website">الموقع الإلكتروني (اختياري)</label>
+                                            <input type="url" id="teacher-website" placeholder="https://example.com">
+                                        </div>
+                                        <div class="form-field">
+                                            <label for="teacher-title">المسمى الظاهر</label>
+                                            <input type="text" id="teacher-title" value="أستاذ" data-default-title="أستاذ" maxlength="80">
+                                        </div>
                                     </div>
                                 </div>
                                 <div class="form-row full teacher-add-image">
                                     <div class="form-field teacher-image-field">
-                                        <label for="teacher-image">صورة المعلم *</label>
-                                        <small class="teacher-selection-help">ارفع صورة واضحة للملف التعريفي للمعلم</small>
+                                        <label id="teacher-image-label" for="teacher-image">صورة المدرس *</label>
+                                        <small id="teacher-image-help" class="teacher-selection-help">ارفع صورة واضحة للملف التعريفي للمدرس</small>
                                         <input class="teacher-image-input" type="file" id="teacher-image" accept="image/*" required>
                                     </div>
                                 </div>
-                                <div class="form-row full teacher-add-grades">
-                                    <div class="form-field teacher-selection-block">
+                                <div class="form-row full teacher-add-grades" id="teacher-add-grades-row">
+                                    <div class="form-field teacher-selection-block" id="teacher-school-grades">
                                         <label>الصفوف الدراسية *</label>
                                         <small class="teacher-selection-help">حدد الصفوف التي يدرّس لها هذا المعلم</small>
                                         <div class="grades-grid" id="teacher-grades-pills">
@@ -5929,37 +5960,106 @@
                 });
             };
 
-            // 1. الدالة المحدثة لإضافة المعلم واستقبال حساب الحضور التلقائي
+            function toggleAdminAddTeacherType() {
+                const form = document.querySelector('.teacher-add-form');
+                const typeInput = document.getElementById('teacher-provider-type');
+                if (!form || !typeInput) return;
+
+                const providerType = ['teacher', 'professor', 'company'].includes(typeInput.value) ? typeInput.value : 'teacher';
+                const isSchoolTeacher = providerType === 'teacher';
+                form.dataset.providerType = providerType;
+
+                const setDisplay = (id, display) => {
+                    const element = document.getElementById(id);
+                    if (element) element.style.display = display;
+                };
+                setDisplay('teacher-school-subjects', isSchoolTeacher ? 'block' : 'none');
+                setDisplay('teacher-provider-subject-field', isSchoolTeacher ? 'none' : 'block');
+                setDisplay('teacher-provider-details', isSchoolTeacher ? 'none' : 'grid');
+                setDisplay('teacher-school-grades', isSchoolTeacher ? 'block' : 'none');
+                setDisplay('teacher-add-grades-row', isSchoolTeacher ? 'grid' : 'none');
+
+                const nameLabel = document.getElementById('teacher-name-label');
+                const nameInput = document.getElementById('teacher-name');
+                const bioLabel = document.getElementById('teacher-bio-label');
+                const bioInput = document.getElementById('teacher-bio');
+                const providerSubjectLabel = document.getElementById('teacher-provider-subject-label');
+                const providerSubjectInput = document.getElementById('teacher-provider-subject');
+                const organizationLabel = document.getElementById('teacher-organization-label');
+                const imageLabel = document.getElementById('teacher-image-label');
+                const imageHelp = document.getElementById('teacher-image-help');
+                const title = document.getElementById('teacher-add-title');
+                const description = document.getElementById('teacher-add-description');
+                const submitButton = form.querySelector('button[type="submit"]');
+                const titleInput = document.getElementById('teacher-title');
+
+                const defaults = {
+                    teacher: { name: 'اسم المدرس *', placeholder: 'مثال: أ. محمد أحمد', bio: 'نبذة عن المدرس *', subject: 'المادة أو التخصص *', image: 'صورة المدرس *', imageHelp: 'ارفع صورة واضحة للملف التعريفي للمدرس', title: 'أستاذ', organization: 'الجهة (اختياري)', heading: 'إضافة مدرس مدارس', description: 'أدخل بيانات المدرس وحدد مواده وصفوفه الدراسية', submit: 'إضافة المدرس' },
+                    professor: { name: 'اسم المحاضر *', placeholder: 'مثال: د. أحمد محمد', bio: 'نبذة عن المحاضر *', subject: 'المادة أو التخصص الجامعي *', image: 'صورة المحاضر *', imageHelp: 'ارفع صورة واضحة للمحاضر الجامعي', title: 'دكتور', organization: 'الجامعة / الجهة (اختياري)', heading: 'إضافة محاضر جامعي', description: 'أدخل بيانات المحاضر وتخصصه والجهة التابعة له', submit: 'إضافة المحاضر' },
+                    company: { name: 'اسم الشركة / الأكاديمية *', placeholder: 'مثال: أكاديمية EDGE للتدريب', bio: 'نبذة عن الشركة أو الأكاديمية *', subject: 'مجال الشركة أو نوع التدريب *', image: 'شعار الشركة / صورة الجهة *', imageHelp: 'ارفع شعاراً واضحاً للشركة أو الأكاديمية', title: 'أكاديمية / شركة', organization: 'الاسم الظاهر للجهة (اختياري)', heading: 'إضافة شركة / أكاديمية', description: 'أدخل بيانات الجهة ومجالات المحتوى التدريبي', submit: 'إضافة الشركة' }
+                }[providerType];
+
+                if (nameLabel) nameLabel.textContent = defaults.name;
+                if (nameInput) nameInput.placeholder = defaults.placeholder;
+                if (bioLabel) bioLabel.textContent = defaults.bio;
+                if (providerSubjectLabel) providerSubjectLabel.textContent = defaults.subject;
+                if (providerSubjectInput) providerSubjectInput.required = !isSchoolTeacher;
+                if (organizationLabel) organizationLabel.textContent = defaults.organization;
+                if (imageLabel) imageLabel.textContent = defaults.image;
+                if (imageHelp) imageHelp.textContent = defaults.imageHelp;
+                if (title) title.textContent = defaults.heading;
+                if (description) description.textContent = defaults.description;
+                if (submitButton) submitButton.innerHTML = `<i class="ti ti-plus"></i> ${defaults.submit}`;
+                if (titleInput) {
+                    const previousDefault = titleInput.dataset.defaultTitle || 'أستاذ';
+                    if (!titleInput.value || titleInput.value === previousDefault) titleInput.value = defaults.title;
+                    titleInput.dataset.defaultTitle = defaults.title;
+                }
+            }
+
+            // 1. إضافة مدرس أو محاضر جامعي أو شركة من لوحة الإدارة.
             function handleAdminAddTeacher(event) {
                 event.preventDefault();
                 const form = event.target;
                 const submitBtn = form.querySelector('button[type="submit"]');
-
+                const providerType = document.getElementById('teacher-provider-type').value;
+                const isSchoolTeacher = providerType === 'teacher';
                 const name = document.getElementById('teacher-name').value;
-                const subjectAr = Array.from(document.querySelectorAll('#teacher-subjects-pills input[name="teacher-subject-check"]:checked')).map(cb => cb.value).join(' | ');
+                const subjectAr = isSchoolTeacher
+                    ? Array.from(document.querySelectorAll('#teacher-subjects-pills input[name="teacher-subject-check"]:checked')).map(cb => cb.value).join(' | ')
+                    : document.getElementById('teacher-provider-subject').value.split(/[|,،]/).map(value => value.trim()).filter(Boolean).join(' | ');
                 const bio = document.getElementById('teacher-bio').value;
                 const checkedBoxes = document.querySelectorAll('#teacher-grades-pills input[name="teacher-grades-check"]:checked');
-                const grades = Array.from(checkedBoxes).map(cb => cb.value);
-                if (!subjectAr) { toast('يرجى اختيار مادة دراسية واحدة على الأقل', 'error'); return; }
-                if (!grades.length) { toast('يرجى اختيار صف دراسي واحد على الأقل', 'error'); return; }
+                const grades = isSchoolTeacher ? Array.from(checkedBoxes).map(cb => cb.value) : [];
+                if (!subjectAr) {
+                    toast(isSchoolTeacher ? 'يرجى اختيار مادة دراسية واحدة على الأقل' : 'يرجى كتابة المادة أو التخصص', 'error');
+                    return;
+                }
+                if (isSchoolTeacher && !grades.length) { toast('يرجى اختيار صف دراسي واحد على الأقل', 'error'); return; }
                 const imageFile = document.getElementById('teacher-image').files[0];
                 const formData = new FormData();
                 formData.append('name', name);
                 formData.append('subjectAr', subjectAr);
                 formData.append('bio', bio);
-                grades.forEach(g => formData.append('grades[]', g)); // التعديل الداعم للمصفوفات المتعددة في PHP
+                formData.append('providerType', providerType);
+                formData.append('title', document.getElementById('teacher-title').value);
+                formData.append('organization', document.getElementById('teacher-organization').value || (providerType === 'company' ? name : ''));
+                formData.append('website', document.getElementById('teacher-website').value);
+                grades.forEach(g => formData.append('grades[]', g));
                 if (imageFile) formData.append('image', imageFile);
 
                 if (submitBtn) submitBtn.disabled = true;
-                toast('جاري إضافة المعلم وتوليد حساب المساعد...', 'info');
+                toast('جاري إضافة الملف التعريفي وتجهيز الحساب...', 'info');
 
                 fetch(`${API}/api/teachers`, { method: 'POST', body: formData })
                     .then(r => r.json()).then(d => {
                         if (submitBtn) submitBtn.disabled = false;
                         if (d.success) {
-                            toast('تم إضافة المعلم بنجاح', 'success');
+                            toast('تم إضافة الملف التعريفي بنجاح', 'success');
                             form.reset();
+                            resetPills('teacher-subjects-pills');
                             resetPills('teacher-grades-pills');
+                            toggleAdminAddTeacherType();
                             loadAll();
                             
                             // إظهار نافذة بيانات حساب المساعد الجديد المولد تلقائياً لنسخه

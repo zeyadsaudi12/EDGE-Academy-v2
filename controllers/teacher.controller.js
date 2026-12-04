@@ -461,25 +461,45 @@ exports.toggleTeacherVisibility = async (req, res, next) => {
 exports.createTeacher = async (req, res, next) => {
     try {
         const { name, subjectAr, bio, grades } = req.body;
-        if (!name || !subjectAr) {
+        const providerType = String(req.body.providerType || 'teacher').trim();
+        if (!['teacher', 'professor', 'company'].includes(providerType)) {
+            return res.status(400).json({ success: false, message: 'نوع الإضافة غير صالح' });
+        }
+        const cleanName = String(name || '').trim();
+        if (!cleanName || !subjectAr) {
             return res.status(400).json({ success: false, message: 'الاسم والمادة مطلوبان' });
         }
-        const normalizedSubjects = normalizeTeacherSubjects(subjectAr);
+        const isSchoolTeacher = providerType === 'teacher';
+        const normalizedSubjects = isSchoolTeacher
+            ? normalizeTeacherSubjects(subjectAr)
+            : normalizeProviderSubject(subjectAr);
         if (!normalizedSubjects) {
-            return res.status(400).json({ success: false, message: 'يرجى اختيار مادة دراسية معتمدة واحدة على الأقل' });
+            return res.status(400).json({
+                success: false,
+                message: isSchoolTeacher
+                    ? 'يرجى اختيار مادة دراسية معتمدة واحدة على الأقل'
+                    : 'يرجى إدخال مادة أو تخصص صحيح'
+            });
         }
 
         // req.file.path = Cloudinary URL بعد الرفع
         const imagePath = req.file ? req.file.path : '';
         let gradesArray = [];
-        if (grades) {
+        if (isSchoolTeacher && grades) {
             gradesArray = Array.isArray(grades) ? grades : grades.split(',').map(g => g.trim());
         }
 
+        const defaultTitle = providerType === 'professor' ? 'دكتور'
+            : providerType === 'company' ? 'أكاديمية / شركة' : 'أستاذ';
         const newTeacher = new Teacher({
-            name,
+            name: cleanName,
             subjectAr: normalizedSubjects,
             bio: bio || '',
+            providerType,
+            title: String(req.body.title || defaultTitle).trim().slice(0, 80) || defaultTitle,
+            organization: String(req.body.organization || '').trim().slice(0, 160)
+                || (providerType === 'company' ? cleanName : ''),
+            website: String(req.body.website || '').trim().slice(0, 300),
             imagePath,
             grades: gradesArray
         });
