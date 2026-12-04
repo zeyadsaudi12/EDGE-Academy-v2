@@ -324,13 +324,13 @@ body:not(.auth-body) {
 
 .dark-mode .nav-link-item.active {
     color: #ffffff !important;
-    background: linear-gradient(135deg, #1d4ed8, #2563eb) !important;
+    background: #1A6BDB !important;
     box-shadow: 0 4px 16px rgba(37, 99, 235, 0.45);
 }
 
 /* زر لوحة تحكم الأدمن في النافبار */
 .admin-portal-nav-btn {
-    background: linear-gradient(135deg, #f4a261, #e76f51) !important;
+    background: #FF5A1F !important;
     color: #fff !important;
     padding: 6px 14px !important;
     border-radius: 999px !important;
@@ -357,7 +357,7 @@ body:not(.auth-body) {
 
 /* زر "سجل الآن" البرتقالي الأنيق (مثل الصورة المرفقة 1) */
 .btn-fill {
-    background: linear-gradient(135deg, #ff6b35, #ea580c) !important;
+    background: #FF5A1F !important;
     color: #ffffff !important;
     padding: 11px 22px !important;
     border-radius: 999px !important;
@@ -2170,8 +2170,8 @@ body:not(.auth-body) {
 
 .teacher-btn {
     display: inline-block;
-    background: linear-gradient(135deg, var(--button-fill-bg), #e8b76a);
-    color: var(--dark-charcoal);
+    background: #1A6BDB;
+    color: #ffffff;
     border: none;
     padding: 12px 30px;
     border-radius: 12px;
@@ -2312,7 +2312,7 @@ body:not(.auth-body) {
 
 .catalogue-nav-buttons .nav-btn:hover,
 .subjects-controls .nav-btn:hover {
-    background: linear-gradient(135deg, #1b65cf, #17af9c);
+    background: #1355B5;
     border-color: transparent;
     color: #fff;
     box-shadow: 0 10px 20px rgba(27, 101, 207, .25);
@@ -2484,13 +2484,13 @@ body:not(.auth-body) {
 
 .subjects-section .subject-card .subject-view-btn {
     color: #ffffff !important;
-    background: linear-gradient(105deg, #1b65cf, #287fdf);
+    background: #1A6BDB;
     box-shadow: 0 6px 13px rgba(27, 101, 207, .18);
 }
 
 .subjects-section .subject-card .subject-view-btn:hover {
     color: #ffffff !important;
-    background: linear-gradient(105deg, #1559ba, #206dc5);
+    background: #1355B5;
 }
 
 .dark-mode .subjects-section .subject-card { background: #152844; border-color: rgba(126, 186, 255, .18); }
@@ -2537,7 +2537,7 @@ body:not(.auth-body) {
     padding: 9px 16px;
     box-sizing: border-box;
     justify-content: center;
-    background: linear-gradient(105deg, #1b65cf 0%, #287fdf 56%, #17af9c 100%);
+    background: #1A6BDB;
     color: #fff !important;
     border: 0;
     border-radius: 12px;
@@ -2555,7 +2555,7 @@ body:not(.auth-body) {
 
 .subject-view-btn:hover {
     transform: translateY(-2px);
-    background: linear-gradient(105deg, #1458bc 0%, #226ec8 56%, #109481 100%);
+    background: #1355B5;
     box-shadow: 0 11px 20px rgba(27, 101, 207, 0.3);
 }
 
@@ -2594,7 +2594,7 @@ body:not(.auth-body) {
 }
 
 .subjects-controls .nav-btn:hover {
-    background: linear-gradient(135deg, #1b65cf, #17af9c);
+    background: #1355B5;
     border-color: transparent;
     color: #fff;
     box-shadow: 0 11px 22px rgba(27, 101, 207, 0.25);
@@ -3683,7 +3683,7 @@ body:not(.auth-body) {
 }
 
 .btn-qr-download {
-    background: linear-gradient(135deg, var(--primary-red, #e76f51), #e63946);
+    background: #1A6BDB;
     color: #fff !important;
     padding: 10px 20px;
     border-radius: 12px;
@@ -3861,7 +3861,7 @@ body:not(.auth-body) {
 
 .btn-royal-action {
     padding: 0 30px;
-    background: linear-gradient(135deg, var(--primary, #1a6bdb), var(--primary-dark, #114fb0));
+    background: #1A6BDB;
     color: #ffffff;
     border-radius: 15px;
     font-weight: 800;
@@ -4738,7 +4738,7 @@ body:not(.auth-body) {
     gap: 10px;
     min-height: 50px;
     border-radius: 12px;
-    background: linear-gradient(135deg, #176cda, #1686e9);
+    background: #FF5A1F;
     box-shadow: 0 12px 20px rgba(23, 108, 218, .23);
     font-weight: 800;
 }
@@ -4907,7 +4907,7 @@ body:not(.auth-body) {
 }
 .registration-type.active {
     color: #ffffff !important;
-    background: linear-gradient(135deg, #1a6bdb 0%, #00b894 100%) !important;
+    background: #1A6BDB !important;
     box-shadow: 0 6px 18px rgba(26, 107, 219, 0.35);
 }
 
@@ -4967,7 +4967,7 @@ body:not(.auth-body) {
     border: 0;
     border-radius: 8px;
     color: #fff;
-    background: linear-gradient(135deg, #1a6bdb, #0984e3) !important;
+    background: #1A6BDB !important;
     font: inherit;
     font-size: 0.8rem;
     font-weight: 700;
@@ -5245,7 +5245,7 @@ body:not(.auth-body) {
 .auth-body .auth-register-page .form-navigation .btn-red {
     min-height: 51px;
     border-radius: 12px;
-    background: linear-gradient(135deg, #1596e7, #08aade);
+    background: #FF5A1F;
     box-shadow: 0 10px 20px rgba(21, 150, 231, .18);
 }
 
@@ -5546,12 +5546,12 @@ html[dir="ltr"] .dark-mode.auth-body .form-group select {
 .home-page .teachers-section .teacher-btn {
     width: 100%;
     color: #fff !important;
-    background: linear-gradient(100deg, #1a63c8, #2d82e5 55%, #22ae9c);
+    background: #1A6BDB;
     box-shadow: 0 10px 20px rgba(30, 103, 205, .22);
 }
 
 .home-page .teachers-section .teacher-btn:hover {
-    background: linear-gradient(100deg, #1557b6, #246fce 55%, #159985);
+    background: #1355B5;
 }
 
 .home-page .teachers-section .teachers-nav-btn {
@@ -6184,14 +6184,14 @@ html[dir="ltr"] .footer-col {
     border: 0;
     border-radius: 12px;
     color: #ffffff !important;
-    background: linear-gradient(105deg, #1664cf, #2686dd 58%, #18b6a0);
+    background: #1A6BDB;
     box-shadow: 0 9px 18px rgba(27, 104, 205, .22);
     font-size: .9rem;
     font-weight: 800;
 }
 
 .home-page .teachers-section .teacher-btn:hover {
-    background: linear-gradient(105deg, #1056b5, #2074c8 58%, #119684);
+    background: #1355B5;
     box-shadow: 0 12px 22px rgba(27, 104, 205, .3);
 }
 
@@ -6392,7 +6392,7 @@ html[dir="ltr"] .footer-col {
     padding: 8px 11px;
     border-radius: 11px;
     color: #fff !important;
-    background: linear-gradient(105deg, #1b65cf, #287fdf);
+    background: #1A6BDB;
     box-shadow: 0 6px 13px rgba(27, 101, 207, .18);
     font-weight: 800;
     text-decoration: none;
@@ -6400,7 +6400,7 @@ html[dir="ltr"] .footer-col {
 
 .subject-card .subject-view-btn:hover {
     color: #fff !important;
-    background: linear-gradient(105deg, #1559ba, #206dc5);
+    background: #1355B5;
     box-shadow: 0 8px 16px rgba(27, 101, 207, .22);
 }
 
@@ -6477,7 +6477,7 @@ html[dir="ltr"] .footer-col {
 }
 
 .nav-link-item.play-study-nav-btn.active {
-    background: linear-gradient(135deg, #f59e0b, #10b981) !important;
+    background: #1A6BDB !important;
     color: #ffffff !important;
     border-color: transparent !important;
     box-shadow: 0 4px 14px rgba(245, 158, 11, 0.35) !important;
@@ -6496,7 +6496,7 @@ html[dir="ltr"] .footer-col {
 }
 
 .dark-mode .nav-link-item.play-study-nav-btn.active {
-    background: linear-gradient(135deg, #d97706, #059669) !important;
+    background: #1A6BDB !important;
     color: #ffffff !important;
     border-color: transparent !important;
 }
@@ -7613,7 +7613,7 @@ textarea {
         padding: 0 !important;
         border: 1px solid rgba(255, 255, 255, 0.88) !important;
         border-radius: 50% !important;
-        background: linear-gradient(145deg, #24c7d9, #1767d2 72%) !important;
+        background: #1A6BDB !important;
         box-shadow: 0 8px 22px rgba(20, 95, 190, 0.34) !important;
         filter: none !important;
         animation: none !important;
@@ -7986,14 +7986,14 @@ textarea {
     margin: 0;
     padding: 7px 10px;
     border-radius: 999px;
-    background: linear-gradient(105deg, #1b65cf, #287fdf 72%, #19a99e);
+    background: #1A6BDB;
     box-shadow: 0 7px 15px rgba(27, 101, 207, .18);
     font-size: .78rem;
     white-space: nowrap;
 }
 
 .home-page .teachers-section .teacher-btn:hover {
-    background: linear-gradient(105deg, #1559ba, #206dc5 72%, #138f88);
+    background: #1355B5;
     box-shadow: 0 10px 18px rgba(27, 101, 207, .24);
 }
 
@@ -8007,7 +8007,7 @@ textarea {
 
 .home-page .teachers-section .teachers-all-btn {
     border-radius: 999px;
-    background: linear-gradient(105deg, #1b65cf, #287fdf);
+    background: #1A6BDB;
     box-shadow: 0 7px 16px rgba(27, 101, 207, .18);
 }
 
@@ -8504,7 +8504,7 @@ body:not(.dark-mode) .mobile-nav-link:hover {
 body:not(.dark-mode) .nav-link-item.active,
 body:not(.dark-mode) .mobile-nav-link.active {
     color: #fff !important;
-    background: linear-gradient(135deg, #1a6bdb, #1355b5) !important;
+    background: #1A6BDB !important;
     box-shadow: 0 5px 14px rgba(26, 107, 219, .24) !important;
 }
 
@@ -8588,13 +8588,13 @@ body:not(.dark-mode) .btn-outline:hover {
 .home-page:not(.dark-mode) .teachers-section .teacher-btn,
 .home-page:not(.dark-mode) .teachers-section .teachers-all-btn {
     color: #fff;
-    background: linear-gradient(105deg, #1b65cf, #287fdf 72%, #19a99e);
+    background: #1A6BDB;
     box-shadow: 0 7px 16px rgba(27, 101, 207, .18);
 }
 
 .home-page:not(.dark-mode) .teachers-section .teacher-btn:hover,
 .home-page:not(.dark-mode) .teachers-section .teachers-all-btn:hover {
-    background: linear-gradient(105deg, #1559ba, #206dc5 72%, #138f88);
+    background: #1355B5;
 }
 
 .home-page:not(.dark-mode) .teachers-section .teachers-nav-btn,
@@ -8611,7 +8611,7 @@ body:not(.dark-mode) .btn-outline:hover {
 .home-page:not(.dark-mode) .catalogue-nav-buttons .nav-btn:hover {
     color: #fff;
     border-color: transparent;
-    background: linear-gradient(135deg, #1a6bdb, #1355b5);
+    background: #1355B5;
 }
 
 .home-page:not(.dark-mode) .subjects-section {
@@ -8643,12 +8643,12 @@ body:not(.dark-mode) .btn-outline:hover {
 
 .home-page:not(.dark-mode) .subjects-section .subject-card .subject-view-btn {
     color: #fff !important;
-    background: linear-gradient(110deg, #1a6bdb, #1355b5);
+    background: #1A6BDB;
     box-shadow: 0 6px 13px rgba(26, 107, 219, .18);
 }
 
 .home-page:not(.dark-mode) .subjects-section .subject-card .subject-view-btn:hover {
-    background: linear-gradient(110deg, #1355b5, #114fb0);
+    background: #1355B5;
 }
 
 .home-page:not(.dark-mode) .subjects-section .subject-card {
@@ -8700,14 +8700,14 @@ body:not(.dark-mode) .btn-outline:hover {
 .home-page:not(.dark-mode) .btn-join:not(.btn-enrolled-green),
 .courses-library-page:not(.dark-mode) .btn-join:not(.btn-enrolled-green),
 .teacher-profile-page:not(.dark-mode) .btn-join:not(.btn-enrolled-green) {
-    background: linear-gradient(110deg, #1a6bdb, #1355b5);
+    background: #1A6BDB;
     box-shadow: 0 6px 16px rgba(26, 107, 219, .2);
 }
 
 .home-page:not(.dark-mode) .btn-join:not(.btn-enrolled-green):hover,
 .courses-library-page:not(.dark-mode) .btn-join:not(.btn-enrolled-green):hover,
 .teacher-profile-page:not(.dark-mode) .btn-join:not(.btn-enrolled-green):hover {
-    background: linear-gradient(110deg, #1355b5, #114fb0);
+    background: #1355B5;
 }
 
 .home-page:not(.dark-mode) .catalogue-grade-filter {
@@ -8880,7 +8880,7 @@ body:not(.dark-mode) .btn-outline:hover {
     padding: 8px 12px;
     border-radius: 999px;
     color: #fff !important;
-    background: linear-gradient(105deg, #1b65cf, #287fdf 72%, #19a99e);
+    background: #1A6BDB;
     box-shadow: 0 7px 16px rgba(27, 101, 207, .18);
     font-size: .78rem;
     white-space: nowrap;
@@ -8888,7 +8888,7 @@ body:not(.dark-mode) .btn-outline:hover {
 
 .teacher-directory-card .teacher-btn:hover {
     color: #fff !important;
-    background: linear-gradient(105deg, #1559ba, #206dc5 72%, #138f88);
+    background: #1355B5;
 }
 
 .dark-mode .teacher-directory-card {
@@ -8908,7 +8908,7 @@ body:not(.dark-mode) .btn-outline:hover {
 }
 .dark-mode .teacher-directory-card .teacher-btn {
     color: #fff !important;
-    background: linear-gradient(105deg, #1b65cf, #287fdf 72%, #19a99e);
+    background: #1A6BDB;
     box-shadow: 0 7px 15px rgba(27, 101, 207, .18);
 }
 
@@ -8974,7 +8974,7 @@ body:not(.dark-mode) .btn-enter {
 }
 
 body:not(.dark-mode) .btn-join:not(.btn-enrolled-green) {
-    background: linear-gradient(110deg, #1a6bdb, #1355b5);
+    background: #1A6BDB;
     box-shadow: 0 6px 16px rgba(26, 107, 219, .2);
 }
 
@@ -9040,7 +9040,7 @@ body:not(.dark-mode) .course-price-badge-overlay:not(.free) {
 .teacher-profile-page:not(.dark-mode) .tp-action-btn,
 .teacher-profile-page:not(.dark-mode) .tp-follow-btn:not(.following) {
     color: #fff !important;
-    background: linear-gradient(110deg, #1a6bdb, #1355b5);
+    background: #1A6BDB;
     border-color: transparent;
 }
 
@@ -9085,7 +9085,7 @@ body.royal-dashboard:not(.dark-mode) .side-item.active,
 body.royal-dashboard:not(.dark-mode) .btn-change-section,
 body.royal-dashboard:not(.dark-mode) .btn-qr-download {
     color: #fff !important;
-    background: linear-gradient(120deg, #1a6bdb, #1355b5) !important;
+    background: #1A6BDB !important;
     box-shadow: 0 5px 14px rgba(26, 107, 219, .2) !important;
 }
 
@@ -9098,7 +9098,7 @@ body.royal-dashboard:not(.dark-mode) #tab-user > div[style*="linear-gradient(135
 
 body.royal-dashboard:not(.dark-mode) #tab-user > div[style*="linear-gradient(135deg, rgba(26,107,219"] button {
     color: #fff !important;
-    background: linear-gradient(120deg, #1a6bdb, #1355b5) !important;
+    background: #1A6BDB !important;
 }
 
 body.royal-dashboard:not(.dark-mode) #tab-user .glass-section-title button {

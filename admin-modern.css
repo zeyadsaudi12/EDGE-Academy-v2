@@ -320,14 +320,14 @@ body {
 }
 
 .topbar-btn.primary {
-    background: linear-gradient(135deg, var(--accent), #246bd0);
+    background: #1A6BDB;
     border-color: transparent;
     box-shadow: 0 6px 16px rgba(52, 133, 245, 0.2);
 }
 
 .topbar-btn.primary:hover {
     color: #fff;
-    background: linear-gradient(135deg, #4b95ff, #3485f5);
+    background: #1355B5;
 }
 
 .content {
@@ -1027,7 +1027,7 @@ body.light-mode .appearance-preview-surface {
 #section-add-video #av-submit-btn {
     min-height: 48px;
     border-radius: 12px !important;
-    background: linear-gradient(120deg, #246bd3, #168f9d);
+    background: #1A6BDB;
     box-shadow: 0 8px 18px rgba(39, 117, 218, .2) !important;
 }
 

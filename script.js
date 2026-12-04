@@ -2886,7 +2886,7 @@ function displayViolations() {
 
                     <button onclick="unlockStudentVideo('${v.studentPhone}', '${v.videoId}', this)" style="
 
-                        background: linear-gradient(135deg, #2ca772, #248a5d);
+                        background: #1A6BDB;
 
                         color: #fff;
 
@@ -2904,7 +2904,7 @@ function displayViolations() {
 
                         font-family: inherit;
 
-                        box-shadow: 0 4px 12px rgba(44,167,114,0.2);
+                        box-shadow: 0 4px 12px rgba(26,107,219,0.2);
 
                         transition: all 0.2s;
 

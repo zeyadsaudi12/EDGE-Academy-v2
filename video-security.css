@@ -215,11 +215,11 @@
 
 .ctrl-btn.play-btn {
     width: 46px; height: 46px;
-    background: linear-gradient(135deg, #dda852, #e8b76a);
-    color: #13201c;
+    background: #1A6BDB;
+    color: #ffffff;
     border: none;
     font-size: 1.25rem;
-    box-shadow: 0 4px 16px rgba(221,168,82,0.45);
+    box-shadow: 0 4px 16px rgba(26,107,219,0.35);
     border-radius: 50%;
 }
 
@@ -376,7 +376,7 @@
 
 .warning-dismiss-btn {
     margin-top: 22px;
-    background: linear-gradient(135deg, #e74c3c, #c0392b);
+    background: #FF5A1F;
     color: #fff;
     border: none;
     padding: 13px 38px;

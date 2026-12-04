@@ -10,7 +10,7 @@
 
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <script src="site-appearance.js" defer data-edge-site-appearance="true"></script>
+        <script src="site-appearance.js?v=20261204-v1" defer data-edge-site-appearance="true"></script>
         <title>لوحة تحكم EDGE Academy</title>
         <script src="https://unpkg.com/html5-qrcode" defer></script>
         <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
@@ -2034,7 +2034,7 @@
                 position: relative;
             }
         </style>
-        <link rel="stylesheet" href="admin-modern.css?v=20261204-v3">
+        <link rel="stylesheet" href="admin-modern.css?v=20261204-v4">
     </head>
 
     <body>
@@ -3923,7 +3923,6 @@
                                 <label class="appearance-field">نمط الزر الأساسي
                                     <select id="appearance-button-style" onchange="previewSiteAppearance()">
                                         <option value="solid">ممتلئ</option>
-                                        <option value="gradient">متدرج</option>
                                         <option value="outline">إطار فقط</option>
                                     </select>
                                 </label>
@@ -4203,7 +4202,6 @@
                 .appearance-demo-page[data-course-style="flat"] .appearance-demo-course-card,.appearance-demo-page[data-teacher-style="flat"] .appearance-demo-teacher-card { box-shadow:none;border-color:transparent; }
                 .appearance-demo-page[data-course-style="outlined"] .appearance-demo-course-card,.appearance-demo-page[data-teacher-style="outlined"] .appearance-demo-teacher-card { box-shadow:none;border:2px solid var(--demo-border); }
                 .appearance-demo-page[data-course-style="glass"] .appearance-demo-course-card,.appearance-demo-page[data-teacher-style="glass"] .appearance-demo-teacher-card { background:color-mix(in srgb,var(--demo-card) 76%,transparent);backdrop-filter:blur(8px); }
-                .appearance-demo-page[data-button-style="gradient"] .appearance-demo-primary,.appearance-demo-page[data-button-style="gradient"] .appearance-demo-login { background:linear-gradient(135deg,var(--demo-primary),var(--demo-accent)); }
                 .appearance-demo-page[data-button-style="outline"] .appearance-demo-primary,.appearance-demo-page[data-button-style="outline"] .appearance-demo-login { background:transparent;border:1px solid var(--demo-primary);color:var(--demo-primary); }
                 .appearance-demo-page[data-teacher-image="circle"] .appearance-demo-teacher-image { width:54px;height:54px;aspect-ratio:1;border-radius:50%;margin:9px auto 0; }
                 .appearance-demo-page[data-teacher-image="circle"] .appearance-demo-teacher-image i { top:8px;font-size:27px; }
@@ -4416,7 +4414,7 @@
                 background: rgba(255,255,255,0.05);
             }
             .sp-tab-btn.active {
-                background: linear-gradient(135deg, #3b82f6, #2563eb);
+                background: #1A6BDB;
                 color: #fff !important;
                 box-shadow: 0 4px 10px rgba(37,99,235,0.3);
             }
@@ -4604,7 +4602,7 @@
         <!-- ===== TOAST ===== -->
         <div id="toast-container"></div>
 
-        <script src="script.js?v=20261204-v10" defer></script>
+        <script src="script.js?v=20261204-v13" defer></script>
         <script>
             // ===== SECURITY GUARD (الحاجز الأمني لحماية لوحة الإدارة) =====
             const currentUserGuard = JSON.parse(localStorage.getItem('currentUser'));

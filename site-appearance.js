@@ -69,7 +69,7 @@
         if (Number.isInteger(Number(input.fontSize)) && Number(input.fontSize) >= 14 && Number(input.fontSize) <= 20) result.fontSize = Number(input.fontSize);
         if (Number.isInteger(Number(input.buttonRadius)) && Number(input.buttonRadius) >= 0 && Number(input.buttonRadius) <= 28) result.buttonRadius = Number(input.buttonRadius);
         if (Number.isInteger(Number(input.cardRadius)) && Number(input.cardRadius) >= 0 && Number(input.cardRadius) <= 36) result.cardRadius = Number(input.cardRadius);
-        if (['solid', 'gradient', 'outline'].includes(input.buttonStyle)) result.buttonStyle = input.buttonStyle;
+        if (['solid', 'outline'].includes(input.buttonStyle)) result.buttonStyle = input.buttonStyle;
         for (const field of ['cardStyle', 'courseCardStyle', 'teacherCardStyle']) {
             if (['elevated', 'flat', 'outlined', 'glass'].includes(input[field])) result[field] = input[field];
         }
@@ -223,11 +223,9 @@
             '.course-card', '.video-card', '.subject-card', '.form-card',
             '.auth-card', '.exam-card', '.hub-card', '.content-card', '.teacher-profile-card'
         ].join(',');
-        const buttonStyleRules = config.buttonStyle === 'gradient'
-            ? `${primarySelector}{background:linear-gradient(135deg,${config.primaryColor},${config.accentColor})!important;border-color:transparent!important;color:${config.buttonTextColor}!important;}`
-            : config.buttonStyle === 'outline'
-                ? `${primarySelector}{background:transparent!important;border:2px solid ${config.primaryColor}!important;color:${config.primaryColor}!important;box-shadow:none!important;}`
-                : `${primarySelector}{background:${config.primaryColor}!important;border-color:${config.primaryColor}!important;color:${config.buttonTextColor}!important;}`;
+        const buttonStyleRules = config.buttonStyle === 'outline'
+            ? `${primarySelector}{background:transparent!important;border:2px solid ${config.primaryColor}!important;color:${config.primaryColor}!important;box-shadow:none!important;}`
+            : `${primarySelector}{background:${config.primaryColor}!important;border-color:${config.primaryColor}!important;color:${config.buttonTextColor}!important;}`;
 
         const variables = {
             '--primary': config.primaryColor,

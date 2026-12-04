@@ -153,7 +153,7 @@
                     تم إرسال هذا البلاغ تلقائياً مصحوباً ببيانات حسابك والجهاز المستخدم إلى لوحة تحكم الإدارة لمراجعته يدوياً مع المشرفين.
                 </p>
                 <button onclick="window.location.href='index.html'" style="
-                    background: linear-gradient(135deg, #e74c3c, #c0392b);
+                    background: #FF5A1F;
                     color: #fff;
                     border: none;
                     padding: 12px 30px;
