@@ -3796,7 +3796,6 @@ function renderTeachers() {
     }
 
     const cardsHTML = teachersList.map((teacher, index) => {
-        const profileUrl = `teacher-profile?id=${teacher._id}`;
         const teacherImg = escapeCardHtml(resolveImg(teacher.imagePath || teacher.image) || 'imges/man.png');
         const teacherName = escapeCardHtml(teacher.name || 'مدرس EDGE');
         const teacherSubject = escapeCardHtml(teacher.subjectAr || 'مدرس المادة');
@@ -3815,10 +3814,6 @@ function renderTeachers() {
                         <h3 class="teacher-name">${teacherName}</h3>
                         <span class="teacher-subject">${teacherSubject}</span>
                     </div>
-                    <a class="teacher-btn" href="${escapeCardHtml(profileUrl)}" aria-label="صفحة المدرس ${teacherName}" title="عرض صفحة المدرس">
-                        <span>صفحة المدرس</span>
-                        <i class="fas fa-arrow-left" aria-hidden="true"></i>
-                    </a>
                 </div>
             </article>
         `;

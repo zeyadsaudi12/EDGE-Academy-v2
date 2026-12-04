@@ -9157,8 +9157,7 @@ body.royal-dashboard:not(.dark-mode) .id-pass-header {
     .teacher-directory-card .teacher-btn { min-height: 40px; padding-inline: 11px; }
 }
 
-/* Teacher showcase cards: match the reference's square photo and compact
-   caption while keeping the existing numbered badge and profile action. */
+/* Teacher cards follow the supplied numbered-card reference without an action button. */
 .home-page .teachers-section .section-container {
     max-width: 1800px;
 }
@@ -9167,81 +9166,167 @@ body.royal-dashboard:not(.dark-mode) .id-pass-header {
     gap: 20px;
 }
 
+.home-page .teachers-section .teacher-card,
+.teacher-directory-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    padding: 0;
+    align-items: stretch;
+    overflow: hidden;
+    border-radius: 20px !important;
+    cursor: default;
+}
+
 .home-page .teachers-section .teacher-card {
     flex-basis: 315px;
     width: 315px;
-    border-radius: 4px;
-    box-shadow: none;
+    scroll-snap-align: center;
+}
+
+.home-page:not(.dark-mode) .teachers-section .teacher-card {
+    border: 1px solid #e1e9f5;
+    background: #fff;
+    box-shadow: 0 8px 22px rgba(26, 107, 219, .08);
+}
+
+.home-page:not(.dark-mode) .teachers-section .teacher-card:hover {
+    border-color: rgba(26, 107, 219, .25);
+    box-shadow: 0 12px 26px rgba(26, 107, 219, .13);
 }
 
 .home-page .teachers-section .teacher-avatar-container,
 .teacher-directory-card .teacher-avatar-container {
+    position: relative;
+    width: 100%;
     aspect-ratio: 1 / 1;
     height: auto;
+    margin: 0;
+    overflow: hidden;
+    border-radius: 0;
     background: #f0f2f5;
 }
 
+.home-page .teachers-section .teacher-avatar,
+.teacher-directory-card .teacher-avatar {
+    width: 100%;
+    height: 100%;
+    padding: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+}
+
 .home-page .teachers-section .teacher-avatar img,
-body:not(.dark-mode) .teacher-directory-card .teacher-avatar img {
+.teacher-directory-card .teacher-avatar img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border: 0;
+    border-radius: 0;
     object-fit: contain;
     object-position: center;
+    background: transparent;
 }
 
 .home-page .teachers-section .teacher-card-meta,
 .teacher-directory-card .teacher-card-meta {
+    position: relative;
+    display: flex;
     height: 86px;
     min-height: 86px;
-    padding: 9px 12px;
+    align-items: center;
+    justify-content: flex-end;
+    margin: 0;
+    padding: 9px 20px;
+    border-top: 1px solid #edf1f6;
     box-sizing: border-box;
+}
+
+.home-page .teachers-section .teacher-card-info,
+.teacher-directory-card .teacher-card-info {
+    flex: 1 1 auto;
+    min-width: 0;
+    text-align: right;
 }
 
 .home-page .teachers-section .teacher-name,
 .teacher-directory-card .teacher-name {
-    margin-bottom: 3px;
+    margin: 0 0 3px;
+    overflow: hidden;
+    color: #172b4d;
     font-size: .96rem;
     line-height: 1.3;
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }
 
-.home-page .teachers-section .teacher-btn,
-.teacher-directory-card .teacher-btn {
+.home-page .teachers-section .teacher-subject,
+.teacher-directory-card .teacher-subject {
+    display: block;
+    width: fit-content;
+    max-width: 100%;
+    margin: 0 0 0 auto;
+    padding: 0;
+    overflow: hidden;
+    color: #778196;
+    background: transparent;
+    font-size: .78rem;
+    line-height: 1.35;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.home-page .teachers-section .teacher-card-number,
+.teacher-directory-card .teacher-card-number {
+    position: absolute;
+    z-index: 2;
+    top: 10px;
+    right: 10px;
     display: grid;
     width: 34px;
-    min-width: 34px;
     height: 34px;
-    min-height: 34px;
-    padding: 0;
     place-items: center;
+    border: 2px solid #fff;
     border-radius: 50%;
-    font-size: .85rem;
+    color: #fff;
+    background: linear-gradient(145deg, #1b65cf, #17a9a0);
+    box-shadow: 0 5px 14px rgba(14, 59, 128, .2);
+    font-size: .82rem;
+    font-weight: 900;
+    direction: ltr;
 }
 
-.home-page .teachers-section .teacher-btn span,
-.teacher-directory-card .teacher-btn span {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    padding: 0;
-    margin: -1px;
-    overflow: hidden;
-    clip: rect(0, 0, 0, 0);
-    white-space: nowrap;
-    border: 0;
+.dark-mode .home-page .teachers-section .teacher-card-meta,
+.dark-mode .teacher-directory-card .teacher-card-meta {
+    border-color: rgba(255, 255, 255, .08);
 }
 
-.teacher-directory-card {
-    border-radius: 4px !important;
-    box-shadow: none !important;
+.dark-mode .home-page .teachers-section .teacher-avatar-container {
+    background: #0d1526;
+}
+
+.dark-mode .home-page .teachers-section .teacher-name,
+.dark-mode .teacher-directory-card .teacher-name {
+    color: #f7f3e8;
+}
+
+.dark-mode .home-page .teachers-section .teacher-subject,
+.dark-mode .teacher-directory-card .teacher-subject {
+    color: #aebbd0;
 }
 
 #allTeachersGrid {
-    grid-template-columns: repeat(auto-fill, minmax(min(315px, 100%), 1fr)) !important;
+    grid-template-columns: repeat(auto-fill, minmax(min(315px, 100%), min(315px, 100%))) !important;
+    justify-content: center;
     gap: 20px !important;
 }
 
 @media (max-width: 767px) {
     .home-page .teachers-section .teacher-card {
-        flex-basis: min(310px, calc(100vw - 44px));
-        width: min(310px, calc(100vw - 44px));
+        flex-basis: min(315px, calc(100vw - 44px));
+        width: min(315px, calc(100vw - 44px));
     }
 
     .home-page .teachers-section .teacher-avatar-container,
@@ -9250,9 +9335,39 @@ body:not(.dark-mode) .teacher-directory-card .teacher-avatar img {
         aspect-ratio: auto;
     }
 
+    .home-page .teachers-section .teacher-avatar,
+    .teacher-directory-card .teacher-avatar {
+        width: 70%;
+        margin-inline: auto;
+    }
+
     .home-page .teachers-section .teacher-card-meta,
     .teacher-directory-card .teacher-card-meta {
-        height: 107px;
-        min-height: 107px;
+        height: 124px;
+        min-height: 124px;
+        align-items: flex-start;
+        padding: 39px 20px 12px;
+        border-top: 0;
+    }
+
+    .home-page .teachers-section .teacher-card-meta::before,
+    .teacher-directory-card .teacher-card-meta::before {
+        position: absolute;
+        top: 17px;
+        right: 20px;
+        left: 20px;
+        height: 1px;
+        background: #edf1f6;
+        content: "";
+    }
+
+    .dark-mode .home-page .teachers-section .teacher-card-meta::before,
+    .dark-mode .teacher-directory-card .teacher-card-meta::before {
+        background: rgba(255, 255, 255, .08);
+    }
+
+    .home-page .teachers-section .teacher-name,
+    .teacher-directory-card .teacher-name {
+        font-size: .92rem;
     }
 }
