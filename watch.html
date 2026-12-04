@@ -1038,7 +1038,7 @@ body.secure-video-page {
             if (video.playlistName) {
                 const allRes    = await fetch(`${API_URL}/api/videos`);
                 const allVideos = await allRes.json();
-                const grade     = currentUser.grade;
+                const grade     = currentUser.educationType === 'university' ? null : currentUser.grade;
                 const plVideos  = allVideos.filter(v =>
                     v.playlistName === video.playlistName &&
                     (!grade || !v.grades || v.grades.length === 0 || v.grades.includes(grade))

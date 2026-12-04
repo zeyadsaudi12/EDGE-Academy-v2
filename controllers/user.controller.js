@@ -23,6 +23,25 @@ const ADMIN_UPDATE_FIELDS = new Set([
 const SAFE_NAME_PATTERN = /^[\p{L}\p{M}\s.-]+$/u;
 const NAME_FIELDS = ['firstName', 'secondName', 'thirdName', 'lastName'];
 
+function audienceMatchesStudent(user, content) {
+    if (['university', 'professional'].includes(content.audienceType)) {
+        if (['admin', 'teacher', 'assistant'].includes(user?.role)) return true;
+        if (!user || user.role !== 'student' || user.educationType !== 'university') return false;
+        return !content.university || String(content.university).trim().toLocaleLowerCase() === String(user.university || '').trim().toLocaleLowerCase();
+    }
+    if (!user || user.role !== 'student') return true;
+    if (content.audienceType === 'school' && user.educationType === 'university') return false;
+    return true;
+}
+
+async function getAudienceTarget(content) {
+    if (content.courseId) {
+        const course = await Course.findById(content.courseId).select('audienceType university grades').lean();
+        if (course) return course;
+    }
+    return content;
+}
+
 function normalizeName(value) {
     return String(value).trim().replace(/\s+/g, ' ');
 }
@@ -119,7 +138,7 @@ exports.subscribe = async (req, res, next) => {
         }
 
         const [video, code] = await Promise.all([
-            Video.findById(videoId).select('hidden grades closed').lean(),
+            Video.findById(videoId).select('hidden grades closed courseId audienceType university').lean(),
             Code.findOne({ code: codeStr, videoId })
         ]);
         if (!video || video.hidden || video.closed) {
@@ -139,7 +158,11 @@ exports.subscribe = async (req, res, next) => {
         // 2. تحديث بيانات المستخدم (إضافة المحاضرة لكورسات الطالب)
         const user = await User.findById(req.params.id);
         if (!user) return res.status(404).json({ success: false, message: 'المستخدم غير موجود' });
-        if (user.role === 'student' && Array.isArray(video.grades) && video.grades.length && !video.grades.includes(user.grade)) {
+        const target = await getAudienceTarget(video);
+        if (!audienceMatchesStudent(user, target)) {
+            return res.status(403).json({ success: false, message: 'هذه المحاضرة متاحة للطلاب الجامعيين فقط.' });
+        }
+        if (user.role === 'student' && !['university', 'professional'].includes(target.audienceType) && Array.isArray(video.grades) && video.grades.length && !video.grades.includes(user.grade)) {
             return res.status(403).json({ success: false, message: 'هذه المحاضرة غير متاحة لصفك الدراسي' });
         }
 
@@ -190,7 +213,11 @@ exports.subscribeFree = async (req, res, next) => {
         if (!user) return res.status(404).json({ success: false, message: 'المستخدم غير موجود' });
         if (!video || video.hidden) return res.status(404).json({ success: false, message: 'المحاضرة غير موجودة' });
         if (video.closed) return res.status(403).json({ success: false, message: 'هذه المحاضرة مغلقة حالياً' });
-        if (user.role === 'student' && Array.isArray(video.grades) && video.grades.length && !video.grades.includes(user.grade)) {
+        const target = await getAudienceTarget(video);
+        if (!audienceMatchesStudent(user, target)) {
+            return res.status(403).json({ success: false, message: 'هذه المحاضرة متاحة للطلاب الجامعيين فقط.' });
+        }
+        if (user.role === 'student' && !['university', 'professional'].includes(target.audienceType) && Array.isArray(video.grades) && video.grades.length && !video.grades.includes(user.grade)) {
             return res.status(403).json({ success: false, message: 'هذه المحاضرة غير متاحة لصفك الدراسي' });
         }
 
@@ -222,7 +249,7 @@ exports.subscribeCourse = async (req, res, next) => {
             return res.status(400).json({ success: false, message: 'معرف الكورس غير صالح' });
         }
 
-        const course = await Course.findById(courseId).select('hidden grades').lean();
+        const course = await Course.findById(courseId).select('hidden grades audienceType university').lean();
         if (!course || course.hidden) return res.status(404).json({ success: false, message: 'الكورس غير موجود' });
         const code = await Code.findOne({ code: codeStr, videoId: courseId });
         if (!code) {
@@ -234,7 +261,10 @@ exports.subscribeCourse = async (req, res, next) => {
 
         const user = await User.findById(studentId);
         if (!user) return res.status(404).json({ success: false, message: 'الطالب غير موجود' });
-        if (user.role === 'student' && Array.isArray(course.grades) && course.grades.length && !course.grades.includes(user.grade)) {
+        if (!audienceMatchesStudent(user, course)) {
+            return res.status(403).json({ success: false, message: 'هذا الكورس متاح للطلاب الجامعيين فقط.' });
+        }
+        if (user.role === 'student' && !['university', 'professional'].includes(course.audienceType) && Array.isArray(course.grades) && course.grades.length && !course.grades.includes(user.grade)) {
             return res.status(403).json({ success: false, message: 'هذا الكورس غير متاح لصفك الدراسي.' });
         }
         if (user.subscribedCourses && user.subscribedCourses.some(c => String(c.courseId) === String(courseId))) {
@@ -283,6 +313,15 @@ exports.buyCourseBalance = async (req, res, next) => {
         const course = await Course.findById(courseId);
         if (!course || course.hidden) return res.status(404).json({ success: false, message: 'الكورس غير موجود' });
 
+        const user = await User.findById(studentId);
+        if (!user) return res.status(404).json({ success: false, message: 'الطالب غير موجود' });
+        if (!audienceMatchesStudent(user, course)) {
+            return res.status(403).json({ success: false, message: 'هذا الكورس متاح للطلاب الجامعيين فقط.' });
+        }
+        if (user.role === 'student' && !['university', 'professional'].includes(course.audienceType) && Array.isArray(course.grades) && course.grades.length && !course.grades.includes(user.grade)) {
+            return res.status(403).json({ success: false, message: 'هذا الكورس غير متاح لصفك الدراسي.' });
+        }
+
         const hasLegacyCourseCodes = Number(course.price) === 0 && course.requiresCode == null
             ? Boolean(await Code.exists({ videoId: courseId }))
             : false;
@@ -293,12 +332,6 @@ exports.buyCourseBalance = async (req, res, next) => {
         }
         if (requiresCode) {
             return res.status(400).json({ success: false, message: 'هذا الكورس يتطلب كود التفعيل الخاص به' });
-        }
-
-        const user = await User.findById(studentId);
-        if (!user) return res.status(404).json({ success: false, message: 'الطالب غير موجود' });
-        if (user.role === 'student' && Array.isArray(course.grades) && course.grades.length && !course.grades.includes(user.grade)) {
-            return res.status(403).json({ success: false, message: 'هذا الكورس غير متاح لصفك الدراسي.' });
         }
 
         if (!user.subscribedCourses) user.subscribedCourses = [];

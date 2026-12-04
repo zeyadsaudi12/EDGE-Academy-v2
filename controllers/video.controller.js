@@ -6,6 +6,58 @@ const Code = require('../models/code.model');
 const mongoose = require('mongoose');
 
 const isTrue = value => value === true || value === 1 || value === '1' || value === 'true';
+const cleanText = value => String(value || '').trim();
+
+function audienceMatchesStudent(user, content) {
+    if (['university', 'professional'].includes(content.audienceType)) {
+        if (['admin', 'teacher', 'assistant'].includes(user?.role)) return true;
+        if (!user || user.role !== 'student' || user.educationType !== 'university') return false;
+        return !content.university || String(content.university).trim().toLocaleLowerCase() === String(user.university || '').trim().toLocaleLowerCase();
+    }
+    if (!user || user.role !== 'student') return true;
+    if (content.audienceType === 'school') {
+        if (user.educationType === 'university') return false;
+        return !Array.isArray(content.grades) || !content.grades.length || content.grades.includes(user.grade);
+    }
+    if (!content.audienceType && Array.isArray(content.grades) && content.grades.length) {
+        return content.grades.includes(user.grade);
+    }
+    return true;
+}
+
+async function resolveAudience(body, teacherId) {
+    const teacher = teacherId && mongoose.Types.ObjectId.isValid(String(teacherId))
+        ? await Teacher.findById(teacherId).select('providerType organization subjectAr').lean()
+        : null;
+    const providerType = teacher?.providerType || (['teacher', 'professor', 'company'].includes(body.providerType) ? body.providerType : 'teacher');
+    const defaultAudience = providerType === 'professor' ? 'university'
+        : providerType === 'company' ? 'professional' : 'school';
+    const audienceType = providerType === 'professor' ? 'university'
+        : providerType === 'company' ? 'professional'
+            : ['school', 'university', 'professional'].includes(body.audienceType) ? body.audienceType : defaultAudience;
+    return {
+        providerType,
+        audienceType,
+        university: cleanText(audienceType === 'professional'
+            ? (body.companyUniversity || body.university)
+            : body.university),
+        organization: cleanText(body.organization) || cleanText(teacher?.organization),
+        specialty: cleanText(body.specialty) || cleanText(teacher?.subjectAr)
+    };
+}
+
+const audienceFields = ['providerType', 'audienceType', 'university', 'companyUniversity', 'organization', 'specialty'];
+
+function audienceFromCourse(course) {
+    const providerType = course.providerType || 'teacher';
+    return {
+        providerType,
+        audienceType: course.audienceType || (providerType === 'professor' ? 'university' : providerType === 'company' ? 'professional' : 'school'),
+        university: course.university || '',
+        organization: course.organization || '',
+        specialty: course.specialty || ''
+    };
+}
 
 exports.toggleVideo = async (req, res, next) => {
     try {
@@ -43,8 +95,24 @@ exports.updateVideo = async (req, res, next) => {
         if (homeworkFiles !== undefined) updateData.homeworkFiles = homeworkFiles;
         if (courseId !== undefined) updateData.courseId = courseId;
         if (releaseAfterDays !== undefined) updateData.releaseAfterDays = Number(releaseAfterDays) || 0;
+        const currentVideo = await Video.findById(req.params.id).select('teacherId courseId').lean();
+        if (!currentVideo) return res.status(404).json({ success: false, message: 'المحاضرة غير موجودة' });
+        const effectiveCourseId = courseId !== undefined ? courseId : currentVideo.courseId;
+        if (effectiveCourseId) {
+            const course = await Course.findById(effectiveCourseId).lean();
+            if (!course) return res.status(400).json({ success: false, message: 'الكورس المحدد غير موجود' });
+            updateData.teacherId = course.teacherId || currentVideo.teacherId;
+            updateData.grades = ['university', 'professional'].includes(course.audienceType) ? [] : (course.grades || []);
+            Object.assign(updateData, audienceFromCourse(course));
+        } else if (audienceFields.some(field => req.body[field] !== undefined)) {
+            const audience = await resolveAudience(req.body, req.body.teacherId || currentVideo.teacherId);
+            if (audience.audienceType === 'university' && !audience.university) {
+                return res.status(400).json({ success: false, message: 'حدد الجامعة للمحاضرة.' });
+            }
+            if (audience.audienceType !== 'school') updateData.grades = [];
+            Object.assign(updateData, audience);
+        }
         const video = await Video.findByIdAndUpdate(req.params.id, updateData, { new: true });
-        if (!video) return res.status(404).json({ success: false, message: 'المحاضرة غير موجودة' });
         res.json({ success: true, video });
     } catch (err) {
         next(err);
@@ -90,7 +158,23 @@ exports.getAllVideos = async (req, res, next) => {
         const videos = await Video.find(isAdminCatalogue ? {} : { hidden: { $ne: true } }).sort({ createdAt: -1 }).lean();
         if (isAdminCatalogue) return res.json(videos);
         const visibleTeacherIds = new Set((await Teacher.find({ hidden: { $ne: true } }).select('_id').lean()).map(t => String(t._id)));
-        res.json(videos.filter(video => !video.teacherId || visibleTeacherIds.has(String(video.teacherId))).map(({ link, videoPath, bookletFiles, homeworkFiles, ...safeVideo }) => safeVideo));
+        const linkedCourseIds = [...new Set(videos.map(video => String(video.courseId || '')).filter(id => mongoose.Types.ObjectId.isValid(id)))];
+        const linkedCourses = linkedCourseIds.length
+            ? await Course.find({ _id: { $in: linkedCourseIds } }).select('_id audienceType university grades').lean()
+            : [];
+        const coursesById = new Map(linkedCourses.map(course => [String(course._id), course]));
+        res.json(videos
+            .filter(video => {
+                const target = coursesById.get(String(video.courseId || '')) || video;
+                return (!video.teacherId || visibleTeacherIds.has(String(video.teacherId))) && audienceMatchesStudent(req.user, target);
+            })
+            .map(video => {
+                const target = coursesById.get(String(video.courseId || ''));
+                const { link, videoPath, bookletFiles, homeworkFiles, ...safeVideo } = video;
+                return target
+                    ? { ...safeVideo, ...audienceFromCourse(target), grades: target.grades || [] }
+                    : safeVideo;
+            }));
     } catch (err) {
         next(err);
     }
@@ -147,14 +231,33 @@ exports.createVideo = async (req, res, next) => {
             }
         }
 
+        let audience = await resolveAudience(req.body, teacherId);
+        let finalTeacherId = teacherId || null;
+        let finalGrades = gradesArray;
+        if (courseId) {
+            const course = await Course.findById(courseId).lean();
+            if (!course) return res.status(400).json({ success: false, message: 'الكورس المحدد غير موجود' });
+            finalTeacherId = course.teacherId || finalTeacherId;
+            finalGrades = ['university', 'professional'].includes(course.audienceType) ? [] : (course.grades || []);
+            audience = audienceFromCourse(course);
+        }
+        if (audience.audienceType !== 'school') finalGrades = [];
+        if (audience.audienceType === 'university' && !audience.university) {
+            return res.status(400).json({ success: false, message: 'حدد الجامعة للمحاضرة.' });
+        }
+        if (audience.audienceType === 'school' && finalGrades.length === 0) {
+            return res.status(400).json({ success: false, message: 'حدد صفاً دراسياً واحداً على الأقل للمحاضرة.' });
+        }
+
         const newVideo = new Video({
             title,
             link,
             price: price === '' || price === null || price === undefined ? null : Number(price),
             imagePath,
             videoPath,
-            grades: gradesArray,
-            teacherId: teacherId || null,
+            grades: finalGrades,
+            teacherId: finalTeacherId,
+            ...audience,
             playlistName: playlistName || "", 
             examLink: examLink || "", 
             requiredExamId: requiredExamId || "",
@@ -181,7 +284,15 @@ exports.getVideoById = async (req, res, next) => {
         if (!video) return res.status(404).json({ success: false, message: 'الفيديو غير موجود' });
         const isPrivileged = ['admin', 'teacher', 'assistant'].includes(req.user.role);
         if (video.hidden && !isPrivileged) return res.status(404).json({ success: false, message: 'الفيديو غير موجود' });
-        if (!isPrivileged && Array.isArray(video.grades) && video.grades.length && !video.grades.includes(req.user.grade)) {
+        let target = video;
+        if (video.courseId) {
+            const course = await Course.findById(video.courseId).lean();
+            if (course) target = course;
+        }
+        if (!audienceMatchesStudent(req.user, target)) {
+            return res.status(403).json({ success: false, message: 'هذه المحاضرة غير متاحة لبيانات دراستك.' });
+        }
+        if (!isPrivileged && !['university', 'professional'].includes(target.audienceType) && Array.isArray(video.grades) && video.grades.length && !video.grades.includes(req.user.grade)) {
             return res.status(403).json({ success: false, message: 'هذه المحاضرة غير متاحة لصفك الدراسي' });
         }
         const subscribed = (req.user.subscribedVideos || []).some(id => String(id) === String(video._id));

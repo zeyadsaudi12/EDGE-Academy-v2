@@ -151,7 +151,7 @@
             }
             
             const currentUser = JSON.parse(localStorage.getItem('currentUser'));
-            const studentGrade = currentUser?.role === 'student' ? currentUser.grade : null;
+            const studentGrade = currentUser?.role === 'student' && currentUser.educationType !== 'university' ? currentUser.grade : null;
 
             let isFollowing = false;
 

@@ -617,7 +617,7 @@
             }
 
             // Only actual students get restricted to their grade by default
-            studentGrade = isStudent && currentUser.grade && currentUser.grade !== 'All' && currentUser.grade !== 'الكل'
+            studentGrade = isStudent && currentUser.educationType !== 'university' && currentUser.grade && currentUser.grade !== 'All' && currentUser.grade !== 'الكل'
                 ? String(currentUser.grade).trim()
                 : '';
 

@@ -2524,9 +2524,9 @@
 
                                         <div class="form-row">
                                             <div class="form-field">
-                                                <label>المعلم المسؤول عن المحاضرة *</label>
-                                                <select name="teacherId" id="av-teacher-select" required onchange="updateLiveVideoSummary()">
-                                                    <option value="">-- اختر معلماً --</option>
+                                                <label>المدرس / المحاضر / الجهة المسؤولة *</label>
+                                                <select name="teacherId" id="av-teacher-select" required onchange="onAdminVideoTeacherChange(this)">
+                                                    <option value="">-- اختر مدرساً أو محاضراً أو شركة --</option>
                                                 </select>
                                             </div>
                                             <div class="form-field">
@@ -2535,6 +2535,25 @@
                                                     <option value="">-- بدون كورس (محاضرة منفردة) --</option>
                                                 </select>
                                             </div>
+                                        </div>
+
+                                        <div class="form-row">
+                                            <div class="form-field">
+                                                <label>نوع المحتوى المستهدف</label>
+                                                <select name="audienceType" id="av-audience-type" onchange="onAudienceTypeChange('av')">
+                                                    <option value="school">مدارس</option>
+                                                    <option value="university">جامعة</option>
+                                                    <option value="professional">تدريب مهني / شركات</option>
+                                                </select>
+                                            </div>
+                                        </div>
+                                        <div id="av-university-fields" class="form-row" style="display:none;">
+                                            <div class="form-field"><label>الجامعة *</label><input name="university" id="av-university" type="text" placeholder="مثال: جامعة القاهرة"></div>
+                                        </div>
+                                        <div id="av-professional-fields" class="form-row" style="display:none;">
+                                            <div class="form-field"><label>الشركة / الجهة</label><input name="organization" id="av-organization" type="text" placeholder="يُملأ تلقائياً من بيانات الجهة"></div>
+                                            <div class="form-field"><label>مجال التدريب</label><input name="specialty" id="av-specialty" type="text" placeholder="مثال: مهارات الأعمال"></div>
+                                            <div class="form-field"><label>الجامعة المستهدفة (اختياري)</label><input name="companyUniversity" id="av-company-university" type="text" placeholder="اتركه فارغاً لطلاب كل الجامعات"></div>
                                         </div>
 
                                         <div class="form-row">
@@ -2549,7 +2568,7 @@
                                                     <i class="ti ti-check"></i> هذا الفيديو تابع لكورس — سيكون متاحاً مجاناً وتلقائياً لجميع المشتركين في الكورس بدون الحاجة لتسعيره منفصلاً.
                                                 </div>
                                                 <div class="price-preset-group" id="video-price-preset-group">
-                                                    <button type="button" class="price-preset-btn" onclick="setPricePreset('')">مجاني للكل</button>
+                                                    <button type="button" class="price-preset-btn" onclick="setPricePreset('')">مجاني بدون كود</button>
                                                     <button type="button" class="price-preset-btn" onclick="setPricePreset('0')">مجاني بكود (0)</button>
                                                     <button type="button" class="price-preset-btn" onclick="setPricePreset('50')">50 ج</button>
                                                     <button type="button" class="price-preset-btn" onclick="setPricePreset('100')">100 ج</button>
@@ -2725,7 +2744,7 @@
                                     </div>
 
                                     <!-- CARD 5: Target Grades with Batch Selection -->
-                                    <div class="av-card">
+                                    <div class="av-card" id="video-school-grades-card">
                                         <div class="av-card-title">
                                             <div class="av-card-title-left">
                                                 <div class="av-card-icon" style="color:var(--green);"><i class="ti ti-school"></i></div>
@@ -2763,7 +2782,7 @@
                             <div class="av-sticky-footer" style="margin-top:24px;">
                                 <div class="av-live-summary">
                                     <span><i class="ti ti-user" style="color:var(--accent);"></i> المعلم: <strong id="summary-teacher">غير محدد</strong></span>
-                                    <span><i class="ti ti-coin" style="color:var(--gold);"></i> السعر: <strong id="summary-price">مجاني للكل</strong></span>
+                                    <span><i class="ti ti-coin" style="color:var(--gold);"></i> السعر: <strong id="summary-price">مجاني</strong></span>
                                     <span><i class="ti ti-school" style="color:var(--teal);"></i> الصفوف: <strong id="summary-grades">0 صفوف</strong></span>
                                 </div>
                                 <div style="display:flex; align-items:center; gap:10px;">
@@ -2972,7 +2991,7 @@
                                         <th>المحاضرة</th>
                                         <th>المعلم</th>
                                         <th>السعر</th>
-                                        <th>الصفوف</th>
+                                        <th>الفئة المستهدفة</th>
                                         <th>الحالة</th>
                                         <th>إجراءات</th>
                                     </tr>
@@ -3024,9 +3043,9 @@
                                         </div>
                                         <div class="form-row">
                                             <div class="form-field">
-                                                <label>المعلم المسؤول *</label>
-                                                <select name="teacherId" id="ac-teacher-select" required>
-                                                    <option value="">-- اختر معلماً --</option>
+                                                <label>المدرس / المحاضر / الجهة المسؤولة *</label>
+                                                <select name="teacherId" id="ac-teacher-select" required onchange="onAdminCourseTeacherChange(this)">
+                                                    <option value="">-- اختر مدرساً أو محاضراً أو شركة --</option>
                                                 </select>
                                             </div>
                                             <div class="form-field">
@@ -3041,6 +3060,24 @@
                                                     <button type="button" class="price-preset-btn" onclick="document.getElementById('ac-price').value='200'">200 ج</button>
                                                 </div>
                                             </div>
+                                        </div>
+                                        <div class="form-row">
+                                            <div class="form-field">
+                                                <label>نوع المحتوى المستهدف</label>
+                                                <select name="audienceType" id="ac-audience-type" onchange="onAudienceTypeChange('ac')">
+                                                    <option value="school">مدارس</option>
+                                                    <option value="university">جامعة</option>
+                                                    <option value="professional">تدريب مهني / شركات</option>
+                                                </select>
+                                            </div>
+                                        </div>
+                                        <div id="ac-university-fields" class="form-row" style="display:none;">
+                                            <div class="form-field"><label>الجامعة *</label><input name="university" id="ac-university" type="text" placeholder="مثال: جامعة القاهرة"></div>
+                                        </div>
+                                        <div id="ac-professional-fields" class="form-row" style="display:none;">
+                                            <div class="form-field"><label>الشركة / الجهة</label><input name="organization" id="ac-organization" type="text" placeholder="يُملأ تلقائياً من بيانات الجهة"></div>
+                                            <div class="form-field"><label>مجال التدريب</label><input name="specialty" id="ac-specialty" type="text" placeholder="مثال: مهارات الأعمال"></div>
+                                            <div class="form-field"><label>الجامعة المستهدفة (اختياري)</label><input name="companyUniversity" id="ac-company-university" type="text" placeholder="اتركه فارغاً لطلاب كل الجامعات"></div>
                                         </div>
                                         <div class="form-row">
                                             <div class="form-field full">
@@ -3073,7 +3110,7 @@
                                 </div>
 
                                 <div style="display:flex;flex-direction:column;gap:24px;">
-                                    <div class="av-card">
+                                    <div class="av-card" id="ac-school-grades-card">
                                         <div class="av-card-title">
                                             <div class="av-card-title-left">
                                                 <div class="av-card-icon" style="color:var(--gold);"><i class="ti ti-school"></i></div>
@@ -3103,9 +3140,6 @@
                                                 <input type="checkbox" name="grades" value="الصف الثالث الثانوي"><span class="dot"></span> ثالث ثانوي
                                             </label>
                                         </div>
-                                        <label class="grade-pill" style="display:flex;align-items:center;gap:8px;padding:10px 12px;border:1px solid rgba(230,57,70,0.35);border-radius:8px;cursor:pointer;margin-top:12px;">
-                                            <input type="checkbox" id="ac-hidden"><span class="dot"></span> إخفاء الكورس عن الطلاب (مؤقتاً)
-                                        </label>
                                     </div>
 
                                     <div class="av-card" style="background:rgba(26,107,219,0.06);border-color:rgba(26,107,219,0.2);">
@@ -3114,6 +3148,10 @@
                                             <p>بعد إضافة الكورس، يمكنك ربط الفيديوهات به من قسم <strong>التحكم بالفيديوهات</strong> عن طريق تحديد الكورس في حقل "الكورس التابع له".</p>
                                         </div>
                                     </div>
+
+                                    <label class="grade-pill" style="display:flex;align-items:center;gap:8px;padding:10px 12px;border:1px solid rgba(230,57,70,0.35);border-radius:8px;cursor:pointer;">
+                                        <input type="checkbox" id="ac-hidden"><span class="dot"></span> إخفاء الكورس عن الطلاب (مؤقتاً)
+                                    </label>
 
                                     <div style="display:flex;gap:12px;">
                                         <button type="submit" class="btn-primary" style="flex:1;padding:13px;font-size:15px;font-weight:800;border-radius:10px;cursor:pointer;">
@@ -5049,11 +5087,33 @@
             // تعبئة فلتر المعلمين داخل صفحة التحكم بالفيديوهات
             function populateManageFilters() {
                 const sel = document.getElementById('manage-teacher-select');
-                if (!sel) return;
-                sel.innerHTML = '<option value="">كل المعلمين</option>';
-                _teachers.forEach(t => {
-                    sel.innerHTML += `<option value="${t._id}">${t.name}</option>`;
-                });
+                if (sel) {
+                    const currentTeacher = sel.value;
+                    sel.innerHTML = '<option value="">كل المعلمين والجهات</option>';
+                    _teachers.forEach(t => {
+                        const option = document.createElement('option');
+                        option.value = t._id;
+                        option.textContent = `${t.name} — ${t.providerType === 'professor' ? 'محاضر جامعي' : t.providerType === 'company' ? 'شركة' : 'مدرس'}`;
+                        sel.appendChild(option);
+                    });
+                    if (currentTeacher) sel.value = currentTeacher;
+                }
+                const gradeSelect = document.getElementById('manage-grade-select');
+                if (gradeSelect) {
+                    const currentGrade = gradeSelect.value;
+                    const values = new Set(Array.from(gradeSelect.options).slice(1).map(option => option.value || option.textContent));
+                    _videos.forEach(video => {
+                        (video.grades || []).forEach(grade => values.add(grade));
+                    });
+                    gradeSelect.innerHTML = '<option value="">كل الصفوف</option>';
+                    [...values].filter(Boolean).forEach(value => {
+                        const option = document.createElement('option');
+                        option.value = value;
+                        option.textContent = value.replace('الصف ', '');
+                        gradeSelect.appendChild(option);
+                    });
+                    if (currentGrade) gradeSelect.value = currentGrade;
+                }
             }
 
             // رندر جدول المحاضرات للتحكم بها
@@ -5076,6 +5136,11 @@
                 tb.innerHTML = list.map(v => {
                     const teacher = _teachers.find(t => t._id === v.teacherId);
                     const tName = teacher ? teacher.name : '—';
+                    const targetLabel = v.audienceType === 'university'
+                        ? `<span class="badge badge-blue">جامعي · ${v.university || '—'}</span>`
+                        : v.audienceType === 'professional'
+                            ? `<span class="badge badge-blue">تدريب · ${v.organization || 'جهة عامة'}${v.university ? ` / ${v.university}` : ''}${v.specialty ? ` / ${v.specialty}` : ''}</span>`
+                            : (v.grades || []).map(g => `<span class="badge badge-blue" style="font-size:10px; padding:2px 6px;">${g.replace('الصف ', '')}</span>`).join('') || '—';
                     const course = _courses.find(c => c._id === v.courseId);
                     const courseBadge = course
                         ? `<span class="badge" style="background:rgba(221,168,82,0.15); color:var(--accent); font-size:10px; padding:2px 6px;">كورس: ${course.title}</span>`
@@ -5092,7 +5157,7 @@
                 <td style="font-weight:600; color:var(--txt)">${v.title} ${courseBadge}</td>
                 <td>${tName}</td>
                 <td>${v.price || 0} ج.م</td>
-                <td><div style="display:flex; flex-wrap:wrap; gap:4px;">${(v.grades || []).map(g => `<span class="badge badge-blue" style="font-size:10px; padding:2px 6px;">${g.replace('الصف ', '')}</span>`).join('')}</div></td>
+                <td><div style="display:flex; flex-wrap:wrap; gap:4px;">${targetLabel}</div></td>
                 <td><div style="display:flex; flex-direction:column; gap:4px;">${statusBadge}${visibilityBadge}</div></td>
                 <td>
                     <div class="action-btns">
@@ -5245,19 +5310,38 @@
             function populateTeacherSelectAdmin() {
                 const sel = document.querySelector('#section-add-video select[name="teacherId"]');
                 if (!sel) return;
+                const current = sel.value;
                 sel.innerHTML = '<option value="">-- اختر معلماً --</option>';
                 _teachers.forEach(t => {
-                    sel.innerHTML += `<option value="${t._id}">${t.name}</option>`;
+                    const option = document.createElement('option');
+                    const kind = t.providerType === 'professor' ? 'محاضر جامعي' : t.providerType === 'company' ? 'شركة' : 'مدرس مدارس';
+                    option.value = t._id;
+                    option.textContent = `${t.name} — ${kind}${t.subjectAr ? ` · ${t.subjectAr}` : ''}`;
+                    option.dataset.providerType = t.providerType || 'teacher';
+                    option.dataset.organization = t.organization || '';
+                    option.dataset.specialty = t.subjectAr || '';
+                    sel.appendChild(option);
                 });
+                if (current) sel.value = current;
+                if (!current) onAdminVideoTeacherChange(sel);
+                else updateLiveVideoSummary();
             }
 
             function populateCourseSelectAdmin() {
                 const sel = document.getElementById('add-video-course-select');
                 if (!sel) return;
+                const current = sel.value;
                 sel.innerHTML = '<option value="">-- بدون كورس (محاضرة منفردة) --</option>';
                 _courses.forEach(c => {
-                    sel.innerHTML += `<option value="${c._id}">${c.title}</option>`;
+                    const option = document.createElement('option');
+                    const scope = c.audienceType === 'university' ? ` · ${c.university || 'جامعة'}`
+                        : c.audienceType === 'professional' ? ` · شركة${c.university ? ` · ${c.university}` : ''}` : '';
+                    option.value = c._id;
+                    option.textContent = `${c.title}${scope}`;
+                    sel.appendChild(option);
                 });
+                if (current) sel.value = current;
+                onAddVideoCourseChange(sel);
             }
 
             // ===== SIDEBAR STATS =====
@@ -5932,8 +6016,86 @@
             }
 
             // ===== ADD VIDEO =====
+            function teacherAudienceDefaults(select) {
+                const option = select?.selectedOptions?.[0];
+                const providerType = option?.dataset?.providerType || 'teacher';
+                return {
+                    providerType,
+                    audienceType: providerType === 'professor' ? 'university' : providerType === 'company' ? 'professional' : 'school',
+                    university: '', companyUniversity: '',
+                    organization: option?.dataset?.organization || '',
+                    specialty: option?.dataset?.specialty || ''
+                };
+            }
+
+            function applyAudienceData(prefix, data = {}, locked = false) {
+                const typeSelect = document.getElementById(`${prefix}-audience-type`);
+                if (!typeSelect) return;
+                typeSelect.value = data.audienceType || (data.providerType === 'professor' ? 'university' : data.providerType === 'company' ? 'professional' : 'school');
+                const fields = { organization: 'organization', specialty: 'specialty' };
+                Object.entries(fields).forEach(([field, suffix]) => {
+                    const input = document.getElementById(`${prefix}-${suffix}`);
+                    if (!input) return;
+                    input.value = data[field] == null ? '' : data[field];
+                    input.readOnly = locked;
+                    input.dataset.audienceLock = locked ? '1' : '0';
+                });
+                const universityInput = document.getElementById(`${prefix}-university`);
+                const companyUniversityInput = document.getElementById(`${prefix}-company-university`);
+                if (universityInput) {
+                    universityInput.value = typeSelect.value === 'professional' ? '' : (data.university || '');
+                    universityInput.readOnly = locked;
+                    universityInput.dataset.audienceLock = locked ? '1' : '0';
+                }
+                if (companyUniversityInput) {
+                    companyUniversityInput.value = typeSelect.value === 'professional' ? (data.university || data.companyUniversity || '') : '';
+                    companyUniversityInput.readOnly = locked;
+                    companyUniversityInput.dataset.audienceLock = locked ? '1' : '0';
+                }
+                typeSelect.disabled = locked;
+                typeSelect.dataset.audienceLock = locked ? '1' : '0';
+                onAudienceTypeChange(prefix);
+            }
+
+            function applySelectedTeacherAudience(prefix, select) {
+                applyAudienceData(prefix, teacherAudienceDefaults(select));
+            }
+
+            window.onAudienceTypeChange = function(prefix) {
+                const typeSelect = document.getElementById(`${prefix}-audience-type`);
+                const teacherSelect = document.getElementById(`${prefix}-teacher-select`);
+                const providerType = teacherSelect?.selectedOptions?.[0]?.dataset?.providerType || 'teacher';
+                if (typeSelect && providerType === 'professor') typeSelect.value = 'university';
+                if (typeSelect && providerType === 'company') typeSelect.value = 'professional';
+                const type = typeSelect?.value || 'school';
+                const university = document.getElementById(`${prefix}-university-fields`);
+                const professional = document.getElementById(`${prefix}-professional-fields`);
+                const gradesCard = document.getElementById(prefix === 'ac' ? 'ac-school-grades-card' : 'video-school-grades-card');
+                if (university) university.style.display = type === 'university' ? 'flex' : 'none';
+                if (professional) professional.style.display = type === 'professional' ? 'flex' : 'none';
+                if (gradesCard) gradesCard.style.display = type === 'school' ? '' : 'none';
+                const universityInput = document.getElementById(`${prefix}-university`);
+                const companyUniversityInput = document.getElementById(`${prefix}-company-university`);
+                if (universityInput) universityInput.required = type === 'university';
+                if (companyUniversityInput) companyUniversityInput.required = false;
+                if (universityInput && type === 'professional') universityInput.value = '';
+                if (companyUniversityInput && type !== 'professional') companyUniversityInput.value = '';
+                if (typeSelect) typeSelect.disabled = typeSelect.dataset.audienceLock === '1' || providerType === 'professor' || providerType === 'company';
+                if (prefix === 'av') updateLiveVideoSummary();
+            };
+
+            window.onAdminCourseTeacherChange = function(select) {
+                applySelectedTeacherAudience('ac', select);
+            };
+            window.onAdminVideoTeacherChange = function(select) {
+                if (!document.getElementById('add-video-course-select')?.value) applySelectedTeacherAudience('av', select);
+                updateLiveVideoSummary();
+            };
+
             window.onAddVideoCourseChange = function(select) {
                 const courseId = select ? select.value : document.getElementById('add-video-course-select')?.value;
+                const videoTeacherSelect = document.getElementById('av-teacher-select');
+                if (videoTeacherSelect) videoTeacherSelect.disabled = Boolean(courseId);
                 const priceInput = document.getElementById('av-price-input');
                 const priceNotice = document.getElementById('course-price-notice');
                 const priceTag = document.getElementById('price-course-tag');
@@ -5947,12 +6109,10 @@
                             const tSel = document.querySelector('#section-add-video select[name="teacherId"]');
                             if (tSel) tSel.value = course.teacherId;
                         }
-                        // Auto-check course grades
-                        if (course.grades && Array.isArray(course.grades) && course.grades.length > 0) {
-                            document.querySelectorAll('input[name="video-grades-check"]').forEach(cb => {
-                                cb.checked = course.grades.includes(cb.value);
-                            });
-                        }
+                        applyAudienceData('av', course, true);
+                        document.querySelectorAll('input[name="video-grades-check"]').forEach(cb => {
+                            cb.checked = Array.isArray(course.grades) && course.grades.includes(cb.value);
+                        });
                     }
                     if (priceInput) {
                         priceInput.value = '';
@@ -5962,6 +6122,7 @@
                     if (priceTag) priceTag.style.display = 'inline';
                     if (presets) presets.style.display = 'none';
                 } else {
+                    applySelectedTeacherAudience('av', document.getElementById('av-teacher-select'));
                     if (priceInput) {
                         priceInput.placeholder = 'اتركه فارغاً للمجاني';
                     }
@@ -5984,16 +6145,26 @@
                 const courseId = form.querySelector('select[name="courseId"]')?.value || '';
                 const releaseAfterDays = form.querySelector('input[name="releaseAfterDays"]')?.value || '0';
                 let checkedGrades = [...form.querySelectorAll('input[name="video-grades-check"]:checked')].map(cb => cb.value);
+                const audienceType = document.getElementById('av-audience-type')?.value || 'school';
 
                 // إذا كان الفيديو ضمن كورس ولم يتم اختيار صورة، نستخدم صورة الكورس كبديل
                 const selectedCourse = courseId ? (_courses || []).find(c => c._id === courseId) : null;
                 if (!imageFile && !courseId) { toast('يرجى اختيار صورة للفيديو', 'error'); return; }
 
                 // إذا لم يتم تحديد صفوف وكان الفيديو داخل كورس، نأخذ صفوف الكورس
-                if (!checkedGrades.length && selectedCourse && selectedCourse.grades && selectedCourse.grades.length > 0) {
+                if (audienceType === 'university') {
+                    const university = document.getElementById('av-university')?.value.trim();
+                    if (!university) {
+                        toast('يرجى تحديد الجامعة', 'error');
+                        return;
+                    }
+                    checkedGrades = [];
+                } else if (audienceType === 'professional') {
+                    checkedGrades = [];
+                } else if (audienceType === 'school' && !checkedGrades.length && selectedCourse && selectedCourse.grades && selectedCourse.grades.length > 0) {
                     checkedGrades = selectedCourse.grades;
                 }
-                if (!checkedGrades.length) { toast('يرجى اختيار صف دراسي واحد على الأقل', 'error'); return; }
+                if (audienceType === 'school' && !checkedGrades.length && !selectedCourse) { toast('يرجى اختيار صف دراسي واحد على الأقل', 'error'); return; }
                 if (!teacherId) { toast('يرجى اختيار معلم لهذه المحاضرة', 'error'); return; }
 
                 const formData = new FormData();
@@ -6010,6 +6181,14 @@
                 formData.append('teacherId', teacherId);
                 formData.append('courseId', courseId);
                 formData.append('releaseAfterDays', parseInt(releaseAfterDays) || 0);
+                formData.append('audienceType', audienceType);
+                const targetUniversity = audienceType === 'professional'
+                    ? document.getElementById('av-company-university')?.value
+                    : document.getElementById('av-university')?.value;
+                formData.append('university', (targetUniversity || '').trim());
+                ['organization', 'specialty'].forEach(field => {
+                    formData.append(field, (document.getElementById(`av-${field}`)?.value || '').trim());
+                });
                 if (imageFile) {
                     formData.append('image', imageFile);
                 } else if (selectedCourse && (selectedCourse.imagePath || selectedCourse.image)) {
@@ -6076,6 +6255,7 @@
                         toast(d.message || 'تم رفع الفيديو بنجاح! ✅', 'success');
                         form.reset();
                         resetPills('video-grades-pills');
+                        resetModernVideoForm();
                         loadAll();
                     } else {
                         toast('فشل الرفع: ' + d.message, 'error');
@@ -7555,7 +7735,12 @@
             if (input) input.value = val;
             document.querySelectorAll('.price-preset-btn').forEach(btn => {
                 btn.classList.remove('active');
-                if (btn.textContent.includes(val) || (val === '' && btn.textContent.includes('مجاني للكل')) || (val === '0' && btn.textContent.includes('مجاني بكود'))) {
+                const matches = val === ''
+                    ? btn.textContent.includes('مجاني بدون كود')
+                    : val === '0'
+                        ? btn.textContent.includes('مجاني بكود')
+                        : btn.textContent.includes(val);
+                if (matches) {
                     btn.classList.add('active');
                 }
             });
@@ -7590,14 +7775,19 @@
             const priceVal = priceInput?.value;
             const priceSummary = document.getElementById('summary-price');
             if (priceSummary) {
-                if (priceVal === '' || priceVal === null) priceSummary.textContent = 'مجاني للكل';
+                if (priceVal === '' || priceVal === null) priceSummary.textContent = 'مجاني';
                 else if (priceVal === '0') priceSummary.textContent = 'مجاني بكود (0 ج)';
                 else priceSummary.textContent = priceVal + ' جنيه';
             }
 
-            const checkedGrades = document.querySelectorAll('input[name="video-grades-check"]:checked').length;
+            const audienceType = document.getElementById('av-audience-type')?.value || 'school';
+            const checkedGrades = audienceType === 'university' || audienceType === 'professional'
+                ? 0
+                    : document.querySelectorAll('input[name="video-grades-check"]:checked').length;
             const gradesSummary = document.getElementById('summary-grades');
-            if (gradesSummary) gradesSummary.textContent = checkedGrades + ' صفوف';
+            if (gradesSummary) gradesSummary.textContent = audienceType === 'university'
+                ? (document.getElementById('av-university')?.value || 'طالب جامعي')
+                : audienceType === 'professional' ? 'شركة · طلاب جامعيون' : checkedGrades + ' صفوف';
         };
 
         window.resetModernVideoForm = function() {
@@ -7606,6 +7796,8 @@
             if (partsList) partsList.innerHTML = '';
             _partCounter = 0;
             selectGradesGroup('none');
+            applySelectedTeacherAudience('av', document.getElementById('av-teacher-select'));
+            onAddVideoCourseChange(document.getElementById('add-video-course-select'));
             setTimeout(updateLiveVideoSummary, 50);
         };
 
@@ -7702,11 +7894,19 @@
                 (teachers || []).forEach(t => {
                     const opt = document.createElement('option');
                     opt.value = t._id;
-                    opt.textContent = t.name + (t.subject ? ' – ' + t.subject : '');
+                    const kind = t.providerType === 'professor' ? 'محاضر جامعي' : t.providerType === 'company' ? 'شركة' : 'مدرس مدارس';
+                    opt.textContent = isFilter
+                        ? `${t.name} — ${kind}`
+                        : `${t.name} — ${kind}${t.subjectAr ? ` · ${t.subjectAr}` : ''}`;
+                    opt.dataset.providerType = t.providerType || 'teacher';
+                    opt.dataset.organization = t.organization || '';
+                    opt.dataset.specialty = t.subjectAr || '';
                     el.appendChild(opt);
                 });
                 if (current) el.value = current;
             });
+            const courseTeacher = document.getElementById('ac-teacher-select');
+            if (courseTeacher && !courseTeacher.value) onAdminCourseTeacherChange(courseTeacher);
         }
 
         // --- Preview course cover image before upload ---
@@ -7727,8 +7927,20 @@
             submitBtn.disabled = true;
             submitBtn.innerHTML = '<i class="ti ti-loader ti-spin"></i> جاري الإضافة...';
 
-            const grades = [...form.querySelectorAll('input[name="grades"]:checked')].map(c => c.value);
-            if (grades.length === 0) {
+            const audienceType = document.getElementById('ac-audience-type')?.value || 'school';
+            let grades = [...form.querySelectorAll('input[name="grades"]:checked')].map(c => c.value);
+            const universityInputValue = audienceType === 'professional'
+                ? document.getElementById('ac-company-university')?.value
+                : document.getElementById('ac-university')?.value;
+            const university = (universityInputValue || '').trim();
+            if (audienceType === 'university' && !university) {
+                toast('يرجى تحديد الجامعة', 'error');
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = '<i class="ti ti-plus"></i> إضافة الكورس';
+                return;
+            }
+            if (audienceType !== 'school') grades = [];
+            if (audienceType === 'school' && grades.length === 0) {
                 toast('يرجى اختيار صف دراسي واحد على الأقل', 'error');
                 submitBtn.disabled = false;
                 submitBtn.innerHTML = '<i class="ti ti-plus"></i> إضافة الكورس';
@@ -7738,6 +7950,9 @@
             const fd = new FormData(form);
             fd.delete('grades');
             grades.forEach(g => fd.append('grades[]', g));
+            fd.set('audienceType', audienceType);
+            const teacherOption = document.getElementById('ac-teacher-select')?.selectedOptions?.[0];
+            fd.set('providerType', teacherOption?.dataset?.providerType || 'teacher');
             fd.set('hidden', document.getElementById('ac-hidden').checked ? '1' : '0');
 
             try {
@@ -7749,6 +7964,7 @@
                     document.getElementById('ac-image-preview').style.display = 'none';
                     form.querySelectorAll('input[name="grades"]').forEach(c => c.checked = false);
                     document.getElementById('ac-hidden').checked = false;
+                    onAdminCourseTeacherChange(document.getElementById('ac-teacher-select'));
                     // Refresh badge count
                     loadAdminCourses(true);
                 } else {
@@ -7810,11 +8026,15 @@
             tbody.innerHTML = courses.map(c => {
                 const isOpenCourse = c.isFreeOpen === true || c.price == null || (Number(c.price) === 0 && c.requiresCode !== true);
                 const price     = isOpenCourse
-                    ? '<span style="color:var(--teal)">مجاني ومفتوح</span>'
+                    ? '<span style="color:var(--teal)">مجاني ومفتوح للفئة المستهدفة</span>'
                     : (Number(c.price) === 0 ? '<span style="color:var(--gold)">مجاني بكود</span>' : `<strong>${c.price}</strong> ج`);
                 const hidden    = c.hidden || c.isHidden;
                 const vidCount  = c.videoCount || (c.videoIds || c.videos || []).length;
-                const grades    = (c.grades || []).map(g => g.replace('الصف ', '')).join('، ') || '-';
+                const grades    = c.audienceType === 'university'
+                    ? `جامعة: ${c.university || '—'}`
+                    : c.audienceType === 'professional'
+                        ? `شركة: ${c.organization || '—'}${c.university ? ` · ${c.university}` : ''}${c.specialty ? ` · ${c.specialty}` : ''}`
+                        : (c.grades || []).map(g => g.replace('الصف ', '')).join('، ') || '-';
                 const tName     = c.teacherName || c.teacher?.name || '-';
                 const imgSrc    = c.image || c.thumbnail || c.imageUrl || (c.imagePath ? resolveImg(c.imagePath) : '');
                 const statusBadge = hidden

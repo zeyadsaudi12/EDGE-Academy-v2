@@ -15,14 +15,14 @@ const sessionCookie = () => ({
 exports.register = async (req, res, next) => {
     try {
         const educationType = req.body.educationType === 'university' ? 'university' : 'school';
-        const { username, firstName, secondName, thirdName, lastName, birthDate, phone, nationalId, governorate, password, university, faculty, academicYear, major } = req.body;
+        const { username, firstName, secondName, thirdName, lastName, birthDate, phone, nationalId, governorate, password, university } = req.body;
         let { parentPhone, grade, section, secondLanguage } = req.body;
 
         if (educationType === 'university') {
-            if (!faculty || !academicYear) {
-                return res.status(400).json({ success: false, message: 'الرجاء اختيار الكلية والفرقة الدراسية للطالب الجامعي' });
+            if (!university) {
+                return res.status(400).json({ success: false, message: 'الرجاء اختيار الجامعة للطالب الجامعي' });
             }
-            grade = academicYear;
+            grade = 'طالب جامعي';
             parentPhone = parentPhone ? String(parentPhone).trim() : '';
         } else {
             if (!parentPhone) {
@@ -78,9 +78,9 @@ exports.register = async (req, res, next) => {
             grade,
             educationType,
             university: university || '',
-            faculty: faculty || '',
-            academicYear: academicYear || '',
-            major: major || '',
+            faculty: '',
+            academicYear: '',
+            major: '',
             section: section || '',
             secondLanguage: secondLanguage || '',
             password: hashedPassword,

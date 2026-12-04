@@ -53,6 +53,12 @@ function readablePrice(value, requiresCode = false, openLabel = 'مجاني') {
 }
 
 function courseMatchesStudent(course, user) {
+    if (['university', 'professional'].includes(course.audienceType)) {
+        if (isPrivileged(user)) return true;
+        if (!user || user.role !== 'student' || user.educationType !== 'university') return false;
+        return !course.university || String(course.university).trim().toLocaleLowerCase() === String(user.university || '').trim().toLocaleLowerCase();
+    }
+    if (user?.role === 'student' && user.educationType === 'university' && course.audienceType === 'school') return false;
     return isPrivileged(user)
         || !Array.isArray(course.grades)
         || course.grades.length === 0
@@ -72,7 +78,7 @@ async function buildPlatformContext(user) {
         ...(user?.subscribedCourses || []).map(item => String(item?.courseId || item?._id || item)),
         ...(user?.subscribedVideos || []).map(item => String(item?.videoId || item?._id || item))
     ].sort().join(',');
-    const cacheKey = [user?._id || 'guest', user?.role || 'guest', user?.grade || '', scopedTeacherId, subscriptionSignature].join('|');
+    const cacheKey = [user?._id || 'guest', user?.role || 'guest', user?.educationType || '', user?.university || '', user?.grade || '', scopedTeacherId, subscriptionSignature].join('|');
     const cached = platformContextCache.get(cacheKey);
     if (cached && cached.expiresAt > Date.now()) return cached.value;
 
@@ -87,12 +93,12 @@ async function buildPlatformContext(user) {
     try {
         const [allCourses, allVideos, allTeachers] = await Promise.all([
             Course.find(courseFilter)
-                .select('title description price requiresCode grades hidden')
+                .select('title description price requiresCode grades hidden audienceType university organization specialty')
                 .sort({ createdAt: -1 })
                 .limit(MAX_CATALOGUE_ITEMS)
                 .lean(),
             Video.find(videoFilter)
-                .select('title price grades courseId playlistName startDate endDate closed releaseAfterDays hidden')
+                .select('title price grades courseId playlistName startDate endDate closed releaseAfterDays hidden audienceType university organization specialty')
                 .sort({ createdAt: -1 })
                 .limit(MAX_CATALOGUE_ITEMS * 2)
                 .lean(),
@@ -118,31 +124,40 @@ async function buildPlatformContext(user) {
 
         const visibleCourses = allCourses.filter(course => courseMatchesStudent(course, user));
         const visibleCourseIds = new Set(visibleCourses.map(course => String(course._id)));
-        const visibleVideos = allVideos.filter(video =>
-            courseMatchesStudent(video, user)
-            && (!video.courseId || visibleCourseIds.has(String(video.courseId)))
-        );
+        const visibleVideos = allVideos.filter(video => video.courseId
+            ? visibleCourseIds.has(String(video.courseId))
+            : courseMatchesStudent(video, user));
         const subscriptionIds = new Set((user?.subscribedCourses || []).map(item => String(item.courseId)));
         const directVideoIds = new Set((user?.subscribedVideos || []).map(String));
         const courseSummaries = visibleCourses.map(course => {
             const lessonCount = visibleVideos.filter(video => String(video.courseId) === String(course._id)).length;
-            const status = course.isFreeOpen ? 'مفتوح للجميع بدون اشتراك' : (subscriptionIds.has(String(course._id)) ? 'مشترك به بالفعل' : 'غير مشترك به');
-            return `- كورس: ${compactText(course.title, 90)} | السعر: ${readablePrice(course.price, course.requiresCode, 'مجاني ومفتوح')} | الصفوف: ${(course.grades || []).join('، ') || 'كل الصفوف'} | عدد المحاضرات الظاهر: ${lessonCount} | الحالة: ${status}${course.description ? ` | التفاصيل: ${compactText(course.description)}` : ''}`;
+            const universityOnly = ['university', 'professional'].includes(course.audienceType);
+            const target = course.audienceType === 'university'
+                ? `طلاب الجامعة${course.university ? ` (${compactText(course.university, 70)})` : ''}`
+                : course.audienceType === 'professional'
+                    ? `الطلاب الجامعيون${course.university ? ` في ${compactText(course.university, 70)}` : ''}`
+                    : `صفوف ${(course.grades || []).join('، ') || 'كل الصفوف'}`;
+            const status = course.isFreeOpen
+                ? (universityOnly ? 'متاح بدون اشتراك للطلاب الجامعيين المستهدفين' : 'مفتوح للجميع بدون اشتراك')
+                : (subscriptionIds.has(String(course._id)) ? 'مشترك به بالفعل' : 'غير مشترك به');
+            return `- كورس: ${compactText(course.title, 90)} | السعر: ${readablePrice(course.price, course.requiresCode, 'مجاني ومتاح للفئة المستهدفة')} | الفئة: ${target} | عدد المحاضرات الظاهر: ${lessonCount} | الحالة: ${status}${course.description ? ` | التفاصيل: ${compactText(course.description)}` : ''}`;
         });
         const standaloneVideos = visibleVideos
             .filter(video => !video.courseId)
             .slice(0, MAX_CATALOGUE_ITEMS)
-            .map(video => `- محاضرة: ${compactText(video.title, 90)} | السعر: ${readablePrice(video.price)} | الصفوف: ${(video.grades || []).join('، ') || 'كل الصفوف'}${video.startDate ? ` | يبدأ: ${video.startDate}` : ''}${video.endDate ? ` | ينتهي: ${video.endDate}` : ''}${video.closed ? ' | مغلقة حاليًا' : ''}${directVideoIds.has(String(video._id)) ? ' | مشترك بها بالفعل' : ''}`);
+            .map(video => `- محاضرة: ${compactText(video.title, 90)} | السعر: ${readablePrice(video.price)} | الفئة: ${video.audienceType === 'university' ? `طلاب جامعة${video.university ? ` (${compactText(video.university, 70)})` : ''}` : video.audienceType === 'professional' ? `الطلاب الجامعيون${video.university ? ` في ${compactText(video.university, 70)}` : ''}` : `صفوف ${(video.grades || []).join('، ') || 'كل الصفوف'}`}${video.startDate ? ` | يبدأ: ${video.startDate}` : ''}${video.endDate ? ` | ينتهي: ${video.endDate}` : ''}${video.closed ? ' | مغلقة حاليًا' : ''}${directVideoIds.has(String(video._id)) ? ' | مشترك بها بالفعل' : ''}`);
         const visibleTeachers = allTeachers
             .filter(teacher =>
                 (!scopedTeacherId || String(teacher._id) === scopedTeacherId)
-                && (!user?.grade || !Array.isArray(teacher.grades) || teacher.grades.length === 0 || teacher.grades.includes(user.grade))
+                && (user?.educationType === 'university' || !user?.grade || !Array.isArray(teacher.grades) || teacher.grades.length === 0 || teacher.grades.includes(user.grade))
             )
             .slice(0, MAX_CATALOGUE_ITEMS)
             .map(teacher => `- مدرس: ${compactText(teacher.name, 90)} | المادة: ${compactText(teacher.subjectAr, 90)} | الصفوف: ${(teacher.grades || []).join('، ') || 'كل الصفوف'}`);
 
         const identity = user
-            ? `دور المستخدم الحالي: ${user.role}. الصف الدراسي: ${user.grade || 'غير محدد'}.`
+            ? user.educationType === 'university'
+                ? `دور المستخدم الحالي: ${user.role}. طالب جامعي في ${user.university || 'جامعة غير محددة'}.`
+                : `دور المستخدم الحالي: ${user.role}. الصف الدراسي: ${user.grade || 'غير محدد'}.`
             : 'المستخدم الحالي زائر غير مسجل؛ لا تدّعِ معرفة صفه أو اشتراكاته.';
         const context = [
             identity,

@@ -66,8 +66,20 @@ function cardGradesMarkup(grades) {
     return items.slice(0, 3).map(grade => `<span class="course-grade-pill"><i class="fas fa-graduation-cap"></i> ${escapeCardHtml(formatGradeLabel(grade))}</span>`).join('');
 }
 
+function cardAudienceMarkup(content) {
+    if (content?.audienceType === 'university') {
+        return `<span class="course-grade-pill"><i class="fas fa-university"></i> ${escapeCardHtml(content.university || 'محتوى جامعي')}</span>`;
+    }
+    if (content?.audienceType === 'professional') {
+        const details = [content.organization, content.specialty, content.university].filter(Boolean);
+        return `<span class="course-grade-pill"><i class="fas fa-briefcase"></i> ${escapeCardHtml(details.join(' · ') || 'تدريب مهني')}</span>`;
+    }
+    return cardGradesMarkup(content?.grades);
+}
+
 function getStudentGrade(user) {
-    return user?.role === 'student' && user.grade ? String(user.grade).trim() : null;
+    if (user?.role !== 'student' || user.educationType === 'university' || !user.grade) return null;
+    return String(user.grade).trim();
 }
 
 function getStoredCurrentUser() {
@@ -87,6 +99,16 @@ function getCatalogueGrade(user) {
     const studentGrade = getStudentGrade(user);
     if (studentGrade) return studentGrade;
     return user ? null : String(localStorage.getItem('edge_guest_grade_filter') || '').trim() || null;
+}
+
+function isAudienceVisibleToUser(content, user) {
+    if (user?.role === 'student' && user.educationType === 'university' && content?.audienceType === 'school') return false;
+    if (!['university', 'professional'].includes(content?.audienceType)) return true;
+    if (!user) return false;
+    if (['admin', 'teacher', 'assistant'].includes(user.role)) return true;
+    if (user.role !== 'student' || user.educationType !== 'university') return false;
+    if (!content.university) return true;
+    return String(content.university).trim().toLocaleLowerCase() === String(user.university || '').trim().toLocaleLowerCase();
 }
 
 function initGuestGradeFilters(user) {
@@ -1279,9 +1301,6 @@ function validateStep(step) {
         } else {
             const university = form.querySelector('select[name="university"]')?.value;
             const otherUniversity = form.querySelector('input[name="otherUniversity"]')?.value.trim();
-            const faculty = form.querySelector('select[name="faculty"]')?.value;
-            const otherFaculty = form.querySelector('input[name="otherFaculty"]')?.value.trim();
-            const academicYear = form.querySelector('select[name="academicYear"]')?.value;
             if (!university) {
                 alert('❌ الرجاء اختيار الجامعة');
                 return false;
@@ -1289,19 +1308,6 @@ function validateStep(step) {
             if (university === 'أخرى' && !otherUniversity) {
                 alert('❌ الرجاء كتابة اسم الجامعة');
                 form.querySelector('input[name="otherUniversity"]')?.focus();
-                return false;
-            }
-            if (!faculty) {
-                alert('❌ الرجاء اختيار الكلية');
-                return false;
-            }
-            if (faculty === 'أخرى' && !otherFaculty) {
-                alert('❌ الرجاء كتابة اسم الكلية');
-                form.querySelector('input[name="otherFaculty"]')?.focus();
-                return false;
-            }
-            if (!academicYear) {
-                alert('❌ الرجاء اختيار الفرقة الدراسية');
                 return false;
             }
         }
@@ -1376,8 +1382,6 @@ function onEducationTypeChange(type) {
     const schoolContainer = document.getElementById('schoolFieldsContainer');
     const univContainer = document.getElementById('universityFieldsContainer');
     const gradeSelect = document.getElementById('gradeSelect');
-    const facultySelect = document.getElementById('facultySelect');
-    const academicYearSelect = document.getElementById('academicYearSelect');
     const parentPhoneInput = document.getElementById('parentPhoneInput');
     const parentPhoneLabel = document.getElementById('parentPhoneLabel');
     const parentPhoneHelp = document.getElementById('parentPhoneHelp');
@@ -1393,16 +1397,12 @@ function onEducationTypeChange(type) {
     if (gradeSelect) gradeSelect.required = !isUniv;
     const universitySelect = document.getElementById('universitySelect');
     if (universitySelect) universitySelect.required = isUniv;
-    if (facultySelect) facultySelect.required = isUniv;
-    if (academicYearSelect) academicYearSelect.required = isUniv;
 
     if (!isUniv) {
         const otherUnivInput = document.getElementById('otherUniversityInput');
-        const otherFacInput = document.getElementById('otherFacultyInput');
         if (otherUnivInput) otherUnivInput.required = false;
-        if (otherFacInput) otherFacInput.required = false;
     } else {
-        updateOtherUnivFacultyRow();
+        updateOtherUniversityRow();
     }
 
     if (parentPhoneInput && parentPhoneLabel) {
@@ -1412,33 +1412,22 @@ function onEducationTypeChange(type) {
     }
 }
 
-function updateOtherUnivFacultyRow() {
+function updateOtherUniversityRow() {
     const univVal = document.getElementById('universitySelect')?.value;
-    const facVal = document.getElementById('facultySelect')?.value;
-    const row = document.getElementById('otherUnivFacultyRow');
+    const row = document.getElementById('otherUniversityRow');
     const otherUnivGroup = document.getElementById('otherUniversityGroup');
-    const otherFacGroup = document.getElementById('otherFacultyGroup');
     const otherUnivInput = document.getElementById('otherUniversityInput');
-    const otherFacInput = document.getElementById('otherFacultyInput');
 
     const showUniv = univVal === 'أخرى';
-    const showFac = facVal === 'أخرى';
 
     if (otherUnivGroup) otherUnivGroup.style.display = showUniv ? 'block' : 'none';
-    if (otherFacGroup) otherFacGroup.style.display = showFac ? 'block' : 'none';
     if (otherUnivInput) otherUnivInput.required = showUniv;
-    if (otherFacInput) otherFacInput.required = showFac;
-    if (row) row.style.display = (showUniv || showFac) ? '' : 'none';
+    if (row) row.style.display = showUniv ? '' : 'none';
 }
 
 function onUniversityChange(val) {
-    updateOtherUnivFacultyRow();
+    updateOtherUniversityRow();
     if (val === 'أخرى') document.getElementById('otherUniversityInput')?.focus();
-}
-
-function onFacultyChange(val) {
-    updateOtherUnivFacultyRow();
-    if (val === 'أخرى') document.getElementById('otherFacultyInput')?.focus();
 }
 
 function onApplicantTypeChange(type) {
@@ -1680,22 +1669,13 @@ function handleRegister(event) {
     let section = '';
     let secondLanguage = '';
     let university = '';
-    let faculty = '';
-    let academicYear = '';
-    let major = '';
 
     if (isUniv) {
         university = form.querySelector('select[name="university"]')?.value || '';
         if (university === 'أخرى') {
             university = form.querySelector('input[name="otherUniversity"]')?.value.trim() || 'أخرى';
         }
-        faculty = form.querySelector('select[name="faculty"]')?.value || '';
-        if (faculty === 'أخرى') {
-            faculty = form.querySelector('input[name="otherFaculty"]')?.value.trim() || 'أخرى';
-        }
-        academicYear = form.querySelector('select[name="academicYear"]')?.value || '';
-        major = form.querySelector('input[name="major"]')?.value || '';
-        grade = academicYear || 'طالب جامعي';
+        grade = 'طالب جامعي';
     } else {
         grade = form.querySelector('select[name="grade"]')?.value || '';
         section = form.querySelector('select[name="section"]')?.value || '';
@@ -1705,7 +1685,7 @@ function handleRegister(event) {
     const payload = {
         username, firstName, secondName, thirdName, lastName, birthDate, phone, parentPhone,
         nationalId, governorate, grade, section, secondLanguage, password,
-        educationType, university, faculty, academicYear, major
+        educationType, university
     };
 
     fetch(`${API_URL}/api/register`, {
@@ -3075,7 +3055,8 @@ function renderVideos() {
     // standalone lecture merely because another course exists on the platform.
     const visibleCourses = (courses || []).filter(course => {
         if (course.hidden) return false;
-        if (studentGrade && course.grades && course.grades.length > 0) {
+        if (!isAudienceVisibleToUser(course, currentUser)) return false;
+        if (!['university', 'professional'].includes(course.audienceType) && studentGrade && course.grades && course.grades.length > 0) {
             return course.grades.includes(studentGrade);
         }
         return true;
@@ -3083,7 +3064,8 @@ function renderVideos() {
     const visibleStandaloneVideos = (videos || []).filter(video => {
         if (video.courseId) return false;
         if (video.hidden === true || video.hidden === 'true') return false;
-        if (studentGrade && video.grades && video.grades.length > 0) {
+        if (!isAudienceVisibleToUser(video, currentUser)) return false;
+        if (!['university', 'professional'].includes(video.audienceType) && studentGrade && video.grades && video.grades.length > 0) {
             return video.grades.includes(studentGrade);
         }
         return true;
@@ -3254,7 +3236,8 @@ function renderCoursesLibrary() {
     // Filter visible courses by grade
     _coursesLibraryData = (courses || []).filter(c => {
         if (c.hidden) return false;
-        if (studentGrade && c.grades && c.grades.length > 0) {
+        if (!isAudienceVisibleToUser(c, currentUser)) return false;
+        if (!['university', 'professional'].includes(c.audienceType) && studentGrade && c.grades && c.grades.length > 0) {
             return c.grades.includes(studentGrade);
         }
         return true;
@@ -3366,7 +3349,7 @@ function applyCoursesFilter() {
                 <img src="${resolveImg(course.imagePath || course.image) || 'imges/st.jpg'}" class="course-thumb" alt="${escapeCardHtml(course.title)}" loading="lazy" onerror="this.onerror=null;this.src='imges/st.jpg'">
             </div>
             <div class="course-body">
-                <div class="course-grade-row">${cardGradesMarkup(course.grades)}</div>
+                <div class="course-grade-row">${cardAudienceMarkup(course)}</div>
                 <h3 class="course-title">${escapeCardHtml(course.title)}</h3>
                 ${teacherBadge}
                 ${details ? `<p class="course-description">${escapeCardHtml(details)}</p>` : ''}
@@ -4079,8 +4062,9 @@ function renderSubjects() {
             const courseTeacher = teachers.find(teacher => String(teacher._id) === String(course.teacherId));
             const courseSubjects = String(course.teacherSubject || courseTeacher?.subjectAr || '')
                 .split('|').map(value => value.trim());
-            const gradeMatches = !studentGrade || !Array.isArray(course.grades) || !course.grades.length || course.grades.includes(studentGrade);
-            return gradeMatches && courseSubjects.includes(subject);
+            const gradeMatches = ['university', 'professional'].includes(course.audienceType)
+                || !studentGrade || !Array.isArray(course.grades) || !course.grades.length || course.grades.includes(studentGrade);
+            return gradeMatches && isAudienceVisibleToUser(course, currentUser) && courseSubjects.includes(subject);
         }).length;
 
         const iconClass = subjectVisuals[subject] || "fa-book";
