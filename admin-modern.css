@@ -1038,6 +1038,187 @@ body.light-mode .appearance-preview-surface {
     min-height: 44px;
 }
 
+/* Add teacher: wider layout with clear identity, subject, and grade groups. */
+#section-add-teacher > .teacher-add-panel {
+    width: min(100%, 1120px);
+    max-width: 1120px !important;
+    margin-inline: auto;
+    border-radius: 20px;
+    box-shadow: var(--shadow);
+}
+
+#section-add-teacher .form-panel-header {
+    padding: clamp(18px, 2vw, 26px);
+}
+
+#section-add-teacher .form-panel-icon {
+    width: 46px;
+    height: 46px;
+    flex: 0 0 46px;
+    border: 1px solid color-mix(in srgb, var(--accent) 24%, transparent);
+    border-radius: 14px;
+    color: var(--accent);
+    background: color-mix(in srgb, var(--accent) 12%, var(--bg2));
+}
+
+#section-add-teacher .form-panel-header h3 {
+    color: var(--txt);
+    font-size: clamp(17px, 1.4vw, 20px);
+    font-weight: 800;
+}
+
+#section-add-teacher .form-panel-header p {
+    margin-top: 4px;
+    font-size: 13px;
+}
+
+#section-add-teacher .teacher-add-body {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+    padding: clamp(18px, 2.2vw, 28px);
+}
+
+#section-add-teacher .teacher-add-body > .form-row {
+    min-width: 0;
+    margin: 0;
+}
+
+#section-add-teacher .teacher-add-name { grid-column: 1; grid-row: 1; }
+#section-add-teacher .teacher-add-bio { grid-column: 2; grid-row: 1; }
+#section-add-teacher .teacher-add-subjects { grid-column: 1 / -1; grid-row: 2; }
+#section-add-teacher .teacher-add-image { grid-column: 1; grid-row: 3; }
+#section-add-teacher .teacher-add-grades { grid-column: 2; grid-row: 3; }
+
+#section-add-teacher .form-field label {
+    margin-bottom: 8px;
+    color: var(--txt);
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0;
+    text-transform: none;
+}
+
+#section-add-teacher .form-field input:not([type="checkbox"]):not([type="file"]) {
+    min-height: 46px;
+    border-radius: 12px;
+}
+
+#section-add-teacher .teacher-selection-block,
+#section-add-teacher .teacher-image-field {
+    height: 100%;
+    padding: 16px;
+    border: 1px solid var(--border2);
+    border-radius: 16px;
+    background: var(--bg3);
+}
+
+#section-add-teacher .teacher-selection-help {
+    display: block;
+    margin: -2px 0 13px;
+    color: var(--txt3);
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+#section-add-teacher #teacher-subjects-pills,
+#section-add-teacher #teacher-grades-pills {
+    display: grid;
+    gap: 8px;
+}
+
+#section-add-teacher #teacher-subjects-pills {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+#section-add-teacher #teacher-grades-pills {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+#section-add-teacher .grade-pill {
+    min-width: 0;
+    min-height: 40px;
+    justify-content: flex-start;
+    padding: 8px 11px;
+    border-radius: 11px;
+    border-color: var(--border2);
+    color: var(--txt2);
+    background: var(--bg2);
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.4;
+}
+
+#section-add-teacher .grade-pill:hover,
+#section-add-teacher .grade-pill.checked {
+    border-color: var(--accent);
+    color: var(--accent);
+    background: color-mix(in srgb, var(--accent) 12%, var(--bg2));
+}
+
+#section-add-teacher .grade-pill .dot {
+    width: 9px;
+    height: 9px;
+    flex: 0 0 9px;
+}
+
+#section-add-teacher .grade-pill.checked .dot {
+    border-color: var(--accent);
+    background: var(--accent);
+}
+
+#section-add-teacher .teacher-image-input {
+    display: block;
+    width: 100%;
+    min-height: 54px;
+    border: 1px dashed color-mix(in srgb, var(--accent) 48%, var(--border2));
+    border-radius: 12px;
+    background: var(--bg2);
+}
+
+#section-add-teacher .form-footer {
+    justify-content: flex-start;
+    gap: 10px;
+    padding: 16px clamp(18px, 2.2vw, 28px) 22px;
+}
+
+#section-add-teacher .form-footer .btn-primary,
+#section-add-teacher .form-footer .btn-ghost {
+    min-height: 44px;
+}
+
+#section-add-teacher .form-footer .btn-primary { min-width: 180px; }
+
+@media (max-width: 1100px) {
+    #section-add-teacher #teacher-subjects-pills { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+@media (max-width: 900px) {
+    #section-add-teacher .teacher-add-body { grid-template-columns: minmax(0, 1fr); }
+    #section-add-teacher .teacher-add-name,
+    #section-add-teacher .teacher-add-bio,
+    #section-add-teacher .teacher-add-subjects,
+    #section-add-teacher .teacher-add-image,
+    #section-add-teacher .teacher-add-grades {
+        grid-column: 1;
+        grid-row: auto;
+    }
+    #section-add-teacher #teacher-subjects-pills,
+    #section-add-teacher #teacher-grades-pills { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+@media (max-width: 560px) {
+    #section-add-teacher .form-panel-header { padding: 16px; }
+    #section-add-teacher .teacher-add-body { gap: 14px; padding: 16px; }
+    #section-add-teacher .teacher-selection-block,
+    #section-add-teacher .teacher-image-field { padding: 13px; }
+    #section-add-teacher #teacher-subjects-pills,
+    #section-add-teacher #teacher-grades-pills { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    #section-add-teacher .grade-pill { padding: 8px; font-size: 11px; }
+    #section-add-teacher .form-footer { padding: 14px 16px 18px; }
+    #section-add-teacher .form-footer .btn-primary { min-width: 0; }
+}
+
 @media (max-width: 1050px) {
     #section-add-video .add-video-grid,
     #section-add-course .add-video-grid {

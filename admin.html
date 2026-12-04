@@ -1992,7 +1992,7 @@
                 position: relative;
             }
         </style>
-        <link rel="stylesheet" href="admin-modern.css?v=20261205-v5">
+        <link rel="stylesheet" href="admin-modern.css?v=20261205-v6">
         <link rel="stylesheet" href="edge-components.css?v=20261205-v1">
 </head>
 
@@ -2809,7 +2809,7 @@
 
                 <!-- ===== ADD TEACHER ===== -->
                 <div id="section-add-teacher" class="section">
-                    <div class="form-panel" style="max-width: 600px;">
+                    <div class="form-panel teacher-add-panel">
                         <div class="form-panel-header">
                             <div class="form-panel-icon"><i class="ti ti-user-plus"></i></div>
                             <div>
@@ -2817,17 +2817,18 @@
                                 <p>أضف معلماً وحدد مواده وصفوفه</p>
                             </div>
                         </div>
-                        <form onsubmit="handleAdminAddTeacher(event)">
-                            <div class="form-body">
-                                <div class="form-row full">
+                        <form class="teacher-add-form" onsubmit="handleAdminAddTeacher(event)">
+                            <div class="form-body teacher-add-body">
+                                <div class="form-row full teacher-add-name">
                                     <div class="form-field">
-                                        <label>اسم المعلم *</label>
+                                        <label for="teacher-name">اسم المعلم *</label>
                                         <input type="text" id="teacher-name" placeholder="مثال: أ. محمد أحمد" required>
                                     </div>
                                 </div>
-                                <div class="form-row full">
-                                    <div class="form-field">
-                                        <label>المواد الدراسية * <small style="font-weight:400; color:var(--txt2);">(يمكن اختيار أكثر من مادة)</small></label>
+                                <div class="form-row full teacher-add-subjects">
+                                    <div class="form-field teacher-selection-block">
+                                        <label>المواد الدراسية *</label>
+                                        <small class="teacher-selection-help">اختار مادة أو أكثر لتظهر للطلاب تحت تصنيفاتها</small>
                                         <div class="grades-grid" id="teacher-subjects-pills">
                                             <label class="grade-pill"><input type="checkbox" name="teacher-subject-check" value="اللغة العربية"><span class="dot"></span> اللغة العربية</label>
                                             <label class="grade-pill"><input type="checkbox" name="teacher-subject-check" value="اللغة الإنجليزية"><span class="dot"></span> اللغة الإنجليزية</label>
@@ -2848,21 +2849,23 @@
                                         </div>
                                     </div>
                                 </div>
-                                <div class="form-row full">
+                                <div class="form-row full teacher-add-bio">
                                     <div class="form-field">
-                                        <label>نبذة عن المعلم *</label>
+                                        <label for="teacher-bio">نبذة عن المعلم *</label>
                                         <input type="text" id="teacher-bio" placeholder="خبرة 10 سنوات..." required>
                                     </div>
                                 </div>
-                                <div class="form-row full">
-                                    <div class="form-field">
-                                        <label>صورة المعلم *</label>
-                                        <input type="file" id="teacher-image" accept="image/*" required>
+                                <div class="form-row full teacher-add-image">
+                                    <div class="form-field teacher-image-field">
+                                        <label for="teacher-image">صورة المعلم *</label>
+                                        <small class="teacher-selection-help">ارفع صورة واضحة للملف التعريفي للمعلم</small>
+                                        <input class="teacher-image-input" type="file" id="teacher-image" accept="image/*" required>
                                     </div>
                                 </div>
-                                <div class="form-row full">
-                                    <div class="form-field">
+                                <div class="form-row full teacher-add-grades">
+                                    <div class="form-field teacher-selection-block">
                                         <label>الصفوف الدراسية *</label>
+                                        <small class="teacher-selection-help">حدد الصفوف التي يدرّس لها هذا المعلم</small>
                                         <div class="grades-grid" id="teacher-grades-pills">
                                             <label class="grade-pill"><input type="checkbox" name="teacher-grades-check" value="الصف الأول الإعدادي"><span class="dot"></span> أول إعدادي</label>
                                             <label class="grade-pill"><input type="checkbox" name="teacher-grades-check" value="الصف الثاني الإعدادي"><span class="dot"></span> ثاني إعدادي</label>
