@@ -9,7 +9,7 @@
 
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" href="style.css?v=20261204-v34">
+    <link rel="stylesheet" href="style.css?v=20261204-v35">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <title>EDGE Academy</title>
     <style>
@@ -199,7 +199,29 @@
     </header>
 
 
-    <section class="main-hero-area">
+    <section class="home-intro-hero" aria-labelledby="homeIntroTitle">
+        <div class="home-intro-copy">
+            <span class="home-intro-kicker"><i class="fas fa-sparkles" aria-hidden="true"></i> EDGE Academy</span>
+            <h1 id="homeIntroTitle">منصة متكاملة فيها كل ما يحتاجه الطالب <span>ليتفوق</span></h1>
+            <p>ذاكر بطريقتك، اختار مدرسك، وتابع الكورسات والامتحانات في مكان واحد.</p>
+            <a class="home-intro-cta" href="courses">ابدأ رحلتك <i class="fas fa-arrow-left" aria-hidden="true"></i></a>
+        </div>
+        <div class="home-intro-visual" aria-hidden="true">
+            <div class="home-intro-orbit"></div>
+            <div class="home-intro-feature home-intro-feature--right">
+                <i class="fas fa-chalkboard-user"></i><span>مدرسين متخصصين</span>
+            </div>
+            <img src="imges/edge-study-robot.svg" alt="" width="560" height="620" fetchpriority="high">
+            <div class="home-intro-feature home-intro-feature--left">
+                <i class="fas fa-book-open"></i><span>كورسات وامتحانات</span>
+            </div>
+        </div>
+        <a class="home-intro-scroll" href="#main-hero-area" aria-label="انتقل إلى القسم التالي">
+            <span>اكتشف المنصة</span><i class="fas fa-chevron-down" aria-hidden="true"></i>
+        </a>
+    </section>
+
+    <section class="main-hero-area" id="main-hero-area">
         <!-- Hero Slideshow -->
         <div class="hero-banner" id="heroBanner">
             <!-- Slides Container -->
