@@ -10,7 +10,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
-    <link rel="stylesheet" href="style.css?v=20261204-v37">
+    <link rel="stylesheet" href="style.css?v=20261205-v40">
     <title>تسجيل الدخول | EDGE Academy</title>
 
 <style id="auth-layout-override">
@@ -435,6 +435,7 @@ body.auth-body .form-panel.auth-card *::after {
     }
 }
 </style>
+    <link rel="stylesheet" href="edge-components.css?v=20261205-v1">
 </head>
 
 <body class="auth-body login-page">
@@ -461,8 +462,8 @@ body.auth-body .form-panel.auth-card *::after {
             <!-- اليسار: أزرار التنقل ومحول الثيم وزر اللغة -->
             <div class="header-left">
                 <nav class="header-actions">
-                    <a href="register" class="btn-fill">سجل الآن</a>
-                    <a href="/" class="btn-outline">الرئيسية</a>
+                    <a href="register" class="edge-button edge-button--primary btn-fill">سجل الآن</a>
+                    <a href="/" class="edge-button edge-button--secondary btn-outline">الرئيسية</a>
                 </nav>
                 <div class="theme-capsule" aria-label="تبديل المظهر">
                     <button class="icon-btn theme-switcher" data-theme="light" aria-label="وضع النهار"
@@ -530,7 +531,7 @@ body.auth-body .form-panel.auth-card *::after {
                                 onclick="togglePasswordVisibility(this)">👁️</button>
                         </div>
                     </div>
-                    <button type="submit" class="btn-fill auth-submit" style="width:100%">تسجيل الدخول
+                    <button type="submit" class="edge-button edge-button--primary btn-fill auth-submit" style="width:100%">تسجيل الدخول
                         <span>←</span></button>
                     <div id="loginFeedback" class="login-feedback" role="alert" aria-live="polite" hidden></div>
                 </form>

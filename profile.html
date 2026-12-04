@@ -8,7 +8,7 @@
 
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" href="style.css?v=20261204-v37">
+    <link rel="stylesheet" href="style.css?v=20261205-v40">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <title>الحساب الشخصي | EDGE Academy</title>
     <style>
@@ -1053,6 +1053,7 @@
             .sidebar-nav { grid-template-columns: 1fr; }
         }
     </style>
+    <link rel="stylesheet" href="edge-components.css?v=20261205-v1">
 </head>
 <body class="royal-dashboard">
 <!-- Early teacher redirect: المدرس دايما يروح لوحة المعلم -->
@@ -1104,8 +1105,8 @@
         <div class="header-left">
             <!-- أزرار الزائر -->
             <nav class="header-actions" id="authActions">
-                <a href="login" class="btn-outline">تسجيل الدخول</a>
-                <a href="register" class="btn-fill">سجل الآن</a>
+                <a href="login" class="edge-button edge-button--secondary btn-outline">تسجيل الدخول</a>
+                <a href="register" class="edge-button edge-button--primary btn-fill">سجل الآن</a>
             </nav>
 
             <!-- قائمة الطالب عند تسجيل الدخول -->
@@ -1153,8 +1154,8 @@
         <a href="exams" class="mobile-nav-link">📝 الامتحانات</a>
         <a href="play-study" class="mobile-nav-link play-study-nav-btn">🎮 Play & Study</a>
         <div class="mobile-menu-auth" id="mobileAuthGuest">
-            <a href="login" class="btn-outline" style="text-align:center;">تسجيل الدخول</a>
-            <a href="register" class="btn-fill" style="text-align:center;">سجل الآن</a>
+            <a href="login" class="edge-button edge-button--secondary btn-outline" style="text-align:center;">تسجيل الدخول</a>
+            <a href="register" class="edge-button edge-button--primary btn-fill" style="text-align:center;">سجل الآن</a>
         </div>
         <div class="mobile-menu-auth" id="mobileAuthUser" style="display:none;">
             <a href="profile" class="mobile-nav-link active">👤 البروفايل</a>
@@ -1278,7 +1279,7 @@
             <div class="recharge-container">
                 <div class="input-glow-row">
                     <input type="text" id="centerCode" placeholder="أدخل الكود المكون من 12 رقم">
-                    <button onclick="checkCenterCode()" class="btn-royal-action">تحقق</button>
+                    <button onclick="checkCenterCode()" class="edge-button edge-button--primary btn-royal-action">تحقق</button>
                 </div>
                 <div id="codePreview" class="code-preview-card" style="display: none;">
                     <!-- يظهر هنا الفيديو بعد التحقق -->

@@ -72,8 +72,8 @@
     --header-outer: #0d1526;
     --header-inner: rgba(21, 32, 56, 0.82);
     --header-text: #3d8ef0;
-    --button-fill-bg: #e8effe;
-    --button-fill-text: #1a2744;
+    --button-fill-bg: #1a6bdb;
+    --button-fill-text: #ffffff;
     --button-outline-bg: #1c2e50;
     --button-outline-text: #e8effe;
     --icon-bg: rgba(26, 107, 219, 0.15);
@@ -353,70 +353,6 @@ body:not(.auth-body) {
     display: flex;
     align-items: center;
     gap: 8px;
-}
-
-/* زر "سجل الآن" البرتقالي الأنيق (مثل الصورة المرفقة 1) */
-.btn-fill {
-    background: #FF5A1F !important;
-    color: #ffffff !important;
-    padding: 11px 22px !important;
-    border-radius: 999px !important;
-    border: none !important;
-    cursor: pointer;
-    font-weight: 800;
-    font-size: 0.94rem;
-    text-decoration: none;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    box-shadow: 0 4px 14px rgba(234, 88, 12, 0.38) !important;
-    transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
-    white-space: nowrap;
-}
-
-.btn-fill:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 6px 20px rgba(234, 88, 12, 0.52) !important;
-    filter: brightness(1.05);
-}
-
-/* زر "تسجيل الدخول" المفرغ / الكبسولة */
-.btn-outline {
-    background: rgba(26, 107, 219, 0.04) !important;
-    color: #1a6bdb !important;
-    padding: 10px 20px !important;
-    border-radius: 999px !important;
-    border: 1.5px solid rgba(26, 107, 219, 0.35) !important;
-    cursor: pointer;
-    font-weight: 700;
-    font-size: 0.94rem;
-    text-decoration: none;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
-    white-space: nowrap;
-}
-
-.btn-outline:hover {
-    background: rgba(26, 107, 219, 0.12) !important;
-    color: #0d54b8 !important;
-    border-color: #1a6bdb !important;
-    transform: translateY(-1px);
-    box-shadow: 0 4px 12px rgba(26, 107, 219, 0.15);
-}
-
-.dark-mode .btn-outline {
-    background: rgba(255, 255, 255, 0.05) !important;
-    color: #f1f5f9 !important;
-    border: 1.5px solid rgba(255, 255, 255, 0.2) !important;
-}
-
-.dark-mode .btn-outline:hover {
-    background: rgba(255, 255, 255, 0.12) !important;
-    color: #ffffff !important;
-    border-color: rgba(255, 255, 255, 0.45) !important;
-    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.3);
 }
 
 /* ═══ كبسولة محول الثيم (مثل كبسولة EN 🌐 في الصورة 1) ═══ */
@@ -1019,28 +955,11 @@ body:not(.auth-body) {
 
 .form-navigation button {
     padding: 12px 32px;
-    border: none;
-    border-radius: 10px;
     font-weight: 600;
-    cursor: pointer;
-    transition: all 0.25s ease;
     font-size: 1rem;
 }
 
-.form-navigation .btn-outline {
-    background: var(--button-outline-bg);
-    color: var(--button-outline-text);
-    border: 2px solid var(--input-border);
-}
-
-.form-navigation .btn-outline:hover {
-    border-color: var(--primary-green);
-    color: var(--primary-green);
-}
-
 .form-navigation .btn-fill {
-    background: var(--button-fill-bg);
-    color: var(--button-fill-text);
     flex: 1;
 }
 
@@ -1784,30 +1703,6 @@ body:not(.auth-body) {
     gap: 10px;
 }
 
-.teachers-nav-btn {
-    width: 44px;
-    height: 44px;
-    border-radius: 50%;
-    background: var(--surface);
-    border: 2px solid var(--border);
-    color: #1a6bdb;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 1rem;
-    cursor: pointer;
-    transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
-    box-shadow: 0 4px 14px rgba(26, 107, 219, 0.08);
-}
-
-.teachers-nav-btn:hover {
-    background: #1a6bdb;
-    color: #ffffff;
-    border-color: #1a6bdb;
-    transform: scale(1.08);
-    box-shadow: 0 8px 22px rgba(26, 107, 219, 0.3);
-}
-
 .teachers-all-btn {
     display: inline-flex;
     align-items: center;
@@ -1924,31 +1819,6 @@ body:not(.auth-body) {
     -webkit-box-orient: vertical;
     overflow: hidden;
     text-overflow: ellipsis;
-}
-
-.teacher-btn {
-    width: 100%;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    background: #1a6bdb;
-    color: #ffffff !important;
-    border: none;
-    padding: 10px 16px;
-    border-radius: 12px;
-    font-weight: 800;
-    cursor: pointer;
-    transition: all 0.25s ease;
-    font-size: 0.88rem;
-    box-shadow: 0 4px 14px rgba(26, 107, 219, 0.25);
-    margin-top: auto;
-}
-
-.teacher-btn:hover {
-    background: #1355b5;
-    transform: translateY(-2px);
-    box-shadow: 0 8px 20px rgba(26, 107, 219, 0.35);
 }
 
 .dark-mode .teacher-card {
@@ -2169,26 +2039,6 @@ body:not(.auth-body) {
     font-weight: 600;
 }
 
-.teacher-btn {
-    display: inline-block;
-    background: #1A6BDB;
-    color: #ffffff;
-    border: none;
-    padding: 12px 30px;
-    border-radius: 12px;
-    font-weight: 700;
-    cursor: pointer;
-    transition: all 0.3s ease;
-    font-size: 0.95rem;
-    letter-spacing: 0.5px;
-    box-shadow: 0 8px 20px rgba(221, 168, 82, 0.3);
-}
-
-.teacher-btn:hover {
-    transform: translateY(-3px);
-    box-shadow: 0 12px 30px rgba(221, 168, 82, 0.4);
-}
-
 .teacher-btn:active {
     transform: translateY(-1px);
 }
@@ -2299,24 +2149,6 @@ body:not(.auth-body) {
     display: inline-flex;
     align-items: center;
     gap: 8px;
-}
-
-.catalogue-nav-buttons .nav-btn,
-.subjects-controls .nav-btn {
-    width: 42px;
-    height: 42px;
-    border: 1px solid rgba(27, 101, 207, .16);
-    background: rgba(255, 255, 255, .82);
-    color: #1b65cf;
-    box-shadow: 0 7px 17px rgba(27, 101, 207, .1);
-}
-
-.catalogue-nav-buttons .nav-btn:hover,
-.subjects-controls .nav-btn:hover {
-    background: #1355B5;
-    border-color: transparent;
-    color: #fff;
-    box-shadow: 0 10px 20px rgba(27, 101, 207, .25);
 }
 
 .catalogue-grade-filter {
@@ -2492,17 +2324,6 @@ body:not(.auth-body) {
 .subjects-section .subject-stats strong { color: #176bd1; }
 .subjects-section .subject-stats small { color: #7184a0; }
 
-.subjects-section .subject-card .subject-view-btn {
-    color: #ffffff !important;
-    background: #1A6BDB;
-    box-shadow: 0 6px 13px rgba(27, 101, 207, .18);
-}
-
-.subjects-section .subject-card .subject-view-btn:hover {
-    color: #ffffff !important;
-    background: #1355B5;
-}
-
 .dark-mode .subjects-section .subject-card { background: #152844; border-color: rgba(126, 186, 255, .18); }
 .dark-mode .subjects-section .subject-card h3 { color: #eef6ff; }
 .dark-mode .subjects-section .subject-stats strong { color: #a8d0ff; }
@@ -2544,38 +2365,8 @@ body:not(.auth-body) {
     width: min(100%, 190px);
     min-height: 42px;
     margin-top: auto;
-    padding: 9px 16px;
-    box-sizing: border-box;
-    justify-content: center;
-    background: #1A6BDB;
-    color: #fff !important;
-    border: 0;
-    border-radius: 12px;
     font-size: 0.84rem;
-    font-weight: 800;
-    line-height: 1;
     white-space: nowrap;
-    text-decoration: none;
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    transition: all 0.25s ease;
-    box-shadow: 0 8px 16px rgba(27, 101, 207, 0.22);
-}
-
-.subject-view-btn:hover {
-    transform: translateY(-2px);
-    background: #1355B5;
-    box-shadow: 0 11px 20px rgba(27, 101, 207, 0.3);
-}
-
-.subject-view-btn:focus-visible {
-    outline: 3px solid rgba(23, 175, 156, 0.35);
-    outline-offset: 3px;
-}
-
-.dark-mode .subject-view-btn {
-    box-shadow: 0 8px 18px rgba(0, 0, 0, 0.38);
 }
 
 @media (max-width: 600px) {
@@ -2594,57 +2385,12 @@ body:not(.auth-body) {
     margin: 0;
 }
 
-.subjects-controls .nav-btn {
-    width: 46px;
-    height: 46px;
-    border: 1px solid rgba(27, 101, 207, 0.16);
-    background: rgba(255, 255, 255, 0.78);
-    color: #1b65cf;
-    box-shadow: 0 8px 18px rgba(27, 101, 207, 0.1);
-}
-
-.subjects-controls .nav-btn:hover {
-    background: #1355B5;
-    border-color: transparent;
-    color: #fff;
-    box-shadow: 0 11px 22px rgba(27, 101, 207, 0.25);
-}
-
-.subjects-controls .nav-btn:focus-visible {
-    outline: 3px solid rgba(23, 175, 156, 0.35);
-    outline-offset: 3px;
-}
-
 .teachers-controls {
     display: flex;
     align-items: center;
     justify-content: center;
     gap: 20px;
     margin-top: 20px;
-}
-
-.nav-btn {
-    width: 42px;
-    height: 42px;
-    border-radius: 50%;
-    background: var(--surface-alt);
-    border: 1px solid var(--border);
-    color: var(--text-dark);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 0.95rem;
-    cursor: pointer;
-    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
-}
-
-.nav-btn:hover {
-    background: var(--primary-red);
-    color: var(--button-fill-text);
-    border-color: var(--primary-red);
-    transform: scale(1.08);
-    box-shadow: 0 6px 15px rgba(221, 168, 82, 0.25);
 }
 
 .pagination-dots {
@@ -2955,72 +2701,6 @@ body:not(.auth-body) {
     flex-direction: column;
     gap: 10px;
     margin-top: auto;
-}
-
-/* زر الدخول للكورس — Outline Style */
-.btn-enter {
-    background: #ffffff;
-    color: #1a6bdb !important;
-    border: 2px solid #1a6bdb;
-    padding: 11px;
-    border-radius: 12px;
-    font-weight: 800;
-    font-size: 0.95rem;
-    cursor: pointer;
-    text-align: center;
-    text-decoration: none;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    transition: all 0.25s ease;
-}
-
-.dark-mode .btn-enter {
-    background: transparent;
-    color: #3d8ef0 !important;
-    border-color: #3d8ef0;
-}
-
-.btn-enter:hover {
-    background: rgba(26, 107, 219, 0.08);
-    transform: translateY(-1px);
-    box-shadow: 0 4px 14px rgba(26, 107, 219, 0.15);
-}
-
-/* زر الإشتراك في الكورس — Solid Vibrant Blue Style */
-.btn-join {
-    background: #1a6bdb;
-    color: #ffffff !important;
-    border: none;
-    padding: 12px;
-    border-radius: 12px;
-    font-weight: 800;
-    font-size: 0.98rem;
-    cursor: pointer;
-    text-align: center;
-    text-decoration: none;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    box-shadow: 0 6px 18px rgba(26, 107, 219, 0.3);
-    transition: all 0.25s ease;
-}
-
-.btn-join:hover {
-    background: #1355b5;
-    transform: translateY(-2px);
-    box-shadow: 0 8px 24px rgba(26, 107, 219, 0.4);
-}
-
-.btn-join.btn-enrolled-green {
-    background: #00b894;
-    box-shadow: 0 6px 18px rgba(0, 184, 148, 0.3);
-}
-
-.btn-join.btn-enrolled-green:hover {
-    background: #009879;
 }
 
 /* ─── Rich course and lesson cards ─────────────────────────── */
@@ -3867,22 +3547,6 @@ body:not(.auth-body) {
     background: rgba(255, 255, 255, 0.5);
     padding: 0 20px;
     font-size: 1.1rem;
-}
-
-.btn-royal-action {
-    padding: 0 30px;
-    background: #1A6BDB;
-    color: #ffffff;
-    border-radius: 15px;
-    font-weight: 800;
-    cursor: pointer;
-    border: none;
-    transition: all 0.25s ease;
-}
-
-.btn-royal-action:hover {
-    box-shadow: 0 6px 18px rgba(26, 107, 219, 0.35);
-    transform: translateY(-2px);
 }
 
 @media (max-width: 900px) {
@@ -4747,9 +4411,6 @@ body:not(.auth-body) {
     justify-content: center;
     gap: 10px;
     min-height: 50px;
-    border-radius: 12px;
-    background: #FF5A1F;
-    box-shadow: 0 12px 20px rgba(23, 108, 218, .23);
     font-weight: 800;
 }
 
@@ -5254,9 +4915,6 @@ body:not(.auth-body) {
 .auth-body .auth-register-page .form-navigation .btn-fill,
 .auth-body .auth-register-page .form-navigation .btn-red {
     min-height: 51px;
-    border-radius: 12px;
-    background: #FF5A1F;
-    box-shadow: 0 10px 20px rgba(21, 150, 231, .18);
 }
 
 .dark-mode.auth-body {
@@ -5555,18 +5213,6 @@ html[dir="ltr"] .dark-mode.auth-body .form-group select {
 
 .home-page .teachers-section .teacher-btn {
     width: 100%;
-    color: #fff !important;
-    background: #1A6BDB;
-    box-shadow: 0 10px 20px rgba(30, 103, 205, .22);
-}
-
-.home-page .teachers-section .teacher-btn:hover {
-    background: #1355B5;
-}
-
-.home-page .teachers-section .teachers-nav-btn {
-    border-color: rgba(40, 111, 217, .15);
-    background: rgba(255, 255, 255, .86);
 }
 
 .dark-mode.home-page .teachers-section {
@@ -6183,26 +5829,10 @@ html[dir="ltr"] .footer-col {
 }
 
 .home-page .teachers-section .teacher-btn {
-    display: inline-flex;
     width: calc(100% - 10px);
     min-height: 44px;
     margin: 18px 5px 0;
-    padding: 10px 16px;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    border: 0;
-    border-radius: 12px;
-    color: #ffffff !important;
-    background: #1A6BDB;
-    box-shadow: 0 9px 18px rgba(27, 104, 205, .22);
     font-size: .9rem;
-    font-weight: 800;
-}
-
-.home-page .teachers-section .teacher-btn:hover {
-    background: #1355B5;
-    box-shadow: 0 12px 22px rgba(27, 104, 205, .3);
 }
 
 .home-page .teachers-section .teacher-card:hover {
@@ -6395,28 +6025,7 @@ html[dir="ltr"] .footer-col {
     width: 100%;
     min-height: 38px;
     margin-top: auto;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
     padding: 8px 11px;
-    border-radius: 11px;
-    color: #fff !important;
-    background: #1A6BDB;
-    box-shadow: 0 6px 13px rgba(27, 101, 207, .18);
-    font-weight: 800;
-    text-decoration: none;
-}
-
-.subject-card .subject-view-btn:hover {
-    color: #fff !important;
-    background: #1355B5;
-    box-shadow: 0 8px 16px rgba(27, 101, 207, .22);
-}
-
-.subject-card .subject-view-btn:focus-visible {
-    outline: 3px solid rgba(24, 170, 152, .45);
-    outline-offset: 3px;
 }
 
 .dark-mode .subjects-section {
@@ -7994,29 +7603,11 @@ textarea {
     min-height: 36px;
     flex: 0 0 auto;
     margin: 0;
-    padding: 7px 10px;
-    border-radius: 999px;
-    background: #1A6BDB;
-    box-shadow: 0 7px 15px rgba(27, 101, 207, .18);
     font-size: .78rem;
     white-space: nowrap;
 }
 
-.home-page .teachers-section .teacher-btn:hover {
-    background: #1355B5;
-    box-shadow: 0 10px 18px rgba(27, 101, 207, .24);
-}
-
-.home-page .teachers-section .teachers-nav-btn {
-    width: 40px;
-    height: 40px;
-    border-width: 1px;
-    background: #fff;
-    color: #1b65cf;
-}
-
 .home-page .teachers-section .teachers-all-btn {
-    border-radius: 999px;
     background: #1A6BDB;
     box-shadow: 0 7px 16px rgba(27, 101, 207, .18);
 }
@@ -8054,12 +7645,6 @@ textarea {
 .dark-mode.home-page .teachers-section .teacher-card .teacher-subject {
     color: #a9bbd4;
     background: transparent;
-}
-
-.dark-mode.home-page .teachers-section .teachers-nav-btn {
-    color: #a9ccff;
-    background: #142440;
-    border-color: rgba(123, 178, 255, .2);
 }
 
 .dark-mode.home-page .teachers-section .teachers-all-btn {
@@ -8578,18 +8163,6 @@ body:not(.dark-mode) .mobile-nav-link.play-study-nav-btn {
     background: #e8f1fc !important;
 }
 
-body:not(.dark-mode) .btn-outline {
-    color: #1355b5 !important;
-    border-color: rgba(26, 107, 219, .32) !important;
-    background: rgba(26, 107, 219, .035) !important;
-}
-
-body:not(.dark-mode) .btn-outline:hover {
-    color: #1355b5 !important;
-    border-color: #1a6bdb !important;
-    background: rgba(26, 107, 219, .1) !important;
-}
-
 /* Homepage sections use a consistent white / pale-blue rhythm. */
 .home-page:not(.dark-mode) .teachers-section {
     background: linear-gradient(180deg, #f7faff, #f1f6ff) !important;
@@ -8640,32 +8213,11 @@ body:not(.dark-mode) .btn-outline:hover {
     border-color: #e5edf8;
 }
 
-.home-page:not(.dark-mode) .teachers-section .teacher-btn,
 .home-page:not(.dark-mode) .teachers-section .teachers-all-btn {
-    color: #fff;
-    background: #1A6BDB;
     box-shadow: 0 7px 16px rgba(27, 101, 207, .18);
 }
 
-.home-page:not(.dark-mode) .teachers-section .teacher-btn:hover,
 .home-page:not(.dark-mode) .teachers-section .teachers-all-btn:hover {
-    background: #1355B5;
-}
-
-.home-page:not(.dark-mode) .teachers-section .teachers-nav-btn,
-.home-page:not(.dark-mode) .subjects-controls .nav-btn,
-.home-page:not(.dark-mode) .catalogue-nav-buttons .nav-btn {
-    color: #1a6bdb;
-    border-color: rgba(26, 107, 219, .2);
-    background: #fff;
-    box-shadow: 0 5px 14px rgba(26, 107, 219, .08);
-}
-
-.home-page:not(.dark-mode) .teachers-section .teachers-nav-btn:hover,
-.home-page:not(.dark-mode) .subjects-controls .nav-btn:hover,
-.home-page:not(.dark-mode) .catalogue-nav-buttons .nav-btn:hover {
-    color: #fff;
-    border-color: transparent;
     background: #1355B5;
 }
 
@@ -8695,16 +8247,6 @@ body:not(.dark-mode) .btn-outline:hover {
 }
 
 .home-page:not(.dark-mode) .subjects-section .subject-stats small { color: #7b8495; }
-
-.home-page:not(.dark-mode) .subjects-section .subject-card .subject-view-btn {
-    color: #fff !important;
-    background: #1A6BDB;
-    box-shadow: 0 6px 13px rgba(26, 107, 219, .18);
-}
-
-.home-page:not(.dark-mode) .subjects-section .subject-card .subject-view-btn:hover {
-    background: #1355B5;
-}
 
 .home-page:not(.dark-mode) .subjects-section .subject-card {
     flex-basis: 220px;
@@ -8737,32 +8279,6 @@ body:not(.dark-mode) .btn-outline:hover {
 .teacher-profile-page:not(.dark-mode) .course-title,
 .teacher-profile-page:not(.dark-mode) .course-price {
     color: #1a6bdb;
-}
-
-.home-page:not(.dark-mode) .btn-enter,
-.courses-library-page:not(.dark-mode) .btn-enter,
-.teacher-profile-page:not(.dark-mode) .btn-enter {
-    color: #1355b5 !important;
-    border-color: #1a6bdb;
-}
-
-.home-page:not(.dark-mode) .btn-enter:hover,
-.courses-library-page:not(.dark-mode) .btn-enter:hover,
-.teacher-profile-page:not(.dark-mode) .btn-enter:hover {
-    background: #e8f1fc;
-}
-
-.home-page:not(.dark-mode) .btn-join:not(.btn-enrolled-green),
-.courses-library-page:not(.dark-mode) .btn-join:not(.btn-enrolled-green),
-.teacher-profile-page:not(.dark-mode) .btn-join:not(.btn-enrolled-green) {
-    background: #1A6BDB;
-    box-shadow: 0 6px 16px rgba(26, 107, 219, .2);
-}
-
-.home-page:not(.dark-mode) .btn-join:not(.btn-enrolled-green):hover,
-.courses-library-page:not(.dark-mode) .btn-join:not(.btn-enrolled-green):hover,
-.teacher-profile-page:not(.dark-mode) .btn-join:not(.btn-enrolled-green):hover {
-    background: #1355B5;
 }
 
 .home-page:not(.dark-mode) .catalogue-grade-filter {
@@ -8940,17 +8456,8 @@ body:not(.dark-mode) .btn-outline:hover {
     flex: 0 0 auto;
     margin: 0;
     padding: 8px 12px;
-    border-radius: 999px;
-    color: #fff !important;
-    background: #1A6BDB;
-    box-shadow: 0 7px 16px rgba(27, 101, 207, .18);
     font-size: .78rem;
     white-space: nowrap;
-}
-
-.teacher-directory-card .teacher-btn:hover {
-    color: #fff !important;
-    background: #1355B5;
 }
 
 .dark-mode .teacher-directory-card {
@@ -8968,12 +8475,6 @@ body:not(.dark-mode) .btn-outline:hover {
     background: linear-gradient(145deg, #1b65cf, #17a9a0);
     box-shadow: 0 5px 14px rgba(14, 59, 128, .24);
 }
-.dark-mode .teacher-directory-card .teacher-btn {
-    color: #fff !important;
-    background: #1A6BDB;
-    box-shadow: 0 7px 15px rgba(27, 101, 207, .18);
-}
-
 /* Course library and teacher profile pages follow the same light palette. */
 .courses-library-page:not(.dark-mode) .courses-library-hero {
     background: linear-gradient(125deg, #1a6bdb, #1355b5) !important;
@@ -9013,8 +8514,7 @@ body:not(.dark-mode) .btn-outline:hover {
     box-shadow: 0 4px 12px rgba(26, 107, 219, .22);
 }
 
-.subjects-page:not(.dark-mode) .grade-chip:hover,
-.subjects-page:not(.dark-mode) .row-nav-btn:hover { color: #1a6bdb; }
+.subjects-page:not(.dark-mode) .grade-chip:hover { color: #1a6bdb; }
 
 body:not(.dark-mode) .course-card {
     border-color: #e1e9f5;
@@ -9029,16 +8529,6 @@ body:not(.dark-mode) .course-card:hover {
 
 body:not(.dark-mode) .course-title,
 body:not(.dark-mode) .course-price { color: #1a6bdb; }
-
-body:not(.dark-mode) .btn-enter {
-    color: #1355b5 !important;
-    border-color: #1a6bdb;
-}
-
-body:not(.dark-mode) .btn-join:not(.btn-enrolled-green) {
-    background: #1A6BDB;
-    box-shadow: 0 6px 16px rgba(26, 107, 219, .2);
-}
 
 body:not(.dark-mode) .course-price-badge-overlay:not(.free) {
     background: rgba(26, 107, 219, .94);

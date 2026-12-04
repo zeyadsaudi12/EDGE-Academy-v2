@@ -3092,20 +3092,20 @@ function renderVideos() {
         const priceBadgeClass = isFreeOpen ? 'course-price-badge-overlay free' : 'course-price-badge-overlay';
 
         const enterBtn = isStandaloneVideo
-            ? `<a href="javascript:watchVideo('${itemId}')" class="btn-enter" onclick="event.stopPropagation()">${isSubscribed || isFreeOpen || isAdmin ? 'مشاهدة المحاضرة' : 'الاشتراك في المحاضرة'}</a>`
-            : `<a href="${destUrl}" class="btn-enter" onclick="event.stopPropagation()">الدخول للكورس</a>`;
+            ? `<a href="javascript:watchVideo('${itemId}')" class="edge-button edge-button--secondary btn-enter" onclick="event.stopPropagation()">${isSubscribed || isFreeOpen || isAdmin ? 'مشاهدة المحاضرة' : 'الاشتراك في المحاضرة'}</a>`
+            : `<a href="${destUrl}" class="edge-button edge-button--secondary btn-enter" onclick="event.stopPropagation()">الدخول للكورس</a>`;
 
         let actionButtonHTML;
         if (isFreeOpen) {
-            actionButtonHTML = `<a href="${isStandaloneVideo ? `javascript:watchVideo('${itemId}')` : destUrl}" class="btn-join" onclick="event.stopPropagation()">
+            actionButtonHTML = `<a href="${isStandaloneVideo ? `javascript:watchVideo('${itemId}')` : destUrl}" class="edge-button edge-button--primary btn-join" onclick="event.stopPropagation()">
                 <i class="fas fa-play"></i> ${isStandaloneVideo ? (isSubscribed ? 'مشاهدة المحاضرة' : 'الاشتراك مجاناً') : 'مشاهدة الكورس مجاناً !'}
             </a>`;
         } else if (isSubscribed || (!isStandaloneVideo && isAdmin)) {
-            actionButtonHTML = `<a href="${isStandaloneVideo ? `javascript:watchVideo('${itemId}')` : destUrl}" class="btn-join btn-enrolled-green" onclick="event.stopPropagation()">
+            actionButtonHTML = `<a href="${isStandaloneVideo ? `javascript:watchVideo('${itemId}')` : destUrl}" class="edge-button edge-button--primary btn-join btn-enrolled-green" onclick="event.stopPropagation()">
                 <i class="fas fa-play"></i> ${isStandaloneVideo ? 'مشاهدة المحاضرة' : 'الدخول للكورس'}
             </a>`;
         } else {
-            actionButtonHTML = `<a href="${subscribeUrl}" class="btn-join" onclick="event.stopPropagation()">
+            actionButtonHTML = `<a href="${subscribeUrl}" class="edge-button edge-button--primary btn-join" onclick="event.stopPropagation()">
                 ${isStandaloneVideo ? 'الاشتراك في المحاضرة !' : 'الإشتراك في الكورس !'}
             </a>`;
         }
@@ -3321,9 +3321,9 @@ function applyCoursesFilter() {
 
         let actionBtn;
         if (isFreeOpen || isSubscribed || isAdmin) {
-            actionBtn = `<a href="${destUrl}" class="btn-enter" onclick="event.stopPropagation()"><i class="fas fa-play"></i> الدخول للكورس</a>`;
+            actionBtn = `<a href="${destUrl}" class="edge-button edge-button--secondary btn-enter" onclick="event.stopPropagation()"><i class="fas fa-play"></i> الدخول للكورس</a>`;
         } else {
-            actionBtn = `<a href="${subscribeUrl}" class="btn-join" onclick="event.stopPropagation()">الاشتراك في الكورس</a>`;
+            actionBtn = `<a href="${subscribeUrl}" class="edge-button edge-button--primary btn-join" onclick="event.stopPropagation()">الاشتراك في الكورس</a>`;
         }
 
         return `
@@ -3343,7 +3343,7 @@ function applyCoursesFilter() {
                 </div>
                 <div class="course-price course-price-prominent">${priceLabelText}</div>
                 <div class="course-btns">
-                    <a href="${destUrl}" class="btn-enter" onclick="event.stopPropagation()">الدخول</a>
+                    <a href="${destUrl}" class="edge-button edge-button--secondary btn-enter" onclick="event.stopPropagation()">الدخول</a>
                     ${actionBtn}
                 </div>
             </div>
@@ -4068,7 +4068,7 @@ function renderSubjects() {
                         <span><strong>${count}</strong><small>${countLabel}</small></span>
                         <span><strong>${courseCount}</strong><small>${courseCount === 1 ? 'كورس' : 'كورسات'}</small></span>
                     </div>
-                    <a href="${subjectUrl}" class="subject-view-btn" onclick="event.stopPropagation();">
+                    <a href="${subjectUrl}" class="edge-button edge-button--primary subject-view-btn" onclick="event.stopPropagation();">
                         <span>عرض الكل</span>
                         <i class="fas fa-arrow-left" aria-hidden="true"></i>
                     </a>
@@ -4825,7 +4825,7 @@ async function renderFollowedTeachers() {
 
                     <p class="teacher-subject">${teacher.subjectAr}</p>
 
-                    <button class="teacher-btn" onclick="goToTeacherPage('${teacher._id}')" style="margin-top: 10px; width: 100%;">تصفح البروفايل</button>
+                    <button class="edge-button edge-button--primary teacher-btn" onclick="goToTeacherPage('${teacher._id}')" style="margin-top: 10px; width: 100%;">تصفح البروفايل</button>
 
                 </div>`;
 
@@ -4899,7 +4899,7 @@ async function renderSubscribedVideos() {
 
                         <h3 class="course-title" style="font-size: 1rem; margin-bottom: 10px;">${video.title}</h3>
 
-                        <button class="btn-join" onclick="watchVideo('${video._id}')" style="width: 100%; margin-top: 10px;">مشاهدة المحاضرة !</button>
+                        <button class="edge-button edge-button--primary btn-join" onclick="watchVideo('${video._id}')" style="width: 100%; margin-top: 10px;">مشاهدة المحاضرة !</button>
 
                     </div>
 
@@ -5329,7 +5329,7 @@ function checkCenterCode() {
 
                     <button onclick="window.location.href = 'watch?videoId=${code.videoId}&code=${code.code}'"
 
-                            class="btn-fill" style="margin-top: 12px; width: 100%;">
+                            class="edge-button edge-button--primary btn-fill" style="margin-top: 12px; width: 100%;">
 
                         مشاهدة الفيديو الآن
 

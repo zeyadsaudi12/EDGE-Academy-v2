@@ -9,7 +9,7 @@
 
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" href="style.css?v=20261205-v39">
+    <link rel="stylesheet" href="style.css?v=20261205-v40">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <title>EDGE Academy</title>
     <style>
@@ -61,22 +61,6 @@
             top: 50%;
             transform: translateY(-50%);
             z-index: 10;
-            background: rgba(0, 0, 0, 0.35);
-            border: none;
-            color: #fff;
-            width: 40px;
-            height: 40px;
-            border-radius: 50%;
-            font-size: 1.1rem;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            transition: background 0.2s;
-        }
-
-        .hero-nav-btn:hover {
-            background: rgba(0, 0, 0, 0.6);
         }
 
         .hero-prev {
@@ -87,6 +71,7 @@
             left: 16px;
         }
     </style>
+    <link rel="stylesheet" href="edge-components.css?v=20261205-v1">
 </head>
 
 <body class="home-page">
@@ -132,8 +117,8 @@
             <div class="header-left">
                 <!-- أزرار الزائر -->
                 <nav class="header-actions" id="authActions">
-                    <a href="login" class="btn-outline">تسجيل الدخول</a>
-                    <a href="register" class="btn-fill">سجل الآن</a>
+                    <a href="login" class="edge-button edge-button--secondary btn-outline">تسجيل الدخول</a>
+                    <a href="register" class="edge-button edge-button--primary btn-fill">سجل الآن</a>
                 </nav>
 
                 <!-- قائمة الطالب عند تسجيل الدخول -->
@@ -186,8 +171,8 @@
             <a href="exams" class="mobile-nav-link">📝 الامتحانات</a>
             <a href="play-study" class="mobile-nav-link play-study-nav-btn">🎮 Play & Study</a>
             <div class="mobile-menu-auth" id="mobileAuthGuest">
-                <a href="login" class="btn-outline" style="text-align:center;">تسجيل الدخول</a>
-                <a href="register" class="btn-fill" style="text-align:center;">سجل الآن</a>
+                <a href="login" class="edge-button edge-button--secondary btn-outline" style="text-align:center;">تسجيل الدخول</a>
+                <a href="register" class="edge-button edge-button--primary btn-fill" style="text-align:center;">سجل الآن</a>
             </div>
             <div class="mobile-menu-auth" id="mobileAuthUser" style="display:none;">
                 <a href="profile" class="mobile-nav-link">👤 البروفايل</a>
@@ -228,9 +213,9 @@
             <div class="hero-slides-track" id="heroSlidesTrack"></div>
 
             <!-- أزرار التنقل -->
-            <button class="hero-nav-btn hero-prev" id="heroPrev" onclick="heroSlide(-1)"
+            <button class="edge-button edge-button--icon hero-nav-btn hero-prev" id="heroPrev" onclick="heroSlide(-1)"
                 style="display:none;">&#10094;</button>
-            <button class="hero-nav-btn hero-next" id="heroNext" onclick="heroSlide(1)"
+            <button class="edge-button edge-button--icon hero-nav-btn hero-next" id="heroNext" onclick="heroSlide(1)"
                 style="display:none;">&#10095;</button>
 
             <!-- النقاط السفلية -->
@@ -254,8 +239,8 @@
                         وجميع المحاضرات والامتحانات والكورسات مفتوحة لك بالكامل للمعاينة بدون أي قيود.</p>
                 </div>
             </div>
-            <a href="admin" class="btn-fill"
-                style="background: #2563eb; color: #fff; padding: 10px 22px; border-radius: 10px; font-weight: 700; text-decoration: none; display: inline-flex; align-items: center; gap: 8px; box-shadow: 0 4px 12px rgba(37,99,235,0.35);">
+            <a href="admin" class="edge-button edge-button--primary btn-fill"
+                style="background: #2563eb; color: #fff; padding: 10px 22px;  font-weight: 700; text-decoration: none; display: inline-flex; align-items: center; gap: 8px; box-shadow: 0 4px 12px rgba(37,99,235,0.35);">
                 <i class="fas fa-tachometer-alt"></i>
                 <span>صفحة الادمن</span>
             </a>
@@ -274,10 +259,10 @@
                 </div>
                 <div class="teachers-header-actions">
                     <div class="teachers-nav-buttons">
-                        <button type="button" class="teachers-nav-btn" onclick="scrollTeachers(1)" aria-label="السابق">
+                        <button type="button" class="edge-button edge-button--icon teachers-nav-btn" onclick="scrollTeachers(1)" aria-label="السابق">
                             <i class="fas fa-chevron-right"></i>
                         </button>
-                        <button type="button" class="teachers-nav-btn" onclick="scrollTeachers(-1)" aria-label="التالي">
+                        <button type="button" class="edge-button edge-button--icon teachers-nav-btn" onclick="scrollTeachers(-1)" aria-label="التالي">
                             <i class="fas fa-chevron-left"></i>
                         </button>
                     </div>
@@ -293,7 +278,7 @@
                             <option value="الصف الثالث الثانوي">الثالث الثانوي</option>
                         </select>
                     </label>
-                    <a href="teachers" class="btn-fill teachers-all-btn">
+                    <a href="teachers" class="edge-button edge-button--primary btn-fill teachers-all-btn">
                         <span>تصفح الجميع</span>
                         <i class="fas fa-arrow-left" style="font-size:0.85rem;"></i>
                     </a>
@@ -326,9 +311,9 @@
                     </select>
                 </label>
                 <div class="subjects-controls">
-                    <button type="button" class="nav-btn prev" onclick="scrollSubjects(-1)" aria-label="السابق"><i
+                    <button type="button" class="edge-button edge-button--icon nav-btn prev" onclick="scrollSubjects(-1)" aria-label="السابق"><i
                             class="fas fa-chevron-right"></i></button>
-                    <button type="button" class="nav-btn next" onclick="scrollSubjects(1)" aria-label="التالي"><i
+                    <button type="button" class="edge-button edge-button--icon nav-btn next" onclick="scrollSubjects(1)" aria-label="التالي"><i
                             class="fas fa-chevron-left"></i></button>
                 </div>
             </div>
@@ -350,9 +335,9 @@
                 <h2 class="section-main-title" style="margin-bottom:0;">الكورسات التعليمية المتاحة</h2>
                 <div class="catalogue-section-controls">
                     <div class="catalogue-nav-buttons" aria-label="التنقل بين الكورسات">
-                        <button type="button" class="nav-btn" onclick="scrollLatestCourses(1)" aria-label="السابق"><i
+                        <button type="button" class="edge-button edge-button--icon nav-btn" onclick="scrollLatestCourses(1)" aria-label="السابق"><i
                                 class="fas fa-chevron-right"></i></button>
-                        <button type="button" class="nav-btn" onclick="scrollLatestCourses(-1)" aria-label="التالي"><i
+                        <button type="button" class="edge-button edge-button--icon nav-btn" onclick="scrollLatestCourses(-1)" aria-label="التالي"><i
                                 class="fas fa-chevron-left"></i></button>
                     </div>
                     <label class="catalogue-grade-filter" data-guest-grade-filter>
@@ -367,7 +352,7 @@
                             <option value="الصف الثالث الثانوي">الثالث الثانوي</option>
                         </select>
                     </label>
-                    <a href="courses" class="btn-fill" style="font-size:0.9rem; padding:10px 22px;"><i
+                    <a href="courses" class="edge-button edge-button--primary btn-fill" style="font-size:0.9rem; padding:10px 22px;"><i
                             class="fas fa-th-large" style="margin-left:6px;"></i>عرض جميع الكورسات</a>
                 </div>
             </div>

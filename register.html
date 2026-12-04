@@ -10,7 +10,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
-    <link rel="stylesheet" href="style.css?v=20261204-v37">
+    <link rel="stylesheet" href="style.css?v=20261205-v40">
     <title>حساب جديد | EDGE Academy</title>
 
     <style id="auth-layout-override">
@@ -445,6 +445,7 @@
             }
         }
     </style>
+    <link rel="stylesheet" href="edge-components.css?v=20261205-v1">
 </head>
 
 <body class="auth-body register-page">
@@ -474,8 +475,8 @@
             <!-- اليسار: أزرار التنقل ومحول الثيم وزر اللغة -->
             <div class="header-left">
                 <nav class="header-actions">
-                    <a href="login" class="btn-outline">تسجيل الدخول</a>
-                    <a href="/" class="btn-fill">الرئيسية</a>
+                    <a href="login" class="edge-button edge-button--secondary btn-outline">تسجيل الدخول</a>
+                    <a href="/" class="edge-button edge-button--primary btn-fill">الرئيسية</a>
                 </nav>
                 <div class="theme-capsule" aria-label="تبديل المظهر">
                     <button class="icon-btn theme-switcher" data-theme="light" aria-label="وضع النهار"
@@ -991,9 +992,9 @@
 
                     <!-- زر التنقل بين الخطوات -->
                     <div class="form-navigation">
-                        <button type="button" class="btn-outline" id="prevBtn" style="display:none"
+                        <button type="button" class="edge-button edge-button--secondary btn-outline" id="prevBtn" style="display:none"
                             onclick="previousStep()">السابق</button>
-                        <button type="button" class="btn-fill" id="nextBtn" onclick="nextStep()">التالي</button>
+                        <button type="button" class="edge-button edge-button--primary btn-fill" id="nextBtn" onclick="nextStep()">التالي</button>
                         <button type="submit" class="btn-red" id="submitBtn" style="display:none">إنشاء الحساب</button>
                     </div>
                 </form>

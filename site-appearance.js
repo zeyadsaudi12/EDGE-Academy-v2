@@ -211,13 +211,13 @@
         const primaryLight = mixHex(config.primaryColor, '#FFFFFF', 0.16);
         const primaryDark = mixHex(config.primaryColor, '#000000', 0.23);
         const primarySelector = [
-            '.btn-primary', '.primary-btn', '.login-btn', '.register-btn', '.join-cta-btn',
-            '.subject-view-btn', '.submit-btn', '.cta-button', '.course-action-btn',
+            '.edge-button--primary', '.btn-fill', '.btn-join', '.btn-primary', '.primary-btn', '.login-btn', '.register-btn', '.join-cta-btn',
+            '.teacher-btn', '.btn-royal-action', '.subject-view-btn', '.submit-btn', '.cta-button', '.course-action-btn',
             'button[type="submit"]', 'input[type="submit"]'
         ].join(',');
         const roundableButtons = [
             'button:not([class*="icon"]):not([class*="arrow"]):not([class*="prev"]):not([class*="next"]):not([class*="close"]):not([class*="toggle"]):not([class*="menu"]):not([class*="dot"]):not([class*="theme"]):not([class*="pagination"])',
-            'input[type="button"]', 'input[type="submit"]', '.btn:not([class*="icon"])', '.btn-primary', '.primary-btn', '.login-btn', '.register-btn'
+            'input[type="button"]', 'input[type="submit"]', '.edge-button:not([class*="icon"])', '.btn:not([class*="icon"])', '.btn-primary', '.primary-btn', '.login-btn', '.register-btn'
         ].join(',');
         const cardSelectors = [
             '.course-card', '.video-card', '.subject-card', '.form-card',

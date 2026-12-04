@@ -1026,9 +1026,6 @@ body.light-mode .appearance-preview-surface {
 #section-add-course .ac-form-actions .btn-primary,
 #section-add-video #av-submit-btn {
     min-height: 48px;
-    border-radius: 12px !important;
-    background: #1A6BDB;
-    box-shadow: 0 8px 18px rgba(39, 117, 218, .2) !important;
 }
 
 #section-add-course .ac-form-actions,
@@ -1039,7 +1036,6 @@ body.light-mode .appearance-preview-surface {
 #section-add-course .ac-form-actions .btn-ghost,
 #section-add-video .av-sticky-footer .btn-ghost {
     min-height: 44px;
-    border-radius: 11px !important;
 }
 
 @media (max-width: 1050px) {

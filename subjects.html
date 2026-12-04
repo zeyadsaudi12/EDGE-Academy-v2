@@ -8,7 +8,7 @@
 
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" href="style.css?v=20261204-v37">
+    <link rel="stylesheet" href="style.css?v=20261205-v40">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <title>المواد الدراسية والمعلمون | EDGE Academy</title>
     <style>
@@ -195,26 +195,6 @@
     align-items: center;
     gap: 8px;
 }
-.row-nav-btn {
-    width: 38px;
-    height: 38px;
-    border-radius: 50%;
-    border: 1px solid var(--border, #e5e7eb);
-    background: var(--surface-alt, #f9fafb);
-    color: var(--text-dark, #374151);
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 0.95rem;
-    transition: all 0.2s ease;
-}
-.row-nav-btn:hover {
-    background: var(--primary-red, #e76f51);
-    color: #fff;
-    border-color: var(--primary-red, #e76f51);
-}
-
 /* Teachers Row — معروضين جمب بعض */
 .subject-teachers-row {
     display: flex;
@@ -395,6 +375,7 @@
     .teacher-side-card { flex: 0 0 220px; min-width: 220px; }
 }
 </style>
+    <link rel="stylesheet" href="edge-components.css?v=20261205-v1">
 </head>
 <body class="subjects-page">
 <header>
@@ -435,8 +416,8 @@
         <div class="header-left">
             <!-- أزرار الزائر -->
             <nav class="header-actions" id="authActions">
-                <a href="login" class="btn-outline">تسجيل الدخول</a>
-                <a href="register" class="btn-fill">سجل الآن</a>
+                <a href="login" class="edge-button edge-button--secondary btn-outline">تسجيل الدخول</a>
+                <a href="register" class="edge-button edge-button--primary btn-fill">سجل الآن</a>
             </nav>
 
             <!-- قائمة الطالب عند تسجيل الدخول -->
@@ -484,8 +465,8 @@
         <a href="exams" class="mobile-nav-link">📝 الامتحانات</a>
         <a href="play-study" class="mobile-nav-link play-study-nav-btn">🎮 Play & Study</a>
         <div class="mobile-menu-auth" id="mobileAuthGuest">
-            <a href="login" class="btn-outline" style="text-align:center;">تسجيل الدخول</a>
-            <a href="register" class="btn-fill" style="text-align:center;">سجل الآن</a>
+            <a href="login" class="edge-button edge-button--secondary btn-outline" style="text-align:center;">تسجيل الدخول</a>
+            <a href="register" class="edge-button edge-button--primary btn-fill" style="text-align:center;">سجل الآن</a>
         </div>
         <div class="mobile-menu-auth" id="mobileAuthUser" style="display:none;">
             <a href="profile" class="mobile-nav-link">👤 البروفايل</a>
@@ -822,10 +803,10 @@ function renderDirectory() {
                     </div>
                     <!-- Navigation arrows for smooth horizontal scrolling -->
                     <div class="subject-row-nav-actions">
-                        <button class="row-nav-btn" onclick="scrollTeachersRow('${rowId}', 1)" title="التالي" aria-label="التالي">
+                        <button class="edge-button edge-button--icon row-nav-btn" onclick="scrollTeachersRow('${rowId}', 1)" title="التالي" aria-label="التالي">
                             <i class="fas fa-chevron-right"></i>
                         </button>
-                        <button class="row-nav-btn" onclick="scrollTeachersRow('${rowId}', -1)" title="السابق" aria-label="السابق">
+                        <button class="edge-button edge-button--icon row-nav-btn" onclick="scrollTeachersRow('${rowId}', -1)" title="السابق" aria-label="السابق">
                             <i class="fas fa-chevron-left"></i>
                         </button>
                     </div>
