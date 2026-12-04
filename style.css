@@ -2452,7 +2452,7 @@ body:not(.auth-body) {
 
 /* كروت المواد بهوية مستقلة: رأس أزرق وجسم أبيض نظيف */
 .subjects-section .subject-card {
-    min-height: 304px;
+    min-height: 320px;
     padding: 0;
     overflow: hidden;
     color: #16375f;
@@ -2490,6 +2490,7 @@ body:not(.auth-body) {
 
 .dark-mode .subjects-section .subject-card { background: #152844; border-color: rgba(126, 186, 255, .18); }
 .dark-mode .subjects-section .subject-card h3 { color: #eef6ff; }
+.dark-mode .subjects-section .subject-stats strong { color: #a8d0ff; }
 .dark-mode .subjects-section .subject-stats small { color: #aec0d9; }
 
 @media (max-width: 800px) {
@@ -6275,48 +6276,62 @@ html[dir="ltr"] .footer-col {
     font-size: .9rem;
 }
 
-/* كروت المواد: بلوكات معلوماتية زرقاء مستوحاة من واجهة المنصة */
+/* كروت المواد: رأس EDGE أزرق وجسم أبيض واضح */
 .subjects-section {
     background: linear-gradient(180deg, #eaf4ff 0%, #ddecff 100%);
 }
 
+.subjects-container {
+    overflow: hidden;
+}
+
 .subjects-wrapper {
-    gap: 24px;
-    padding: 8px 4px 18px;
+    gap: 20px;
+    padding: 12px 4px 20px;
+    scroll-padding-inline: 8px;
+    scroll-snap-type: x proximity;
+    overscroll-behavior-x: contain;
+    -webkit-overflow-scrolling: touch;
 }
 
 .subject-card {
     flex: 0 0 280px;
     min-width: 280px;
     min-height: 320px;
-    padding: 20px;
+    width: 280px;
+    padding: 0;
     box-sizing: border-box;
     align-items: stretch;
-    gap: 16px;
+    gap: 0;
     text-align: right;
-    color: #fff;
-    border-radius: 20px;
-    background: linear-gradient(145deg, #37b8f5 0%, #1387ec 60%, #0679dc 100%);
-    box-shadow: 0 14px 28px rgba(10, 119, 216, .22);
+    color: #173b69;
+    border: 1px solid rgba(31, 116, 211, .14);
+    border-radius: 22px;
+    overflow: hidden;
+    background: #fff;
+    box-shadow: 0 14px 28px rgba(30, 91, 168, .14);
+    scroll-snap-align: center;
+    transition: transform .24s ease, box-shadow .24s ease;
 }
 
-.subject-card:hover {
-    transform: translateY(-7px);
-    box-shadow: 0 20px 34px rgba(10, 119, 216, .3);
+.subjects-section .subject-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 19px 34px rgba(30, 91, 168, .22);
 }
 
 .subject-icon-container {
     width: 100%;
-    height: 128px;
-    border-radius: 14px;
+    height: 132px;
+    flex: 0 0 132px;
+    border-radius: 0 0 20px 20px;
     color: #fff;
-    background: rgba(255, 255, 255, .17);
-    font-size: 2.35rem;
+    background: linear-gradient(135deg, #168ce8 0%, #1c6ed2 58%, #1559bd 100%);
+    font-size: 2.25rem;
 }
 
 .subject-card:hover .subject-icon-container {
     color: #fff;
-    background: rgba(255, 255, 255, .25);
+    background: linear-gradient(135deg, #1598ed 0%, #1b70d8 58%, #155fc5 100%);
 }
 
 .subject-card-content {
@@ -6324,32 +6339,39 @@ html[dir="ltr"] .footer-col {
     min-height: 0;
     flex: 1;
     flex-direction: column;
+    padding: 16px 18px 18px;
 }
 
 .subject-card h3 {
-    color: #fff;
-    font-size: 1.25rem;
+    color: #173b69;
+    font-size: 1.18rem;
+    font-weight: 800;
+    line-height: 1.4;
     margin: 0 0 12px;
 }
 
 .subject-stats {
     display: flex;
-    gap: 22px;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
     margin-bottom: 16px;
 }
 
 .subject-stats span {
     display: grid;
-    gap: 2px;
+    gap: 3px;
+    text-align: center;
 }
 
 .subject-stats strong {
-    color: #d7ffef;
+    color: #176bd1;
     font-size: 1.08rem;
+    font-weight: 800;
 }
 
 .subject-stats small {
-    color: rgba(255, 255, 255, .86);
+    color: #7184a0;
     font-size: .75rem;
     font-weight: 700;
 }
@@ -6358,20 +6380,42 @@ html[dir="ltr"] .footer-col {
     width: 100%;
     min-height: 43px;
     margin-top: auto;
-    color: #187dd7 !important;
-    background: rgba(255, 255, 255, .95);
-    box-shadow: 0 7px 15px rgba(0, 69, 143, .18);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 10px 14px;
+    border-radius: 13px;
+    color: #fff !important;
+    background: linear-gradient(105deg, #1b65cf, #227edb 58%, #18aa98);
+    box-shadow: 0 8px 16px rgba(27, 101, 207, .2);
+    font-weight: 800;
+    text-decoration: none;
 }
 
 .subject-card .subject-view-btn:hover {
-    color: #0e66b7 !important;
-    background: #ffffff;
-    box-shadow: 0 10px 20px rgba(0, 69, 143, .26);
+    color: #fff !important;
+    background: linear-gradient(105deg, #1559ba, #1c6bc4 58%, #129483);
+    box-shadow: 0 10px 20px rgba(27, 101, 207, .26);
+}
+
+.subject-card .subject-view-btn:focus-visible {
+    outline: 3px solid rgba(24, 170, 152, .45);
+    outline-offset: 3px;
 }
 
 .dark-mode .subjects-section {
     background: linear-gradient(180deg, #0d1d35 0%, #102542 100%);
 }
+
+.dark-mode .subjects-section .subject-card {
+    color: #eef6ff;
+    border-color: rgba(126, 186, 255, .18);
+    background: #152844;
+}
+
+.dark-mode .subjects-section .subject-card h3 { color: #eef6ff; }
+.dark-mode .subjects-section .subject-stats small { color: #aec0d9; }
 
 @media (max-width: 600px) {
     .course-card-featured, .video-grid .course-card-featured {
@@ -6380,8 +6424,16 @@ html[dir="ltr"] .footer-col {
     }
 
     .course-card-featured .course-thumb-wrap { height: 170px; }
-    .subject-card { flex-basis: 252px; min-width: 252px; min-height: 305px; }
-    .subject-icon-container { height: 112px; }
+    .subjects-section .subject-card { min-height: 310px; }
+    .subjects-section .subject-icon-container { height: 120px; flex-basis: 120px; }
+    .subject-card {
+        flex-basis: min(280px, calc(100vw - 32px));
+        width: min(280px, calc(100vw - 32px));
+        min-width: 0;
+        max-width: calc(100vw - 32px);
+        min-height: 310px;
+    }
+    .subject-icon-container { height: 120px; flex-basis: 120px; }
 }
 
 
@@ -7438,8 +7490,8 @@ textarea {
     }
 
     .subject-card {
-        flex-basis: min(252px, calc(100vw - 32px)) !important;
-        width: min(252px, calc(100vw - 32px));
+        flex-basis: min(280px, calc(100vw - 32px)) !important;
+        width: min(280px, calc(100vw - 32px));
         min-width: 0 !important;
         max-width: calc(100vw - 32px);
     }
