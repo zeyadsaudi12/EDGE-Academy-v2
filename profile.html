@@ -781,6 +781,148 @@
                 font-size: 0.82rem !important;
             }
         }
+
+        /* Simple, compact student account navigation. */
+        .royal-sidebar {
+            padding: 16px 14px !important;
+            border-radius: 18px !important;
+            box-shadow: var(--profile-shadow) !important;
+        }
+
+        .sidebar-drawer-top-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 2px 12px;
+            margin-bottom: 14px;
+            border-bottom: 1px solid var(--profile-border);
+        }
+
+        .sidebar-drawer-title {
+            color: var(--profile-text);
+            font-size: 0.9rem;
+            font-weight: 900;
+        }
+
+        .sidebar-drawer-title i { color: var(--profile-primary); }
+
+        .sidebar-user-header {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            padding: 0 2px 16px;
+            margin-bottom: 10px;
+            text-align: right;
+        }
+
+        .avatar-container {
+            width: 56px;
+            height: 56px;
+            flex: 0 0 56px;
+            margin: 0;
+        }
+
+        .sidebar-avatar { border-width: 2px !important; }
+
+        .sidebar-user-copy {
+            min-width: 0;
+            flex: 1 1 auto;
+        }
+
+        .sidebar-user-header h4 {
+            overflow: hidden;
+            margin-bottom: 5px;
+            font-size: 0.94rem;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .sidebar-user-header p {
+            padding: 2px 9px;
+            font-size: 0.72rem;
+        }
+
+        .sidebar-nav { gap: 2px; }
+
+        .sidebar-category-header {
+            padding: 9px 10px 4px;
+            margin-top: 7px;
+            opacity: 1;
+            font-size: 0.7rem;
+            letter-spacing: 0;
+        }
+
+        .sidebar-category-header::after { display: none; }
+        .sidebar-category-header:first-of-type { margin-top: 0; padding-top: 2px; }
+
+        .side-item {
+            position: relative;
+            min-height: 44px;
+            gap: 10px;
+            padding: 5px 9px;
+            border-radius: 11px;
+            font-size: 0.86rem;
+            font-weight: 700;
+        }
+
+        .side-item i {
+            display: grid;
+            width: 34px;
+            height: 34px;
+            flex: 0 0 34px;
+            place-items: center;
+            border-radius: 9px;
+            background: var(--profile-card-alt);
+            color: var(--profile-primary);
+            font-size: 0.96rem;
+        }
+
+        .side-item span { flex: 1 1 auto; }
+
+        .side-item.active {
+            background: var(--profile-primary-light) !important;
+            color: var(--profile-primary) !important;
+            box-shadow: inset -3px 0 0 var(--profile-primary) !important;
+        }
+
+        .side-item.active i {
+            color: var(--profile-primary) !important;
+            background: rgba(26, 107, 219, 0.12);
+        }
+
+        .side-item:focus-visible,
+        .sidebar-close-btn:focus-visible {
+            outline: 3px solid rgba(26, 107, 219, 0.35);
+            outline-offset: 2px;
+        }
+
+        .dark-mode .side-item.active {
+            background: rgba(26, 107, 219, 0.18) !important;
+            color: #9cc4ff !important;
+            box-shadow: inset -3px 0 0 #58a0ff !important;
+        }
+
+        .dark-mode .side-item.active i {
+            color: #9cc4ff !important;
+            background: rgba(26, 107, 219, 0.2);
+        }
+
+        @media (max-width: 992px) {
+            .royal-sidebar {
+                top: 0 !important;
+                right: -100vw !important;
+                width: min(320px, 88vw) !important;
+                max-width: 88vw !important;
+                height: 100vh !important;
+                height: 100dvh !important;
+                padding: max(16px, env(safe-area-inset-top)) 16px max(16px, env(safe-area-inset-bottom)) !important;
+                border-radius: 20px 0 0 20px !important;
+                transition: right 0.28s ease !important;
+            }
+
+            .royal-sidebar.open { right: 0 !important; }
+            .sidebar-close-btn { display: flex; }
+        }
     </style>
 </head>
 <body class="royal-dashboard">
@@ -898,47 +1040,42 @@
 <div class="royal-wrapper">
     <!-- القائمة الجانبية الموحدة -->
     <aside class="royal-sidebar" id="royalSidebar">
-        <!-- زر إغلاق القائمة للموبايل -->
-        <button class="sidebar-close-btn" onclick="toggleProfileSidebar(false)" aria-label="إغلاق القائمة">
-            <i class="fas fa-times"></i>
-        </button>
-    <div class="sidebar-user-header">
-        <div class="avatar-container" onclick="document.getElementById('avatarInput').click()" style="cursor: pointer;" title="تغيير الصورة الشخصية">
-            <img src="imges/man.png" id="profileImg" class="sidebar-avatar" alt="الصورة الشخصية">
-            <span class="online-pulse"></span>
-            <div class="avatar-hover-overlay">
-                <i class="fas fa-camera"></i>
+        <div class="sidebar-drawer-top-bar">
+            <div class="sidebar-drawer-title"><i class="fas fa-list-ul" aria-hidden="true"></i><span>قائمة حسابي</span></div>
+            <button class="sidebar-close-btn" type="button" onclick="toggleProfileSidebar(false)" aria-label="إغلاق القائمة">
+                <i class="fas fa-times" aria-hidden="true"></i>
+            </button>
+        </div>
+        <div class="sidebar-user-header">
+            <div class="avatar-container" onclick="document.getElementById('avatarInput').click()" style="cursor: pointer;" title="تغيير الصورة الشخصية">
+                <img src="imges/man.png" id="profileImg" class="sidebar-avatar" alt="الصورة الشخصية">
+                <span class="online-pulse"></span>
+                <div class="avatar-hover-overlay" aria-hidden="true">
+                    <i class="fas fa-camera"></i>
+                </div>
+                <input type="file" id="avatarInput" accept="image/*" style="display:none;">
             </div>
-            <input type="file" id="avatarInput" accept="image/*" style="display:none;">
+            <div class="sidebar-user-copy">
+                <h4 id="sideUserName">طالب EDGE Academy</h4>
+                <p id="sideUserGrade">-</p>
+            </div>
         </div>
-        <h4 id="sideUserName">طالب EDGE Academy</h4>
-        <p id="sideUserGrade">-</p>
-    </div>
-    <nav class="sidebar-nav">
-        <!-- المجموعة 1: الحساب والبيانات -->
-        <div class="sidebar-category-header">
-            <span>البيانات الأساسية</span>
-        </div>
-        <button class="side-item active" onclick="switchTab('tab-user', this)"><i class="fas fa-user-circle"></i> ملف الطالب</button>
-        <button class="side-item" onclick="switchTab('tab-qr-card', this)"><i class="fas fa-id-card"></i> كارت الحضور (QR)</button>
+        <nav class="sidebar-nav" aria-label="أقسام حساب الطالب">
+            <div class="sidebar-category-header"><span>حسابي</span></div>
+            <button class="side-item active" type="button" onclick="switchTab('tab-user', this)"><i class="fas fa-user-circle" aria-hidden="true"></i><span>ملف الطالب</span></button>
+            <button class="side-item" type="button" onclick="switchTab('tab-qr-card', this)"><i class="fas fa-id-card" aria-hidden="true"></i><span>كارت الحضور</span></button>
 
-        <!-- المجموعة 2: التعلم والدراسة -->
-        <div class="sidebar-category-header">
-            <span>التعليم والمحتوى</span>
-        </div>
-        <button class="side-item" onclick="switchTab('tab-my-courses', this)"><i class="fas fa-graduation-cap"></i> كورساتي ومحاضراتي</button>
-        <button class="side-item" onclick="switchTab('tab-results', this)"><i class="fas fa-poll"></i> نتائج الامتحانات</button>
-        <button class="side-item" onclick="switchTab('tab-teachers', this)"><i class="fas fa-chalkboard-teacher"></i> المعلمون المتابعون</button>
+            <div class="sidebar-category-header"><span>التعلّم</span></div>
+            <button class="side-item" type="button" onclick="switchTab('tab-my-courses', this)"><i class="fas fa-graduation-cap" aria-hidden="true"></i><span>كورساتي ومحاضراتي</span></button>
+            <button class="side-item" type="button" onclick="switchTab('tab-results', this)"><i class="fas fa-poll" aria-hidden="true"></i><span>نتائج الامتحانات</span></button>
+            <button class="side-item" type="button" onclick="switchTab('tab-teachers', this)"><i class="fas fa-chalkboard-teacher" aria-hidden="true"></i><span>المعلمون المتابعون</span></button>
 
-        <!-- المجموعة 3: الرصيد والماليات -->
-        <div class="sidebar-category-header">
-            <span>المالية والاشتراكات</span>
-        </div>
-        <button class="side-item" onclick="switchTab('tab-recharge', this)"><i class="fas fa-money-bill-wave"></i> شحن كود سنتر</button>
-        <button class="side-item" onclick="switchTab('tab-subs', this)"><i class="fas fa-calendar-check"></i> الاشتراكات النشطة</button>
-        <button class="side-item" onclick="switchTab('tab-invoices', this)"><i class="fas fa-file-invoice-dollar"></i> سجل الفواتير</button>
-    </nav>
-</aside>
+            <div class="sidebar-category-header"><span>الاشتراكات والمدفوعات</span></div>
+            <button class="side-item" type="button" onclick="switchTab('tab-recharge', this)"><i class="fas fa-money-bill-wave" aria-hidden="true"></i><span>شحن كود السنتر</span></button>
+            <button class="side-item" type="button" onclick="switchTab('tab-subs', this)"><i class="fas fa-calendar-check" aria-hidden="true"></i><span>الاشتراكات النشطة</span></button>
+            <button class="side-item" type="button" onclick="switchTab('tab-invoices', this)"><i class="fas fa-file-invoice-dollar" aria-hidden="true"></i><span>سجل الفواتير</span></button>
+        </nav>
+    </aside>
 
     
 
