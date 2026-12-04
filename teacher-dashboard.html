@@ -1404,10 +1404,10 @@
 
                 <!-- Group 3: شؤون الطلاب والسناتر -->
                 <div class="sidebar-section-title">
-                    <span>الطلاب والسناتر</span>
+                    <span id="sideTeacherStudentSectionTitle">الطلاب والسناتر</span>
                 </div>
 
-                <button class="sidebar-link" onclick="activateTab('centers', this)">
+                <button class="sidebar-link" data-school-only="true" onclick="activateTab('centers', this)">
                     <div class="sidebar-link-content">
                         <i class="ti ti-map-pin"></i>
                         <span>أماكن وسناتر الطلاب</span>
@@ -1506,7 +1506,7 @@
                         </div>
                         <div>
                             <div class="metric-main-val" id="metricAttendCount">0</div>
-                            <div class="metric-title">مرات الحضور المسجلة بالسناتر</div>
+                            <div class="metric-title" id="metricAttendTitle">مرات الحضور المسجلة بالسناتر</div>
                             <div class="metric-progress-track">
                                 <div class="metric-progress-bar bar-emerald" id="metricAttendBar" style="width:0%;"></div>
                             </div>
@@ -1617,7 +1617,7 @@
 
                     <!-- Top Grades & Top Governorates -->
                     <div class="dash-charts-grid-2" style="margin-bottom: 24px;">
-                        <div class="dash-widget-box">
+                        <div class="dash-widget-box" data-school-only="true">
                             <div class="widget-header">
                                 <h3><i class="ti ti-school"></i> توزيع الصفوف الدراسية (Top 3)</h3>
                             </div>
@@ -1780,7 +1780,7 @@
                 </div>
 
                 <!-- ════ TAB 6: CENTERS & ATTENDANCE LOG ════ -->
-                <div id="tab-centers" class="tab-content-area">
+                <div id="tab-centers" class="tab-content-area" data-school-only="true">
                     <!-- Circular Centers / Location Gauge -->
                     <div class="centers-attendance-section" style="margin-bottom: 24px;">
                         <div class="section-header-flex">
@@ -2534,6 +2534,15 @@
             document.getElementById('dashContent').style.display = 'block';
 
             const t = d.teacher || {};
+            const providerType = ['teacher', 'professor', 'company'].includes(t.providerType) ? t.providerType : 'teacher';
+            const isSchoolTeacher = providerType === 'teacher';
+            document.body.dataset.providerType = providerType;
+            document.querySelectorAll('[data-school-only="true"]').forEach(element => {
+                element.hidden = !isSchoolTeacher;
+                element.style.display = isSchoolTeacher ? '' : 'none';
+            });
+            setSafeText('sideTeacherStudentSectionTitle', isSchoolTeacher ? 'الطلاب والسناتر' : 'متابعة الطلاب');
+            setSafeText('metricAttendTitle', isSchoolTeacher ? 'مرات الحضور المسجلة بالسناتر' : 'سجلات الحضور المسجلة');
             const s = d.stats || {};
             const attendances = d.attendances || [];
             const videos = d.videos || [];
@@ -2579,7 +2588,8 @@
                         .catch(err => console.error('Failed to load teachers for switcher:', err));
                 }
             }
-            setSafeText('heroSubjectText', `لوحة متابعة طلاب مادة ${t.subjectAr || ''} والسناتر والامتحانات والمشاهدات اللحظية`);
+            const providerLabel = providerType === 'professor' ? 'الجامعة والمحاضرات' : providerType === 'company' ? 'الجهة التدريبية والدورات' : 'السناتر والصفوف';
+            setSafeText('heroSubjectText', `لوحة متابعة ${providerLabel} وطلاب مادة ${t.subjectAr || ''} والامتحانات والمشاهدات`);
 
             // Active Students & Percentage calculations (strictly real data)
             const totalStudents = s.totalStudentsCount || 0;
@@ -2603,7 +2613,7 @@
             setSafeText('metricAttendCount', attendCount);
             setSafeWidth('metricAttendBar', `${attendRate}%`);
             setSafeText('metricAttendSub', attendCount > 0 
-                ? `${attendCount} تسجيل حضور بالسناتر`
+                ? `${attendCount} تسجيل حضور${isSchoolTeacher ? ' بالسناتر' : ''}`
                 : 'لا توجد تسجيلات حضور بعد');
 
             // Exams & Results (strictly real data)
@@ -2734,7 +2744,7 @@
             const countMap = {};
             if (attendanceMode === 'centers') {
                 attendances.forEach(a => {
-                    const name = (a.center && a.center !== '—') ? a.center : 'السنتر الرئيسي';
+                    const name = (a.center && a.center !== '—') ? a.center : 'غير محدد';
                     countMap[name] = (countMap[name] || 0) + 1;
                 });
             } else {

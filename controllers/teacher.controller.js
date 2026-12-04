@@ -24,6 +24,21 @@ function normalizeTeacherSubjects(value) {
     return [...new Set(subjects)].join(' | ');
 }
 
+function normalizeTeacherSchedule(value) {
+    let entries = value;
+    if (typeof entries === 'string') {
+        try { entries = JSON.parse(entries); }
+        catch { return null; }
+    }
+    if (!Array.isArray(entries)) return null;
+    return entries.map(entry => ({
+        center: String(entry?.center || '').trim(),
+        day: String(entry?.day || '').trim(),
+        grade: String(entry?.grade || '').trim(),
+        time: String(entry?.time || '').trim()
+    })).filter(entry => entry.center && entry.day && entry.grade && entry.time);
+}
+
 // استخراج public_id من Cloudinary URL لحذف الصورة
 function extractCloudinaryPublicId(url) {
     if (!url || !url.includes('cloudinary.com')) return null;
@@ -518,12 +533,15 @@ exports.updateTeacher = async (req, res, next) => {
             teacher.grades = Array.isArray(grades) ? grades : grades.split(',').map(g => g.trim());
         }
 
-        if (schedule !== undefined) {
-            try {
-                teacher.schedule = typeof schedule === 'string' ? JSON.parse(schedule) : schedule;
-            } catch (e) {
-                console.error('Error parsing schedule:', e);
+        if (teacher.providerType !== 'teacher') {
+            // سناتر ومواعيد المجموعات تخص معلمي المدارس فقط.
+            teacher.schedule = [];
+        } else if (schedule !== undefined) {
+            const normalizedSchedule = normalizeTeacherSchedule(schedule);
+            if (!normalizedSchedule) {
+                return res.status(400).json({ success: false, message: 'بيانات مواعيد السنتر غير صالحة' });
             }
+            teacher.schedule = normalizedSchedule;
         }
 
         if (req.file) {

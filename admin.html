@@ -3411,7 +3411,7 @@
                 </div>
 
                 <!-- جدول بناء مواعيد السناتر والحصص ديناميكياً -->
-                <div style="margin-bottom: 30px; border-top: 1px solid var(--border2); padding-top: 20px;">
+                <div id="editTeacherCenterSchedule" style="margin-bottom: 30px; border-top: 1px solid var(--border2); padding-top: 20px;">
                     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
                         <label style="font-weight: 800; font-size: 14px; color: var(--accent);"><i class="ti ti-calendar"></i> 📅 مواعيد الحصص بالسناتر لهذا المعلم</label>
                         <button type="button" onclick="addScheduleRow()" class="topbar-btn" style="padding: 6px 14px; font-size: 12px; background: rgba(6, 214, 160, 0.15); color: var(--green); border: none; font-weight:700; border-radius:6px; cursor:pointer;">
@@ -3425,7 +3425,7 @@
                     </div>
                 </div>
                 
-                <div class="form-field" style="margin-bottom:30px;">
+                <div id="editTeacherSchoolGrades" class="form-field" style="margin-bottom:30px;">
                     <label style="font-weight: 700; font-size: 14px; color: var(--txt2); margin-bottom:12px; display:block;">الصفوف الدراسية التي يدرس لها المعلم *</label>
                     <div class="grades-grid" id="edit-teacher-grades-pills" style="display:grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap:12px;">
                         <label class="grade-pill" style="display:flex; align-items:center; gap:8px; padding:12px; border:1px solid var(--border2); border-radius:8px; cursor:pointer;"><input type="checkbox" name="edit-teacher-grades-check" value="الصف الأول الإعدادي"><span class="dot"></span> أول إعدادي</label>
@@ -5680,7 +5680,7 @@
                 filterTeachersAdmin(''); // render with no filter
             }
     // إضافة صف ميعاد جديد في الجدول الديناميكي
-            window.addScheduleRow = function(center = '', day = 'السبت', grade = 'الصف الأول الثانوي', time = '10:00 ص') {
+            window.addScheduleRow = function(center = '', day = '', grade = '', time = '') {
                 const container = document.getElementById('schedule-rows-container');
                 const rowId = 'sch-row-' + Date.now() + Math.random().toString(36).substr(2, 4);
                 const div = document.createElement('div');
@@ -5688,8 +5688,9 @@
                 div.style.cssText = 'display: grid; grid-template-columns: 1.2fr 1fr 1.2fr 1fr auto; gap: 8px; align-items: center; background: var(--bg2); padding: 6px; border-radius: 6px; border: 1px solid var(--border);';
                 
                 div.innerHTML = `
-                    <input type="text" class="sch-center" placeholder="اسم السنتر *" value="${center}" required style="padding: 6px; font-size: 12px;">
+                    <input type="text" class="sch-center" placeholder="اسم السنتر" value="${center}" style="padding: 6px; font-size: 12px;">
                     <select class="sch-day" style="padding: 6px; font-size: 12px;">
+                        <option value="" ${!day ? 'selected' : ''}>اختر اليوم</option>
                         <option value="السبت" ${day === 'السبت' ? 'selected' : ''}>السبت</option>
                         <option value="الأحد" ${day === 'الأحد' ? 'selected' : ''}>الأحد</option>
                         <option value="الاثنين" ${day === 'الاثنين' ? 'selected' : ''}>الاثنين</option>
@@ -5699,14 +5700,15 @@
                         <option value="الجمعة" ${day === 'الجمعة' ? 'selected' : ''}>الجمعة</option>
                     </select>
                     <select class="sch-grade" style="padding: 6px; font-size: 12px;">
-                        <option ${grade === 'الصف الأول الإعدادي' ? 'selected' : ''}>الصف الأول الإعدادي</option>
-                        <option ${grade === 'الصف الثاني الإعدادي' ? 'selected' : ''}>الصف الثاني الإعدادي</option>
-                        <option ${grade === 'الصف الثالث الإعدادي' ? 'selected' : ''}>الصف الثالث الإعدادي</option>
-                        <option ${grade === 'الصف الأول الثانوي' ? 'selected' : ''}>الصف الأول الثانوي</option>
-                        <option ${grade === 'الصف الثاني الثانوي' ? 'selected' : ''}>الصف الثاني الثانوي</option>
-                        <option ${grade === 'الصف الثالث الثانوي' ? 'selected' : ''}>الصف الثالث الثانوي</option>
+                        <option value="" ${!grade ? 'selected' : ''}>اختر الصف</option>
+                        <option value="الصف الأول الإعدادي" ${grade === 'الصف الأول الإعدادي' ? 'selected' : ''}>الصف الأول الإعدادي</option>
+                        <option value="الصف الثاني الإعدادي" ${grade === 'الصف الثاني الإعدادي' ? 'selected' : ''}>الصف الثاني الإعدادي</option>
+                        <option value="الصف الثالث الإعدادي" ${grade === 'الصف الثالث الإعدادي' ? 'selected' : ''}>الصف الثالث الإعدادي</option>
+                        <option value="الصف الأول الثانوي" ${grade === 'الصف الأول الثانوي' ? 'selected' : ''}>الصف الأول الثانوي</option>
+                        <option value="الصف الثاني الثانوي" ${grade === 'الصف الثاني الثانوي' ? 'selected' : ''}>الصف الثاني الثانوي</option>
+                        <option value="الصف الثالث الثانوي" ${grade === 'الصف الثالث الثانوي' ? 'selected' : ''}>الصف الثالث الثانوي</option>
                     </select>
-                    <input type="text" class="sch-time" placeholder="الساعة *" value="${time}" required style="padding: 6px; font-size: 12px;">
+                    <input type="text" class="sch-time" placeholder="الساعة" value="${time}" style="padding: 6px; font-size: 12px;">
                     <button type="button" onclick="document.getElementById('${rowId}').remove()" style="background: none; border: none; color: var(--accent2); cursor: pointer; font-size: 14px; padding: 4px;">✕</button>
                 `;
                 container.appendChild(div);
@@ -5716,6 +5718,7 @@
             function openEditTeacherModal(id) {
                 const teacher = _teachers.find(t => t._id === id);
                 if (!teacher) return;
+                const isSchoolTeacher = !teacher.providerType || teacher.providerType === 'teacher';
                 
                 document.getElementById('edit-teacher-id').value = teacher._id;
                 document.getElementById('edit-teacher-name').value = teacher.name;
@@ -5728,15 +5731,18 @@
                 document.getElementById('edit-teacher-bio').value = teacher.bio || '';
                 document.getElementById('edit-teacher-account-phone').value = teacher.teacherAccountPhone || '';
                 document.getElementById('edit-teacher-account-password').value = '';
+                document.getElementById('editTeacherCenterSchedule').style.display = isSchoolTeacher ? '' : 'none';
+                document.getElementById('editTeacherSchoolGrades').style.display = isSchoolTeacher ? '' : 'none';
                 
                 // تفريغ وبناء جدول المواعيد
                 const container = document.getElementById('schedule-rows-container');
                 container.innerHTML = '';
-                if (teacher.schedule && Array.isArray(teacher.schedule)) {
-                    teacher.schedule.forEach(sch => {
+                const savedSchedule = Array.isArray(teacher.schedule) ? teacher.schedule.filter(isCompleteTeacherSchedule) : [];
+                if (isSchoolTeacher && savedSchedule.length) {
+                    savedSchedule.forEach(sch => {
                         addScheduleRow(sch.center, sch.day, sch.grade, sch.time);
                     });
-                } else {
+                } else if (isSchoolTeacher) {
                     addScheduleRow();
                 }
 
@@ -5751,6 +5757,10 @@
                 
                 document.getElementById('edit-teacher-image').value = '';
                 document.getElementById('editTeacherModal').classList.add('open');
+            }
+
+            function isCompleteTeacherSchedule(schedule) {
+                return Boolean(schedule && ['center', 'day', 'grade', 'time'].every(key => String(schedule[key] || '').trim()));
             }
     // 2. دالة إغلاق مودال تعديل بيانات المعلم (نسخة قياسية مستقرة)
             function closeEditTeacherModal() {
@@ -5771,13 +5781,15 @@
                 const accountPassword = document.getElementById('edit-teacher-account-password').value;
                 
                 const checkedBoxes = document.querySelectorAll('#edit-teacher-grades-pills input[name="edit-teacher-grades-check"]:checked');
-                const grades = Array.from(checkedBoxes).map(cb => cb.value);
+                const selectedTeacher = _teachers.find(t => t._id === id);
+                const isSchoolTeacher = !selectedTeacher?.providerType || selectedTeacher.providerType === 'teacher';
+                const grades = isSchoolTeacher ? Array.from(checkedBoxes).map(cb => cb.value) : [];
                 
                 if (!subjectAr) {
                     toast('يرجى اختيار مادة دراسية واحدة على الأقل', 'error');
                     return;
                 }
-                if (!grades.length) {
+                if (isSchoolTeacher && !grades.length) {
                     toast('يرجى اختيار صف دراسي واحد على الأقل', 'error');
                     return;
                 }
@@ -5785,7 +5797,6 @@
                     toast('رقم حساب المدرس يجب أن يكون رقم موبايل مصري من 11 رقمًا', 'error');
                     return;
                 }
-                const selectedTeacher = _teachers.find(t => t._id === id);
                 if (accountPhone && !accountPassword && !(selectedTeacher && selectedTeacher.teacherAccountPhone)) {
                     toast('أدخل كلمة المرور لإنشاء حساب المدرس لأول مرة', 'error');
                     return;
@@ -5793,15 +5804,18 @@
 
                 // قراءة مصفوفة مواعيد السناتر والحصص من الجدول التفاعلي وتجهيزها للإرسال
                 const schedule = [];
-                const rows = document.querySelectorAll('#schedule-rows-container > div');
-                rows.forEach(row => {
-                    schedule.push({
+                if (isSchoolTeacher) {
+                    const rows = document.querySelectorAll('#schedule-rows-container > div');
+                    rows.forEach(row => {
+                        const rowSchedule = {
                         center: row.querySelector('.sch-center').value.trim(),
                         day: row.querySelector('.sch-day').value,
                         grade: row.querySelector('.sch-grade').value,
                         time: row.querySelector('.sch-time').value.trim()
+                        };
+                        if (isCompleteTeacherSchedule(rowSchedule)) schedule.push(rowSchedule);
                     });
-                });
+                }
                 
                 const imageFile = document.getElementById('edit-teacher-image').files[0];
                 const formData = new FormData();
@@ -5810,8 +5824,10 @@
                 formData.append('bio', bio);
                 formData.append('teacherAccountPhone', accountPhone);
                 formData.append('teacherAccountPassword', accountPassword);
-                formData.append('schedule', JSON.stringify(schedule)); // تحويل المصفوفة لـ JSON للإرسال الآمن لـ PHP
-                grades.forEach(g => formData.append('grades[]', g));
+                if (isSchoolTeacher) {
+                    formData.append('schedule', JSON.stringify(schedule));
+                    grades.forEach(g => formData.append('grades[]', g));
+                }
                 if (imageFile) {
                     formData.append('image', imageFile);
                 }
@@ -5861,15 +5877,19 @@
 
                 el.innerHTML = filtered.map(t => {
                     const initials = (t.name || 'م').split(' ').map(w => w[0]).slice(0, 2).join('');
-                    const gradesArray = Array.isArray(t.grades) ? t.grades : [];
+                    const providerType = ['teacher', 'professor', 'company'].includes(t.providerType) ? t.providerType : 'teacher';
+                    const providerLabel = providerType === 'professor' ? 'مدرس جامعي' : providerType === 'company' ? 'شركة / أكاديمية' : 'مدرس مدرسي';
+                    const gradesArray = providerType === 'teacher' && Array.isArray(t.grades) ? t.grades : [];
                     const grades = gradesArray.map(g => `<span class="teacher-grade-tag">${g.replace('الصف ', '')}</span>`).join('');
-                    const scheduleCount = Array.isArray(t.schedule) ? t.schedule.length : 0;
+                    const scheduleCount = providerType === 'teacher'
+                        ? (Array.isArray(t.schedule) ? t.schedule.filter(isCompleteTeacherSchedule).length : 0)
+                        : 0;
                     const followers = _followerCounts[t._id] || 0;
 
                     return `<div class="teacher-row">
                         <div class="teacher-avatar-placeholder">${initials}</div>
                         <div class="teacher-info">
-                            <div class="teacher-name-text">${t.name}</div>
+                            <div class="teacher-name-text">${t.name} <span class="badge" style="font-size:10px; margin-inline-start:6px;">${providerLabel}</span></div>
                             ${t.hidden ? '<span class="badge" style="background:rgba(239,68,68,.15);color:#ef4444;margin-top:5px;display:inline-flex;">مخفي عن الطلاب</span>' : '<span class="badge" style="background:rgba(16,185,129,.15);color:#10b981;margin-top:5px;display:inline-flex;">ظاهر للطلاب</span>'}
                             <div class="teacher-meta">${t.subjectAr || ''} · ${t.bio || ''}</div>
                             <div class="teacher-grades" style="margin-top:6px">${grades}</div>

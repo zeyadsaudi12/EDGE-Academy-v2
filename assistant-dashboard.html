@@ -1264,7 +1264,7 @@
             </div>
 
             <!-- ═══ Mandatory Scope Selector (الصف - السنتر - المجموعة) ═══ -->
-            <div class="scope-selector-card">
+            <div class="scope-selector-card" id="scopeSelectorCard" data-school-only="true">
                 <div class="scope-header">
                     <div class="scope-icon"><i class="ti ti-filter"></i></div>
                     <div>
@@ -1295,7 +1295,7 @@
             </div>
 
             <!-- Prompt banner shown when selections are not yet completed -->
-            <div id="selectionPromptArea" class="selection-prompt-card">
+            <div id="selectionPromptArea" class="selection-prompt-card" data-school-only="true">
                 <div class="prompt-icon-box"><i class="ti ti-hand-click"></i></div>
                 <h3>يرجى اختيار الصف الدراسي والسنتر والمجموعة أولاً</h3>
                 <p>لن يتم عرض أي بيانات أو سجلات للطلاب إلا بعد تحديد الخيارات الثلاثة بالأعلى</p>
@@ -1313,7 +1313,7 @@
 
                 <div class="metric-card metric-attend">
                     <div class="metric-content">
-                        <h4>تسجيلات حضور السناتر</h4>
+                    <h4 id="metricAttendancesTitle">تسجيلات حضور السناتر</h4>
                         <div class="num" id="metricAttendances">0</div>
                     </div>
                     <div class="metric-icon-wrap"><i class="ti ti-map-pin"></i></div>
@@ -1383,7 +1383,7 @@
                                 <th>الصف والمحافظة</th>
                                 <th>هاتف الطالب</th>
                                 <th>هاتف ولي الأمر</th>
-                                <th style="text-align: center;">حضور السناتر</th>
+                                <th style="text-align: center;" id="attendanceColumnTitle">حضور السناتر</th>
                                 <th style="text-align: center;">الامتحانات</th>
                                 <th style="text-align: center;">المشاهدات</th>
                                 <th style="text-align: center;">الحالة</th>
@@ -1599,6 +1599,7 @@ function logout() {
         let dashData = null;
         let allStudentsList = [];
         let targetTeacherId = null;
+        let isSchoolProviderDashboard = true;
 
         document.addEventListener('DOMContentLoaded', async () => {
             try {
@@ -1659,10 +1660,24 @@ function logout() {
             const videos = d.videos || [];
             const exams = d.exams || [];
             const analytics = d.analytics || {};
+            isSchoolProviderDashboard = !['professor', 'company'].includes(teacher.providerType);
+            document.body.dataset.providerType = teacher.providerType || 'teacher';
+            document.querySelectorAll('[data-school-only="true"]').forEach(element => {
+                element.hidden = !isSchoolProviderDashboard;
+                element.style.display = isSchoolProviderDashboard ? '' : 'none';
+            });
 
             // Teacher Hero
             document.getElementById('teacherName').textContent = `أ. ${teacher.name || 'المعلم'}`;
-            document.getElementById('teacherSubject').textContent = `لوحة متابعة طلاب مادة ${teacher.subjectAr || ''} والسناتر والامتحانات والمشاهدات`;
+            const providerLabel = teacher.providerType === 'professor' ? 'طلاب الجامعة' : teacher.providerType === 'company' ? 'المتدربين' : 'طلاب مادة';
+            document.getElementById('teacherSubject').textContent = `لوحة متابعة ${providerLabel} ${teacher.subjectAr || ''}${isSchoolProviderDashboard ? ' والسناتر' : ''} والامتحانات والمشاهدات`;
+            document.getElementById('metricAttendancesTitle').textContent = isSchoolProviderDashboard ? 'تسجيلات حضور السناتر' : 'سجلات الحضور';
+            document.getElementById('attendanceColumnTitle').textContent = isSchoolProviderDashboard ? 'حضور السناتر' : 'سجلات الحضور';
+            const attendFilter = document.getElementById('attendFilter');
+            if (!isSchoolProviderDashboard && attendFilter) {
+                attendFilter.options[1].textContent = 'سجل حضوره';
+                attendFilter.options[2].textContent = 'لم يسجل حضوره';
+            }
             if (teacher.imagePath) {
                 document.getElementById('teacherAvatar').src = teacher.imagePath;
             }
@@ -1789,61 +1804,35 @@ function logout() {
 
         function initScopeSelector(d) {
             const teacher = d.teacher || {};
-            const attendances = d.attendances || [];
             allScheduleItems = [];
 
-            // 1. From teacher.schedule
+            if (!isSchoolProviderDashboard) {
+                selectedScope = { grade: 'ALL', center: 'ALL', group: 'ALL' };
+                document.getElementById('selectionPromptArea').style.display = 'none';
+                document.getElementById('metricsGrid').style.display = 'grid';
+                document.getElementById('rosterCard').style.display = 'block';
+                applyFilters();
+                return;
+            }
+
+            // The selector is based only on schedules explicitly saved by an admin.
             if (Array.isArray(teacher.schedule) && teacher.schedule.length > 0) {
                 teacher.schedule.forEach(s => {
                     const grade = (s.grade || '').trim();
                     const center = (s.center || s.centerName || '').trim();
                     const day = (s.day || '').trim();
                     const time = (s.time || '').trim();
-                    if (grade && center) {
-                        const groupLabel = `${day} - ${time}`.replace(/^[-\s]+|[-\s]+$/g, '') || 'المجموعة الأساسية';
+                    if (grade && center && center !== '—' && day && time) {
+                        const groupLabel = `${day} - ${time}`;
                         allScheduleItems.push({ grade, center, day, time, groupLabel });
                     }
                 });
             }
 
-            // 2. From attendances
-            attendances.forEach(a => {
-                const center = (a.center || a.centerName || '').trim();
-                const grade = (a.grade || '').trim();
-                const day = (a.day || '').trim();
-                const time = (a.time || '').trim();
-                if (grade && center) {
-                    const groupLabel = `${day} - ${time}`.replace(/^[-\s]+|[-\s]+$/g, '') || 'المجموعة الأساسية';
-                    const exists = allScheduleItems.some(s => s.grade === grade && s.center === center && s.groupLabel === groupLabel);
-                    if (!exists) {
-                        allScheduleItems.push({ grade, center, day, time, groupLabel });
-                    }
-                }
-            });
-
-            // 3. Fallback from teacher.grades
-            (teacher.grades || []).forEach(g => {
-                const gTrim = g.trim();
-                const exists = allScheduleItems.some(s => s.grade === gTrim);
-                if (!exists) {
-                    allScheduleItems.push({ grade: gTrim, center: 'السنتر الرئيسي', day: 'السبت', time: '04:00 م', groupLabel: 'السبت - 04:00 م' });
-                    allScheduleItems.push({ grade: gTrim, center: 'السنتر الرئيسي', day: 'الأحد', time: '06:00 م', groupLabel: 'الأحد - 06:00 م' });
-                }
-            });
-
-            // 4. Fallback from allStudentsList
-            allStudentsList.forEach(st => {
-                if (st.grade && st.grade !== '—') {
-                    const exists = allScheduleItems.some(s => s.grade === st.grade);
-                    if (!exists) {
-                        allScheduleItems.push({ grade: st.grade, center: 'السنتر الرئيسي', day: 'السبت', time: '04:00 م', groupLabel: 'السبت - 04:00 م' });
-                    }
-                }
-            });
-
             // Populate Grade select
             const gradeSelect = document.getElementById('selectGrade');
             const uniqueGrades = Array.from(new Set(allScheduleItems.map(s => s.grade).filter(Boolean)));
+            gradeSelect.disabled = uniqueGrades.length === 0;
             gradeSelect.innerHTML = '<option value="">-- اختر الصف الدراسي --</option>' + 
                 uniqueGrades.map(g => `<option value="${escapeHtml(g)}">${escapeHtml(g)}</option>`).join('');
 
@@ -1853,8 +1842,18 @@ function logout() {
             document.getElementById('selectGroup').innerHTML = '<option value="">-- اختر المجموعة --</option>';
             document.getElementById('selectGroup').disabled = true;
 
-            // Ensure data hidden and prompt displayed
-            hideDataAndShowPrompt('يرجى اختيار الصف الدراسي والسنتر والمجموعة أولاً');
+            if (uniqueGrades.length) {
+                hideDataAndShowPrompt('يرجى اختيار الصف الدراسي والسنتر والمجموعة أولاً');
+                return;
+            }
+
+            // No schedule means show the teacher's associated student list as a whole,
+            // without inventing a center, day, or group.
+            selectedScope = { grade: 'ALL', center: 'ALL', group: 'ALL' };
+            document.getElementById('selectionPromptArea').style.display = 'none';
+            document.getElementById('metricsGrid').style.display = 'grid';
+            document.getElementById('rosterCard').style.display = 'block';
+            applyFilters();
         }
 
         function onScopeGradeChange() {
@@ -1944,7 +1943,7 @@ function logout() {
         }
 
         function applyFilters() {
-            if (!selectedScope.grade || !selectedScope.center || !selectedScope.group) {
+            if (isSchoolProviderDashboard && (!selectedScope.grade || !selectedScope.center || !selectedScope.group)) {
                 return;
             }
 
@@ -1954,7 +1953,7 @@ function logout() {
 
             const filtered = allStudentsList.filter(s => {
                 // Grade match
-                const matchGrade = s.grade === selectedScope.grade || (!s.grade && selectedScope.grade === 'عام');
+                const matchGrade = !selectedScope.grade || selectedScope.grade === 'ALL' || s.grade === selectedScope.grade || (!s.grade && selectedScope.grade === 'عام');
                 if (!matchGrade) return false;
 
                 // Search query
@@ -2199,7 +2198,8 @@ function logout() {
 
             const waBtn = document.getElementById('modalWhatsAppBtn');
             if (parentPhone && parentPhone !== '—') {
-                const reportMsg = `السلام عليكم ولي أمر الطالب: ${st.fullName || st.firstName}\nنحيطكم علماً بتقرير مستوى الطالب مع الأستاذ ${d.teacher?.name || ''} بمادة ${d.teacher?.subjectAr || ''}:\n- عدد مرات الحضور بالسنتر: ${stats.attendancesCount} حصة\n- عدد الامتحانات المنجزة: ${stats.examsCount}\n- متوسط درجات الامتحانات: ${stats.avgExamScore}%\n- المحاضرات المشاهدة: ${stats.watchedCount}\nمع تحيات منصة EDGE Academy.`;
+                const attendanceLabel = isSchoolProviderDashboard ? 'عدد مرات الحضور بالسنتر' : 'عدد سجلات الحضور';
+                const reportMsg = `السلام عليكم ولي أمر الطالب: ${st.fullName || st.firstName}\nنحيطكم علماً بتقرير مستوى الطالب مع الأستاذ ${d.teacher?.name || ''} بمادة ${d.teacher?.subjectAr || ''}:\n- ${attendanceLabel}: ${stats.attendancesCount} حصة\n- عدد الامتحانات المنجزة: ${stats.examsCount}\n- متوسط درجات الامتحانات: ${stats.avgExamScore}%\n- المحاضرات المشاهدة: ${stats.watchedCount}\nمع تحيات منصة EDGE Academy.`;
                 waBtn.href = `https://wa.me/20${parentPhone.replace(/^0+/, '')}?text=${encodeURIComponent(reportMsg)}`;
                 waBtn.style.display = 'inline-flex';
             } else {
