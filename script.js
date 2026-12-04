@@ -228,6 +228,12 @@ document.addEventListener('DOMContentLoaded', () => {
 
         showStep(1);
 
+        const regTypeParam = new URLSearchParams(window.location.search).get('type') || new URLSearchParams(window.location.search).get('role');
+        if (regTypeParam === 'teacher') {
+            const teacherSwitchBtn = document.querySelectorAll('.registration-type')[1];
+            if (typeof setRegistrationType === 'function') setRegistrationType('teacher', teacherSwitchBtn);
+        }
+
         const gradeSelect = document.getElementById('gradeSelect');
 
         if (gradeSelect) {

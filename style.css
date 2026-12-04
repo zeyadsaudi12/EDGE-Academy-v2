@@ -9465,3 +9465,98 @@ body:not(.dark-mode) .teacher-directory-card:hover {
 .dark-mode.home-page .teachers-section .teacher-subject {
     color: #a9bbd4 !important;
 }
+
+/* Let the homepage hero sit directly on the page instead of a dark panel. */
+.home-page .hero-banner {
+    background: transparent !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+}
+
+.home-page .hero-banner:has(.hero-slide--default.active)::before {
+    display: none !important;
+}
+
+.home-page:not(.dark-mode) .hero-text-box .welcome-label,
+.home-page:not(.dark-mode) .hero-text-box .main-title,
+.home-page:not(.dark-mode) .hero-text-box .dynamic-name,
+.home-page:not(.dark-mode) .hero-text-box .sub-title {
+    color: #172b4d !important;
+    text-shadow: none !important;
+}
+
+.home-page:not(.dark-mode) .hero-text-box .title-separator {
+    background: linear-gradient(to left, #1a6bdb, transparent);
+    box-shadow: 0 0 8px rgba(26, 107, 219, .22);
+}
+
+/* Full-screen 16:9 homepage hero; 1920x1080 assets fill the first screen. */
+.home-page {
+    --home-hero-header-offset: 104px;
+}
+
+.home-page .main-hero-area {
+    width: 100% !important;
+    height: 100vh !important;
+    height: 100svh !important;
+    min-height: 0 !important;
+    margin-top: calc(0px - var(--home-hero-header-offset)) !important;
+    padding: 0 !important;
+    box-sizing: border-box !important;
+}
+
+.home-page .hero-banner {
+    width: 100% !important;
+    height: 100% !important;
+    min-height: 0 !important;
+    aspect-ratio: 16 / 9 !important;
+    padding: 0 clamp(24px, 6vw, 112px) !important;
+}
+
+.home-page .hero-slides-track,
+.home-page .hero-slide--default.active {
+    width: 100%;
+    height: 100%;
+}
+
+.home-page .hero-slide--default.active {
+    display: flex;
+    align-items: center;
+}
+
+.home-page .hero-nav-btn {
+    width: clamp(42px, 3.4vw, 58px);
+    height: clamp(42px, 3.4vw, 58px);
+    border: 1px solid rgba(255, 255, 255, .72);
+    border-radius: 50%;
+    background: rgba(26, 107, 219, .86);
+    box-shadow: 0 8px 24px rgba(7, 35, 80, .24);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+}
+
+.home-page .hero-nav-btn:hover {
+    background: #1355b5;
+}
+
+@media (max-width: 767px) {
+    .home-page {
+        --home-hero-header-offset: calc(72px + env(safe-area-inset-top));
+    }
+
+    .home-page .hero-banner {
+        height: 100% !important;
+        min-height: 0 !important;
+        padding: 0 54px !important;
+    }
+
+    .home-page .hero-text-box {
+        width: 100%;
+        max-width: 100%;
+    }
+
+    .home-page .hero-nav-btn {
+        width: 40px;
+        height: 40px;
+    }
+}

@@ -318,8 +318,7 @@
             html[data-site-appearance="active"] body:not(.dark-mode) header .header-inner .nav-link-item:not(.active) { color:var(--theme-navbar-text)!important; }
             html[data-site-appearance="active"] body:not(.dark-mode) header .header-inner .header-brand,
             html[data-site-appearance="active"] body:not(.dark-mode) header .header-inner .header-actions { color:var(--theme-navbar-text)!important; }
-            html[data-site-appearance="active"] body.home-page:not(.dark-mode) .main-hero-area,
-            html[data-site-appearance="active"] body.home-page:not(.dark-mode) .hero-banner { background-color:var(--theme-hero-background)!important; }
+            html[data-site-appearance="active"] body.home-page:not(.dark-mode) .main-hero-area { background-color:var(--theme-hero-background)!important; }
             html[data-site-appearance="active"] body.home-page:not(.dark-mode) .teachers-section { background:var(--theme-teachers-background)!important; }
             html[data-site-appearance="active"] body.home-page:not(.dark-mode) .subjects-section { background:var(--theme-subjects-background)!important; }
             html[data-site-appearance="active"] body.home-page:not(.dark-mode) .courses-section { background:var(--theme-courses-background)!important; }
