@@ -8,7 +8,7 @@
 
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" href="style.css?v=20261126-v21">
+    <link rel="stylesheet" href="style.css?v=20261204-v28">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <title>المعلمون | EDGE Academy</title>
     
@@ -196,20 +196,38 @@
                         return path;
                     }
 
+                    function escapeTeacherHtml(value) {
+                        return String(value ?? '').replace(/[&<>"']/g, char => ({
+                            '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+                        })[char]);
+                    }
+
                     // رندر كروت جميع المعلمين بشكل شبكي منسق مع مسارات الصور الصحيحة
-                    grid.innerHTML = teachers.map(teacher => {
-                        const avatarUrl = resolveTeacherImg(teacher.imagePath);
+                    grid.innerHTML = teachers.map((teacher, index) => {
+                        const avatarUrl = escapeTeacherHtml(resolveTeacherImg(teacher.imagePath));
+                        const teacherName = escapeTeacherHtml(teacher.name || 'مدرس EDGE');
+                        const teacherSubject = escapeTeacherHtml(teacher.subjectAr || 'معلم');
+                        const teacherNumber = String(index + 1).padStart(2, '0');
+                        const profileUrl = `teacher-profile?id=${encodeURIComponent(teacher._id)}`;
                         return `
-                            <div class="teacher-card" style="background: var(--p-bg); border: 1px solid var(--p-border); box-sizing: border-box;">
-                                <div class="teacher-avatar-container" style="width: 120px; height: 120px; margin: 0 auto 15px;">
-                                    <div class="teacher-avatar" style="width: 120px; height: 120px;">
-                                        <img src="${avatarUrl}" alt="${teacher.name}" onerror="this.src='imges/man.png'" style="width: 100%; height: 100%; border-radius: 50%; object-fit: cover;">
+                            <article class="teacher-card teacher-directory-card">
+                                <div class="teacher-avatar-container">
+                                    <span class="teacher-card-number" aria-label="المعلم رقم ${index + 1}">${teacherNumber}</span>
+                                    <div class="teacher-avatar">
+                                        <img src="${avatarUrl}" alt="${teacherName}" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='imges/man.png'">
                                     </div>
                                 </div>
-                                <h3 class="teacher-name">${teacher.name}</h3>
-                                <p class="teacher-subject">${teacher.subjectAr || 'معلم'}</p>
-                                <button class="teacher-btn" onclick="window.location.href='teacher-profile?id=${teacher._id}'" style="margin-top: 15px; width: 100%;">تصفح الكورسات والبروفايل</button>
-                            </div>
+                                <div class="teacher-card-meta">
+                                    <div class="teacher-card-info">
+                                        <h3 class="teacher-name">${teacherName}</h3>
+                                        <span class="teacher-subject">${teacherSubject}</span>
+                                    </div>
+                                    <a class="teacher-btn" href="${profileUrl}" aria-label="صفحة المدرس ${teacherName}">
+                                        <span>صفحة المدرس</span>
+                                        <i class="fas fa-arrow-left" aria-hidden="true"></i>
+                                    </a>
+                                </div>
+                            </article>
                         `;
                     }).join('');
 
