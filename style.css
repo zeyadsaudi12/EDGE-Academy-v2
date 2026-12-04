@@ -1384,7 +1384,8 @@ body:not(.auth-body) {
 }
 
 .main-hero-area[hidden],
-.home-intro-scroll[hidden] {
+.home-intro-scroll[hidden],
+.home-intro-cta[hidden] {
     display: none !important;
 }
 

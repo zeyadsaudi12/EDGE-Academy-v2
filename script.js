@@ -679,6 +679,9 @@ function getInitialTheme() {
 
 function updateNavbarAuth(currentUser) {
 
+    const homeIntroCta = document.querySelector('.home-intro-cta');
+    if (homeIntroCta) homeIntroCta.hidden = Boolean(currentUser);
+
     const authActions = document.getElementById('authActions');
     const userDropdownArea = document.getElementById('userDropdownArea');
     const navUserName = document.getElementById('navUserName');
