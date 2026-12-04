@@ -2348,6 +2348,11 @@ body:not(.auth-body) {
     cursor: pointer;
 }
 
+.catalogue-grade-filter select option {
+    color: #17467c;
+    background: #fff;
+}
+
 .dark-mode .catalogue-grade-filter {
     color: #7db6ff;
     background: rgba(21, 38, 67, .85);
@@ -2355,6 +2360,10 @@ body:not(.auth-body) {
 }
 
 .dark-mode .catalogue-grade-filter select { color: #e6f1ff; }
+.dark-mode .catalogue-grade-filter select option {
+    color: #eaf2ff;
+    background: #142440;
+}
 
 .subjects-container {
     overflow: hidden;
@@ -8118,8 +8127,8 @@ textarea {
 .home-faq-section {
     padding: clamp(58px, 7vw, 96px) clamp(18px, 5vw, 72px);
     background:
-        radial-gradient(circle at 9% 12%, rgba(36, 124, 226, .1), transparent 25rem),
-        linear-gradient(135deg, #f3f8ff 0%, #ffffff 62%, #edf7ff 100%);
+        radial-gradient(circle at 8% 14%, rgba(26, 107, 219, .15), transparent 26rem),
+        linear-gradient(145deg, #edf5ff 0%, #ffffff 58%, #e8f6ff 100%);
 }
 
 .home-faq-layout {
@@ -8181,19 +8190,23 @@ textarea {
 }
 
 .home-faq-item {
+    position: relative;
     overflow: hidden;
-    border: 1px solid #d7e6fb;
-    border-radius: 17px;
-    background: rgba(255, 255, 255, .92);
-    box-shadow: 0 5px 16px rgba(30, 84, 154, .055);
-    transition: border-color .2s ease, box-shadow .2s ease, background .2s ease;
+    border: 1px solid #d5e3f6;
+    border-inline-start: 4px solid #1a6bdb;
+    border-radius: 19px;
+    background: #fbfdff;
+    box-shadow: 0 7px 20px rgba(30, 84, 154, .075);
+    transition: transform .2s ease, border-color .2s ease, box-shadow .2s ease, background .2s ease;
 }
 
 .home-faq-item:hover,
 .home-faq-item[open] {
-    border-color: rgba(27, 101, 207, .36);
-    background: #fff;
-    box-shadow: 0 10px 24px rgba(30, 84, 154, .1);
+    transform: translateY(-2px);
+    border-color: #a9c9f2;
+    border-inline-start-color: #18a99c;
+    background: #f0f6ff;
+    box-shadow: 0 12px 25px rgba(26, 107, 219, .13);
 }
 
 .home-faq-item summary {
@@ -8221,7 +8234,7 @@ textarea {
     place-items: center;
     border-radius: 50%;
     color: #fff;
-    background: linear-gradient(145deg, #1b65cf, #18a99c);
+    background: #1a6bdb;
     content: '+';
     font-size: 1.2rem;
     line-height: 1;
@@ -8233,6 +8246,12 @@ textarea {
     transform: rotate(180deg);
 }
 
+.home-faq-item:hover summary::after,
+.home-faq-item:focus-within summary::after {
+    content: '−';
+    background: #168f87;
+}
+
 .home-faq-item summary:focus-visible {
     outline: 3px solid rgba(27, 101, 207, .4);
     outline-offset: -4px;
@@ -8240,16 +8259,40 @@ textarea {
 }
 
 .home-faq-answer {
-    padding: 0 18px 17px;
+    display: grid;
+    grid-template-rows: 0fr;
+    padding: 0 18px;
     color: #5f7393;
+    opacity: 0;
+    transition: grid-template-rows .24s ease, padding .2s ease, opacity .2s ease;
+}
+
+.home-faq-item:not([open]) > .home-faq-answer { display: grid; }
+
+.home-faq-item:hover > .home-faq-answer,
+.home-faq-item:focus-within > .home-faq-answer,
+.home-faq-item[open] > .home-faq-answer {
+    grid-template-rows: 1fr;
+    padding: 0 18px 17px;
+    opacity: 1;
 }
 
 .home-faq-answer p {
+    min-height: 0;
+    overflow: hidden;
     margin: 0;
-    padding-top: 12px;
-    border-top: 1px solid #e5edf8;
+    padding-top: 0;
+    border-top: 1px solid transparent;
     font-size: .92rem;
     line-height: 1.85;
+    transition: padding-top .2s ease, border-color .2s ease;
+}
+
+.home-faq-item:hover .home-faq-answer p,
+.home-faq-item:focus-within .home-faq-answer p,
+.home-faq-item[open] .home-faq-answer p {
+    padding-top: 12px;
+    border-top-color: #dbe7f6;
 }
 
 .edge-benefits-section {
@@ -8387,7 +8430,9 @@ textarea {
 .edge-benefits-visual figcaption i { color: #ff8b35; }
 
 .dark-mode .home-faq-section {
-    background: linear-gradient(135deg, #101b31, #0c172b 60%, #10233e);
+    background:
+        radial-gradient(circle at 8% 14%, rgba(26, 107, 219, .2), transparent 27rem),
+        linear-gradient(145deg, #0c172b, #101d34 58%, #0d2638);
 }
 
 .dark-mode .edge-benefits-section {
@@ -8407,17 +8452,26 @@ textarea {
 }
 
 .dark-mode .home-faq-item {
-    border-color: rgba(135, 179, 237, .17);
-    background: #142440;
+    border-color: rgba(135, 179, 237, .2);
+    border-inline-start-color: #2879de;
+    background: #13233d;
     box-shadow: 0 8px 20px rgba(0, 0, 0, .16);
 }
 
 .dark-mode .home-faq-item:hover,
-.dark-mode .home-faq-item[open] { background: #192c4c; }
+.dark-mode .home-faq-item[open] {
+    border-color: rgba(83, 153, 237, .45);
+    border-inline-start-color: #18a99c;
+    background: #192d4c;
+    box-shadow: 0 12px 26px rgba(0, 0, 0, .25);
+}
 
 .dark-mode .home-faq-item summary { color: #edf5ff; }
 .dark-mode .home-faq-answer { color: #b1c2da; }
 .dark-mode .home-faq-answer p { border-color: rgba(154, 185, 226, .15); }
+.dark-mode .home-faq-item summary::after { background: #2879de; }
+.dark-mode .home-faq-item:hover summary::after,
+.dark-mode .home-faq-item:focus-within summary::after { background: #18a99c; }
 
 .dark-mode .edge-benefit-card-light {
     color: #eaf2ff;
@@ -8719,6 +8773,10 @@ body:not(.dark-mode) .btn-outline:hover {
 }
 
 .home-page:not(.dark-mode) .catalogue-grade-filter select { color: #17467c; }
+.home-page:not(.dark-mode) .catalogue-grade-filter select option {
+    color: #17467c;
+    background: #fff;
+}
 
 .home-page:not(.dark-mode) .home-faq-section {
     background: linear-gradient(145deg, #fff, #f6f9ff 72%, #eff6ff);
@@ -8751,8 +8809,11 @@ body:not(.dark-mode) .btn-outline:hover {
 }
 
 .home-page:not(.dark-mode) .home-faq-item summary::after {
-    background: linear-gradient(145deg, #3d8ef0, #1355b5);
+    background: #1a6bdb;
 }
+
+.home-page:not(.dark-mode) .home-faq-item:hover summary::after,
+.home-page:not(.dark-mode) .home-faq-item:focus-within summary::after { background: #168f87; }
 
 .home-page:not(.dark-mode) .edge-benefits-section {
     background: linear-gradient(145deg, #f6f9ff, #fff 62%, #edf4ff);
