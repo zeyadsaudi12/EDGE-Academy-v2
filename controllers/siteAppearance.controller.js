@@ -9,6 +9,10 @@ const DEFAULT_APPEARANCE = Object.freeze({
     accentColor: '#00B894',
     backgroundColor: '#F0F4FF',
     surfaceColor: '#FFFFFF',
+    cardBackgroundColor: '#FFFFFF',
+    cardBorderColor: '#DDE7F7',
+    cardBackgroundColorDark: '#152038',
+    cardBorderColorDark: '#2A4070',
     textColor: '#1A2744',
     buttonTextColor: '#FFFFFF',
     fontFamily: 'Tajawal',
@@ -18,19 +22,32 @@ const DEFAULT_APPEARANCE = Object.freeze({
     fontSize: 16,
     buttonRadius: 14,
     cardRadius: 20,
-    buttonStyle: 'solid'
+    buttonStyle: 'solid',
+    cardStyle: 'elevated',
+    courseCardStyle: 'elevated',
+    teacherCardStyle: 'elevated',
+    courseImageRatio: '16:9',
+    teacherImageStyle: 'banner',
+    teacherImageFit: 'contain',
+    teacherImageHeight: 220
 });
 
 const COLOR_FIELDS = [
-    'primaryColor', 'accentColor', 'backgroundColor', 'surfaceColor', 'textColor', 'buttonTextColor'
+    'primaryColor', 'accentColor', 'backgroundColor', 'surfaceColor', 'cardBackgroundColor', 'cardBorderColor',
+    'cardBackgroundColorDark', 'cardBorderColorDark', 'textColor', 'buttonTextColor'
 ];
 const FONT_FAMILIES = new Set(['Tajawal', 'Cairo', 'Arial', 'Custom']);
 const BUTTON_STYLES = new Set(['solid', 'gradient', 'outline']);
+const CARD_STYLES = new Set(['elevated', 'flat', 'outlined', 'glass']);
+const COURSE_IMAGE_RATIOS = new Set(['16:9', '4:3', '1:1']);
+const TEACHER_IMAGE_STYLES = new Set(['banner', 'circle']);
+const TEACHER_IMAGE_FITS = new Set(['cover', 'contain']);
 
 function validateAppearance(body = {}, hasCustomFont = false) {
     const settings = {};
     for (const field of COLOR_FIELDS) {
-        const value = typeof body[field] === 'string' ? body[field].trim() : '';
+        const value = typeof body[field] === 'string' ? body[field].trim()
+            : (['cardBackgroundColor', 'cardBorderColor', 'cardBackgroundColorDark', 'cardBorderColorDark'].includes(field) && body[field] === undefined ? DEFAULT_APPEARANCE[field] : '');
         if (!/^#[\da-f]{6}$/i.test(value)) return { error: `قيمة اللون ${field} غير صالحة.` };
         settings[field] = value.toUpperCase();
     }
@@ -39,14 +56,28 @@ function validateAppearance(body = {}, hasCustomFont = false) {
     if (body.fontFamily === 'Custom' && !hasCustomFont) return { error: 'ارفع خطاً مخصصاً أولاً.' };
     settings.fontFamily = body.fontFamily;
 
-    for (const [field, min, max] of [['fontSize', 14, 20], ['buttonRadius', 0, 28], ['cardRadius', 0, 36]]) {
-        const value = Number(body[field]);
+    for (const [field, min, max] of [['fontSize', 14, 20], ['buttonRadius', 0, 28], ['cardRadius', 0, 36], ['teacherImageHeight', 160, 320]]) {
+        const value = Number(body[field] === undefined ? DEFAULT_APPEARANCE[field] : body[field]);
         if (!Number.isInteger(value) || value < min || value > max) return { error: `قيمة ${field} خارج النطاق المسموح.` };
         settings[field] = value;
     }
 
     if (!BUTTON_STYLES.has(body.buttonStyle)) return { error: 'نمط الأزرار غير مدعوم.' };
     settings.buttonStyle = body.buttonStyle;
+    for (const field of ['cardStyle', 'courseCardStyle', 'teacherCardStyle']) {
+        const value = body[field] === undefined ? DEFAULT_APPEARANCE[field] : body[field];
+        if (!CARD_STYLES.has(value)) return { error: 'نمط البطاقات غير مدعوم.' };
+        settings[field] = value;
+    }
+    const courseImageRatio = body.courseImageRatio === undefined ? DEFAULT_APPEARANCE.courseImageRatio : body.courseImageRatio;
+    if (!COURSE_IMAGE_RATIOS.has(courseImageRatio)) return { error: 'نسبة صورة الكورس غير مدعومة.' };
+    settings.courseImageRatio = courseImageRatio;
+    const teacherImageStyle = body.teacherImageStyle === undefined ? DEFAULT_APPEARANCE.teacherImageStyle : body.teacherImageStyle;
+    if (!TEACHER_IMAGE_STYLES.has(teacherImageStyle)) return { error: 'شكل صورة المدرس غير مدعوم.' };
+    settings.teacherImageStyle = teacherImageStyle;
+    const teacherImageFit = body.teacherImageFit === undefined ? DEFAULT_APPEARANCE.teacherImageFit : body.teacherImageFit;
+    if (!TEACHER_IMAGE_FITS.has(teacherImageFit)) return { error: 'طريقة عرض صورة المدرس غير مدعومة.' };
+    settings.teacherImageFit = teacherImageFit;
     return { settings };
 }
 

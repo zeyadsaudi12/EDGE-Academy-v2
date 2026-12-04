@@ -2079,7 +2079,7 @@
                     </div>
 
                     <!-- Logout -->
-                    <button class="masar-logout-btn" onclick="window.location.href='/'">
+                    <button class="masar-logout-btn" onclick="adminLogout()">
                         <i class="ti ti-logout"></i><span>خروج</span>
                     </button>
                 </div>
@@ -3792,7 +3792,7 @@
                     <h2 style="font-size:21px;font-weight:800;margin-bottom:8px;display:flex;align-items:center;gap:10px;color:var(--txt);">
                         <i class="ti ti-palette" style="color:var(--accent);font-size:26px;"></i> هوية وشكل المنصة
                     </h2>
-                    <p style="font-size:13px;color:var(--txt2);margin-bottom:22px;">غيّر ألوان الصفحات والخط والأزرار من هنا. التغييرات تُحفظ وتظهر للزوار على صفحات المنصة.</p>
+                    <p style="font-size:13px;color:var(--txt2);margin-bottom:22px;">تحكم في ألوان المنصة والخط والأزرار والكروت وصور المدرسين من هنا، وشاهد المعاينة قبل الحفظ.</p>
 
                     <div style="display:grid;grid-template-columns:minmax(0,1.35fr) minmax(280px,.85fr);gap:20px;align-items:start;">
                         <div style="background:var(--bg2);border:1px solid var(--border2);border-radius:var(--radius);padding:22px;">
@@ -3814,6 +3814,18 @@
                                 </label>
                                 <label class="appearance-field">خلفية البطاقات
                                     <span><input type="color" id="appearance-surface" value="#ffffff" oninput="previewSiteAppearance()"><small>البطاقات والنماذج</small></span>
+                                </label>
+                                <label class="appearance-field">خلفية الكروت
+                                    <span><input type="color" id="appearance-card-background" value="#ffffff" oninput="previewSiteAppearance()"><small>الكورسات والمدرسون والمواد</small></span>
+                                </label>
+                                <label class="appearance-field">حدود الكروت
+                                    <span><input type="color" id="appearance-card-border" value="#dde7f7" oninput="previewSiteAppearance()"><small>إطار الكارت</small></span>
+                                </label>
+                                <label class="appearance-field">خلفية الكروت في الوضع الليلي
+                                    <span><input type="color" id="appearance-card-background-dark" value="#152038" oninput="previewSiteAppearance()"><small>لون مستقل للكروت ليلاً</small></span>
+                                </label>
+                                <label class="appearance-field">حدود الكروت في الوضع الليلي
+                                    <span><input type="color" id="appearance-card-border-dark" value="#2a4070" oninput="previewSiteAppearance()"><small>إطار الكارت ليلاً</small></span>
                                 </label>
                                 <label class="appearance-field">لون النص
                                     <span><input type="color" id="appearance-text" value="#1a2744" oninput="previewSiteAppearance()"><small>النص الأساسي</small></span>
@@ -3839,6 +3851,52 @@
                                         <option value="gradient">متدرج</option>
                                         <option value="outline">إطار فقط</option>
                                     </select>
+                                </label>
+                                <label class="appearance-field">الشكل العام للكروت
+                                    <select id="appearance-card-style" onchange="previewSiteAppearance()">
+                                        <option value="elevated">بارز بظل</option>
+                                        <option value="flat">بسيط</option>
+                                        <option value="outlined">بإطار</option>
+                                        <option value="glass">زجاجي</option>
+                                    </select>
+                                </label>
+                                <label class="appearance-field">شكل كارت الكورس
+                                    <select id="appearance-course-style" onchange="previewSiteAppearance()">
+                                        <option value="elevated">بارز بظل</option>
+                                        <option value="flat">بسيط</option>
+                                        <option value="outlined">بإطار</option>
+                                        <option value="glass">زجاجي</option>
+                                    </select>
+                                </label>
+                                <label class="appearance-field">شكل بوكس المدرس
+                                    <select id="appearance-teacher-style" onchange="previewSiteAppearance()">
+                                        <option value="elevated">بارز بظل</option>
+                                        <option value="flat">بسيط</option>
+                                        <option value="outlined">بإطار</option>
+                                        <option value="glass">زجاجي</option>
+                                    </select>
+                                </label>
+                                <label class="appearance-field">نسبة صورة الكورس
+                                    <select id="appearance-course-image-ratio" onchange="previewSiteAppearance()">
+                                        <option value="16:9">عريضة 16:9</option>
+                                        <option value="4:3">متوسطة 4:3</option>
+                                        <option value="1:1">مربعة 1:1</option>
+                                    </select>
+                                </label>
+                                <label class="appearance-field">عرض صورة المدرس
+                                    <select id="appearance-teacher-image-style" onchange="previewSiteAppearance()">
+                                        <option value="banner">صورة عريضة أعلى البوكس</option>
+                                        <option value="circle">صورة دائرية</option>
+                                    </select>
+                                </label>
+                                <label class="appearance-field">ملاءمة صورة المدرس
+                                    <select id="appearance-teacher-image-fit" onchange="previewSiteAppearance()">
+                                        <option value="contain">الصورة كاملة</option>
+                                        <option value="cover">ملء الإطار</option>
+                                    </select>
+                                </label>
+                                <label class="appearance-field">ارتفاع صورة المدرس: <b id="appearance-teacher-image-height-label">220</b>
+                                    <input type="range" id="appearance-teacher-image-height" min="160" max="320" step="10" value="220" oninput="previewSiteAppearance()">
                                 </label>
                                 <label class="appearance-field">حجم الخط: <b id="appearance-font-size-label">16</b>
                                     <input type="range" id="appearance-font-size" min="14" max="20" step="1" value="16" oninput="previewSiteAppearance()">
@@ -3873,6 +3931,18 @@
                                     <p>هكذا ستظهر البطاقات والنصوص بعد تطبيق الإعدادات.</p>
                                     <button type="button" class="btn-primary">زر أساسي</button>
                                     <button type="button" class="appearance-preview-secondary">زر ثانوي</button>
+                                </div>
+                                <div class="appearance-style-preview-grid">
+                                    <div class="appearance-preview-course">
+                                        <div class="appearance-preview-course-image"></div>
+                                        <small>كورس تجريبي</small>
+                                        <strong>شرح مادة دراسية</strong>
+                                    </div>
+                                    <div class="appearance-preview-teacher">
+                                        <div class="appearance-preview-teacher-image"></div>
+                                        <strong>بوكس المدرس</strong>
+                                        <small>اسم المدرس والمادة</small>
+                                    </div>
                                 </div>
                             </div>
                             <small style="display:block;color:var(--txt3);margin-top:12px;line-height:1.8;">عدّل أي اختيار لترى النتيجة مباشرة. التعديلات لا تُحفظ للزوار إلا بعد الضغط على «حفظ وتطبيق».</small>
@@ -4005,6 +4075,13 @@
                 .appearance-preview-card p { color:var(--txt2); font-size:12px; line-height:1.8; margin-bottom:16px; }
                 .appearance-preview-card button { width:100%; margin-top:8px; padding:10px 12px; cursor:pointer; }
                 .appearance-preview-secondary { background:var(--surface); color:var(--primary); border:1px solid var(--primary); border-radius:var(--theme-button-radius,14px); font:inherit; }
+                .appearance-style-preview-grid { display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px; }
+                .appearance-preview-course,.appearance-preview-teacher { min-width:0;overflow:hidden;border:1px solid var(--border2);border-radius:14px;background:var(--surface);padding:9px;display:flex;flex-direction:column;gap:5px; }
+                .appearance-preview-course-image { width:100%;aspect-ratio:16/9;border-radius:9px;background:linear-gradient(135deg,#0e6be8,#20c5c2 62%,#082b62); }
+                .appearance-preview-course small,.appearance-preview-teacher small { color:var(--txt3);font-size:10px; }
+                .appearance-preview-course strong,.appearance-preview-teacher strong { color:var(--txt);font-size:11px; }
+                .appearance-preview-teacher-image { width:100%;height:88px;border-radius:9px;background:linear-gradient(135deg,#236bd1,#27bca9); }
+                @media (max-width:520px) { .appearance-style-preview-grid { grid-template-columns:1fr; } }
                 @media (max-width: 850px) {
                     #section-site-appearance { padding:18px 14px !important; }
                     #section-site-appearance > div { grid-template-columns:minmax(0,1fr) !important; }
@@ -7159,21 +7236,28 @@
                 try {
                     const controller = new AbortController();
                     const timeout = setTimeout(() => controller.abort(), 8000);
-                    const res = await fetch(`${API}/api/users/online`, { signal: controller.signal });
+                    const res = await fetch(`${API}/api/users/online`, { signal: controller.signal, credentials: 'include', cache: 'no-store' });
                     clearTimeout(timeout);
+                    if (res.status === 401 || res.status === 403) {
+                        localStorage.removeItem('currentUser');
+                        window.location.href = 'admin-login';
+                        return false;
+                    }
                     const data = await res.json();
                     const count = Array.isArray(data) ? data.length : 0;
                     const navBadge = document.getElementById('nav-online-count');
                     if (navBadge) navBadge.textContent = count;
-                } catch (_) {}
+                    return true;
+                } catch (_) { return true; }
             }
 
             document.addEventListener('DOMContentLoaded', function () {
                 applyAdminTheme(getAdminTheme());
-                loadAll();
-                // تحديث عداد الأونلاين فور فتح الصفحة وكل 30 ثانية
-                updateOnlineBadge();
-                setInterval(updateOnlineBadge, 30000);
+                updateOnlineBadge().then(sessionIsValid => {
+                    if (!sessionIsValid) return;
+                    loadAll();
+                    setInterval(updateOnlineBadge, 30000);
+                });
             }, { once: true });
 
 
@@ -8547,9 +8631,13 @@ async function adminResetPlayerEnergy(recordId, playerName) {
 <script>
 const DEFAULT_SITE_APPEARANCE = {
     primaryColor: '#1A6BDB', accentColor: '#00B894', backgroundColor: '#F0F4FF',
-    surfaceColor: '#FFFFFF', textColor: '#1A2744', buttonTextColor: '#FFFFFF',
+    surfaceColor: '#FFFFFF', cardBackgroundColor: '#FFFFFF', cardBorderColor: '#DDE7F7',
+    cardBackgroundColorDark: '#152038', cardBorderColorDark: '#2A4070',
+    textColor: '#1A2744', buttonTextColor: '#FFFFFF',
     fontFamily: 'Tajawal', customFontName: '', customFontFormat: '', customFontVersion: null,
-    fontSize: 16, buttonRadius: 14, cardRadius: 20, buttonStyle: 'solid'
+    fontSize: 16, buttonRadius: 14, cardRadius: 20, buttonStyle: 'solid',
+    cardStyle: 'elevated', courseCardStyle: 'elevated', teacherCardStyle: 'elevated',
+    courseImageRatio: '16:9', teacherImageStyle: 'banner', teacherImageFit: 'contain', teacherImageHeight: 220
 };
 
 function collectSiteAppearanceForm() {
@@ -8558,12 +8646,23 @@ function collectSiteAppearanceForm() {
         accentColor: document.getElementById('appearance-accent').value,
         backgroundColor: document.getElementById('appearance-background').value,
         surfaceColor: document.getElementById('appearance-surface').value,
+        cardBackgroundColor: document.getElementById('appearance-card-background').value,
+        cardBorderColor: document.getElementById('appearance-card-border').value,
+        cardBackgroundColorDark: document.getElementById('appearance-card-background-dark').value,
+        cardBorderColorDark: document.getElementById('appearance-card-border-dark').value,
         textColor: document.getElementById('appearance-text').value,
         buttonTextColor: document.getElementById('appearance-button-text').value,
         fontFamily: document.getElementById('appearance-font').value,
         customFontName: window.EdgeSiteAppearance?.current?.customFontName || '',
         customFontFormat: window.EdgeSiteAppearance?.current?.customFontFormat || '',
         customFontVersion: window.EdgeSiteAppearance?.current?.customFontVersion || null,
+        cardStyle: document.getElementById('appearance-card-style').value,
+        courseCardStyle: document.getElementById('appearance-course-style').value,
+        teacherCardStyle: document.getElementById('appearance-teacher-style').value,
+        courseImageRatio: document.getElementById('appearance-course-image-ratio').value,
+        teacherImageStyle: document.getElementById('appearance-teacher-image-style').value,
+        teacherImageFit: document.getElementById('appearance-teacher-image-fit').value,
+        teacherImageHeight: Number(document.getElementById('appearance-teacher-image-height').value),
         fontSize: Number(document.getElementById('appearance-font-size').value),
         buttonRadius: Number(document.getElementById('appearance-button-radius').value),
         cardRadius: Number(document.getElementById('appearance-card-radius').value),
@@ -8582,8 +8681,13 @@ function fillSiteAppearanceForm(settings = DEFAULT_SITE_APPEARANCE) {
     const fields = {
         primary: values.primaryColor, accent: values.accentColor, background: values.backgroundColor,
         surface: values.surfaceColor, text: values.textColor, 'button-text': values.buttonTextColor,
+        'card-background': values.cardBackgroundColor, 'card-border': values.cardBorderColor,
+        'card-background-dark': values.cardBackgroundColorDark, 'card-border-dark': values.cardBorderColorDark,
         font: values.fontFamily, 'font-size': values.fontSize, 'button-radius': values.buttonRadius,
-        'card-radius': values.cardRadius, 'button-style': values.buttonStyle
+        'card-radius': values.cardRadius, 'button-style': values.buttonStyle, 'card-style': values.cardStyle,
+        'course-style': values.courseCardStyle, 'teacher-style': values.teacherCardStyle,
+        'course-image-ratio': values.courseImageRatio, 'teacher-image-style': values.teacherImageStyle,
+        'teacher-image-fit': values.teacherImageFit, 'teacher-image-height': values.teacherImageHeight
     };
     for (const [key, value] of Object.entries(fields)) {
         const control = document.getElementById(`appearance-${key}`);
@@ -8592,6 +8696,7 @@ function fillSiteAppearanceForm(settings = DEFAULT_SITE_APPEARANCE) {
     document.getElementById('appearance-font-size-label').textContent = values.fontSize;
     document.getElementById('appearance-button-radius-label').textContent = values.buttonRadius;
     document.getElementById('appearance-card-radius-label').textContent = values.cardRadius;
+    document.getElementById('appearance-teacher-image-height-label').textContent = values.teacherImageHeight;
 }
 
 function setAppearanceStatus(message, isError = false) {
@@ -8611,6 +8716,7 @@ function previewSiteAppearance() {
     document.getElementById('appearance-font-size-label').textContent = settings.fontSize;
     document.getElementById('appearance-button-radius-label').textContent = settings.buttonRadius;
     document.getElementById('appearance-card-radius-label').textContent = settings.cardRadius;
+    document.getElementById('appearance-teacher-image-height-label').textContent = settings.teacherImageHeight;
     if (window.EdgeSiteAppearance) window.EdgeSiteAppearance.apply(settings);
     setAppearanceStatus('معاينة مباشرة — اضغط حفظ وتطبيق لنشر التغيير.');
 }
@@ -8633,7 +8739,9 @@ function applyAppearancePreset(preset) {
 
 function appearanceApiOptions(method = 'GET', body) {
     const token = localStorage.getItem('token') || sessionStorage.getItem('token') || '';
-    const options = { method, cache: 'no-store', credentials: 'same-origin', headers: { Authorization: `Bearer ${token}` } };
+    const headers = {};
+    if (token) headers.Authorization = `Bearer ${token}`;
+    const options = { method, cache: 'no-store', credentials: 'include', headers };
     if (body !== undefined) {
         options.headers['Content-Type'] = 'application/json';
         options.body = JSON.stringify(body);
@@ -8641,12 +8749,32 @@ function appearanceApiOptions(method = 'GET', body) {
     return options;
 }
 
+function appearanceRequestError(response, data, fallback) {
+    if (response.status === 401) {
+        localStorage.removeItem('currentUser');
+        setTimeout(() => { window.location.href = 'admin-login'; }, 1800);
+        return 'انتهت جلسة الإدارة. سيتم نقلك لتسجيل الدخول مرة أخرى.';
+    }
+    if (response.status === 403) return 'الحساب الحالي لا يملك صلاحية تعديل هوية المنصة.';
+    return data?.message || fallback;
+}
+
+async function adminLogout() {
+    try {
+        await fetch(`${API}/api/logout`, { method: 'POST', credentials: 'include', cache: 'no-store' });
+    } catch (_) {}
+    localStorage.removeItem('currentUser');
+    localStorage.removeItem('token');
+    sessionStorage.removeItem('token');
+    window.location.href = 'admin-login';
+}
+
 async function loadSiteAppearanceSettings() {
     try {
         const apiBase = typeof API !== 'undefined' ? API : window.location.origin;
         const response = await fetch(`${apiBase}/api/site-appearance`, appearanceApiOptions());
         const data = await response.json();
-        if (!response.ok || !data.success) throw new Error(data.message || 'تعذر تحميل الإعدادات');
+        if (!response.ok || !data.success) throw new Error(appearanceRequestError(response, data, 'تعذر تحميل الإعدادات'));
         fillSiteAppearanceForm(data.settings);
         if (window.EdgeSiteAppearance) window.EdgeSiteAppearance.apply(data.settings, { persist: true });
         setAppearanceStatus('تم تحميل الشكل الحالي. غيّر الخيارات لمعاينتها.');
@@ -8663,7 +8791,7 @@ async function saveSiteAppearance() {
         const apiBase = typeof API !== 'undefined' ? API : window.location.origin;
         const response = await fetch(`${apiBase}/api/site-appearance`, appearanceApiOptions('PUT', collectSiteAppearanceForm()));
         const data = await response.json();
-        if (!response.ok || !data.success) throw new Error(data.message || 'تعذر حفظ الإعدادات');
+        if (!response.ok || !data.success) throw new Error(appearanceRequestError(response, data, 'تعذر حفظ الإعدادات'));
         fillSiteAppearanceForm(data.settings);
         if (window.EdgeSiteAppearance) window.EdgeSiteAppearance.apply(data.settings, { persist: true });
         setAppearanceStatus('اتحفظت الإعدادات واتطبقت. هتظهر للزوار مع تحديث الصفحة.');
@@ -8695,12 +8823,15 @@ async function uploadSiteFont() {
         const form = new FormData();
         form.append('font', file);
         const response = await fetch(`${apiBase}/api/site-appearance/font`, {
-            method: 'POST', cache: 'no-store', credentials: 'same-origin',
-            headers: { Authorization: `Bearer ${localStorage.getItem('token') || sessionStorage.getItem('token') || ''}` },
+            method: 'POST', cache: 'no-store', credentials: 'include',
+            headers: (() => {
+                const token = localStorage.getItem('token') || sessionStorage.getItem('token') || '';
+                return token ? { Authorization: `Bearer ${token}` } : {};
+            })(),
             body: form
         });
         const data = await response.json();
-        if (!response.ok || !data.success) throw new Error(data.message || 'تعذر رفع الخط');
+        if (!response.ok || !data.success) throw new Error(appearanceRequestError(response, data, 'تعذر رفع الخط'));
         fillSiteAppearanceForm(data.settings);
         if (window.EdgeSiteAppearance) window.EdgeSiteAppearance.apply(data.settings, { persist: true });
         input.value = '';
@@ -8727,7 +8858,7 @@ async function resetSiteAppearance() {
         const apiBase = typeof API !== 'undefined' ? API : window.location.origin;
         const response = await fetch(`${apiBase}/api/site-appearance/reset`, appearanceApiOptions('POST', {}));
         const data = await response.json();
-        if (!response.ok || !data.success) throw new Error(data.message || 'تعذر استعادة الشكل الافتراضي');
+        if (!response.ok || !data.success) throw new Error(appearanceRequestError(response, data, 'تعذر استعادة الشكل الافتراضي'));
         fillSiteAppearanceForm(data.settings);
         if (window.EdgeSiteAppearance) window.EdgeSiteAppearance.apply(data.settings, { persist: true });
         setAppearanceStatus('رجع شكل المنصة للإعدادات الافتراضية.');

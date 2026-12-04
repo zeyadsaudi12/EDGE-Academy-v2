@@ -645,3 +645,90 @@ select:focus-visible {
 @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { scroll-behavior: auto !important; animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
 }
+
+/* Keep the admin palette independent from the public site appearance. */
+body:not(.light-mode) {
+    color-scheme: dark;
+    --bg: #0d1422;
+    --bg2: #141e2e;
+    --bg3: #1b2940;
+    --surface: #202f47;
+    --txt: #edf3fc;
+    --txt2: #b5c3d8;
+    --txt3: #8293ad;
+    --border: rgba(210, 226, 247, .09);
+    --border2: rgba(210, 226, 247, .16);
+    --shadow: 0 12px 30px rgba(0, 0, 0, .24);
+}
+
+body.light-mode {
+    color-scheme: light;
+    --bg: #f3f6fc;
+    --bg2: #ffffff;
+    --bg3: #edf2f9;
+    --surface: #e5edf7;
+    --accent: #236bd1;
+    --teal: #15998d;
+    --blue: #276bd6;
+    --gold: #b77a18;
+    --txt: #18263b;
+    --txt2: #4b5b73;
+    --txt3: #70819b;
+    --border: rgba(39, 73, 117, .10);
+    --border2: rgba(39, 73, 117, .17);
+    --shadow: 0 8px 22px rgba(33, 65, 107, .08);
+    background-image:
+        radial-gradient(ellipse at 92% 0%, rgba(52, 133, 245, .07), transparent 34rem),
+        radial-gradient(ellipse at 0% 100%, rgba(35, 184, 170, .045), transparent 28rem);
+}
+
+body.light-mode .masar-navbar {
+    background: rgba(255, 255, 255, .94);
+    box-shadow: 0 8px 24px rgba(28, 60, 103, .08);
+}
+
+body.light-mode .sidebar {
+    background: rgba(255, 255, 255, .98);
+    box-shadow: -8px 0 24px rgba(28, 60, 103, .07);
+}
+
+body.light-mode .nav-item.active,
+body.light-mode .nav-dropdown-toggle.has-active {
+    color: #155ebd;
+    background: linear-gradient(100deg, rgba(52, 133, 245, .12), rgba(52, 133, 245, .045));
+    border-color: rgba(52, 133, 245, .18);
+}
+
+body.light-mode .nav-item.active i,
+body.light-mode .nav-dropdown-toggle.has-active > i {
+    color: #216bd2;
+    background: rgba(52, 133, 245, .12);
+}
+
+body.light-mode .topbar {
+    background: rgba(255, 255, 255, .92);
+    border-bottom-color: var(--border2);
+}
+
+body.light-mode .kpi-card,
+body.light-mode .overview-recent-card,
+body.light-mode .overview-actions-card,
+body.light-mode .table-card {
+    border-color: var(--border2);
+    box-shadow: var(--shadow);
+}
+
+body.light-mode .kpi-card {
+    background: linear-gradient(145deg, #fff, #f5f8fd);
+}
+
+body.light-mode .masar-admin-info,
+body.light-mode .mini-stat,
+body.light-mode .overview-action {
+    background-color: #f4f7fc;
+    border-color: var(--border2);
+}
+
+body.light-mode .appearance-preview-surface {
+    box-shadow: inset 0 0 0 1px rgba(36, 80, 138, .05);
+}
