@@ -6,6 +6,17 @@
 
  */
 
+// Load the persisted visual identity on every page that uses the shared script.
+(function loadSiteAppearance() {
+    if (document.querySelector('script[data-edge-site-appearance]')) return;
+    const loader = document.createElement('script');
+    const appBase = `${window.location.origin}${window.location.pathname.includes('/masar') ? '/masar' : ''}`;
+    loader.src = `${appBase}/site-appearance.js`;
+    loader.async = true;
+    loader.dataset.edgeSiteAppearance = 'true';
+    (document.head || document.documentElement).appendChild(loader);
+})();
+
 // ==========================================
 
 // 1. Global Configuration & Variables

@@ -110,6 +110,7 @@ const ragRoutes = require('./routes/rag.routes');
 app.use('/api/admin/rag', ragRoutes);
 const chatKnowledgeRoutes = require('./routes/chatKnowledge.routes');
 app.use('/api/admin/chat-knowledge', chatKnowledgeRoutes);
+const siteAppearanceRoutes = require('./routes/siteAppearance.routes');
 
 // ============================================================
 // CLEAN URLs: Redirect *.html, *.php, /index to clean extensionless URLs
@@ -184,6 +185,8 @@ app.use('/api', async (req, res, next) => {
         });
     }
 });
+
+app.use('/api/site-appearance', siteAppearanceRoutes);
 
 // Route Definitions
 const authRoutes = require('./routes/auth.routes');
