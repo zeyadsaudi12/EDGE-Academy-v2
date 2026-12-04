@@ -7862,8 +7862,8 @@ textarea {
 
 .home-page .teachers-section .teacher-card {
     position: relative;
-    flex: 0 0 270px;
-    width: 270px;
+    flex: 0 0 310px;
+    width: 310px;
     min-width: 0;
     min-height: 0;
     padding: 12px;
@@ -7894,6 +7894,7 @@ textarea {
 }
 
 .home-page .teachers-section .teacher-avatar-container {
+    position: relative;
     width: 100%;
     height: auto;
     aspect-ratio: 1 / 1;
@@ -7901,6 +7902,25 @@ textarea {
     overflow: hidden;
     border-radius: 15px;
     background: #edf3fb;
+}
+
+.home-page .teachers-section .teacher-card-number {
+    position: absolute;
+    z-index: 2;
+    top: 10px;
+    right: 10px;
+    display: grid;
+    width: 38px;
+    height: 38px;
+    place-items: center;
+    border: 2px solid rgba(255, 255, 255, .9);
+    border-radius: 50%;
+    color: #fff;
+    background: linear-gradient(145deg, #1b65cf, #17a9a0);
+    box-shadow: 0 5px 14px rgba(14, 59, 128, .24);
+    font-size: .82rem;
+    font-weight: 900;
+    direction: ltr;
 }
 
 .home-page .teachers-section .teacher-avatar,
@@ -7945,19 +7965,35 @@ textarea {
     white-space: nowrap;
 }
 
+.home-page .teachers-section .teacher-card-meta {
+    display: flex;
+    min-width: 0;
+    align-items: center;
+    justify-content: space-between;
+    gap: 9px;
+    margin-top: 12px;
+}
+
+.home-page .teachers-section .teacher-card-info {
+    min-width: 0;
+    text-align: right;
+}
+
 .home-page .teachers-section .teacher-bio {
     display: none;
 }
 
 .home-page .teachers-section .teacher-btn {
-    width: 100%;
-    min-height: 42px;
-    margin: 14px 0 0;
-    padding: 9px 12px;
+    width: auto;
+    min-height: 40px;
+    flex: 0 0 auto;
+    margin: 0;
+    padding: 8px 11px;
     border-radius: 12px;
     background: linear-gradient(105deg, #1b65cf, #287fdf 72%, #19a99e);
     box-shadow: 0 7px 15px rgba(27, 101, 207, .18);
     font-size: .86rem;
+    white-space: nowrap;
 }
 
 .home-page .teachers-section .teacher-btn:hover {
@@ -7981,64 +8017,6 @@ textarea {
 
 .home-page .teachers-section .teachers-dots-container:empty {
     display: none;
-}
-
-/* Give the lone teacher a wide feature card instead of a small card in a blank rail. */
-.home-page .teachers-section .teachers-grid > .teacher-card:only-child {
-    display: grid;
-    flex: 0 1 min(960px, 100%);
-    width: min(960px, 100%);
-    max-width: 100%;
-    grid-template-columns: minmax(230px, 320px) minmax(0, 1fr);
-    grid-template-rows: auto auto 1fr auto;
-    align-items: center;
-    column-gap: clamp(24px, 4vw, 48px);
-    row-gap: 8px;
-    padding: 18px;
-}
-
-.home-page .teachers-section .teachers-grid > .teacher-card:only-child .teacher-avatar-container {
-    grid-column: 1;
-    grid-row: 1 / span 4;
-    width: min(100%, 320px);
-    max-width: 320px;
-    margin: 0 auto;
-}
-
-.home-page .teachers-section .teachers-grid > .teacher-card:only-child .teacher-name {
-    grid-column: 2;
-    grid-row: 1;
-    margin: 0;
-    font-size: clamp(1.2rem, 2vw, 1.65rem);
-}
-
-.home-page .teachers-section .teachers-grid > .teacher-card:only-child .teacher-subject {
-    grid-column: 2;
-    grid-row: 2;
-    justify-self: start;
-    margin: 0;
-}
-
-.home-page .teachers-section .teachers-grid > .teacher-card:only-child .teacher-bio {
-    display: -webkit-box;
-    grid-column: 2;
-    grid-row: 3;
-    max-width: 56ch;
-    min-height: 0;
-    margin: 4px 0;
-    color: #657997;
-    line-height: 1.75;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 3;
-    overflow: hidden;
-}
-
-.home-page .teachers-section .teachers-grid > .teacher-card:only-child .teacher-btn {
-    grid-column: 2;
-    grid-row: 4;
-    justify-self: start;
-    width: min(100%, 250px);
-    margin: 8px 0 0;
 }
 
 .home-page .teachers-section:has(.teachers-grid > .teacher-card:only-child) .teachers-nav-buttons {
@@ -8077,10 +8055,6 @@ textarea {
     color: #fff !important;
 }
 
-.dark-mode.home-page .teachers-section .teachers-grid > .teacher-card:only-child .teacher-bio {
-    color: #b1c1d8;
-}
-
 @media (max-width: 768px) {
     .home-page .teachers-section {
         padding: 42px 14px 48px !important;
@@ -8100,41 +8074,387 @@ textarea {
         padding: 8px 2px 14px;
     }
 
-    .home-page .teachers-section .teachers-grid > .teacher-card:only-child {
-        display: flex;
-        flex: 0 0 min(280px, calc(100vw - 40px)) !important;
-        width: min(280px, calc(100vw - 40px));
-        min-height: 0;
-        grid-template-columns: none;
-        grid-template-rows: none;
-        gap: 0;
-        padding: 12px;
+}
+
+/* EDGE home sections: teacher cards, FAQ and platform benefits */
+.home-page .teachers-section .teacher-card-meta {
+    min-height: 56px;
+}
+
+.home-page .teachers-section .teacher-card-info {
+    flex: 1 1 auto;
+}
+
+.home-page .teachers-section .teacher-name {
+    display: -webkit-box;
+    margin: 0 0 4px;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+}
+
+.home-page .teachers-section .teacher-subject {
+    margin: 0;
+}
+
+.home-page .teachers-section .teacher-btn {
+    width: auto;
+    min-height: 40px;
+}
+
+.home-faq-section,
+.edge-benefits-section {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+}
+
+.home-faq-section {
+    padding: clamp(58px, 7vw, 96px) clamp(18px, 5vw, 72px);
+    background:
+        radial-gradient(circle at 9% 12%, rgba(36, 124, 226, .1), transparent 25rem),
+        linear-gradient(135deg, #f3f8ff 0%, #ffffff 62%, #edf7ff 100%);
+}
+
+.home-faq-layout {
+    display: grid;
+    grid-template-columns: minmax(270px, .82fr) minmax(0, 1.18fr);
+    align-items: center;
+    gap: clamp(36px, 6vw, 92px);
+    width: min(1320px, 100%);
+    margin: 0 auto;
+}
+
+.home-section-kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    padding: 8px 14px;
+    border: 1px solid rgba(27, 101, 207, .12);
+    border-radius: 999px;
+    color: #155cb8;
+    background: #e7f1ff;
+    font-size: .86rem;
+    font-weight: 800;
+}
+
+.home-section-kicker i {
+    color: #18a99c;
+}
+
+.home-faq-intro {
+    max-width: 410px;
+}
+
+.home-faq-intro h2,
+.edge-benefits-copy h2 {
+    margin: 20px 0 14px;
+    color: #10254a;
+    font-size: clamp(2rem, 3.5vw, 3.1rem);
+    font-weight: 900;
+    line-height: 1.25;
+    letter-spacing: -.7px;
+}
+
+.home-faq-intro h2 span,
+.edge-benefits-copy h2 span {
+    color: #1b65cf;
+}
+
+.home-faq-intro > p,
+.edge-benefits-lead {
+    margin: 0;
+    color: #637798;
+    font-size: 1rem;
+    line-height: 1.9;
+}
+
+.home-faq-list {
+    display: grid;
+    gap: 10px;
+}
+
+.home-faq-item {
+    overflow: hidden;
+    border: 1px solid #d7e6fb;
+    border-radius: 17px;
+    background: rgba(255, 255, 255, .92);
+    box-shadow: 0 5px 16px rgba(30, 84, 154, .055);
+    transition: border-color .2s ease, box-shadow .2s ease, background .2s ease;
+}
+
+.home-faq-item:hover,
+.home-faq-item[open] {
+    border-color: rgba(27, 101, 207, .36);
+    background: #fff;
+    box-shadow: 0 10px 24px rgba(30, 84, 154, .1);
+}
+
+.home-faq-item summary {
+    display: flex;
+    min-height: 64px;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 14px 18px;
+    color: #10254a;
+    cursor: pointer;
+    font-size: .98rem;
+    font-weight: 800;
+    line-height: 1.5;
+    list-style: none;
+}
+
+.home-faq-item summary::-webkit-details-marker { display: none; }
+
+.home-faq-item summary::after {
+    display: grid;
+    width: 34px;
+    height: 34px;
+    flex: 0 0 34px;
+    place-items: center;
+    border-radius: 50%;
+    color: #fff;
+    background: linear-gradient(145deg, #1b65cf, #18a99c);
+    content: '+';
+    font-size: 1.2rem;
+    line-height: 1;
+    transition: transform .2s ease;
+}
+
+.home-faq-item[open] summary::after {
+    content: '−';
+    transform: rotate(180deg);
+}
+
+.home-faq-item summary:focus-visible {
+    outline: 3px solid rgba(27, 101, 207, .4);
+    outline-offset: -4px;
+    border-radius: 15px;
+}
+
+.home-faq-answer {
+    padding: 0 18px 17px;
+    color: #5f7393;
+}
+
+.home-faq-answer p {
+    margin: 0;
+    padding-top: 12px;
+    border-top: 1px solid #e5edf8;
+    font-size: .92rem;
+    line-height: 1.85;
+}
+
+.edge-benefits-section {
+    padding: clamp(58px, 7vw, 94px) clamp(18px, 5vw, 72px);
+    background:
+        radial-gradient(circle at 12% 18%, rgba(42, 137, 234, .16), transparent 28rem),
+        linear-gradient(135deg, #eaf4ff 0%, #f7fbff 54%, #e8f7fb 100%);
+}
+
+.edge-benefits-shell {
+    display: grid;
+    grid-template-columns: minmax(0, 1.08fr) minmax(320px, .92fr);
+    align-items: center;
+    gap: clamp(30px, 5vw, 76px);
+    width: min(1320px, 100%);
+    margin: 0 auto;
+}
+
+.edge-benefits-copy h2 {
+    margin-bottom: 10px;
+}
+
+.edge-benefits-lead {
+    margin-bottom: 26px;
+}
+
+.edge-benefits-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+}
+
+.edge-benefit-card {
+    min-height: 164px;
+    padding: 19px;
+    border: 1px solid rgba(20, 78, 160, .1);
+    border-radius: 20px;
+    color: #fff;
+    background: #10346e;
+    box-shadow: 0 12px 24px rgba(14, 59, 128, .12);
+}
+
+.edge-benefit-card-primary {
+    background: linear-gradient(145deg, #237fe0, #155dbf 72%, #137f9f);
+}
+
+.edge-benefit-card-navy {
+    background: linear-gradient(145deg, #142c56, #0d2144);
+}
+
+.edge-benefit-card-light {
+    color: #17345e;
+    background: #fff;
+}
+
+.edge-benefit-icon {
+    display: grid;
+    width: 40px;
+    height: 40px;
+    margin-bottom: 13px;
+    place-items: center;
+    border-radius: 13px;
+    color: #fff;
+    background: rgba(255, 255, 255, .17);
+    font-size: 1.05rem;
+}
+
+.edge-benefit-card-light .edge-benefit-icon {
+    color: #1b65cf;
+    background: #e9f2ff;
+}
+
+.edge-benefit-card h3 {
+    margin: 0 0 7px;
+    color: inherit;
+    font-size: 1rem;
+    font-weight: 850;
+}
+
+.edge-benefit-card p {
+    margin: 0;
+    color: rgba(255, 255, 255, .78);
+    font-size: .82rem;
+    line-height: 1.65;
+}
+
+.edge-benefit-card-light p {
+    color: #70819d;
+}
+
+.edge-benefits-visual {
+    position: relative;
+    display: grid;
+    min-width: 0;
+    min-height: 420px;
+    margin: 0;
+    place-items: center;
+}
+
+.edge-benefits-visual::before {
+    position: absolute;
+    inset: 8% 5%;
+    z-index: -1;
+    border: 1px solid rgba(27, 101, 207, .12);
+    border-radius: 46% 54% 62% 38% / 43% 42% 58% 57%;
+    background: radial-gradient(circle at 42% 38%, #fff 0%, #dcecff 69%, #cae9f3 100%);
+    content: '';
+}
+
+.edge-benefits-visual img {
+    display: block;
+    width: min(100%, 480px);
+    max-height: 520px;
+    object-fit: contain;
+    filter: drop-shadow(0 24px 26px rgba(22, 76, 155, .16));
+}
+
+.edge-benefits-visual figcaption {
+    position: absolute;
+    bottom: 9%;
+    left: 5%;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 15px;
+    border: 1px solid rgba(27, 101, 207, .12);
+    border-radius: 999px;
+    color: #155cb8;
+    background: rgba(255, 255, 255, .92);
+    box-shadow: 0 8px 22px rgba(25, 84, 156, .12);
+    font-size: .88rem;
+    font-weight: 800;
+}
+
+.edge-benefits-visual figcaption i { color: #ff8b35; }
+
+.dark-mode .home-faq-section {
+    background: linear-gradient(135deg, #101b31, #0c172b 60%, #10233e);
+}
+
+.dark-mode .edge-benefits-section {
+    background: linear-gradient(135deg, #0c172b, #10213b 55%, #0b2436);
+}
+
+.dark-mode .home-faq-intro h2,
+.dark-mode .edge-benefits-copy h2 { color: #eef5ff; }
+
+.dark-mode .home-faq-intro > p,
+.dark-mode .edge-benefits-lead { color: #a9bbd6; }
+
+.dark-mode .home-section-kicker {
+    color: #acd1ff;
+    border-color: rgba(136, 185, 255, .16);
+    background: rgba(34, 80, 144, .34);
+}
+
+.dark-mode .home-faq-item {
+    border-color: rgba(135, 179, 237, .17);
+    background: #142440;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, .16);
+}
+
+.dark-mode .home-faq-item:hover,
+.dark-mode .home-faq-item[open] { background: #192c4c; }
+
+.dark-mode .home-faq-item summary { color: #edf5ff; }
+.dark-mode .home-faq-answer { color: #b1c2da; }
+.dark-mode .home-faq-answer p { border-color: rgba(154, 185, 226, .15); }
+
+.dark-mode .edge-benefit-card-light {
+    color: #eaf2ff;
+    border-color: rgba(135, 179, 237, .16);
+    background: #142440;
+}
+
+.dark-mode .edge-benefit-card-light p { color: #a9bbd6; }
+.dark-mode .edge-benefit-card-light .edge-benefit-icon { color: #9ec8ff; background: rgba(55, 123, 211, .2); }
+.dark-mode .edge-benefits-visual::before { background: radial-gradient(circle at 42% 38%, #172b49, #10203a 70%, #0d2938); }
+.dark-mode .edge-benefits-visual figcaption { color: #cfe1fb; background: rgba(20, 36, 64, .94); border-color: rgba(135, 179, 237, .18); }
+
+@media (max-width: 960px) {
+    .home-faq-layout,
+    .edge-benefits-shell {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 28px;
     }
 
-    .home-page .teachers-section .teachers-grid > .teacher-card:only-child .teacher-avatar-container {
-        width: 100%;
-        max-width: none;
-        height: auto;
-        aspect-ratio: 1 / 1;
-        margin: 0 0 12px;
-    }
+    .home-faq-intro { max-width: 720px; }
+    .edge-benefits-copy { order: 1; }
+    .edge-benefits-visual { order: 2; min-height: 340px; }
+    .edge-benefits-visual img { width: min(100%, 400px); max-height: 410px; }
+}
 
-    .home-page .teachers-section .teachers-grid > .teacher-card:only-child .teacher-name {
-        margin: 0 4px 5px;
-        font-size: 1.08rem;
-    }
+@media (max-width: 600px) {
+    .home-faq-section,
+    .edge-benefits-section { padding: 48px 16px; }
 
-    .home-page .teachers-section .teachers-grid > .teacher-card:only-child .teacher-subject {
-        justify-self: auto;
-        margin: 0 4px;
-    }
+    .home-faq-layout,
+    .edge-benefits-shell { gap: 22px; }
 
-    .home-page .teachers-section .teachers-grid > .teacher-card:only-child .teacher-bio {
-        display: none;
-    }
+    .home-faq-intro h2,
+    .edge-benefits-copy h2 { font-size: clamp(1.8rem, 9vw, 2.4rem); }
 
-    .home-page .teachers-section .teachers-grid > .teacher-card:only-child .teacher-btn {
-        width: 100%;
-        margin: 14px 0 0;
-    }
+    .home-faq-item { border-radius: 14px; }
+    .home-faq-item summary { min-height: 58px; padding: 12px 14px; font-size: .9rem; }
+    .home-faq-answer { padding: 0 14px 14px; }
+
+    .edge-benefits-grid { gap: 10px; }
+    .edge-benefit-card { min-height: 0; padding: 15px; border-radius: 16px; }
+    .edge-benefit-card p { font-size: .76rem; }
+    .edge-benefits-visual { min-height: 280px; }
+    .edge-benefits-visual img { width: min(100%, 320px); max-height: 340px; }
+    .edge-benefits-visual figcaption { bottom: 3%; left: 0; }
 }

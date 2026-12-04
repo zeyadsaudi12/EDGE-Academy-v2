@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 620" fill="none">
+  <defs>
+    <linearGradient id="bot-body" x1="132" y1="330" x2="408" y2="570" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#2D8DE7"/>
+      <stop offset="1" stop-color="#1557BD"/>
+    </linearGradient>
+    <linearGradient id="bot-face" x1="183" y1="116" x2="370" y2="281" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#E8FBFF"/>
+      <stop offset="1" stop-color="#A9E8F0"/>
+    </linearGradient>
+    <linearGradient id="bot-book" x1="191" y1="390" x2="370" y2="475" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFFFFF"/>
+      <stop offset="1" stop-color="#DBEEFF"/>
+    </linearGradient>
+    <filter id="shadow" x="54" y="39" width="452" height="560" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse">
+      <feGaussianBlur stdDeviation="16"/>
+    </filter>
+  </defs>
+
+  <circle cx="280" cy="308" r="245" fill="#E5F1FF"/>
+  <circle cx="280" cy="308" r="214" stroke="#B8D7FF" stroke-width="3" stroke-dasharray="7 13"/>
+  <circle cx="92" cy="202" r="20" fill="#D7F7F3"/>
+  <circle cx="459" cy="350" r="15" fill="#FFE6D4"/>
+  <circle cx="446" cy="175" r="7" fill="#20B5AD"/>
+  <path d="M91 399c24-72 91-119 189-119s165 47 189 119l33 119H58l33-119Z" fill="#B9D8FF" opacity=".6" filter="url(#shadow)"/>
+
+  <!-- Robot body -->
+  <path d="M176 329h208c42 0 76 34 76 76v136H100V405c0-42 34-76 76-76Z" fill="url(#bot-body)" stroke="#123F91" stroke-width="8"/>
+  <path d="M166 349c-26 13-45 39-49 69l-16 83c-4 22 12 43 35 43 17 0 31-12 35-28l19-78" fill="#2376D4" stroke="#123F91" stroke-width="8" stroke-linecap="round"/>
+  <path d="M394 349c26 13 45 39 49 69l16 83c4 22-12 43-35 43-17 0-31-12-35-28l-19-78" fill="#2376D4" stroke="#123F91" stroke-width="8" stroke-linecap="round"/>
+  <path d="M175 527v53m210-53v53" stroke="#123F91" stroke-width="17" stroke-linecap="round"/>
+  <path d="M148 578h62m148 0h62" stroke="#0D2F6D" stroke-width="21" stroke-linecap="round"/>
+
+  <!-- Book held by the robot -->
+  <path d="M191 398c34-13 64-12 89 4v78c-25-16-55-17-89-4v-78Z" fill="url(#bot-book)" stroke="#0F4FAD" stroke-width="6" stroke-linejoin="round"/>
+  <path d="M369 398c-34-13-64-12-89 4v78c25-16 55-17 89-4v-78Z" fill="#FFFFFF" stroke="#0F4FAD" stroke-width="6" stroke-linejoin="round"/>
+  <path d="M208 419c20-6 37-5 52 2m-52 14c18-5 35-4 52 3m40-17c15-7 32-8 52-2m-52 22c17-7 34-8 52-3" stroke="#57A8E8" stroke-width="5" stroke-linecap="round"/>
+  <path d="M280 402v79" stroke="#0F4FAD" stroke-width="5"/>
+
+  <!-- Headset ears and head -->
+  <rect x="133" y="164" width="39" height="90" rx="19" fill="#18B6AD" stroke="#0D4DA5" stroke-width="7"/>
+  <rect x="388" y="164" width="39" height="90" rx="19" fill="#18B6AD" stroke="#0D4DA5" stroke-width="7"/>
+  <rect x="156" y="96" width="248" height="224" rx="61" fill="#123D8D" stroke="#0C2C66" stroke-width="9"/>
+  <rect x="178" y="119" width="204" height="176" rx="43" fill="url(#bot-face)"/>
+  <path d="M220 202c0-16 12-29 27-29s27 13 27 29v6h-54v-6Zm66 0c0-16 12-29 27-29s27 13 27 29v6h-54v-6Z" fill="#123D8D"/>
+  <circle cx="247" cy="198" r="8" fill="#FFFFFF"/>
+  <circle cx="313" cy="198" r="8" fill="#FFFFFF"/>
+  <path d="M244 246c21 23 51 23 72 0" stroke="#138A9B" stroke-width="8" stroke-linecap="round"/>
+  <circle cx="280" cy="87" r="13" fill="#FF6B35" stroke="#123D8D" stroke-width="6"/>
+  <path d="M280 73V51" stroke="#123D8D" stroke-width="8" stroke-linecap="round"/>
+
+  <!-- EDGE graduation cap -->
+  <path d="m153 100 127-58 127 58-127 59-127-59Z" fill="#0D2F6D" stroke="#081F4E" stroke-width="8" stroke-linejoin="round"/>
+  <path d="M199 121v33c42 29 120 29 162 0v-33l-81 38-81-38Z" fill="#1A69CE"/>
+  <path d="M407 100v58" stroke="#FF6B35" stroke-width="8" stroke-linecap="round"/>
+  <circle cx="407" cy="164" r="11" fill="#FF6B35"/>
+
+  <!-- Small learning spark -->
+  <path d="m440 263 8 17 18 2-14 12 4 18-16-9-16 9 4-18-14-12 18-2 8-17Z" fill="#FFB14A" stroke="#FFFFFF" stroke-width="4" stroke-linejoin="round"/>
+</svg>

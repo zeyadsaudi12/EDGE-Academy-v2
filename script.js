@@ -3795,27 +3795,32 @@ function renderTeachers() {
         return;
     }
 
-    const cardsHTML = teachersList.map(teacher => {
-        const isFollowing = currentUser && currentUser.followedTeachers && currentUser.followedTeachers.includes(teacher._id);
+    const cardsHTML = teachersList.map((teacher, index) => {
         const profileUrl = `teacher-profile?id=${teacher._id}`;
-        const teacherImg = resolveImg(teacher.imagePath || teacher.image) || 'imges/man.png';
-        const bioText = teacher.bio || 'معلم متميز على منصة EDGE Academy، يقدم أفضل الشروحات والمتابعات المستمرة.';
+        const teacherImg = escapeCardHtml(resolveImg(teacher.imagePath || teacher.image) || 'imges/man.png');
+        const teacherName = escapeCardHtml(teacher.name || 'مدرس EDGE');
+        const teacherSubject = escapeCardHtml(teacher.subjectAr || 'مدرس المادة');
+        const teacherNumber = String(index + 1).padStart(2, '0');
 
         return `
-            <div class="teacher-card" onclick="location.href='${profileUrl}'">
+            <article class="teacher-card">
                 <div class="teacher-avatar-container">
+                    <span class="teacher-card-number" aria-label="المعلم رقم ${index + 1}">${teacherNumber}</span>
                     <div class="teacher-avatar">
-                        <img src="${teacherImg}" alt="${teacher.name}" onerror="this.onerror=null;this.src='imges/man.png';">
+                        <img src="${teacherImg}" alt="${teacherName}" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='imges/man.png';">
                     </div>
                 </div>
-                <h3 class="teacher-name">${teacher.name}</h3>
-                <span class="teacher-subject">${teacher.subjectAr || 'مدرس المادة'}</span>
-                <p class="teacher-bio">${bioText}</p>
-                <button class="teacher-btn" onclick="event.stopPropagation(); location.href='${profileUrl}';">
-                    <span>صفحة المدرس</span>
-                    <i class="fas fa-arrow-left"></i>
-                </button>
-            </div>
+                <div class="teacher-card-meta">
+                    <div class="teacher-card-info">
+                        <h3 class="teacher-name">${teacherName}</h3>
+                        <span class="teacher-subject">${teacherSubject}</span>
+                    </div>
+                    <a class="teacher-btn" href="${escapeCardHtml(profileUrl)}" aria-label="صفحة المدرس ${teacherName}" title="عرض صفحة المدرس">
+                        <span>صفحة المدرس</span>
+                        <i class="fas fa-arrow-left" aria-hidden="true"></i>
+                    </a>
+                </div>
+            </article>
         `;
     }).join('');
 
@@ -3823,7 +3828,9 @@ function renderTeachers() {
 
     window.scrollTeachers = function (direction) {
         // In RTL Arabic, scrollBy with smooth behavior handles directional scroll
-        const scrollAmount = 294;
+        const firstCard = teachersGrid.querySelector('.teacher-card');
+        const gap = parseFloat(getComputedStyle(teachersGrid).columnGap) || 18;
+        const scrollAmount = (firstCard?.getBoundingClientRect().width || 270) + gap;
         teachersGrid.scrollBy({
             left: direction * scrollAmount,
             behavior: 'smooth'
@@ -5791,6 +5798,35 @@ const platformTranslations = {
     'الطالب': 'Student', 'البروفايل': 'Profile', 'الملف الشخصي': 'Profile', 'الرصيد:': 'Balance:',
     'تسجيل خروج': 'Log Out', 'تبديل المظهر': 'Theme', 'وضع النهار': 'Light Mode', 'وضع الظلام': 'Dark Mode',
     'تبديل اللغة': 'Switch Language',
+
+    // Homepage FAQ and platform benefits
+    'أسئلة شائعة': 'Frequently Asked Questions',
+    'عندك سؤال؟': 'Have a question?',
+    'إحنا جاوبنا عليه': 'We have answers',
+    'جمعنالك أهم الأسئلة عن EDGE Academy عشان تلاقي المعلومة بسهولة.': 'We gathered common questions about EDGE Academy so you can find answers easily.',
+    'إزاي أقدر أشترك في الكورسات؟': 'How can I subscribe to courses?',
+    'افتح صفحة الكورس لمعرفة السعر والتفاصيل وطريقة الاشتراك والتفعيل المتاحة له.': 'Open the course page to see its price, details, and available subscription and activation options.',
+    'المنصة بتغطي مراحل دراسية إيه؟': 'Which grade levels does the platform cover?',
+    'تضم المنصة محتوى للصفوف الثلاثة الإعدادية والصفوف الثلاثة الثانوية، حسب الكورسات المتاحة لكل صف.': 'The platform includes content for all three preparatory and secondary grades, depending on available courses.',
+    'هل هلاقي امتحانات لكل مادة؟': 'Are there exams for every subject?',
+    'تظهر الامتحانات المتاحة في صفحة الامتحانات، وبتختلف حسب المرحلة والمادة الموجودة على المنصة.': 'Available exams appear on the exams page and vary by grade and subject.',
+    'ينفع أعيد الامتحان أو أراجع إجاباتي؟': 'Can I retake an exam or review my answers?',
+    'عدد المحاولات وإمكانية مراجعة الإجابات بيتحددوا في إعدادات كل امتحان، وهتلاقي التفاصيل قبل ما تبدأ.': 'Attempts and answer review depend on each exam’s settings. You can check the details before starting.',
+    'هل في شهادات بعد إنهاء الكورسات أو الامتحانات؟': 'Are certificates available after courses or exams?',
+    'لو المحتوى بيقدم شهادة، هتلاقي تفاصيلها موضحة في صفحة الكورس أو الامتحان.': 'If a course or exam offers a certificate, its details will appear on that page.',
+    'مميزات المنصة': 'Platform Features',
+    'ليه تختار': 'Why choose',
+    'كل اللي تحتاجه عشان تتابع دراستك وتوصل لمحتواك بسهولة.': 'Everything you need to follow your studies and reach your learning content easily.',
+    'نخبة المدرسين': 'Top Teachers',
+    'تعرّف على المدرسين وتخصصاتهم وافتح صفحة كل مدرس لمحتواه.': 'Explore teachers and their subjects, then open each teacher’s page to view their content.',
+    'كورسات منظمة': 'Organized Courses',
+    'تصفح الكورسات والمحاضرات حسب المادة والصف الدراسي.': 'Browse courses and lessons by subject and grade.',
+    'امتحانات ومراجعة': 'Exams and Review',
+    'اعرف الامتحانات المتاحة وراجع نتيجتك من حسابك.': 'Find available exams and review your results from your account.',
+    'وصول سهل': 'Easy Access',
+    'استخدم المنصة من الموبايل أو الكمبيوتر وتابع دراستك من مكانك.': 'Use the platform on your phone or computer and study from anywhere.',
+    'معاك خطوة بخطوة': 'With you, step by step',
+    'صفحة المدرس': 'Teacher Page',
 
     // صفحة التسجيل - كروت وشاشات العرض (الصورة 1 و 2)
     'سجّل في الأكاديمية': 'Register at the Academy',
