@@ -3874,7 +3874,8 @@
                             <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,205px),1fr));gap:14px;">
                                 <label class="appearance-field">نوع الخط
                                     <select id="appearance-font" onchange="previewSiteAppearance()">
-                                        <option value="Alexandria">Alexandria (الإسكندرية - الافتراضي)</option>
+                                        <option value="BIGX">BIGX Arabic (الافتراضي)</option>
+                                        <option value="Alexandria">Alexandria (الإسكندرية)</option>
                                         <option value="Tajawal">تجوال</option>
                                         <option value="Cairo">القاهرة</option>
                                         <option value="Arial">Arial</option>
@@ -8737,7 +8738,7 @@ const DEFAULT_SITE_APPEARANCE = {
     teachersBackgroundColor: '#F6F8FC', subjectsBackgroundColor: '#EDF4FF', coursesBackgroundColor: '#FFFFFF',
     faqBackgroundColor: '#F6F8FC', benefitsBackgroundColor: '#EAF2FF', footerBackgroundColor: '#13201C', sectionTitleColor: '#1A2744',
     textColor: '#1A2744', buttonTextColor: '#FFFFFF',
-    fontFamily: 'Alexandria', customFontName: '', customFontFormat: '', customFontVersion: null,
+    fontFamily: 'BIGX', customFontName: '', customFontFormat: '', customFontVersion: null,
     fontSize: 16, buttonRadius: 14, cardRadius: 8, buttonStyle: 'solid',
     cardStyle: 'elevated', courseCardStyle: 'elevated', teacherCardStyle: 'elevated',
     courseImageRatio: '16:9', teacherImageStyle: 'banner', teacherImageFit: 'contain', teacherImageHeight: 220
@@ -8789,7 +8790,7 @@ function fillSiteAppearanceForm(settings = DEFAULT_SITE_APPEARANCE) {
     if (customFontOption) {
         customFontOption.hidden = !values.customFontVersion;
         customFontOption.textContent = values.customFontName ? `الخط المخصص: ${values.customFontName}` : 'خط مخصص';
-        if (!values.customFontVersion && values.fontFamily === 'Custom') values.fontFamily = 'Alexandria';
+        if (!values.customFontVersion && values.fontFamily === 'Custom') values.fontFamily = 'BIGX';
     }
     const fields = {
         primary: values.primaryColor, accent: values.accentColor, background: values.backgroundColor,

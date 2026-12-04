@@ -25,7 +25,7 @@ const DEFAULT_APPEARANCE = Object.freeze({
     sectionTitleColor: '#1A2744',
     textColor: '#1A2744',
     buttonTextColor: '#FFFFFF',
-    fontFamily: 'Alexandria',
+    fontFamily: 'BIGX',
     customFontName: '',
     customFontFormat: '',
     customFontVersion: null,
@@ -49,7 +49,7 @@ const COLOR_FIELDS = [
     'subjectsBackgroundColor', 'coursesBackgroundColor', 'faqBackgroundColor', 'benefitsBackgroundColor',
     'footerBackgroundColor', 'sectionTitleColor'
 ];
-const FONT_FAMILIES = new Set(['Alexandria', 'Tajawal', 'Cairo', 'Arial', 'Custom']);
+const FONT_FAMILIES = new Set(['BIGX', 'Alexandria', 'Tajawal', 'Cairo', 'Arial', 'Custom']);
 const BUTTON_STYLES = new Set(['solid', 'gradient', 'outline']);
 const CARD_STYLES = new Set(['elevated', 'flat', 'outlined', 'glass']);
 const COURSE_IMAGE_RATIOS = new Set(['16:9', '4:3', '1:1']);

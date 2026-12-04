@@ -22,7 +22,7 @@
         sectionTitleColor: '#1A2744',
         textColor: '#1A2744',
         buttonTextColor: '#FFFFFF',
-        fontFamily: 'Alexandria',
+        fontFamily: 'BIGX',
         customFontName: '',
         customFontFormat: '',
         customFontVersion: null,
@@ -43,6 +43,7 @@
     const API_BASE = `${window.location.origin}${window.location.pathname.includes('/masar') ? '/masar' : ''}`;
     const IS_ADMIN_PAGE = /(^|\/)admin(?:\.html)?\/?$/i.test(window.location.pathname);
     const FONT_FAMILIES = {
+        BIGX: "'BIGX Arabic', 'Alexandria', 'Tajawal', 'Segoe UI', Tahoma, sans-serif",
         Alexandria: "'Alexandria', 'Tajawal', 'Segoe UI', Tahoma, sans-serif",
         Tajawal: "'Tajawal', 'Segoe UI', Tahoma, sans-serif",
         Cairo: "'Cairo', 'Segoe UI', Tahoma, sans-serif",
@@ -116,7 +117,10 @@
         page.dataset.buttonStyle = config.buttonStyle;
         page.dataset.teacherImage = config.teacherImageStyle;
         page.dataset.courseRatio = config.courseImageRatio;
-        page.style.fontFamily = FONT_FAMILIES[config.fontFamily];
+        const previewFont = FONT_FAMILIES[config.fontFamily];
+        page.style.setProperty('font-family', previewFont, 'important');
+        page.querySelectorAll(':not(i):not(svg):not(svg *):not([class*="icon"]):not([class*="ti-"]):not([class~="fa"]):not([class~="fas"]):not([class~="far"]):not([class~="fab"]):not([class^="fa-"]):not([class*=" fa-"])')
+            .forEach(node => node.style.setProperty('font-family', previewFont, 'important'));
         page.style.fontSize = `${config.fontSize}px`;
         page.style.setProperty('--theme-card-radius', `${config.cardRadius}px`);
         page.style.setProperty('--theme-button-radius', `${config.buttonRadius}px`);
@@ -156,6 +160,17 @@
     }
 
     function ensureFont(fontFamily) {
+        if (fontFamily === 'BIGX') {
+            let style = document.getElementById('edge-bigx-font-css');
+            if (!style) {
+                style = document.createElement('style');
+                style.id = 'edge-bigx-font-css';
+                document.head.appendChild(style);
+            }
+            const src = `${API_BASE}/fonts/BIGX_Arabic_Regular.otf`;
+            style.textContent = `@font-face{font-family:'BIGX Arabic';src:url('${src}') format('opentype');font-style:normal;font-weight:400;font-display:swap;}`;
+            return;
+        }
         if (fontFamily === 'Custom') {
             const config = window.EdgeSiteAppearance?.current;
             if (!config?.customFontVersion || !config?.customFontFormat) return;
@@ -296,6 +311,7 @@
             : `html[data-site-teacher-image="circle"] .teacher-card{padding:24px 18px!important;}html[data-site-teacher-image="circle"] .teacher-avatar-container{width:160px!important;height:160px!important;margin:0 auto 20px!important;overflow:visible!important;border-radius:50%!important;}html[data-site-teacher-image="circle"] .teacher-avatar{width:160px!important;height:160px!important;padding:4px!important;border-radius:50%!important;}html[data-site-teacher-image="circle"] .teacher-avatar img{width:152px!important;height:152px!important;border-radius:50%!important;object-fit:${config.teacherImageFit}!important;}`;
         getOverrideStyle().textContent = `
             html, body { font-family: var(--theme-font-family) !important; }
+            html[data-site-appearance="active"] body :not(i):not(svg):not(svg *):not([class*="icon"]):not([class*="ti-"]):not([class~="fa"]):not([class~="fas"]):not([class~="far"]):not([class~="fab"]):not([class^="fa-"]):not([class*=" fa-"]){font-family:var(--theme-font-family)!important;}
             body { font-size: var(--theme-font-size) !important; color: var(--text-dark, var(--txt)) !important; background-color: var(--bg) !important; }
             body.dark-mode { --theme-card-background:${config.cardBackgroundColorDark}; --theme-card-border:${config.cardBorderColorDark}; }
             html[data-site-appearance="active"] body:not(.dark-mode) header .header-inner { background:var(--theme-navbar-background)!important;color:var(--theme-navbar-text)!important;border-color:color-mix(in srgb,var(--primary) 16%,transparent)!important; }
