@@ -1316,6 +1316,11 @@ function validateStep(step) {
     for (let input of inputs) {
         // Skip parentPhone if university
         if (isUniv && input.name === 'parentPhone') continue;
+        // Validate only fields in the active education path. Hidden school
+        // controls stay in the form DOM when a university is selected.
+        if (isUniv && input.closest('#schoolFieldsContainer')) continue;
+        if (!isUniv && input.closest('#universityFieldsContainer')) continue;
+        if (input.disabled || input.getClientRects().length === 0) continue;
         if (!input.value) {
             alert('❌ الرجاء ملء جميع الحقول المطلوبة');
             return false;
@@ -1382,6 +1387,8 @@ function onEducationTypeChange(type) {
     const schoolContainer = document.getElementById('schoolFieldsContainer');
     const univContainer = document.getElementById('universityFieldsContainer');
     const gradeSelect = document.getElementById('gradeSelect');
+    const sectionSelect = document.querySelector('#sectionGroup select[name="section"]');
+    const secondLanguageSelect = document.querySelector('select[name="secondLanguage"]');
     const parentPhoneInput = document.getElementById('parentPhoneInput');
     const parentPhoneLabel = document.getElementById('parentPhoneLabel');
     const parentPhoneHelp = document.getElementById('parentPhoneHelp');
@@ -1395,6 +1402,8 @@ function onEducationTypeChange(type) {
         univContainer.style.display = isUniv ? 'block' : 'none';
     }
     if (gradeSelect) gradeSelect.required = !isUniv;
+    if (sectionSelect) sectionSelect.required = !isUniv;
+    if (secondLanguageSelect) secondLanguageSelect.required = !isUniv;
     const universitySelect = document.getElementById('universitySelect');
     if (universitySelect) universitySelect.required = isUniv;
 
@@ -1404,6 +1413,7 @@ function onEducationTypeChange(type) {
     } else {
         updateOtherUniversityRow();
     }
+    updateSectionVisibility();
 
     if (parentPhoneInput && parentPhoneLabel) {
         parentPhoneInput.required = !isUniv;
@@ -1719,6 +1729,12 @@ function updateSectionVisibility() {
     const sectionSelect = sectionGroup ? sectionGroup.querySelector('select[name="section"]') : null;
 
     if (!gradeSelect || !sectionGroup || !sectionSelect) return;
+
+    const isUniv = document.querySelector('input[name="educationType"]:checked')?.value === 'university';
+    if (isUniv) {
+        sectionSelect.required = false;
+        return;
+    }
 
     // The scientific/literary track starts from second secondary; it is not
     // applicable to preparatory grades or first secondary.

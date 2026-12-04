@@ -10,7 +10,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
-    <link rel="stylesheet" href="style.css?v=20261204-v31">
+    <link rel="stylesheet" href="style.css?v=20261204-v32">
     <title>حساب جديد | EDGE Academy</title>
 
 <style id="auth-layout-override">
@@ -854,22 +854,24 @@ body.auth-body .form-panel.auth-card *::after {
                                 style="font-weight: 800; display: flex; align-items: center; gap: 6px; margin-bottom: 6px;">
                                 <i class="ti ti-school" style="color:#1268d9;"></i> المرحلة التعليمية *
                             </label>
-                            <div class="education-type-selector">
-                                <label class="edu-radio-card active" id="eduCardSchool"
-                                    onclick="onEducationTypeChange('school')">
-                                    <input type="radio" name="educationType" value="school" checked>
-                                    <div>
+                            <div class="education-type-selector" role="radiogroup" aria-label="المرحلة التعليمية">
+                                <label class="edu-radio-card active" id="eduCardSchool">
+                                    <input type="radio" name="educationType" value="school" aria-label="تعليم ما قبل الجامعي" checked onchange="onEducationTypeChange('school')">
+                                    <span class="edu-card-icon" aria-hidden="true"><i class="ti ti-school"></i></span>
+                                    <span class="edu-card-copy">
                                         <strong>تعليم ما قبل الجامعي</strong>
-                                        <small>إعدادي / ثانوي</small>
-                                    </div>
+                                        <small>إعدادي أو ثانوي</small>
+                                    </span>
+                                    <span class="edu-card-check" aria-hidden="true"><i class="ti ti-check"></i></span>
                                 </label>
-                                <label class="edu-radio-card" id="eduCardUniversity"
-                                    onclick="onEducationTypeChange('university')">
-                                    <input type="radio" name="educationType" value="university">
-                                    <div>
-                                        <strong>تعليم جامعي 🎓</strong>
-                                        <small>طالب / خريج جامعي</small>
-                                    </div>
+                                <label class="edu-radio-card" id="eduCardUniversity">
+                                    <input type="radio" name="educationType" value="university" aria-label="تعليم جامعي" onchange="onEducationTypeChange('university')">
+                                    <span class="edu-card-icon" aria-hidden="true"><i class="ti ti-building-bank"></i></span>
+                                    <span class="edu-card-copy">
+                                        <strong>تعليم جامعي</strong>
+                                        <small>طالب أو خريج جامعي</small>
+                                    </span>
+                                    <span class="edu-card-check" aria-hidden="true"><i class="ti ti-check"></i></span>
                                 </label>
                             </div>
                         </div>
@@ -1018,7 +1020,7 @@ body.auth-body .form-panel.auth-card *::after {
 
     <!-- SweetAlert2 -->
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-    <script src="script.js?v=20261126-v3" defer></script>
+    <script src="script.js?v=20261204-v1" defer></script>
     <script src="disable-inspect.js" defer></script>
 </body>
 
