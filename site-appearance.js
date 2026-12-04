@@ -9,6 +9,9 @@
         textColor: '#1A2744',
         buttonTextColor: '#FFFFFF',
         fontFamily: 'Tajawal',
+        customFontName: '',
+        customFontFormat: '',
+        customFontVersion: null,
         fontSize: 16,
         buttonRadius: 14,
         cardRadius: 20,
@@ -20,7 +23,8 @@
     const FONT_FAMILIES = {
         Tajawal: "'Tajawal', 'Segoe UI', Tahoma, sans-serif",
         Cairo: "'Cairo', 'Segoe UI', Tahoma, sans-serif",
-        Arial: "Arial, 'Segoe UI', sans-serif"
+        Arial: "Arial, 'Segoe UI', sans-serif",
+        Custom: "'EdgeUploadedFont', 'Tajawal', 'Segoe UI', Tahoma, sans-serif"
     };
     const GOOGLE_FONTS = {
         Tajawal: 'https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;800;900&display=swap',
@@ -33,6 +37,10 @@
             if (typeof input[field] === 'string' && /^#[\da-f]{6}$/i.test(input[field])) result[field] = input[field].toUpperCase();
         }
         if (Object.prototype.hasOwnProperty.call(FONT_FAMILIES, input.fontFamily)) result.fontFamily = input.fontFamily;
+        if (typeof input.customFontName === 'string') result.customFontName = input.customFontName.slice(0, 120);
+        if (['woff2', 'woff', 'ttf', 'otf'].includes(input.customFontFormat)) result.customFontFormat = input.customFontFormat;
+        const fontVersion = Number(input.customFontVersion);
+        if (Number.isSafeInteger(fontVersion) && fontVersion > 0) result.customFontVersion = fontVersion;
         if (Number.isInteger(Number(input.fontSize)) && Number(input.fontSize) >= 14 && Number(input.fontSize) <= 20) result.fontSize = Number(input.fontSize);
         if (Number.isInteger(Number(input.buttonRadius)) && Number(input.buttonRadius) >= 0 && Number(input.buttonRadius) <= 28) result.buttonRadius = Number(input.buttonRadius);
         if (Number.isInteger(Number(input.cardRadius)) && Number(input.cardRadius) >= 0 && Number(input.cardRadius) <= 36) result.cardRadius = Number(input.cardRadius);
@@ -57,6 +65,20 @@
     }
 
     function ensureFont(fontFamily) {
+        if (fontFamily === 'Custom') {
+            const config = window.EdgeSiteAppearance?.current;
+            if (!config?.customFontVersion || !config?.customFontFormat) return;
+            let style = document.getElementById('edge-custom-font-css');
+            if (!style) {
+                style = document.createElement('style');
+                style.id = 'edge-custom-font-css';
+                document.head.appendChild(style);
+            }
+            const format = ({ woff2: 'woff2', woff: 'woff', ttf: 'truetype', otf: 'opentype' })[config.customFontFormat];
+            const src = `${API_BASE}/api/site-appearance/font?v=${encodeURIComponent(config.customFontVersion)}`;
+            style.textContent = `@font-face{font-family:'EdgeUploadedFont';src:url('${src}') format('${format}');font-style:normal;font-weight:100 900;font-display:swap;}`;
+            return;
+        }
         const href = GOOGLE_FONTS[fontFamily];
         if (!href || document.querySelector(`link[data-edge-font="${fontFamily}"]`)) return;
         const link = document.createElement('link');
@@ -68,6 +90,7 @@
 
     function apply(settings, options = {}) {
         const config = normaliseSettings(settings);
+        api.current = config;
         const root = document.documentElement;
         const midText = mixHex(config.textColor, config.surfaceColor, 0.42);
         const mutedText = mixHex(config.textColor, config.surfaceColor, 0.60);
@@ -163,6 +186,7 @@
 
     const api = {
         defaults: { ...DEFAULTS },
+        current: { ...DEFAULTS },
         apply,
         normaliseSettings
     };

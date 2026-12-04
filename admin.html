@@ -3830,6 +3830,7 @@
                                         <option value="Tajawal">تجوال</option>
                                         <option value="Cairo">القاهرة</option>
                                         <option value="Arial">Arial</option>
+                                        <option id="appearance-font-custom-option" value="Custom" hidden>خط مخصص</option>
                                     </select>
                                 </label>
                                 <label class="appearance-field">نمط الزر الأساسي
@@ -3848,6 +3849,13 @@
                                 <label class="appearance-field">استدارة البطاقات: <b id="appearance-card-radius-label">20</b>
                                     <input type="range" id="appearance-card-radius" min="0" max="36" step="2" value="20" oninput="previewSiteAppearance()">
                                 </label>
+                            </div>
+                            <div style="display:flex;align-items:end;gap:12px;flex-wrap:wrap;margin-top:16px;padding:14px;border:1px solid var(--border2);border-radius:14px;background:color-mix(in srgb,var(--bg2) 92%,var(--primary));">
+                                <label class="appearance-field" style="flex:1;min-width:min(100%,240px);">ارفع خطاً مخصصاً
+                                    <input type="file" id="appearance-font-file" accept=".woff2,.woff,.ttf,.otf,font/woff2,font/woff,font/ttf,font/otf" onchange="showSelectedSiteFont(this)">
+                                    <small id="appearance-font-file-name">الصيغ المدعومة: WOFF2 وWOFF وTTF وOTF — بحد أقصى 5 ميجابايت.</small>
+                                </label>
+                                <button type="button" id="appearance-font-upload-btn" onclick="uploadSiteFont()" class="btn-primary" style="padding:10px 18px;"><i class="ti ti-upload"></i> رفع وتطبيق الخط</button>
                             </div>
                             <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:22px;">
                                 <button type="button" id="appearance-save-btn" onclick="saveSiteAppearance()" class="btn-primary" style="padding:10px 20px;"><i class="ti ti-device-floppy"></i> حفظ وتطبيق على المنصة</button>
@@ -8540,7 +8548,8 @@ async function adminResetPlayerEnergy(recordId, playerName) {
 const DEFAULT_SITE_APPEARANCE = {
     primaryColor: '#1A6BDB', accentColor: '#00B894', backgroundColor: '#F0F4FF',
     surfaceColor: '#FFFFFF', textColor: '#1A2744', buttonTextColor: '#FFFFFF',
-    fontFamily: 'Tajawal', fontSize: 16, buttonRadius: 14, cardRadius: 20, buttonStyle: 'solid'
+    fontFamily: 'Tajawal', customFontName: '', customFontFormat: '', customFontVersion: null,
+    fontSize: 16, buttonRadius: 14, cardRadius: 20, buttonStyle: 'solid'
 };
 
 function collectSiteAppearanceForm() {
@@ -8552,6 +8561,9 @@ function collectSiteAppearanceForm() {
         textColor: document.getElementById('appearance-text').value,
         buttonTextColor: document.getElementById('appearance-button-text').value,
         fontFamily: document.getElementById('appearance-font').value,
+        customFontName: window.EdgeSiteAppearance?.current?.customFontName || '',
+        customFontFormat: window.EdgeSiteAppearance?.current?.customFontFormat || '',
+        customFontVersion: window.EdgeSiteAppearance?.current?.customFontVersion || null,
         fontSize: Number(document.getElementById('appearance-font-size').value),
         buttonRadius: Number(document.getElementById('appearance-button-radius').value),
         cardRadius: Number(document.getElementById('appearance-card-radius').value),
@@ -8561,6 +8573,12 @@ function collectSiteAppearanceForm() {
 
 function fillSiteAppearanceForm(settings = DEFAULT_SITE_APPEARANCE) {
     const values = { ...DEFAULT_SITE_APPEARANCE, ...settings };
+    const customFontOption = document.getElementById('appearance-font-custom-option');
+    if (customFontOption) {
+        customFontOption.hidden = !values.customFontVersion;
+        customFontOption.textContent = values.customFontName ? `الخط المخصص: ${values.customFontName}` : 'خط مخصص';
+        if (!values.customFontVersion && values.fontFamily === 'Custom') values.fontFamily = 'Tajawal';
+    }
     const fields = {
         primary: values.primaryColor, accent: values.accentColor, background: values.backgroundColor,
         surface: values.surfaceColor, text: values.textColor, 'button-text': values.buttonTextColor,
@@ -8581,6 +8599,11 @@ function setAppearanceStatus(message, isError = false) {
     if (!status) return;
     status.textContent = message;
     status.style.color = isError ? '#ef4444' : 'var(--txt2)';
+}
+
+function showSelectedSiteFont(input) {
+    const label = document.getElementById('appearance-font-file-name');
+    if (label) label.textContent = input.files?.[0]?.name || 'الصيغ المدعومة: WOFF2 وWOFF وTTF وOTF — بحد أقصى 5 ميجابايت.';
 }
 
 function previewSiteAppearance() {
@@ -8648,6 +8671,45 @@ async function saveSiteAppearance() {
     } catch (error) {
         setAppearanceStatus(error.message, true);
         Swal.fire({ icon: 'error', title: 'تعذر حفظ الشكل', text: error.message });
+    } finally {
+        button.disabled = false;
+    }
+}
+
+async function uploadSiteFont() {
+    const input = document.getElementById('appearance-font-file');
+    const button = document.getElementById('appearance-font-upload-btn');
+    const file = input?.files?.[0];
+    if (!file) {
+        setAppearanceStatus('اختر ملف الخط الذي تريد رفعه أولاً.', true);
+        return;
+    }
+    if (file.size > 5 * 1024 * 1024) {
+        setAppearanceStatus('حجم الخط أكبر من 5 ميجابايت.', true);
+        return;
+    }
+    button.disabled = true;
+    setAppearanceStatus('جاري رفع الخط وتطبيقه...');
+    try {
+        const apiBase = typeof API !== 'undefined' ? API : window.location.origin;
+        const form = new FormData();
+        form.append('font', file);
+        const response = await fetch(`${apiBase}/api/site-appearance/font`, {
+            method: 'POST', cache: 'no-store', credentials: 'same-origin',
+            headers: { Authorization: `Bearer ${localStorage.getItem('token') || sessionStorage.getItem('token') || ''}` },
+            body: form
+        });
+        const data = await response.json();
+        if (!response.ok || !data.success) throw new Error(data.message || 'تعذر رفع الخط');
+        fillSiteAppearanceForm(data.settings);
+        if (window.EdgeSiteAppearance) window.EdgeSiteAppearance.apply(data.settings, { persist: true });
+        input.value = '';
+        showSelectedSiteFont(input);
+        setAppearanceStatus(`تم رفع «${data.settings.customFontName}» وتطبيقه على صفحات المنصة.`);
+        Swal.fire({ icon: 'success', title: 'تم رفع الخط وتطبيقه', timer: 1800, showConfirmButton: false });
+    } catch (error) {
+        setAppearanceStatus(error.message, true);
+        Swal.fire({ icon: 'error', title: 'تعذر رفع الخط', text: error.message });
     } finally {
         button.disabled = false;
     }
