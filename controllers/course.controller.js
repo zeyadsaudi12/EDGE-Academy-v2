@@ -29,21 +29,18 @@ function audienceMatchesStudent(user, content) {
 
 async function resolveAudience(body, teacherId) {
     const teacher = teacherId && mongoose.Types.ObjectId.isValid(String(teacherId))
-        ? await Teacher.findById(teacherId).select('providerType organization subjectAr').lean()
+        ? await Teacher.findById(teacherId).select('name providerType organization subjectAr').lean()
         : null;
     const providerType = teacher?.providerType || (['teacher', 'professor', 'company'].includes(body.providerType) ? body.providerType : 'teacher');
     const defaultAudience = providerType === 'professor' ? 'university'
         : providerType === 'company' ? 'professional' : 'school';
-    const audienceType = providerType === 'professor' ? 'university'
-        : providerType === 'company' ? 'professional'
-            : ['school', 'university', 'professional'].includes(body.audienceType) ? body.audienceType : defaultAudience;
+    const audienceType = ['school', 'university', 'professional'].includes(body.audienceType)
+        ? body.audienceType : defaultAudience;
     return {
         providerType,
         audienceType,
-        university: cleanText(audienceType === 'professional'
-            ? (body.companyUniversity || body.university)
-            : body.university),
-        organization: cleanText(body.organization) || cleanText(teacher?.organization),
+        university: '',
+        organization: cleanText(body.organization) || cleanText(teacher?.organization) || (providerType === 'company' ? cleanText(teacher?.name) : ''),
         specialty: cleanText(body.specialty) || cleanText(teacher?.subjectAr)
     };
 }
@@ -200,10 +197,6 @@ exports.createCourse = async (req, res, next) => {
         const gradesArr = Array.isArray(rawGrades) ? rawGrades : (rawGrades ? rawGrades.split(',').map(s => s.trim()) : []);
         const audience = await resolveAudience(req.body, teacherId);
         if (audience.audienceType !== 'school') gradesArr.length = 0;
-        if (audience.audienceType === 'university' && !audience.university) {
-            return res.status(400).json({ success: false, message: 'حدد الجامعة للكورس الجامعي.' });
-        }
-
         const course = new Course({
             title,
             description: description || '',
@@ -248,11 +241,8 @@ exports.updateCourse = async (req, res, next) => {
         if (req.body.audienceType !== undefined) {
             const previous = await Course.findById(req.params.id).lean();
             const audience = await resolveAudience(req.body, teacherId !== undefined ? teacherId : previous?.teacherId);
-            for (const field of ['university', 'organization', 'specialty']) {
+            for (const field of ['organization', 'specialty']) {
                 if (req.body[field] === undefined && previous?.[field]) audience[field] = previous[field];
-            }
-            if (audience.audienceType === 'university' && !audience.university) {
-                return res.status(400).json({ success: false, message: 'حدد الجامعة للكورس الجامعي.' });
             }
             Object.assign(updateData, audience);
             if (audience.audienceType !== 'school') updateData.grades = [];

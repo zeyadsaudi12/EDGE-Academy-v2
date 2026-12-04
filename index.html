@@ -9,7 +9,7 @@
 
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" href="style.css?v=20261204-v35">
+    <link rel="stylesheet" href="style.css?v=20261204-v36">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <title>EDGE Academy</title>
     <style>
@@ -216,31 +216,16 @@
                 <i class="fas fa-book-open"></i><span>كورسات وامتحانات</span>
             </div>
         </div>
-        <a class="home-intro-scroll" href="#main-hero-area" aria-label="انتقل إلى القسم التالي">
+        <a class="home-intro-scroll" href="#main-hero-area" aria-label="انتقل إلى الإعلانات" hidden>
             <span>اكتشف المنصة</span><i class="fas fa-chevron-down" aria-hidden="true"></i>
         </a>
     </section>
 
-    <section class="main-hero-area" id="main-hero-area">
+    <section class="main-hero-area" id="main-hero-area" aria-label="إعلانات المنصة" hidden>
         <!-- Hero Slideshow -->
         <div class="hero-banner" id="heroBanner">
             <!-- Slides Container -->
-            <div class="hero-slides-track" id="heroSlidesTrack">
-                <!-- الـ Default Slide -->
-                <div class="hero-slide hero-slide--default active" id="defaultSlide">
-                    <div class="hero-text-box">
-                        <div id="userGreeting" style="display: none;">
-                            <h2 class="welcome-label">مرحباً بك في</h2>
-                            <h1 class="dynamic-name" id="userNamePlaceholder"></h1>
-                        </div>
-                        <div id="guestGreeting">
-                            <h1 class="main-title">ابدأ رحلتك التعليمية مع EDGE Academy</h1>
-                        </div>
-                        <p class="sub-title">كورسات ومحاضرات تساعدك على التفوق في كل مرحلة</p>
-                        <div class="title-separator"></div>
-                    </div>
-                </div>
-            </div>
+            <div class="hero-slides-track" id="heroSlidesTrack"></div>
 
             <!-- أزرار التنقل -->
             <button class="hero-nav-btn hero-prev" id="heroPrev" onclick="heroSlide(-1)"
@@ -249,9 +234,7 @@
                 style="display:none;">&#10095;</button>
 
             <!-- النقاط السفلية -->
-            <div class="hero-pagination" id="heroPagination">
-                <span class="hp-dot active"></span>
-            </div>
+            <div class="hero-pagination" id="heroPagination"></div>
         </div>
     </section>
 
@@ -512,7 +495,7 @@
 
     <!-- SweetAlert2 -->
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-    <script src="script.js?v=20261204-v11" defer></script>
+    <script src="script.js?v=20261204-v12" defer></script>
     <script src="disable-inspect.js" defer></script>
 
 </body>

@@ -986,6 +986,26 @@ body.light-mode .appearance-preview-surface {
     color: var(--txt2);
 }
 
+#section-add-video .audience-guidance,
+#section-add-course .audience-guidance {
+    display: flex;
+    align-items: flex-start;
+    gap: 9px;
+    padding: 10px 12px;
+    border: 1px solid var(--border2);
+    border-radius: 12px;
+    background: rgba(52, 133, 245, .08);
+    color: var(--txt2);
+    line-height: 1.7;
+}
+
+#section-add-video .audience-guidance i,
+#section-add-course .audience-guidance i {
+    flex: 0 0 auto;
+    margin-top: 2px;
+    color: var(--accent2);
+}
+
 #section-add-video .av-sticky-footer {
     border-color: var(--border2);
     border-radius: 16px;

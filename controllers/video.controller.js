@@ -27,21 +27,18 @@ function audienceMatchesStudent(user, content) {
 
 async function resolveAudience(body, teacherId) {
     const teacher = teacherId && mongoose.Types.ObjectId.isValid(String(teacherId))
-        ? await Teacher.findById(teacherId).select('providerType organization subjectAr').lean()
+        ? await Teacher.findById(teacherId).select('name providerType organization subjectAr').lean()
         : null;
     const providerType = teacher?.providerType || (['teacher', 'professor', 'company'].includes(body.providerType) ? body.providerType : 'teacher');
     const defaultAudience = providerType === 'professor' ? 'university'
         : providerType === 'company' ? 'professional' : 'school';
-    const audienceType = providerType === 'professor' ? 'university'
-        : providerType === 'company' ? 'professional'
-            : ['school', 'university', 'professional'].includes(body.audienceType) ? body.audienceType : defaultAudience;
+    const audienceType = ['school', 'university', 'professional'].includes(body.audienceType)
+        ? body.audienceType : defaultAudience;
     return {
         providerType,
         audienceType,
-        university: cleanText(audienceType === 'professional'
-            ? (body.companyUniversity || body.university)
-            : body.university),
-        organization: cleanText(body.organization) || cleanText(teacher?.organization),
+        university: '',
+        organization: cleanText(body.organization) || cleanText(teacher?.organization) || (providerType === 'company' ? cleanText(teacher?.name) : ''),
         specialty: cleanText(body.specialty) || cleanText(teacher?.subjectAr)
     };
 }
@@ -106,9 +103,6 @@ exports.updateVideo = async (req, res, next) => {
             Object.assign(updateData, audienceFromCourse(course));
         } else if (audienceFields.some(field => req.body[field] !== undefined)) {
             const audience = await resolveAudience(req.body, req.body.teacherId || currentVideo.teacherId);
-            if (audience.audienceType === 'university' && !audience.university) {
-                return res.status(400).json({ success: false, message: 'حدد الجامعة للمحاضرة.' });
-            }
             if (audience.audienceType !== 'school') updateData.grades = [];
             Object.assign(updateData, audience);
         }
@@ -242,9 +236,6 @@ exports.createVideo = async (req, res, next) => {
             audience = audienceFromCourse(course);
         }
         if (audience.audienceType !== 'school') finalGrades = [];
-        if (audience.audienceType === 'university' && !audience.university) {
-            return res.status(400).json({ success: false, message: 'حدد الجامعة للمحاضرة.' });
-        }
         if (audience.audienceType === 'school' && finalGrades.length === 0) {
             return res.status(400).json({ success: false, message: 'حدد صفاً دراسياً واحداً على الأقل للمحاضرة.' });
         }

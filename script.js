@@ -204,14 +204,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     // Initializations for student page elements
-
-    if (!currentUser) {
-
-        const guestGreeting = document.getElementById('guestGreeting');
-
-        if (guestGreeting) guestGreeting.style.display = 'block';
-
-    } else {
+    if (currentUser) {
 
         const welcomeKey = 'welcomeShown_' + (currentUser._id || currentUser.phone || 'guest');
 
@@ -693,10 +686,6 @@ function updateNavbarAuth(currentUser) {
     const mobileMenuAuth = document.getElementById('mobileAuthGuest');
     const mobileMenuUser = document.getElementById('mobileAuthUser');
     const mobileUserPoints = document.getElementById('mobileUserPoints');
-    const userGreeting = document.getElementById('userGreeting');
-    const guestGreeting = document.getElementById('guestGreeting');
-    const userNamePlaceholder = document.getElementById('userNamePlaceholder');
-
     const adminPortalNavBtn = document.getElementById('adminPortalNavBtn');
     const adminMenuLink = document.getElementById('adminMenuLink');
     const mobileAdminLink = document.getElementById('mobileAdminLink');
@@ -738,10 +727,6 @@ function updateNavbarAuth(currentUser) {
 
         }
 
-        if (userGreeting) userGreeting.style.display = 'block';
-        if (guestGreeting) guestGreeting.style.display = 'none';
-        if (userNamePlaceholder) userNamePlaceholder.textContent = currentUser.firstName || currentUser.name || (isAdmin ? 'المسؤول' : 'طالب EDGE Academy');
-
         // للمدرس: حول رابط البروفايل لصفحة لوحة المعلم
         if (currentUser.role === 'teacher' || currentUser.isTeacherAccount || currentUser.teacherId) {
             document.querySelectorAll('a[href="profile"], a[href="/profile"], #userMenu a[href="profile"], #mobileAuthUser a[href="profile"], #mobileNavMenu a[href="profile"]').forEach(function(a) {
@@ -766,9 +751,6 @@ function updateNavbarAuth(currentUser) {
         if (mobileMenuUser) mobileMenuUser.style.display = 'none';
 
         if (userDropdownArea) userDropdownArea.style.display = 'none';
-
-        if (userGreeting) userGreeting.style.display = 'none';
-        if (guestGreeting) guestGreeting.style.display = 'block';
 
     }
 
@@ -2641,74 +2623,55 @@ function getBotRuleResponse(msg) {
 // ==========================================
 
 async function loadHomeBanners() {
-
     const track = document.getElementById('heroSlidesTrack');
-
     const prevBtn = document.getElementById('heroPrev');
-
     const nextBtn = document.getElementById('heroNext');
-
     const pagination = document.getElementById('heroPagination');
+    const bannerArea = document.getElementById('main-hero-area');
+    const introScroll = document.querySelector('.home-intro-scroll');
+    if (!track || !bannerArea) return;
 
-    const defaultSlide = document.getElementById('defaultSlide');
-
-    if (!track || !defaultSlide) return;
+    bannerArea.hidden = true;
+    if (introScroll) introScroll.hidden = true;
+    if (prevBtn) prevBtn.style.display = 'none';
+    if (nextBtn) nextBtn.style.display = 'none';
+    if (pagination) pagination.replaceChildren();
 
     try {
-
         const data = await fetchJsonWithTimeout(`${API_URL}/api/banners`, 5000);
-
-        if (data.success && data.banners.length > 0) {
-
-            let slidesHTML = '';
-
-            let dotsHTML = '';
-
-            track.innerHTML = '';
-
-            data.banners.forEach((b, idx) => {
-
-                const activeClass = idx === 0 ? 'active' : '';
-
-                const clickAttr = b.link ? `style="cursor: pointer;" onclick="window.open('${b.link}', '_blank')"` : '';
-
-                const bannerImgUrl = resolveImg(b.imagePath);
-                slidesHTML += `
-
-                    <div class="hero-slide hero-slide--img ${activeClass}" ${clickAttr} style="background-image: url('${bannerImgUrl}'); position: absolute; inset: 0; transition: opacity 0.7s ease; opacity: ${idx === 0 ? '1' : '0'}; background-size: cover !important; background-position: center center !important; background-repeat: no-repeat !important; width: 100% !important; height: 100% !important;">
-
-                        ${b.title ? `<div class="hero-banner-caption">${b.title}</div>` : ''}
-
-                    </div>
-
-                `;
-
-                dotsHTML += `<span class="hp-dot ${idx === 0 ? 'active' : ''}" onclick="goToHeroSlide(${idx})"></span>`;
-
-            });
-
-            track.innerHTML = slidesHTML;
-
-            if (pagination) pagination.innerHTML = dotsHTML;
-
-            if (data.banners.length > 1) {
-
-                if (prevBtn) prevBtn.style.display = 'flex';
-
-                if (nextBtn) nextBtn.style.display = 'flex';
-
-                startAutoHeroSlider();
-
-            }
-
+        const banners = data.success && Array.isArray(data.banners) ? data.banners : [];
+        if (!banners.length) {
+            track.replaceChildren();
+            return;
         }
 
+        let slidesHTML = '';
+        let dotsHTML = '';
+        banners.forEach((b, idx) => {
+            const activeClass = idx === 0 ? 'active' : '';
+            const clickAttr = b.link ? `style="cursor: pointer;" onclick="window.open('${b.link}', '_blank')"` : '';
+            const bannerImgUrl = resolveImg(b.imagePath);
+            slidesHTML += `
+                <div class="hero-slide hero-slide--img ${activeClass}" ${clickAttr} style="background-image: url('${bannerImgUrl}'); position: absolute; inset: 0; transition: opacity 0.7s ease; opacity: ${idx === 0 ? '1' : '0'}; background-size: cover !important; background-position: center center !important; background-repeat: no-repeat !important; width: 100% !important; height: 100% !important;">
+                    ${b.title ? `<div class="hero-banner-caption">${b.title}</div>` : ''}
+                </div>
+            `;
+            dotsHTML += `<span class="hp-dot ${idx === 0 ? 'active' : ''}" onclick="goToHeroSlide(${idx})"></span>`;
+        });
+
+        track.innerHTML = slidesHTML;
+        if (pagination) pagination.innerHTML = dotsHTML;
+        bannerArea.hidden = false;
+        if (introScroll) introScroll.hidden = false;
+
+        if (banners.length > 1) {
+            if (prevBtn) prevBtn.style.display = 'flex';
+            if (nextBtn) nextBtn.style.display = 'flex';
+            startAutoHeroSlider();
+        }
     } catch (err) {
-
         console.error('Error loading home banners:', err);
-
     }
-
 }
 
 window.heroSlide = function (direction) {

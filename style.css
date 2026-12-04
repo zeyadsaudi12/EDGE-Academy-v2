@@ -1383,6 +1383,11 @@ body:not(.auth-body) {
     background: var(--bg);
 }
 
+.main-hero-area[hidden],
+.home-intro-scroll[hidden] {
+    display: none !important;
+}
+
 .hero-banner {
     position: relative;
     width: 100%;
