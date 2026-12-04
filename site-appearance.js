@@ -10,15 +10,25 @@
         cardBorderColor: '#DDE7F7',
         cardBackgroundColorDark: '#152038',
         cardBorderColorDark: '#2A4070',
+        navbarBackgroundColor: '#FFFFFF',
+        navbarTextColor: '#1A2744',
+        heroBackgroundColor: '#EAF2FF',
+        teachersBackgroundColor: '#F6F8FC',
+        subjectsBackgroundColor: '#EDF4FF',
+        coursesBackgroundColor: '#FFFFFF',
+        faqBackgroundColor: '#F6F8FC',
+        benefitsBackgroundColor: '#EAF2FF',
+        footerBackgroundColor: '#13201C',
+        sectionTitleColor: '#1A2744',
         textColor: '#1A2744',
         buttonTextColor: '#FFFFFF',
-        fontFamily: 'Tajawal',
+        fontFamily: 'Alexandria',
         customFontName: '',
         customFontFormat: '',
         customFontVersion: null,
         fontSize: 16,
         buttonRadius: 14,
-        cardRadius: 20,
+        cardRadius: 8,
         buttonStyle: 'solid',
         cardStyle: 'elevated',
         courseCardStyle: 'elevated',
@@ -28,24 +38,26 @@
         teacherImageFit: 'contain',
         teacherImageHeight: 220
     });
-    const CACHE_KEY = 'edge_site_appearance_v1';
+    const CACHE_KEY = 'edge_site_appearance_v2';
     const CACHE_TTL_MS = 60 * 1000;
     const API_BASE = `${window.location.origin}${window.location.pathname.includes('/masar') ? '/masar' : ''}`;
     const IS_ADMIN_PAGE = /(^|\/)admin(?:\.html)?\/?$/i.test(window.location.pathname);
     const FONT_FAMILIES = {
+        Alexandria: "'Alexandria', 'Tajawal', 'Segoe UI', Tahoma, sans-serif",
         Tajawal: "'Tajawal', 'Segoe UI', Tahoma, sans-serif",
         Cairo: "'Cairo', 'Segoe UI', Tahoma, sans-serif",
         Arial: "Arial, 'Segoe UI', sans-serif",
-        Custom: "'EdgeUploadedFont', 'Tajawal', 'Segoe UI', Tahoma, sans-serif"
+        Custom: "'EdgeUploadedFont', 'Alexandria', 'Tajawal', 'Segoe UI', Tahoma, sans-serif"
     };
     const GOOGLE_FONTS = {
+        Alexandria: 'https://fonts.googleapis.com/css2?family=Alexandria:wght@300;400;500;600;700;800;900&display=swap',
         Tajawal: 'https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;800;900&display=swap',
         Cairo: 'https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;800;900&display=swap'
     };
 
     function normaliseSettings(input = {}) {
         const result = { ...DEFAULTS };
-        for (const field of ['primaryColor', 'accentColor', 'backgroundColor', 'surfaceColor', 'cardBackgroundColor', 'cardBorderColor', 'cardBackgroundColorDark', 'cardBorderColorDark', 'textColor', 'buttonTextColor']) {
+        for (const field of ['primaryColor', 'accentColor', 'backgroundColor', 'surfaceColor', 'cardBackgroundColor', 'cardBorderColor', 'cardBackgroundColorDark', 'cardBorderColorDark', 'textColor', 'buttonTextColor', 'navbarBackgroundColor', 'navbarTextColor', 'heroBackgroundColor', 'teachersBackgroundColor', 'subjectsBackgroundColor', 'coursesBackgroundColor', 'faqBackgroundColor', 'benefitsBackgroundColor', 'footerBackgroundColor', 'sectionTitleColor']) {
             if (typeof input[field] === 'string' && /^#[\da-f]{6}$/i.test(input[field])) result[field] = input[field].toUpperCase();
         }
         if (Object.prototype.hasOwnProperty.call(FONT_FAMILIES, input.fontFamily)) result.fontFamily = input.fontFamily;
@@ -72,74 +84,42 @@
     function applyAdminPreview(config) {
         const preview = document.querySelector('#section-site-appearance .appearance-preview-surface');
         if (!preview) return;
-        const card = preview.querySelector('.appearance-preview-card');
-        const coursePreview = preview.querySelector('.appearance-preview-course');
-        const teacherPreview = preview.querySelector('.appearance-preview-teacher');
-        const courseImage = preview.querySelector('.appearance-preview-course-image');
-        const teacherImage = preview.querySelector('.appearance-preview-teacher-image');
-        const primaryButton = card?.querySelector('.btn-primary');
-        const secondaryButton = card?.querySelector('.appearance-preview-secondary');
-        const style = config.cardStyle;
-        const paintCard = (element, cardStyle) => {
-            if (!element) return;
-            const cardBackground = cardStyle === 'outlined' ? 'transparent'
-                : cardStyle === 'glass' ? `color-mix(in srgb, ${config.cardBackgroundColor} 78%, transparent)`
-                    : config.cardBackgroundColor;
-            const cardBorder = cardStyle === 'flat' ? '1px solid transparent'
-                : cardStyle === 'outlined' ? `2px solid ${config.cardBorderColor}`
-                    : `1px solid ${config.cardBorderColor}`;
-            const cardShadow = cardStyle === 'elevated' ? `0 10px 24px color-mix(in srgb, ${config.primaryColor} 16%, transparent)` : 'none';
-            element.style.background = cardBackground;
-            element.style.color = config.textColor;
-            element.style.border = cardBorder;
-            element.style.boxShadow = cardShadow;
-            element.style.backdropFilter = cardStyle === 'glass' ? 'blur(14px)' : 'none';
-            element.style.borderRadius = `${config.cardRadius}px`;
-            element.style.fontFamily = FONT_FAMILIES[config.fontFamily];
+        const page = preview.querySelector('.appearance-demo-page');
+        if (!page) return;
+        const variables = {
+            '--demo-primary': config.primaryColor,
+            '--demo-accent': config.accentColor,
+            '--demo-bg': config.backgroundColor,
+            '--demo-card': config.cardBackgroundColor,
+            '--demo-border': config.cardBorderColor,
+            '--demo-text': config.textColor,
+            '--demo-muted': mixHex(config.textColor, config.cardBackgroundColor, 0.58),
+            '--demo-title': config.sectionTitleColor,
+            '--demo-navbar-bg': config.navbarBackgroundColor,
+            '--demo-navbar-text': config.navbarTextColor,
+            '--demo-hero-bg': config.heroBackgroundColor,
+            '--demo-teachers-bg': config.teachersBackgroundColor,
+            '--demo-subjects-bg': config.subjectsBackgroundColor,
+            '--demo-courses-bg': config.coursesBackgroundColor,
+            '--demo-faq-bg': config.faqBackgroundColor,
+            '--demo-benefits-bg': config.benefitsBackgroundColor,
+            '--demo-footer-bg': config.footerBackgroundColor,
+            '--theme-button-text': config.buttonTextColor,
+            '--theme-teacher-image-height': `${config.teacherImageHeight}px`,
+            '--demo-teacher-image-height': `${Math.max(48, Math.min(96, Math.round(config.teacherImageHeight * 0.3)))}px`,
+            '--demo-teacher-image-fit': config.teacherImageFit
         };
-
-        preview.style.background = config.backgroundColor;
-        preview.style.borderRadius = `${config.cardRadius}px`;
-        preview.style.fontFamily = FONT_FAMILIES[config.fontFamily];
-        preview.style.fontSize = `${config.fontSize}px`;
-        paintCard(coursePreview, config.courseCardStyle);
-        paintCard(teacherPreview, config.teacherCardStyle);
-        if (courseImage) courseImage.style.aspectRatio = ({ '16:9': '16 / 9', '4:3': '4 / 3', '1:1': '1 / 1' })[config.courseImageRatio];
-        if (teacherImage) {
-            const isBanner = config.teacherImageStyle === 'banner';
-            teacherImage.style.width = isBanner ? '100%' : '76px';
-            teacherImage.style.height = isBanner ? `${Math.max(80, Math.min(130, Math.round(config.teacherImageHeight * 0.45)))}px` : '76px';
-            teacherImage.style.alignSelf = isBanner ? 'stretch' : 'center';
-            teacherImage.style.borderRadius = isBanner ? '9px' : '50%';
-            teacherImage.style.backgroundSize = config.teacherImageFit === 'contain' ? 'contain' : 'cover';
-        }
-        if (card) {
-            card.style.background = style === 'outlined' ? 'transparent'
-                : style === 'glass' ? `color-mix(in srgb, ${config.cardBackgroundColor} 78%, transparent)`
-                    : config.cardBackgroundColor;
-            card.style.color = config.textColor;
-            card.style.border = style === 'flat' ? '1px solid transparent'
-                : style === 'outlined' ? `2px solid ${config.cardBorderColor}`
-                    : `1px solid ${config.cardBorderColor}`;
-            card.style.borderRadius = `${config.cardRadius}px`;
-            card.style.boxShadow = style === 'elevated' ? `0 14px 34px color-mix(in srgb, ${config.primaryColor} 18%, transparent)` : 'none';
-            card.style.backdropFilter = style === 'glass' ? 'blur(14px)' : 'none';
-            card.style.fontFamily = FONT_FAMILIES[config.fontFamily];
-            card.style.fontSize = `${config.fontSize}px`;
-        }
-        if (primaryButton) {
-            primaryButton.style.background = config.buttonStyle === 'gradient'
-                ? `linear-gradient(135deg, ${config.primaryColor}, ${config.accentColor})`
-                : config.buttonStyle === 'outline' ? 'transparent' : config.primaryColor;
-            primaryButton.style.color = config.buttonStyle === 'outline' ? config.primaryColor : config.buttonTextColor;
-            primaryButton.style.border = `1px solid ${config.primaryColor}`;
-            primaryButton.style.borderRadius = `${config.buttonRadius}px`;
-        }
-        if (secondaryButton) {
-            secondaryButton.style.color = config.primaryColor;
-            secondaryButton.style.borderColor = config.primaryColor;
-            secondaryButton.style.borderRadius = `${config.buttonRadius}px`;
-        }
+        for (const [name, value] of Object.entries(variables)) page.style.setProperty(name, value);
+        page.dataset.cardStyle = config.cardStyle;
+        page.dataset.courseStyle = config.courseCardStyle;
+        page.dataset.teacherStyle = config.teacherCardStyle;
+        page.dataset.buttonStyle = config.buttonStyle;
+        page.dataset.teacherImage = config.teacherImageStyle;
+        page.dataset.courseRatio = config.courseImageRatio;
+        page.style.fontFamily = FONT_FAMILIES[config.fontFamily];
+        page.style.fontSize = `${config.fontSize}px`;
+        page.style.setProperty('--theme-card-radius', `${config.cardRadius}px`);
+        page.style.setProperty('--theme-button-radius', `${config.buttonRadius}px`);
         ensureFont(config.fontFamily);
     }
 
@@ -225,7 +205,7 @@
             'input[type="button"]', 'input[type="submit"]', '.btn:not([class*="icon"])', '.btn-primary', '.primary-btn', '.login-btn', '.register-btn'
         ].join(',');
         const cardSelectors = [
-            '.course-card', '.video-card', '.teacher-card', '.subject-card', '.form-card',
+            '.course-card', '.video-card', '.subject-card', '.form-card',
             '.auth-card', '.exam-card', '.hub-card', '.content-card', '.teacher-profile-card'
         ].join(',');
         const buttonStyleRules = config.buttonStyle === 'gradient'
@@ -284,7 +264,17 @@
             '--theme-button-radius': `${config.buttonRadius}px`,
             '--theme-card-radius': `${config.cardRadius}px`,
             '--theme-teacher-image-height': `${config.teacherImageHeight}px`,
-            '--theme-button-text': config.buttonTextColor
+            '--theme-button-text': config.buttonTextColor,
+            '--theme-navbar-background': config.navbarBackgroundColor,
+            '--theme-navbar-text': config.navbarTextColor,
+            '--theme-hero-background': config.heroBackgroundColor,
+            '--theme-teachers-background': config.teachersBackgroundColor,
+            '--theme-subjects-background': config.subjectsBackgroundColor,
+            '--theme-courses-background': config.coursesBackgroundColor,
+            '--theme-faq-background': config.faqBackgroundColor,
+            '--theme-benefits-background': config.benefitsBackgroundColor,
+            '--theme-footer-background': config.footerBackgroundColor,
+            '--theme-section-title': config.sectionTitleColor
         };
         for (const [name, value] of Object.entries(variables)) root.style.setProperty(name, value);
         root.style.fontSize = `${config.fontSize}px`;
@@ -302,12 +292,29 @@
         const teacherCards = '.teacher-card';
         const courseImageRatio = ({ '16:9': '16 / 9', '4:3': '4 / 3', '1:1': '1 / 1' })[config.courseImageRatio];
         const teacherImageRules = config.teacherImageStyle === 'banner'
-            ? `html[data-site-teacher-image="banner"] .teacher-card{padding:0 20px 22px!important;}html[data-site-teacher-image="banner"] .teacher-avatar-container{width:calc(100% + 40px)!important;height:var(--theme-teacher-image-height)!important;margin:0 -20px 18px!important;overflow:hidden!important;border-radius:22px 22px 14px 14px!important;}html[data-site-teacher-image="banner"] .teacher-avatar{width:100%!important;height:100%!important;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;}html[data-site-teacher-image="banner"] .teacher-avatar img{width:100%!important;height:100%!important;border:0!important;border-radius:0!important;object-fit:${config.teacherImageFit}!important;object-position:center bottom!important;}html[data-site-teacher-image="banner"] .teacher-avatar::after{display:none!important;}`
+            ? `html[data-site-teacher-image="banner"] .teacher-card{padding:0!important;border-radius:8px!important;}html[data-site-teacher-image="banner"] .teacher-avatar-container{width:100%!important;height:var(--theme-teacher-image-height)!important;aspect-ratio:auto!important;margin:0!important;overflow:hidden!important;border-radius:0!important;}html[data-site-teacher-image="banner"] .teacher-avatar{width:100%!important;height:100%!important;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;}html[data-site-teacher-image="banner"] .teacher-avatar img{width:100%!important;height:100%!important;border:0!important;border-radius:0!important;object-fit:${config.teacherImageFit}!important;object-position:center bottom!important;}html[data-site-teacher-image="banner"] .teacher-avatar::after{display:none!important;}`
             : `html[data-site-teacher-image="circle"] .teacher-card{padding:24px 18px!important;}html[data-site-teacher-image="circle"] .teacher-avatar-container{width:160px!important;height:160px!important;margin:0 auto 20px!important;overflow:visible!important;border-radius:50%!important;}html[data-site-teacher-image="circle"] .teacher-avatar{width:160px!important;height:160px!important;padding:4px!important;border-radius:50%!important;}html[data-site-teacher-image="circle"] .teacher-avatar img{width:152px!important;height:152px!important;border-radius:50%!important;object-fit:${config.teacherImageFit}!important;}`;
         getOverrideStyle().textContent = `
             html, body { font-family: var(--theme-font-family) !important; }
             body { font-size: var(--theme-font-size) !important; color: var(--text-dark, var(--txt)) !important; background-color: var(--bg) !important; }
             body.dark-mode { --theme-card-background:${config.cardBackgroundColorDark}; --theme-card-border:${config.cardBorderColorDark}; }
+            html[data-site-appearance="active"] body:not(.dark-mode) header .header-inner { background:var(--theme-navbar-background)!important;color:var(--theme-navbar-text)!important;border-color:color-mix(in srgb,var(--primary) 16%,transparent)!important; }
+            html[data-site-appearance="active"] body:not(.dark-mode) header .header-inner .nav-link-item:not(.active) { color:var(--theme-navbar-text)!important; }
+            html[data-site-appearance="active"] body:not(.dark-mode) header .header-inner .header-brand,
+            html[data-site-appearance="active"] body:not(.dark-mode) header .header-inner .header-actions { color:var(--theme-navbar-text)!important; }
+            html[data-site-appearance="active"] body.home-page:not(.dark-mode) .main-hero-area,
+            html[data-site-appearance="active"] body.home-page:not(.dark-mode) .hero-banner { background-color:var(--theme-hero-background)!important; }
+            html[data-site-appearance="active"] body.home-page:not(.dark-mode) .teachers-section { background:var(--theme-teachers-background)!important; }
+            html[data-site-appearance="active"] body.home-page:not(.dark-mode) .subjects-section { background:var(--theme-subjects-background)!important; }
+            html[data-site-appearance="active"] body.home-page:not(.dark-mode) .courses-section { background:var(--theme-courses-background)!important; }
+            html[data-site-appearance="active"] body.home-page:not(.dark-mode) .home-faq-section { background:var(--theme-faq-background)!important; }
+            html[data-site-appearance="active"] body.home-page:not(.dark-mode) .edge-benefits-section { background:var(--theme-benefits-background)!important; }
+            html[data-site-appearance="active"] body.home-page:not(.dark-mode) .site-footer { background:var(--theme-footer-background)!important; }
+            html[data-site-appearance="active"] body.home-page:not(.dark-mode) .teachers-section .section-title,
+            html[data-site-appearance="active"] body.home-page:not(.dark-mode) .subjects-section .section-title,
+            html[data-site-appearance="active"] body.home-page:not(.dark-mode) .courses-section .section-main-title,
+            html[data-site-appearance="active"] body.home-page:not(.dark-mode) .home-faq-section h2,
+            html[data-site-appearance="active"] body.home-page:not(.dark-mode) .edge-benefits-section h2 { color:var(--theme-section-title)!important; }
             ${roundableButtons} { border-radius: var(--theme-button-radius) !important; }
             ${cardSelectors} { border-radius: var(--theme-card-radius) !important; }
             ${buttonStyleRules}

@@ -3795,16 +3795,15 @@ function renderTeachers() {
         return;
     }
 
-    const cardsHTML = teachersList.map((teacher, index) => {
+    const cardsHTML = teachersList.map((teacher) => {
+        const profileUrl = `teacher-profile?id=${encodeURIComponent(teacher._id)}`;
         const teacherImg = escapeCardHtml(resolveImg(teacher.imagePath || teacher.image) || 'imges/man.png');
         const teacherName = escapeCardHtml(teacher.name || 'مدرس EDGE');
         const teacherSubject = escapeCardHtml(teacher.subjectAr || 'مدرس المادة');
-        const teacherNumber = String(index + 1).padStart(2, '0');
 
         return `
-            <article class="teacher-card">
+            <a href="${escapeCardHtml(profileUrl)}" class="teacher-card" aria-label="عرض صفحة ${teacherName}">
                 <div class="teacher-avatar-container">
-                    <span class="teacher-card-number" aria-label="المعلم رقم ${index + 1}">${teacherNumber}</span>
                     <div class="teacher-avatar">
                         <img src="${teacherImg}" alt="${teacherName}" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='imges/man.png';">
                     </div>
@@ -3815,7 +3814,7 @@ function renderTeachers() {
                         <span class="teacher-subject">${teacherSubject}</span>
                     </div>
                 </div>
-            </article>
+            </a>
         `;
     }).join('');
 

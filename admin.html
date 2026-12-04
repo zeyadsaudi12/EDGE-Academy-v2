@@ -16,7 +16,7 @@
         <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
         <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
         <style>
-            @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;900&display=swap');
+            @import url('https://fonts.googleapis.com/css2?family=Alexandria:wght@300;400;500;600;700;800;900&display=swap');
 
             *,
             *::before,
@@ -3794,7 +3794,7 @@
                     </h2>
                     <p style="font-size:13px;color:var(--txt2);margin-bottom:22px;">تحكم في ألوان المنصة والخط والأزرار والكروت وصور المدرسين من هنا، وشاهد المعاينة قبل الحفظ.</p>
 
-                    <div style="display:grid;grid-template-columns:minmax(0,1.35fr) minmax(280px,.85fr);gap:20px;align-items:start;">
+                    <div class="appearance-workspace" style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:start;">
                         <div style="background:var(--bg2);border:1px solid var(--border2);border-radius:var(--radius);padding:22px;">
                             <h3 style="font-size:15px;font-weight:800;margin-bottom:16px;color:var(--txt);">الألوان الرئيسية</h3>
                             <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px;">
@@ -3835,10 +3835,46 @@
                                 </label>
                             </div>
 
+                            <h3 style="font-size:15px;font-weight:800;margin:24px 0 8px;color:var(--txt);">ألوان النافبار وخلفيات الأقسام</h3>
+                            <p style="font-size:11px;color:var(--txt3);margin:0 0 14px;line-height:1.8;">الألوان هنا للوضع الفاتح. الوضع الداكن يظل بإعداداته الحالية.</p>
+                            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:14px;">
+                                <label class="appearance-field">خلفية النافبار
+                                    <span><input type="color" id="appearance-navbar-background" value="#ffffff" oninput="previewSiteAppearance()"><small>الشريط الرئيسي</small></span>
+                                </label>
+                                <label class="appearance-field">كتابة النافبار
+                                    <span><input type="color" id="appearance-navbar-text" value="#1a2744" oninput="previewSiteAppearance()"><small>الروابط والقائمة</small></span>
+                                </label>
+                                <label class="appearance-field">خلفية الواجهة الرئيسية
+                                    <span><input type="color" id="appearance-hero-background" value="#eaf2ff" oninput="previewSiteAppearance()"><small>منطقة الترحيب</small></span>
+                                </label>
+                                <label class="appearance-field">خلفية قسم المدرسين
+                                    <span><input type="color" id="appearance-teachers-background" value="#f6f8fc" oninput="previewSiteAppearance()"><small>بطاقات المدرسين والعنوان</small></span>
+                                </label>
+                                <label class="appearance-field">خلفية قسم المواد
+                                    <span><input type="color" id="appearance-subjects-background" value="#edf4ff" oninput="previewSiteAppearance()"><small>بطاقات المواد والعنوان</small></span>
+                                </label>
+                                <label class="appearance-field">خلفية قسم الكورسات
+                                    <span><input type="color" id="appearance-courses-background" value="#ffffff" oninput="previewSiteAppearance()"><small>الكورسات المعروضة</small></span>
+                                </label>
+                                <label class="appearance-field">خلفية الأسئلة الشائعة
+                                    <span><input type="color" id="appearance-faq-background" value="#f6f8fc" oninput="previewSiteAppearance()"><small>قسم الأسئلة</small></span>
+                                </label>
+                                <label class="appearance-field">خلفية قسم المميزات
+                                    <span><input type="color" id="appearance-benefits-background" value="#eaf2ff" oninput="previewSiteAppearance()"><small>مميزات المنصة</small></span>
+                                </label>
+                                <label class="appearance-field">خلفية الفوتر
+                                    <span><input type="color" id="appearance-footer-background" value="#13201c" oninput="previewSiteAppearance()"><small>آخر الصفحة</small></span>
+                                </label>
+                                <label class="appearance-field">لون عناوين الأقسام
+                                    <span><input type="color" id="appearance-section-title" value="#1a2744" oninput="previewSiteAppearance()"><small>عناوين الصفحة الرئيسية</small></span>
+                                </label>
+                            </div>
+
                             <h3 style="font-size:15px;font-weight:800;margin:24px 0 14px;color:var(--txt);">الخط والأزرار والبطاقات</h3>
                             <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,205px),1fr));gap:14px;">
                                 <label class="appearance-field">نوع الخط
                                     <select id="appearance-font" onchange="previewSiteAppearance()">
+                                        <option value="Alexandria">Alexandria (الإسكندرية - الافتراضي)</option>
                                         <option value="Tajawal">تجوال</option>
                                         <option value="Cairo">القاهرة</option>
                                         <option value="Arial">Arial</option>
@@ -3922,30 +3958,27 @@
                             <p id="appearance-status" role="status" style="min-height:20px;margin-top:12px;font-size:12px;color:var(--txt2);"></p>
                         </div>
 
-                        <div style="background:var(--bg2);border:1px solid var(--border2);border-radius:var(--radius);padding:20px;position:sticky;top:84px;">
-                            <h3 style="font-size:15px;font-weight:800;margin-bottom:14px;color:var(--txt);">معاينة مباشرة</h3>
-                            <div class="appearance-preview-surface">
-                                <div class="appearance-preview-card">
-                                    <span class="appearance-preview-pill">EDGE Academy</span>
-                                    <h4>عنوان تجريبي للمنصة</h4>
-                                    <p>هكذا ستظهر البطاقات والنصوص بعد تطبيق الإعدادات.</p>
-                                    <button type="button" class="btn-primary">زر أساسي</button>
-                                    <button type="button" class="appearance-preview-secondary">زر ثانوي</button>
-                                </div>
-                                <div class="appearance-style-preview-grid">
-                                    <div class="appearance-preview-course">
-                                        <div class="appearance-preview-course-image"></div>
-                                        <small>كورس تجريبي</small>
-                                        <strong>شرح مادة دراسية</strong>
-                                    </div>
-                                    <div class="appearance-preview-teacher">
-                                        <div class="appearance-preview-teacher-image"></div>
-                                        <strong>بوكس المدرس</strong>
-                                        <small>اسم المدرس والمادة</small>
-                                    </div>
+                        <div class="appearance-demo-panel" style="background:var(--bg2);border:1px solid var(--border2);border-radius:var(--radius);padding:16px;position:sticky;top:84px;">
+                            <div class="appearance-demo-heading">
+                                <div><h3 style="font-size:15px;font-weight:800;margin:0 0 4px;color:var(--txt);">معاينة حية للمنصة</h3><small style="color:var(--txt3);">عدّل الألوان وشاهد النافبار والأقسام والكروت مباشرة</small></div>
+                                <div class="appearance-demo-view-toggle" role="group" aria-label="حجم المعاينة">
+                                    <button type="button" class="active" aria-pressed="true" onclick="setAppearancePreviewViewport('desktop', this)"><i class="ti ti-device-desktop"></i> كمبيوتر</button>
+                                    <button type="button" aria-pressed="false" onclick="setAppearancePreviewViewport('mobile', this)"><i class="ti ti-device-mobile"></i> موبايل</button>
                                 </div>
                             </div>
-                            <small style="display:block;color:var(--txt3);margin-top:12px;line-height:1.8;">عدّل أي اختيار لترى النتيجة مباشرة. التعديلات لا تُحفظ للزوار إلا بعد الضغط على «حفظ وتطبيق».</small>
+                            <div class="appearance-preview-surface" data-viewport="desktop">
+                                <div class="appearance-demo-page">
+                                    <header class="appearance-demo-navbar"><strong class="appearance-demo-logo">EDGE<span>ACADEMY</span></strong><nav><a class="active">الرئيسية</a><a>المعلمين</a><a>المواد</a><a>الكورسات</a></nav><button class="appearance-demo-login">تسجيل الدخول</button></header>
+                                    <section class="appearance-demo-hero"><span class="appearance-demo-kicker">منصتك التعليمية</span><h2>ابدأ رحلتك التعليمية مع EDGE</h2><p>تعلم من أفضل المدرسين وتابع كورساتك من مكان واحد.</p><button class="appearance-demo-primary">استكشف المنصة <i class="ti ti-arrow-left"></i></button></section>
+                                    <section class="appearance-demo-section appearance-demo-teachers"><div class="appearance-demo-section-head"><div><small>خبراء في مجالاتهم</small><h3>المعلمون المتميزون</h3></div><a>عرض الكل ←</a></div><div class="appearance-demo-teacher-grid"><article class="appearance-demo-card appearance-demo-teacher-card"><div class="appearance-demo-teacher-image"><span>01</span><i class="ti ti-user"></i></div><div><strong>أ. زياد محمد سعودي فرج</strong><small>البرمجة</small></div></article><article class="appearance-demo-card appearance-demo-teacher-card"><div class="appearance-demo-teacher-image teacher-two"><span>02</span><i class="ti ti-user"></i></div><div><strong>د. خالد الغبراوي</strong><small>اللغة العربية</small></div></article></div></section>
+                                    <section class="appearance-demo-section appearance-demo-subjects"><div class="appearance-demo-section-head"><div><small>اختار مجال دراستك</small><h3>المواد الدراسية</h3></div><a>عرض الكل ←</a></div><div class="appearance-demo-subject-grid"><article class="appearance-demo-card"><i class="ti ti-book-2"></i><strong>اللغة العربية</strong><small>٣ مدرسين · ١٢ كورس</small></article><article class="appearance-demo-card"><i class="ti ti-atom-2"></i><strong>الفيزياء</strong><small>مدرسان · ٨ كورسات</small></article><article class="appearance-demo-card"><i class="ti ti-calculator"></i><strong>الرياضيات</strong><small>٤ مدرسين · ١٠ كورسات</small></article></div></section>
+                                    <section class="appearance-demo-section appearance-demo-courses"><div class="appearance-demo-section-head"><div><small>تعلم في أي وقت</small><h3>الكورسات التعليمية المتاحة</h3></div><a>عرض الكل ←</a></div><div class="appearance-demo-course-grid"><article class="appearance-demo-card appearance-demo-course-card"><div class="appearance-demo-course-image"><b>EDGE</b></div><div class="appearance-demo-course-copy"><small>الصف الثاني الثانوي · ٢ محاضرة</small><strong>شرح أساسيات المادة ومراجعة المنهج</strong><span>٢٠٠ جنيه</span><button class="appearance-demo-primary">الدخول للكورس</button></div></article><article class="appearance-demo-card appearance-demo-course-card"><div class="appearance-demo-course-image course-two"><b>EDGE</b></div><div class="appearance-demo-course-copy"><small>الصف الأول الثانوي · ٤ محاضرات</small><strong>مراجعة شاملة قبل الامتحان</strong><span>١٥٠ جنيه</span><button class="appearance-demo-primary">الدخول للكورس</button></div></article></div></section>
+                                    <section class="appearance-demo-section appearance-demo-faq"><div class="appearance-demo-section-head"><div><small>محتاج مساعدة؟</small><h3>أسئلة شائعة</h3></div><a>عرض الكل ←</a></div><div class="appearance-demo-faq-row"><span>كيف أقدر أشترك في الكورسات؟</span><i class="ti ti-plus"></i></div><div class="appearance-demo-faq-row"><span>هل أقدر أتابع المحتوى من الموبايل؟</span><i class="ti ti-plus"></i></div></section>
+                                    <section class="appearance-demo-section appearance-demo-benefits"><div class="appearance-demo-section-head"><div><small>كل ما تحتاجه للتفوق</small><h3>مميزات المنصة</h3></div></div><div class="appearance-demo-benefit-grid"><span><i class="ti ti-users"></i> نخبة من المدرسين</span><span><i class="ti ti-book"></i> محتوى متخصص</span><span><i class="ti ti-device-mobile"></i> تجربة سهلة</span></div></section>
+                                    <footer class="appearance-demo-footer"><strong>EDGE Academy</strong><span>رحلتك للتعلم تبدأ من هنا</span></footer>
+                                </div>
+                            </div>
+                            <small style="display:block;color:var(--txt3);margin-top:10px;line-height:1.8;">المعاينة تشمل شكل الصفحة الرئيسية والأقسام الرئيسية. التغييرات لا تظهر للزوار إلا بعد الضغط على «حفظ وتطبيق».</small>
                         </div>
                     </div>
                 </div>
@@ -4068,20 +4101,87 @@
                 .appearance-field small { color:var(--txt3); font-size:10px; font-weight:500; }
                 .appearance-field select { width:100%; padding:10px 12px; border:1px solid var(--border2); border-radius:9px; background:var(--bg3); color:var(--txt); font:inherit; }
                 .appearance-field input[type="range"] { width:100%; accent-color:var(--accent); }
-                .appearance-preview-surface { background:var(--bg); border-radius:var(--theme-card-radius,20px); padding:18px; }
-                .appearance-preview-card { background:var(--surface); color:var(--txt); border:1px solid var(--border2); border-radius:var(--theme-card-radius,20px); padding:18px; box-shadow:0 10px 30px rgba(15,30,60,.1); }
-                .appearance-preview-pill { display:inline-flex; padding:4px 10px; border-radius:999px; background:var(--icon-bg); color:var(--primary); font-size:11px; font-weight:800; }
-                .appearance-preview-card h4 { margin:14px 0 6px; font-size:16px; }
-                .appearance-preview-card p { color:var(--txt2); font-size:12px; line-height:1.8; margin-bottom:16px; }
-                .appearance-preview-card button { width:100%; margin-top:8px; padding:10px 12px; cursor:pointer; }
-                .appearance-preview-secondary { background:var(--surface); color:var(--primary); border:1px solid var(--primary); border-radius:var(--theme-button-radius,14px); font:inherit; }
-                .appearance-style-preview-grid { display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px; }
-                .appearance-preview-course,.appearance-preview-teacher { min-width:0;overflow:hidden;border:1px solid var(--border2);border-radius:14px;background:var(--surface);padding:9px;display:flex;flex-direction:column;gap:5px; }
-                .appearance-preview-course-image { width:100%;aspect-ratio:16/9;border-radius:9px;background:linear-gradient(135deg,#0e6be8,#20c5c2 62%,#082b62); }
-                .appearance-preview-course small,.appearance-preview-teacher small { color:var(--txt3);font-size:10px; }
-                .appearance-preview-course strong,.appearance-preview-teacher strong { color:var(--txt);font-size:11px; }
-                .appearance-preview-teacher-image { width:100%;height:88px;border-radius:9px;background:linear-gradient(135deg,#236bd1,#27bca9); }
-                @media (max-width:520px) { .appearance-style-preview-grid { grid-template-columns:1fr; } }
+                .appearance-demo-panel { min-width:0; }
+                .appearance-demo-heading { display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px; }
+                .appearance-demo-view-toggle { display:flex;gap:4px;padding:3px;border:1px solid var(--border2);border-radius:10px;background:var(--bg3); }
+                .appearance-demo-view-toggle button { display:inline-flex;align-items:center;gap:5px;border:0;border-radius:7px;padding:6px 8px;background:transparent;color:var(--txt2);font:inherit;font-size:10px;cursor:pointer; }
+                .appearance-demo-view-toggle button.active { background:var(--primary);color:#fff; }
+                .appearance-preview-surface { max-height:72vh;overflow:auto;overscroll-behavior:contain;background:#e9eef7;border:1px solid var(--border2);border-radius:16px;padding:12px; }
+                .appearance-demo-page { --demo-primary:#1a6bdb;--demo-accent:#00b894;--demo-bg:#f0f4ff;--demo-card:#fff;--demo-border:#dde7f7;--demo-text:#1a2744;--demo-muted:#71809a;--demo-title:#1a2744;--demo-navbar-bg:#fff;--demo-navbar-text:#1a2744;--demo-hero-bg:#eaf2ff;--demo-teachers-bg:#f6f8fc;--demo-subjects-bg:#edf4ff;--demo-courses-bg:#fff;--demo-faq-bg:#f6f8fc;--demo-benefits-bg:#eaf2ff;--demo-footer-bg:#13201c;direction:rtl;overflow:hidden;border-radius:13px;background:var(--demo-bg);color:var(--demo-text);font-size:12px;line-height:1.65;box-shadow:0 8px 22px rgba(20,40,80,.13);transition:width .2s ease;font-family:var(--theme-font-family,inherit); }
+                .appearance-preview-surface[data-viewport="mobile"] .appearance-demo-page { width:min(100%,390px);margin-inline:auto; }
+                .appearance-demo-navbar { min-height:48px;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 14px;background:var(--demo-navbar-bg);color:var(--demo-navbar-text);border-bottom:1px solid color-mix(in srgb,var(--demo-primary) 14%,transparent); }
+                .appearance-demo-logo { color:var(--demo-primary);font-size:15px;line-height:1;font-style:italic;letter-spacing:-1px;white-space:nowrap; }
+                .appearance-demo-logo span { display:block;text-align:center;font-size:6px;letter-spacing:1px;font-style:normal; }
+                .appearance-demo-navbar nav { display:flex;align-items:center;justify-content:center;gap:12px;white-space:nowrap; }
+                .appearance-demo-navbar nav a { color:var(--demo-navbar-text);font-size:9px;font-weight:700; }
+                .appearance-demo-navbar nav a.active { color:var(--demo-primary); }
+                .appearance-demo-login,.appearance-demo-primary { border:0;border-radius:var(--theme-button-radius,14px);background:var(--demo-primary);color:var(--theme-button-text,#fff);font:inherit;font-weight:800;cursor:default; }
+                .appearance-demo-login { padding:7px 10px;font-size:9px;white-space:nowrap; }
+                .appearance-demo-hero { min-height:148px;padding:24px 22px 20px;background:linear-gradient(130deg,color-mix(in srgb,var(--demo-hero-bg) 78%,var(--demo-primary)),var(--demo-hero-bg)); }
+                .appearance-demo-kicker,.appearance-demo-section-head small { display:block;color:var(--demo-primary);font-size:9px;font-weight:800;margin-bottom:3px; }
+                .appearance-demo-hero h2 { max-width:360px;margin:0;color:var(--demo-title);font-size:21px;line-height:1.35;font-weight:900; }
+                .appearance-demo-hero p { margin:6px 0 12px;color:var(--demo-muted);font-size:10px; }
+                .appearance-demo-primary { padding:8px 12px;font-size:9px; }
+                .appearance-demo-section { padding:17px 16px;background:var(--demo-card); }
+                .appearance-demo-section-head { display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px; }
+                .appearance-demo-section-head h3 { margin:0;color:var(--demo-title);font-size:14px;font-weight:900; }
+                .appearance-demo-section-head a { color:var(--demo-primary);font-size:9px;font-weight:800;white-space:nowrap; }
+                .appearance-demo-teachers { background:var(--demo-teachers-bg); }
+                .appearance-demo-subjects { background:var(--demo-subjects-bg); }
+                .appearance-demo-courses { background:var(--demo-courses-bg); }
+                .appearance-demo-faq { background:var(--demo-faq-bg); }
+                .appearance-demo-benefits { background:var(--demo-benefits-bg); }
+                .appearance-demo-teacher-grid { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px; }
+                .appearance-demo-card { min-width:0;overflow:hidden;border:1px solid var(--demo-border);border-radius:var(--theme-card-radius,8px);background:var(--demo-card);color:var(--demo-text);box-shadow:0 5px 14px color-mix(in srgb,var(--demo-primary) 10%,transparent); }
+                .appearance-demo-teacher-card > div:last-child { display:flex;flex-direction:column;gap:2px;padding:8px 9px; }
+                .appearance-demo-teacher-card strong,.appearance-demo-course-copy strong { overflow:hidden;color:var(--demo-text);font-size:9px;text-overflow:ellipsis;white-space:nowrap; }
+                .appearance-demo-teacher-card small,.appearance-demo-course-copy small { color:var(--demo-muted);font-size:8px; }
+                .appearance-demo-teacher-image { height:var(--demo-teacher-image-height,67px);position:relative;display:grid;place-items:center;overflow:hidden;background-size:var(--demo-teacher-image-fit,cover);background-repeat:no-repeat;background-position:center bottom;background-image:radial-gradient(circle at 50% 70%,#fff 0 19%,transparent 20%),linear-gradient(145deg,#ffd9c7 0 35%,#fa7b60 36% 64%,#eef3fc 65%); }
+                .appearance-demo-teacher-image.teacher-two { background-image:radial-gradient(circle at 50% 70%,#fff 0 19%,transparent 20%),linear-gradient(145deg,#d7f2f3,#18a7bd 55%,#e8f4fc); }
+                .appearance-demo-teacher-image i { position:absolute;top:15px;color:#233047;font-size:30px; }
+                .appearance-demo-teacher-image span { position:absolute;top:5px;left:6px;z-index:1;padding:2px 5px;border-radius:99px;background:var(--demo-primary);color:#fff;font-size:8px;font-weight:800; }
+                .appearance-demo-subject-grid { display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px; }
+                .appearance-demo-subject-grid .appearance-demo-card { display:flex;flex-direction:column;align-items:flex-start;gap:5px;padding:9px; }
+                .appearance-demo-subject-grid i { display:grid;place-items:center;width:27px;height:27px;border-radius:8px;background:color-mix(in srgb,var(--demo-primary) 12%,white);color:var(--demo-primary);font-size:16px; }
+                .appearance-demo-subject-grid strong { font-size:9px; }
+                .appearance-demo-subject-grid small { color:var(--demo-muted);font-size:7px; }
+                .appearance-demo-course-grid { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px; }
+                .appearance-demo-course-image { aspect-ratio:16/9;display:grid;place-items:center;background:linear-gradient(130deg,#20c2ea,#0966db 55%,#103a83);color:#fff; }
+                .appearance-demo-course-image.course-two { background:linear-gradient(130deg,#1ec7b7,#1268d6 55%,#102b5b); }
+                .appearance-demo-course-image b { font-size:17px;font-style:italic;letter-spacing:-1px; }
+                .appearance-demo-course-copy { display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:8px; }
+                .appearance-demo-course-copy span { color:var(--demo-primary);font-size:9px;font-weight:900; }
+                .appearance-demo-course-copy .appearance-demo-primary { width:100%;margin-top:3px; }
+                .appearance-demo-faq-row { display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:6px;padding:8px 10px;border:1px solid var(--demo-border);border-radius:9px;background:var(--demo-card);color:var(--demo-text);font-size:9px;font-weight:700; }
+                .appearance-demo-faq-row i { color:var(--demo-primary); }
+                .appearance-demo-benefit-grid { display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px; }
+                .appearance-demo-benefit-grid span { display:flex;align-items:center;gap:5px;padding:8px 6px;border-radius:9px;background:var(--demo-card);color:var(--demo-text);font-size:8px;font-weight:700; }
+                .appearance-demo-benefit-grid i { color:var(--demo-primary);font-size:15px; }
+                .appearance-demo-footer { display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 16px;background:var(--demo-footer-bg);color:#fff;font-size:9px; }
+                .appearance-demo-page[data-card-style="flat"] .appearance-demo-card { box-shadow:none;border-color:transparent; }
+                .appearance-demo-page[data-card-style="outlined"] .appearance-demo-card { box-shadow:none;border:2px solid var(--demo-border); }
+                .appearance-demo-page[data-card-style="glass"] .appearance-demo-card { background:color-mix(in srgb,var(--demo-card) 76%,transparent);backdrop-filter:blur(8px); }
+                .appearance-demo-page[data-course-style="flat"] .appearance-demo-course-card,.appearance-demo-page[data-teacher-style="flat"] .appearance-demo-teacher-card { box-shadow:none;border-color:transparent; }
+                .appearance-demo-page[data-course-style="outlined"] .appearance-demo-course-card,.appearance-demo-page[data-teacher-style="outlined"] .appearance-demo-teacher-card { box-shadow:none;border:2px solid var(--demo-border); }
+                .appearance-demo-page[data-course-style="glass"] .appearance-demo-course-card,.appearance-demo-page[data-teacher-style="glass"] .appearance-demo-teacher-card { background:color-mix(in srgb,var(--demo-card) 76%,transparent);backdrop-filter:blur(8px); }
+                .appearance-demo-page[data-button-style="gradient"] .appearance-demo-primary,.appearance-demo-page[data-button-style="gradient"] .appearance-demo-login { background:linear-gradient(135deg,var(--demo-primary),var(--demo-accent)); }
+                .appearance-demo-page[data-button-style="outline"] .appearance-demo-primary,.appearance-demo-page[data-button-style="outline"] .appearance-demo-login { background:transparent;border:1px solid var(--demo-primary);color:var(--demo-primary); }
+                .appearance-demo-page[data-teacher-image="circle"] .appearance-demo-teacher-image { width:54px;height:54px;aspect-ratio:1;border-radius:50%;margin:9px auto 0; }
+                .appearance-demo-page[data-teacher-image="circle"] .appearance-demo-teacher-image i { top:8px;font-size:27px; }
+                .appearance-demo-page[data-teacher-image="circle"] .appearance-demo-teacher-image span { display:none; }
+                .appearance-demo-page[data-course-ratio="4:3"] .appearance-demo-course-image { aspect-ratio:4/3; }
+                .appearance-demo-page[data-course-ratio="1:1"] .appearance-demo-course-image { aspect-ratio:1; }
+                @media (max-width:520px) {
+                    .appearance-workspace { grid-template-columns:minmax(0,1fr) !important; }
+                    .appearance-demo-panel { grid-row:1;position:static !important; }
+                    .appearance-demo-navbar nav { gap:6px; }
+                    .appearance-demo-navbar nav a { font-size:7px; }
+                    .appearance-demo-login { font-size:7px; }
+                    .appearance-preview-surface { max-height:65vh;padding:7px; }
+                    .appearance-demo-hero { padding:17px 14px; }
+                    .appearance-demo-hero h2 { font-size:16px; }
+                    .appearance-demo-section { padding:12px 10px; }
+                }
                 @media (max-width: 850px) {
                     #section-site-appearance { padding:18px 14px !important; }
                     #section-site-appearance > div { grid-template-columns:minmax(0,1fr) !important; }
@@ -4465,7 +4565,7 @@
         <!-- ===== TOAST ===== -->
         <div id="toast-container"></div>
 
-        <script src="script.js?v=20261103-v3" defer></script>
+        <script src="script.js?v=20261204-v10" defer></script>
         <script>
             // ===== SECURITY GUARD (الحاجز الأمني لحماية لوحة الإدارة) =====
             const currentUserGuard = JSON.parse(localStorage.getItem('currentUser'));
@@ -8633,9 +8733,12 @@ const DEFAULT_SITE_APPEARANCE = {
     primaryColor: '#1A6BDB', accentColor: '#00B894', backgroundColor: '#F0F4FF',
     surfaceColor: '#FFFFFF', cardBackgroundColor: '#FFFFFF', cardBorderColor: '#DDE7F7',
     cardBackgroundColorDark: '#152038', cardBorderColorDark: '#2A4070',
+    navbarBackgroundColor: '#FFFFFF', navbarTextColor: '#1A2744', heroBackgroundColor: '#EAF2FF',
+    teachersBackgroundColor: '#F6F8FC', subjectsBackgroundColor: '#EDF4FF', coursesBackgroundColor: '#FFFFFF',
+    faqBackgroundColor: '#F6F8FC', benefitsBackgroundColor: '#EAF2FF', footerBackgroundColor: '#13201C', sectionTitleColor: '#1A2744',
     textColor: '#1A2744', buttonTextColor: '#FFFFFF',
-    fontFamily: 'Tajawal', customFontName: '', customFontFormat: '', customFontVersion: null,
-    fontSize: 16, buttonRadius: 14, cardRadius: 20, buttonStyle: 'solid',
+    fontFamily: 'Alexandria', customFontName: '', customFontFormat: '', customFontVersion: null,
+    fontSize: 16, buttonRadius: 14, cardRadius: 8, buttonStyle: 'solid',
     cardStyle: 'elevated', courseCardStyle: 'elevated', teacherCardStyle: 'elevated',
     courseImageRatio: '16:9', teacherImageStyle: 'banner', teacherImageFit: 'contain', teacherImageHeight: 220
 };
@@ -8650,6 +8753,16 @@ function collectSiteAppearanceForm() {
         cardBorderColor: document.getElementById('appearance-card-border').value,
         cardBackgroundColorDark: document.getElementById('appearance-card-background-dark').value,
         cardBorderColorDark: document.getElementById('appearance-card-border-dark').value,
+        navbarBackgroundColor: document.getElementById('appearance-navbar-background').value,
+        navbarTextColor: document.getElementById('appearance-navbar-text').value,
+        heroBackgroundColor: document.getElementById('appearance-hero-background').value,
+        teachersBackgroundColor: document.getElementById('appearance-teachers-background').value,
+        subjectsBackgroundColor: document.getElementById('appearance-subjects-background').value,
+        coursesBackgroundColor: document.getElementById('appearance-courses-background').value,
+        faqBackgroundColor: document.getElementById('appearance-faq-background').value,
+        benefitsBackgroundColor: document.getElementById('appearance-benefits-background').value,
+        footerBackgroundColor: document.getElementById('appearance-footer-background').value,
+        sectionTitleColor: document.getElementById('appearance-section-title').value,
         textColor: document.getElementById('appearance-text').value,
         buttonTextColor: document.getElementById('appearance-button-text').value,
         fontFamily: document.getElementById('appearance-font').value,
@@ -8676,13 +8789,18 @@ function fillSiteAppearanceForm(settings = DEFAULT_SITE_APPEARANCE) {
     if (customFontOption) {
         customFontOption.hidden = !values.customFontVersion;
         customFontOption.textContent = values.customFontName ? `الخط المخصص: ${values.customFontName}` : 'خط مخصص';
-        if (!values.customFontVersion && values.fontFamily === 'Custom') values.fontFamily = 'Tajawal';
+        if (!values.customFontVersion && values.fontFamily === 'Custom') values.fontFamily = 'Alexandria';
     }
     const fields = {
         primary: values.primaryColor, accent: values.accentColor, background: values.backgroundColor,
         surface: values.surfaceColor, text: values.textColor, 'button-text': values.buttonTextColor,
         'card-background': values.cardBackgroundColor, 'card-border': values.cardBorderColor,
         'card-background-dark': values.cardBackgroundColorDark, 'card-border-dark': values.cardBorderColorDark,
+        'navbar-background': values.navbarBackgroundColor, 'navbar-text': values.navbarTextColor,
+        'hero-background': values.heroBackgroundColor, 'teachers-background': values.teachersBackgroundColor,
+        'subjects-background': values.subjectsBackgroundColor, 'courses-background': values.coursesBackgroundColor,
+        'faq-background': values.faqBackgroundColor, 'benefits-background': values.benefitsBackgroundColor,
+        'footer-background': values.footerBackgroundColor, 'section-title': values.sectionTitleColor,
         font: values.fontFamily, 'font-size': values.fontSize, 'button-radius': values.buttonRadius,
         'card-radius': values.cardRadius, 'button-style': values.buttonStyle, 'card-style': values.cardStyle,
         'course-style': values.courseCardStyle, 'teacher-style': values.teacherCardStyle,
@@ -8721,11 +8839,22 @@ function previewSiteAppearance() {
     setAppearanceStatus('معاينة مباشرة — اضغط حفظ وتطبيق لنشر التغيير.');
 }
 
+function setAppearancePreviewViewport(viewport, button) {
+    const surface = document.querySelector('#section-site-appearance .appearance-preview-surface');
+    if (!surface || !['desktop', 'mobile'].includes(viewport)) return;
+    surface.dataset.viewport = viewport;
+    document.querySelectorAll('#section-site-appearance .appearance-demo-view-toggle button').forEach(item => {
+        const active = item === button;
+        item.classList.toggle('active', active);
+        item.setAttribute('aria-pressed', String(active));
+    });
+}
+
 function applyAppearancePreset(preset) {
     const presets = {
-        edge: { primaryColor: '#1A6BDB', accentColor: '#00B894', backgroundColor: '#F0F4FF', surfaceColor: '#FFFFFF', textColor: '#1A2744' },
-        ocean: { primaryColor: '#087EBA', accentColor: '#17BEBB', backgroundColor: '#EAF7FC', surfaceColor: '#FFFFFF', textColor: '#15324A' },
-        violet: { primaryColor: '#6848C7', accentColor: '#E45A8D', backgroundColor: '#F4F0FF', surfaceColor: '#FFFFFF', textColor: '#2C2447' }
+        edge: { primaryColor: '#1A6BDB', accentColor: '#00B894', backgroundColor: '#F0F4FF', surfaceColor: '#FFFFFF', textColor: '#1A2744', navbarBackgroundColor: '#FFFFFF', navbarTextColor: '#1A2744', heroBackgroundColor: '#EAF2FF', teachersBackgroundColor: '#F6F8FC', subjectsBackgroundColor: '#EDF4FF', coursesBackgroundColor: '#FFFFFF', faqBackgroundColor: '#F6F8FC', benefitsBackgroundColor: '#EAF2FF', footerBackgroundColor: '#13201C', sectionTitleColor: '#1A2744' },
+        ocean: { primaryColor: '#087EBA', accentColor: '#17BEBB', backgroundColor: '#EAF7FC', surfaceColor: '#FFFFFF', textColor: '#15324A', navbarBackgroundColor: '#FFFFFF', navbarTextColor: '#15324A', heroBackgroundColor: '#DDF5FC', teachersBackgroundColor: '#F2FAFC', subjectsBackgroundColor: '#E4F5FB', coursesBackgroundColor: '#FFFFFF', faqBackgroundColor: '#F2FAFC', benefitsBackgroundColor: '#DDF5FC', footerBackgroundColor: '#123747', sectionTitleColor: '#15324A' },
+        violet: { primaryColor: '#6848C7', accentColor: '#E45A8D', backgroundColor: '#F4F0FF', surfaceColor: '#FFFFFF', textColor: '#2C2447', navbarBackgroundColor: '#FFFFFF', navbarTextColor: '#2C2447', heroBackgroundColor: '#EEE8FF', teachersBackgroundColor: '#F8F5FF', subjectsBackgroundColor: '#F0EBFF', coursesBackgroundColor: '#FFFFFF', faqBackgroundColor: '#F8F5FF', benefitsBackgroundColor: '#EEE8FF', footerBackgroundColor: '#241D3E', sectionTitleColor: '#2C2447' }
     };
     const selected = presets[preset];
     if (!selected) return;
@@ -8734,6 +8863,17 @@ function applyAppearancePreset(preset) {
     document.getElementById('appearance-background').value = selected.backgroundColor;
     document.getElementById('appearance-surface').value = selected.surfaceColor;
     document.getElementById('appearance-text').value = selected.textColor;
+    const sectionInputIds = {
+        navbarBackgroundColor: 'appearance-navbar-background', navbarTextColor: 'appearance-navbar-text',
+        heroBackgroundColor: 'appearance-hero-background', teachersBackgroundColor: 'appearance-teachers-background',
+        subjectsBackgroundColor: 'appearance-subjects-background', coursesBackgroundColor: 'appearance-courses-background',
+        faqBackgroundColor: 'appearance-faq-background', benefitsBackgroundColor: 'appearance-benefits-background',
+        footerBackgroundColor: 'appearance-footer-background', sectionTitleColor: 'appearance-section-title'
+    };
+    for (const [field, id] of Object.entries(sectionInputIds)) {
+        const input = document.getElementById(id);
+        if (input) input.value = selected[field];
+    }
     previewSiteAppearance();
 }
 

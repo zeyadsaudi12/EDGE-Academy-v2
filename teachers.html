@@ -8,7 +8,7 @@
 
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" href="style.css?v=20261204-v31">
+    <link rel="stylesheet" href="style.css?v=20261204-v34">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <title>المعلمون | EDGE Academy</title>
     
@@ -203,15 +203,14 @@
                     }
 
                     // رندر كروت جميع المعلمين بشكل شبكي منسق مع مسارات الصور الصحيحة
-                    grid.innerHTML = teachers.map((teacher, index) => {
+                    grid.innerHTML = teachers.map((teacher) => {
+                        const profileUrl = `teacher-profile?id=${encodeURIComponent(teacher._id)}`;
                         const avatarUrl = escapeTeacherHtml(resolveTeacherImg(teacher.imagePath));
                         const teacherName = escapeTeacherHtml(teacher.name || 'مدرس EDGE');
                         const teacherSubject = escapeTeacherHtml(teacher.subjectAr || 'معلم');
-                        const teacherNumber = String(index + 1).padStart(2, '0');
                         return `
-                            <article class="teacher-card teacher-directory-card">
+                            <a href="${escapeTeacherHtml(profileUrl)}" class="teacher-card teacher-directory-card" aria-label="عرض صفحة ${teacherName}">
                                 <div class="teacher-avatar-container">
-                                    <span class="teacher-card-number" aria-label="المعلم رقم ${index + 1}">${teacherNumber}</span>
                                     <div class="teacher-avatar">
                                         <img src="${avatarUrl}" alt="${teacherName}" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='imges/man.png'">
                                     </div>
@@ -222,7 +221,7 @@
                                         <span class="teacher-subject">${teacherSubject}</span>
                                     </div>
                                 </div>
-                            </article>
+                            </a>
                         `;
                     }).join('');
 
@@ -359,7 +358,7 @@
 
 <!-- SweetAlert2 -->
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-<script src="script.js?v=20261103-v3" defer></script>
+<script src="script.js?v=20261204-v10" defer></script>
 <script src="disable-inspect.js" defer></script>
 
 </body>

@@ -13,15 +13,25 @@ const DEFAULT_APPEARANCE = Object.freeze({
     cardBorderColor: '#DDE7F7',
     cardBackgroundColorDark: '#152038',
     cardBorderColorDark: '#2A4070',
+    navbarBackgroundColor: '#FFFFFF',
+    navbarTextColor: '#1A2744',
+    heroBackgroundColor: '#EAF2FF',
+    teachersBackgroundColor: '#F6F8FC',
+    subjectsBackgroundColor: '#EDF4FF',
+    coursesBackgroundColor: '#FFFFFF',
+    faqBackgroundColor: '#F6F8FC',
+    benefitsBackgroundColor: '#EAF2FF',
+    footerBackgroundColor: '#13201C',
+    sectionTitleColor: '#1A2744',
     textColor: '#1A2744',
     buttonTextColor: '#FFFFFF',
-    fontFamily: 'Tajawal',
+    fontFamily: 'Alexandria',
     customFontName: '',
     customFontFormat: '',
     customFontVersion: null,
     fontSize: 16,
     buttonRadius: 14,
-    cardRadius: 20,
+    cardRadius: 8,
     buttonStyle: 'solid',
     cardStyle: 'elevated',
     courseCardStyle: 'elevated',
@@ -34,9 +44,12 @@ const DEFAULT_APPEARANCE = Object.freeze({
 
 const COLOR_FIELDS = [
     'primaryColor', 'accentColor', 'backgroundColor', 'surfaceColor', 'cardBackgroundColor', 'cardBorderColor',
-    'cardBackgroundColorDark', 'cardBorderColorDark', 'textColor', 'buttonTextColor'
+    'cardBackgroundColorDark', 'cardBorderColorDark', 'textColor', 'buttonTextColor',
+    'navbarBackgroundColor', 'navbarTextColor', 'heroBackgroundColor', 'teachersBackgroundColor',
+    'subjectsBackgroundColor', 'coursesBackgroundColor', 'faqBackgroundColor', 'benefitsBackgroundColor',
+    'footerBackgroundColor', 'sectionTitleColor'
 ];
-const FONT_FAMILIES = new Set(['Tajawal', 'Cairo', 'Arial', 'Custom']);
+const FONT_FAMILIES = new Set(['Alexandria', 'Tajawal', 'Cairo', 'Arial', 'Custom']);
 const BUTTON_STYLES = new Set(['solid', 'gradient', 'outline']);
 const CARD_STYLES = new Set(['elevated', 'flat', 'outlined', 'glass']);
 const COURSE_IMAGE_RATIOS = new Set(['16:9', '4:3', '1:1']);
@@ -47,7 +60,7 @@ function validateAppearance(body = {}, hasCustomFont = false) {
     const settings = {};
     for (const field of COLOR_FIELDS) {
         const value = typeof body[field] === 'string' ? body[field].trim()
-            : (['cardBackgroundColor', 'cardBorderColor', 'cardBackgroundColorDark', 'cardBorderColorDark'].includes(field) && body[field] === undefined ? DEFAULT_APPEARANCE[field] : '');
+            : (body[field] === undefined ? DEFAULT_APPEARANCE[field] : '');
         if (!/^#[\da-f]{6}$/i.test(value)) return { error: `قيمة اللون ${field} غير صالحة.` };
         settings[field] = value.toUpperCase();
     }
