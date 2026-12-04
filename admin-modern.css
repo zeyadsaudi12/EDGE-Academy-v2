@@ -732,3 +732,334 @@ body.light-mode .overview-action {
 body.light-mode .appearance-preview-surface {
     box-shadow: inset 0 0 0 1px rgba(36, 80, 138, .05);
 }
+
+/* Clearer course creation and lecture upload workspace. */
+#section-add-video .add-video-container,
+#section-add-course .add-video-container {
+    width: min(100%, 1480px);
+    max-width: 1480px;
+    gap: 20px;
+}
+
+#section-add-video .av-header-banner,
+#section-add-course .av-header-banner {
+    padding: clamp(18px, 2.2vw, 28px);
+    border: 1px solid rgba(52, 133, 245, .22);
+    border-radius: 20px;
+    background:
+        radial-gradient(ellipse at 8% 100%, rgba(35, 184, 170, .14), transparent 32%),
+        linear-gradient(115deg, rgba(52, 133, 245, .13), color-mix(in srgb, var(--bg2) 90%, transparent));
+    box-shadow: var(--shadow);
+}
+
+#section-add-video .av-header-icon,
+#section-add-course .av-header-icon {
+    width: 58px;
+    height: 58px;
+    flex: 0 0 58px;
+    border-radius: 17px;
+    background: linear-gradient(145deg, #287be2, #1bb4ad) !important;
+    box-shadow: 0 10px 22px rgba(39, 117, 218, .24);
+}
+
+#section-add-video .av-header-text h3,
+#section-add-course .av-header-text h3 {
+    font-size: clamp(18px, 1.6vw, 23px);
+    line-height: 1.4;
+}
+
+#section-add-video .av-header-text p,
+#section-add-course .av-header-text p {
+    max-width: 760px;
+    line-height: 1.8;
+}
+
+#section-add-video .av-badge,
+#section-add-course .av-badge {
+    border-radius: 999px;
+    padding: 7px 12px;
+}
+
+#section-add-video .add-video-grid,
+#section-add-course .add-video-grid {
+    grid-template-columns: minmax(0, 1.55fr) minmax(290px, .85fr);
+    gap: 18px;
+}
+
+#section-add-video .av-form-column,
+#section-add-course .av-form-column {
+    min-width: 0;
+    gap: 18px !important;
+}
+
+#section-add-video .av-form-column-side {
+    align-self: start;
+}
+
+#section-add-video .av-card,
+#section-add-course .av-card {
+    min-width: 0;
+    gap: 18px;
+    padding: clamp(16px, 1.8vw, 24px);
+    border: 1px solid var(--border2);
+    border-radius: 18px;
+    box-shadow: var(--shadow);
+}
+
+#section-add-video .av-card-title,
+#section-add-course .av-card-title {
+    justify-content: flex-start;
+    gap: 12px;
+    padding-bottom: 15px;
+}
+
+#section-add-video .av-card-title-left,
+#section-add-course .av-card-title-left {
+    min-width: 0;
+    gap: 12px;
+}
+
+#section-add-video .av-card-icon,
+#section-add-course .av-card-icon {
+    width: 38px;
+    height: 38px;
+    flex: 0 0 38px;
+    border-color: rgba(52, 133, 245, .16);
+    border-radius: 12px;
+    color: var(--accent) !important;
+    background: rgba(52, 133, 245, .10);
+    font-size: 18px;
+}
+
+#section-add-video .av-card-title h4,
+#section-add-course .av-card-title h4 {
+    font-size: 15px;
+    line-height: 1.5;
+}
+
+#section-add-video .av-card-title span.sub,
+#section-add-course .av-card-title span.sub {
+    display: block;
+    margin-top: 2px;
+    line-height: 1.6;
+}
+
+#section-add-video .form-row,
+#section-add-course .form-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+    margin-bottom: 2px;
+}
+
+#section-add-video .form-field,
+#section-add-course .form-field {
+    min-width: 0;
+}
+
+#section-add-video .form-field label,
+#section-add-course .form-field label {
+    margin-bottom: 7px;
+    color: var(--txt2);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0;
+    line-height: 1.6;
+    text-transform: none;
+}
+
+#section-add-video .form-field input:not([type="file"]),
+#section-add-video .form-field select,
+#section-add-video .form-field textarea,
+#section-add-course .form-field input:not([type="file"]),
+#section-add-course .form-field select,
+#section-add-course .form-field textarea {
+    min-height: 46px;
+    padding: 11px 13px;
+    border-color: var(--border2);
+    border-radius: 11px;
+    background: var(--bg3);
+    line-height: 1.5;
+}
+
+#section-add-video .form-field textarea,
+#section-add-course .form-field textarea {
+    min-height: 100px;
+}
+
+#section-add-video .form-field input:focus,
+#section-add-video .form-field select:focus,
+#section-add-video .form-field textarea:focus,
+#section-add-course .form-field input:focus,
+#section-add-course .form-field select:focus,
+#section-add-course .form-field textarea:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(52, 133, 245, .14);
+}
+
+#section-add-video .form-field input[type="file"],
+#section-add-course .form-field input[type="file"] {
+    min-height: 48px;
+    padding: 8px;
+    border: 1px dashed var(--border2);
+    border-radius: 11px;
+    background: var(--bg3);
+}
+
+#section-add-video .form-field input[type="file"]::file-selector-button,
+#section-add-course .form-field input[type="file"]::file-selector-button {
+    margin-inline-end: 10px;
+    padding: 8px 12px;
+    border: 0;
+    border-radius: 8px;
+    color: #fff;
+    background: var(--accent);
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+#section-add-video .form-field small,
+#section-add-course .form-field small {
+    line-height: 1.7;
+}
+
+#section-add-video .price-preset-group,
+#section-add-course .price-preset-group {
+    gap: 7px;
+    margin-top: 10px;
+}
+
+#section-add-video .price-preset-btn,
+#section-add-course .price-preset-btn {
+    min-height: 34px;
+    padding: 6px 11px;
+    border-radius: 999px;
+    border-color: var(--border2);
+    font-weight: 700;
+}
+
+#section-add-video .price-preset-btn:hover,
+#section-add-video .price-preset-btn.active,
+#section-add-course .price-preset-btn:hover,
+#section-add-course .price-preset-btn.active {
+    border-color: var(--accent);
+    color: var(--accent);
+    background: rgba(52, 133, 245, .12);
+}
+
+#section-add-video .cover-dropzone-box,
+#section-add-course #ac-image-preview img {
+    border-radius: 15px !important;
+}
+
+#section-add-course #ac-school-grades-card .grades-grid {
+    gap: 8px !important;
+}
+
+#section-add-video .grade-batch-bar {
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: var(--bg3);
+}
+
+#section-add-video .batch-btn {
+    min-height: 32px;
+    padding: 6px 10px;
+    border-radius: 999px;
+    color: var(--txt2);
+}
+
+#section-add-video .av-sticky-footer {
+    border-color: var(--border2);
+    border-radius: 16px;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, .18);
+}
+
+#section-add-video .av-live-summary {
+    gap: 8px;
+}
+
+#section-add-video .av-live-summary span {
+    padding: 7px 10px;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    background: var(--bg3);
+}
+
+#section-add-course .ac-form-actions .btn-primary,
+#section-add-video #av-submit-btn {
+    min-height: 48px;
+    border-radius: 12px !important;
+    background: linear-gradient(120deg, #246bd3, #168f9d);
+    box-shadow: 0 8px 18px rgba(39, 117, 218, .2) !important;
+}
+
+#section-add-course .ac-form-actions .btn-ghost,
+#section-add-video .av-sticky-footer .btn-ghost {
+    min-height: 44px;
+    border-radius: 11px !important;
+}
+
+@media (max-width: 1050px) {
+    #section-add-video .add-video-grid,
+    #section-add-course .add-video-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    #section-add-video .av-form-column-side {
+        position: static !important;
+    }
+}
+
+@media (max-width: 600px) {
+    #section-add-video .av-header-info,
+    #section-add-course .av-header-info {
+        align-items: flex-start;
+        gap: 12px;
+    }
+
+    #section-add-video .av-header-icon,
+    #section-add-course .av-header-icon {
+        width: 46px;
+        height: 46px;
+        flex-basis: 46px;
+        border-radius: 14px;
+        font-size: 22px;
+    }
+
+    #section-add-video .av-header-badges { width: 100%; }
+
+    #section-add-video .form-row,
+    #section-add-course .form-row {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    #section-add-video .av-card,
+    #section-add-course .av-card {
+        padding: 15px;
+        border-radius: 15px;
+    }
+
+    #section-add-video .av-sticky-footer {
+        position: static;
+        align-items: stretch;
+        padding: 12px;
+    }
+
+    #section-add-video .av-live-summary {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    #section-add-video .av-sticky-footer > div:last-child {
+        display: grid !important;
+        grid-template-columns: minmax(0, 1fr);
+        width: 100%;
+    }
+
+    #section-add-course .ac-form-actions {
+        align-items: stretch;
+        flex-direction: column;
+    }
+}

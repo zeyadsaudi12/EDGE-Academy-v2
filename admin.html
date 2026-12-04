@@ -2034,7 +2034,7 @@
                 position: relative;
             }
         </style>
-        <link rel="stylesheet" href="admin-modern.css">
+        <link rel="stylesheet" href="admin-modern.css?v=20261204-v1">
     </head>
 
     <body>
@@ -2501,7 +2501,7 @@
                         <form id="admin-add-video-form" onsubmit="handleAdminAddVideo(event)">
                             <div class="add-video-grid">
                                 <!-- LEFT COLUMN: Main Details & Settings -->
-                                <div style="display:flex; flex-direction:column; gap:24px;">
+                                <div class="av-form-column av-form-column-main" style="display:flex; flex-direction:column; gap:24px;">
                                     
                                     <!-- CARD 1: Basic Information -->
                                     <div class="av-card">
@@ -2711,7 +2711,7 @@
                                 </div>
 
                                 <!-- RIGHT COLUMN: Cover Thumbnail & Target Grades -->
-                                <div style="display:flex; flex-direction:column; gap:24px; position:sticky; top:84px;">
+                                <div class="av-form-column av-form-column-side" style="display:flex; flex-direction:column; gap:24px; position:sticky; top:84px;">
                                     
                                     <!-- CARD 4: Cover Thumbnail Live Preview Dropzone -->
                                     <div class="av-card">
@@ -3010,7 +3010,7 @@
                 <!-- ===== ADD COURSE ===== -->
                 <div id="section-add-course" class="section">
                     <div class="add-video-container">
-                        <div class="av-header-banner">
+                        <div class="av-header-banner ac-header-banner">
                             <div class="av-header-info">
                                 <div class="av-header-icon" style="background:linear-gradient(135deg,#1a6bdb,#00b894);">
                                     <i class="ti ti-book-upload"></i>
@@ -3024,7 +3024,7 @@
 
                         <form id="admin-add-course-form" onsubmit="handleAdminAddCourse(event)" enctype="multipart/form-data">
                             <div class="add-video-grid">
-                                <div style="display:flex;flex-direction:column;gap:24px;">
+                                <div class="av-form-column av-form-column-main" style="display:flex;flex-direction:column;gap:24px;">
                                     <div class="av-card">
                                         <div class="av-card-title">
                                             <div class="av-card-title-left">
@@ -3109,7 +3109,7 @@
                                     </div>
                                 </div>
 
-                                <div style="display:flex;flex-direction:column;gap:24px;">
+                                <div class="av-form-column av-form-column-side" style="display:flex;flex-direction:column;gap:24px;">
                                     <div class="av-card" id="ac-school-grades-card">
                                         <div class="av-card-title">
                                             <div class="av-card-title-left">
@@ -3153,7 +3153,7 @@
                                         <input type="checkbox" id="ac-hidden"><span class="dot"></span> إخفاء الكورس عن الطلاب (مؤقتاً)
                                     </label>
 
-                                    <div style="display:flex;gap:12px;">
+                                    <div class="ac-form-actions" style="display:flex;gap:12px;">
                                         <button type="submit" class="btn-primary" style="flex:1;padding:13px;font-size:15px;font-weight:800;border-radius:10px;cursor:pointer;">
                                             <i class="ti ti-plus"></i> إضافة الكورس
                                         </button>
