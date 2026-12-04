@@ -479,7 +479,7 @@
 
 <!-- SweetAlert2 -->
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-<script src="script.js?v=20261204-v13" defer></script>
+<script src="script.js?v=20261205-v14" defer></script>
 <script src="disable-inspect.js" defer></script>
 <script>
 (() => {
@@ -501,6 +501,18 @@
         if (!Array.isArray(item.grades) || !item.grades.length) return true;
         return item.grades.some(g => String(g).trim().toLowerCase() === String(grade).trim().toLowerCase());
     };
+    const contentAudience = (item, teacher) => teacher?.providerType === 'professor' ? 'university'
+        : teacher?.providerType === 'company' ? 'professional' : (item.audienceType || 'school');
+    const studentCanSeeContent = (item, teacher, user) => {
+        if (user?.role !== 'student') return true;
+        const audience = contentAudience(item, teacher);
+        if (user.educationType === 'university') {
+            if (!['university', 'professional'].includes(audience)) return false;
+            return !item.university || String(item.university).trim().toLocaleLowerCase() === String(user.university || '').trim().toLocaleLowerCase();
+        }
+        if (audience !== 'school') return false;
+        return !Array.isArray(item.grades) || !item.grades.length || item.grades.includes(user.grade);
+    };
 
     function showError(message) {
         document.getElementById('tpHeroContainer').innerHTML = `<div class="tp-hero-details"><h1 class="tp-teacher-name">تعذّر تحميل صفحة المدرس</h1><p class="tp-bio-text">${escapeHtml(message)}</p><a class="cv-play-btn" href="teachers">العودة إلى المعلمين</a></div>`;
@@ -513,8 +525,8 @@
         const user = (() => { try { return JSON.parse(localStorage.getItem('currentUser') || 'null'); } catch (_) { return null; } })();
         const enrolledCourseIds = new Set((user?.subscribedCourses || []).map(entry => String(entry.courseId || entry._id || entry)));
         const isAdmin = user?.role === 'admin' || user?.isAdmin === true;
-        const filteredCourses = teacherCourses.filter(course => isForGrade(course, activeGrade) && (!search || `${course.title || ''} ${course.description || ''}`.toLowerCase().includes(search)));
-        const filteredVideos = teacherStandaloneVideos.filter(video => isForGrade(video, activeGrade) && (!search || `${video.title || ''}`.toLowerCase().includes(search)));
+        const filteredCourses = teacherCourses.filter(course => studentCanSeeContent(course, window.currentProfileTeacher, user) && isForGrade(course, activeGrade) && (!search || `${course.title || ''} ${course.description || ''}`.toLowerCase().includes(search)));
+        const filteredVideos = teacherStandaloneVideos.filter(video => studentCanSeeContent(video, window.currentProfileTeacher, user) && isForGrade(video, activeGrade) && (!search || `${video.title || ''}`.toLowerCase().includes(search)));
         document.getElementById('tpCoursesCountText').textContent = `${filteredCourses.length + filteredVideos.length} محتوى`;
         if (!filteredCourses.length && !filteredVideos.length) {
             grid.innerHTML = '<div class="tp-empty-box"><i class="fas fa-folder-open"></i><h3>لا توجد كورسات متاحة حاليًا</h3><p>جرّب تغيير المرحلة أو البحث باسم مختلف.</p></div>';
@@ -597,11 +609,24 @@
             if (!videosResponse.ok || !Array.isArray(videosData)) throw new Error(videosData.message || 'تعذّر تحميل المحاضرات.');
             
             const teacher = teacherData;
+            window.currentProfileTeacher = teacher;
             const currentUser = (() => { try { return JSON.parse(localStorage.getItem('currentUser') || 'null'); } catch (_) { return null; } })();
             const isStudent = currentUser && currentUser.role === 'student';
             const isTeacher = currentUser && currentUser.role === 'teacher';
             const isAdmin = currentUser && currentUser.role === 'admin';
             const isThisTeacher = isTeacher && String(currentUser.teacherId) === String(teacherId);
+
+            if (isStudent) {
+                const providerType = ['teacher', 'professor', 'company'].includes(teacher.providerType) ? teacher.providerType : 'teacher';
+                const providerMatches = currentUser.educationType === 'university'
+                    ? ['professor', 'company'].includes(providerType)
+                    : providerType === 'teacher';
+                if (!providerMatches) {
+                    return showError(currentUser.educationType === 'university'
+                        ? 'هذه الصفحة مخصصة لطلاب المدارس.'
+                        : 'هذه الصفحة مخصصة للطلاب الجامعيين.');
+                }
+            }
 
             // Fetch follower count
             try {
@@ -622,8 +647,8 @@
                 : '';
 
             // Store all courses and videos for this teacher
-            teacherCourses = coursesData.filter(course => String(course.teacherId) === String(teacherId) && !course.hidden);
-            teacherStandaloneVideos = videosData.filter(video => String(video.teacherId) === String(teacherId) && !video.courseId && !video.hidden);
+            teacherCourses = coursesData.filter(course => String(course.teacherId) === String(teacherId) && !course.hidden && studentCanSeeContent(course, teacher, currentUser));
+            teacherStandaloneVideos = videosData.filter(video => String(video.teacherId) === String(teacherId) && !video.courseId && !video.hidden && studentCanSeeContent(video, teacher, currentUser));
 
             document.title = `${teacher.name} | EDGE Academy`;
 

@@ -10,14 +10,21 @@ const isTrue = value => value === true || value === 1 || value === '1' || value 
 const hasValidCourseId = id => mongoose.Types.ObjectId.isValid(id);
 const cleanText = value => String(value || '').trim();
 
+function getAudienceType(content) {
+    if (content?.providerType === 'professor') return 'university';
+    if (content?.providerType === 'company') return 'professional';
+    return content?.audienceType || 'school';
+}
+
 function audienceMatchesStudent(user, content) {
-    if (['university', 'professional'].includes(content.audienceType)) {
+    const audienceType = getAudienceType(content);
+    if (['university', 'professional'].includes(audienceType)) {
         if (['admin', 'teacher', 'assistant'].includes(user?.role)) return true;
         if (!user || user.role !== 'student' || user.educationType !== 'university') return false;
         return !content.university || String(content.university).trim().toLocaleLowerCase() === String(user.university || '').trim().toLocaleLowerCase();
     }
     if (!user || user.role !== 'student') return true;
-    if (content.audienceType === 'school') {
+    if (audienceType === 'school') {
         if (user.educationType === 'university') return false;
         return !Array.isArray(content.grades) || !content.grades.length || content.grades.includes(user.grade);
     }
@@ -330,7 +337,7 @@ exports.getCourseVideosForStudent = async (req, res, next) => {
         // those values to findById, which would otherwise throw a CastError.
         if (userId && mongoose.Types.ObjectId.isValid(userId)) {
             const user = await User.findById(userId).lean();
-            if (user && user.role === 'student' && !['university', 'professional'].includes(course.audienceType) && user.grade && Array.isArray(course.grades) && course.grades.length > 0 && !course.grades.includes(user.grade)) {
+            if (user && user.role === 'student' && getAudienceType(course) === 'school' && user.grade && Array.isArray(course.grades) && course.grades.length > 0 && !course.grades.includes(user.grade)) {
                 return res.status(403).json({ success: false, message: 'هذا الكورس غير متاح لصفك الدراسي.' });
             }
             if (user && !audienceMatchesStudent(user, course)) {
@@ -408,7 +415,7 @@ exports.subscribeToCourse = async (req, res, next) => {
         if (!audienceMatchesStudent(user, course)) {
             return res.status(403).json({ success: false, message: 'هذا الكورس غير متاح لبيانات دراستك.' });
         }
-        if (user.role === 'student' && !['university', 'professional'].includes(course.audienceType) && Array.isArray(course.grades) && course.grades.length && !course.grades.includes(user.grade)) {
+        if (user.role === 'student' && getAudienceType(course) === 'school' && Array.isArray(course.grades) && course.grades.length && !course.grades.includes(user.grade)) {
             return res.status(403).json({ success: false, message: 'هذا الكورس غير متاح لصفك الدراسي.' });
         }
 

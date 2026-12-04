@@ -102,8 +102,10 @@ function getCatalogueGrade(user) {
 }
 
 function isAudienceVisibleToUser(content, user) {
-    if (user?.role === 'student' && user.educationType === 'university' && content?.audienceType === 'school') return false;
-    if (!['university', 'professional'].includes(content?.audienceType)) return true;
+    const audienceType = content?.providerType === 'professor' ? 'university'
+        : content?.providerType === 'company' ? 'professional' : (content?.audienceType || 'school');
+    if (user?.role === 'student' && user.educationType === 'university' && audienceType === 'school') return false;
+    if (!['university', 'professional'].includes(audienceType)) return true;
     if (!user) return false;
     if (['admin', 'teacher', 'assistant'].includes(user.role)) return true;
     if (user.role !== 'student' || user.educationType !== 'university') return false;
@@ -3739,19 +3741,21 @@ function renderTeachers() {
     const currentUser = JSON.parse(localStorage.getItem('currentUser') || 'null');
     const studentGrade = getCatalogueGrade(currentUser);
 
-    let teachersList = [];
-    if (studentGrade) {
-        // Enrolled student: automatically filter to their grade only!
-        teachersList = teachers.filter(t => !t.grades || t.grades.length === 0 || t.grades.includes(studentGrade));
-    } else {
-        teachersList = [...teachers];
-    }
+    const isStudent = currentUser?.role === 'student';
+    const isUniversityStudent = isStudent && currentUser.educationType === 'university';
+    let teachersList = teachers.filter(teacher => {
+        const providerType = ['teacher', 'professor', 'company'].includes(teacher.providerType) ? teacher.providerType : 'teacher';
+        if (!isStudent) return true;
+        if (isUniversityStudent) return providerType === 'professor' || providerType === 'company';
+        if (providerType !== 'teacher') return false;
+        return !studentGrade || !Array.isArray(teacher.grades) || teacher.grades.length === 0 || teacher.grades.includes(studentGrade);
+    });
 
     if (teachersList.length === 0) {
         teachersGrid.innerHTML = `
             <div style="text-align: center; padding: 40px 20px; color: var(--text-muted); width: 100%;">
                 <i class="fas fa-user-friends" style="font-size: 2.4rem; margin-bottom: 12px; color: var(--primary); opacity: 0.6;"></i>
-                <p style="margin: 0; font-size: 1rem; font-weight: 700;">لا يوجد معلمون مسجلون لهذا الصف حالياً.</p>
+                <p style="margin: 0; font-size: 1rem; font-weight: 700;">${isUniversityStudent ? 'لا يوجد محاضرون جامعيون أو جهات تدريبية متاحة حالياً.' : 'لا يوجد معلمون مسجلون لمرحلتك الدراسية حالياً.'}</p>
             </div>
         `;
         return;
@@ -4179,12 +4183,15 @@ async function loadFullProfile() {
 
     // Set ID Pass Details
     const fullName = `${user.firstName || ''} ${user.secondName || ''} ${user.thirdName || ''} ${user.lastName || ''}`.replace(/\s+/g, ' ').trim() || 'طالب المنصة';
+    const academicLabel = user.educationType === 'university'
+        ? `طالب جامعي${user.university ? ` · ${user.university}` : ''}`
+        : (user.grade || 'غير محدد');
     const idName = document.getElementById('id-card-student-name');
     const idGrade = document.getElementById('id-card-student-grade');
     const idPhone = document.getElementById('id-card-student-phone');
 
     if (idName) idName.textContent = fullName;
-    if (idGrade) idGrade.textContent = user.grade || 'غير محدد';
+    if (idGrade) idGrade.textContent = user.educationType === 'university' ? (user.university || 'طالب جامعي') : academicLabel;
     if (idPhone) idPhone.textContent = user.phone || 'غير مسجل';
 
     const sideUserName = document.getElementById('sideUserName');
@@ -4201,7 +4208,7 @@ async function loadFullProfile() {
 
     if (sideUserName) sideUserName.textContent = user.firstName || '';
 
-    if (sideUserGrade) sideUserGrade.textContent = user.grade || '';
+    if (sideUserGrade) sideUserGrade.textContent = academicLabel;
 
     if (uName) uName.textContent = fullName;
 
@@ -4215,7 +4222,7 @@ async function loadFullProfile() {
         }
     }
 
-    if (uGrade) uGrade.textContent = user.grade || '';
+    if (uGrade) uGrade.textContent = academicLabel;
 
     if (user.profileImage) {
 

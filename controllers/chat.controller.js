@@ -53,12 +53,14 @@ function readablePrice(value, requiresCode = false, openLabel = 'مجاني') {
 }
 
 function courseMatchesStudent(course, user) {
-    if (['university', 'professional'].includes(course.audienceType)) {
+    const audienceType = course?.providerType === 'professor' ? 'university'
+        : course?.providerType === 'company' ? 'professional' : (course?.audienceType || 'school');
+    if (['university', 'professional'].includes(audienceType)) {
         if (isPrivileged(user)) return true;
         if (!user || user.role !== 'student' || user.educationType !== 'university') return false;
         return !course.university || String(course.university).trim().toLocaleLowerCase() === String(user.university || '').trim().toLocaleLowerCase();
     }
-    if (user?.role === 'student' && user.educationType === 'university' && course.audienceType === 'school') return false;
+    if (user?.role === 'student' && user.educationType === 'university' && audienceType === 'school') return false;
     return isPrivileged(user)
         || !Array.isArray(course.grades)
         || course.grades.length === 0
@@ -131,10 +133,12 @@ async function buildPlatformContext(user) {
         const directVideoIds = new Set((user?.subscribedVideos || []).map(String));
         const courseSummaries = visibleCourses.map(course => {
             const lessonCount = visibleVideos.filter(video => String(video.courseId) === String(course._id)).length;
-            const universityOnly = ['university', 'professional'].includes(course.audienceType);
-            const target = course.audienceType === 'university'
+            const courseAudience = course.providerType === 'professor' ? 'university'
+                : course.providerType === 'company' ? 'professional' : (course.audienceType || 'school');
+            const universityOnly = ['university', 'professional'].includes(courseAudience);
+            const target = courseAudience === 'university'
                 ? `طلاب الجامعة${course.university ? ` (${compactText(course.university, 70)})` : ''}`
-                : course.audienceType === 'professional'
+                : courseAudience === 'professional'
                     ? `الطلاب الجامعيون${course.university ? ` في ${compactText(course.university, 70)}` : ''}`
                     : `صفوف ${(course.grades || []).join('، ') || 'كل الصفوف'}`;
             const status = course.isFreeOpen
@@ -149,7 +153,10 @@ async function buildPlatformContext(user) {
         const visibleTeachers = allTeachers
             .filter(teacher =>
                 (!scopedTeacherId || String(teacher._id) === scopedTeacherId)
-                && (user?.educationType === 'university' || !user?.grade || !Array.isArray(teacher.grades) || teacher.grades.length === 0 || teacher.grades.includes(user.grade))
+                && (user?.role !== 'student' || (user.educationType === 'university'
+                    ? ['professor', 'company'].includes(teacher.providerType)
+                    : (teacher.providerType === 'teacher' || !teacher.providerType)
+                        && (!user.grade || !Array.isArray(teacher.grades) || teacher.grades.length === 0 || teacher.grades.includes(user.grade))))
             )
             .slice(0, MAX_CATALOGUE_ITEMS)
             .map(teacher => `- مدرس: ${compactText(teacher.name, 90)} | المادة: ${compactText(teacher.subjectAr, 90)} | الصفوف: ${(teacher.grades || []).join('، ') || 'كل الصفوف'}`);

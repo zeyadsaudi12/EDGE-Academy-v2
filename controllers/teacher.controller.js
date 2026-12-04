@@ -24,6 +24,12 @@ function normalizeTeacherSubjects(value) {
     return [...new Set(subjects)].join(' | ');
 }
 
+function normalizeProviderSubject(value) {
+    const subjects = String(value || '').split('|').map(subject => subject.trim()).filter(Boolean);
+    if (!subjects.length || subjects.some(subject => subject.length > 140 || /[\r\n\u0000-\u001f]/.test(subject))) return null;
+    return [...new Set(subjects)].join(' | ');
+}
+
 function normalizeTeacherSchedule(value) {
     let entries = value;
     if (typeof entries === 'string') {
@@ -37,6 +43,13 @@ function normalizeTeacherSchedule(value) {
         grade: String(entry?.grade || '').trim(),
         time: String(entry?.time || '').trim()
     })).filter(entry => entry.center && entry.day && entry.grade && entry.time);
+}
+
+function getStudentAcademicLabel(student) {
+    if (student?.educationType === 'university') {
+        return `طالب جامعي${student.university ? ` · ${String(student.university).trim()}` : ''}`;
+    }
+    return student?.grade || '—';
 }
 
 // استخراج public_id من Cloudinary URL لحذف الصورة
@@ -134,13 +147,13 @@ exports.getTeacherDashboard = async (req, res, next) => {
             const conditions = [{ subscribedVideos: String(video._id) }];
             if (video.courseId) conditions.push({ 'subscribedCourses.courseId': String(video.courseId) });
             const watchers = await User.find({ role: 'student', $or: conditions })
-                .select('_id firstName lastName username phone grade governorate')
+                .select('_id firstName lastName username phone grade educationType university governorate')
                 .lean();
             return [String(video._id), watchers.map(student => ({
                 id: String(student._id),
                 name: `${student.firstName || ''} ${student.lastName || ''}`.trim() || student.username || 'طالب',
                 phone: student.phone || '—',
-                grade: student.grade || '—',
+                grade: getStudentAcademicLabel(student),
                 governorate: student.governorate || '—'
             }))];
         }));
@@ -149,7 +162,7 @@ exports.getTeacherDashboard = async (req, res, next) => {
         const resultStudentIds = [...new Set(exams.flatMap(exam => (exam.results || []).map(result => result.studentId).filter(Boolean)))];
         const resultStudents = resultStudentIds.length
             ? await User.find({ _id: { $in: resultStudentIds.filter(id => mongoose.Types.ObjectId.isValid(id)) } })
-                .select('_id firstName lastName username phone parentPhone grade governorate').lean()
+                .select('_id firstName lastName username phone parentPhone grade educationType university governorate').lean()
             : [];
         const studentsMap = Object.fromEntries(resultStudents.map(student => [String(student._id), student]));
 
@@ -163,7 +176,7 @@ exports.getTeacherDashboard = async (req, res, next) => {
                     studentName: result.studentName || `${student.firstName || ''} ${student.lastName || ''}`.trim() || student.username || 'طالب',
                     studentPhone: student.phone || result.studentPhone || '—',
                     parentPhone: student.parentPhone || '—',
-                    grade: student.grade || result.grade || '—',
+                    grade: (student._id ? getStudentAcademicLabel(student) : null) || result.grade || '—',
                     governorate: student.governorate || result.governorate || '—'
                 };
             })
@@ -202,7 +215,7 @@ exports.getTeacherDashboard = async (req, res, next) => {
             User.find({
                 role: 'student',
                 _id: { $in: [...allRealTeacherStudents].filter(id => mongoose.Types.ObjectId.isValid(id)) }
-            }).select('_id firstName lastName username phone parentPhone grade governorate createdAt subscribedVideos subscribedCourses balance lastActive').sort({ createdAt: -1 }).lean(),
+            }).select('_id firstName lastName username phone parentPhone grade educationType university governorate createdAt subscribedVideos subscribedCourses balance lastActive').sort({ createdAt: -1 }).lean(),
             Code.find({ videoId: { $in: videoIds }, used: true }).sort({ updatedAt: -1 }).lean()
         ]);
 
@@ -255,7 +268,7 @@ exports.getTeacherDashboard = async (req, res, next) => {
                 name: fullName,
                 phone: s.phone || '—',
                 governorate: s.governorate || '—',
-                grade: s.grade || '—',
+                grade: getStudentAcademicLabel(s),
                 createdAt: s.createdAt ? new Date(s.createdAt).toISOString().replace('T', ' ').slice(0, 16) : '—'
             };
 
@@ -312,7 +325,7 @@ exports.getTeacherDashboard = async (req, res, next) => {
                 }
                 return {
                     name: `${s.firstName || ''} ${s.lastName || ''}`.trim() || s.username,
-                    grade: s.grade || '—',
+                    grade: getStudentAcademicLabel(s),
                     timeAgo
                 };
             });
@@ -381,7 +394,16 @@ exports.getTeacherDashboard = async (req, res, next) => {
 
         res.json({
             success: true,
-            teacher: { _id: teacher._id, name: teacher.name, subjectAr: teacher.subjectAr, imagePath: teacher.imagePath, grades: teacher.grades },
+            teacher: {
+                _id: teacher._id,
+                name: teacher.name,
+                subjectAr: teacher.subjectAr,
+                providerType: teacher.providerType || 'teacher',
+                organization: teacher.organization || '',
+                website: teacher.website || '',
+                imagePath: teacher.imagePath,
+                grades: teacher.grades || []
+            },
             stats: realStats,
             analytics: {
                 teachersCount: 1,
@@ -518,12 +540,17 @@ exports.updateTeacher = async (req, res, next) => {
         }
 
         const { name, subjectAr, bio, grades, schedule, teacherAccountPhone, teacherAccountPassword } = req.body;
+        const isSchoolTeacher = !teacher.providerType || teacher.providerType === 'teacher';
 
         if (name) teacher.name = name;
-        if (subjectAr) {
-            const normalizedSubjects = normalizeTeacherSubjects(subjectAr);
+        if (subjectAr !== undefined) {
+            const normalizedSubjects = isSchoolTeacher
+                ? normalizeTeacherSubjects(subjectAr)
+                : normalizeProviderSubject(subjectAr);
             if (!normalizedSubjects) {
-                return res.status(400).json({ success: false, message: 'يرجى اختيار مواد دراسية معتمدة فقط' });
+                return res.status(400).json({ success: false, message: isSchoolTeacher
+                    ? 'يرجى اختيار مواد دراسية معتمدة فقط'
+                    : 'يرجى إدخال تخصص صحيح لا يتجاوز 140 حرفًا' });
             }
             teacher.subjectAr = normalizedSubjects;
         }
@@ -533,7 +560,7 @@ exports.updateTeacher = async (req, res, next) => {
             teacher.grades = Array.isArray(grades) ? grades : grades.split(',').map(g => g.trim());
         }
 
-        if (teacher.providerType !== 'teacher') {
+        if (!isSchoolTeacher) {
             // سناتر ومواعيد المجموعات تخص معلمي المدارس فقط.
             teacher.schedule = [];
         } else if (schedule !== undefined) {
@@ -649,7 +676,7 @@ exports.getTeacherStudentRecord = async (req, res, next) => {
             : { $or: [{ phone: studentId }, { username: studentId }], role: 'student' };
         
         const student = await User.findOne(studentQuery)
-            .select('_id firstName secondName thirdName lastName username phone parentPhone nationalId governorate grade section secondLanguage balance createdAt lastActive imagePath subscribedVideos watchedVideos')
+            .select('_id firstName secondName thirdName lastName username phone parentPhone nationalId governorate grade educationType university section secondLanguage balance createdAt lastActive imagePath subscribedVideos watchedVideos')
             .lean();
 
         if (!student) {

@@ -6,13 +6,15 @@ const mongoose = require('mongoose');
 const crypto = require('crypto');
 
 function audienceMatchesStudent(user, content) {
-    if (['university', 'professional'].includes(content.audienceType)) {
+    const audienceType = content?.providerType === 'professor' ? 'university'
+        : content?.providerType === 'company' ? 'professional' : (content?.audienceType || 'school');
+    if (['university', 'professional'].includes(audienceType)) {
         if (['admin', 'teacher', 'assistant'].includes(user?.role)) return true;
         if (!user || user.role !== 'student' || user.educationType !== 'university') return false;
         return !content.university || String(content.university).trim().toLocaleLowerCase() === String(user.university || '').trim().toLocaleLowerCase();
     }
     if (!user || user.role !== 'student') return true;
-    return content.audienceType !== 'school' || user.educationType !== 'university';
+    return audienceType !== 'school' || user.educationType !== 'university';
 }
 
 exports.verifyCode = async (req, res, next) => {
@@ -27,7 +29,7 @@ exports.verifyCode = async (req, res, next) => {
             return res.status(403).json({ success: false, message: 'هذه المحاضرة مغلقة حالياً بواسطة الإدارة' });
         }
 
-        const course = video.courseId ? await Course.findById(video.courseId).select('audienceType university grades').lean() : null;
+        const course = video.courseId ? await Course.findById(video.courseId).select('audienceType providerType university grades').lean() : null;
         const audienceTarget = course || video;
         if (!audienceMatchesStudent(req.user, audienceTarget)) {
             return res.status(403).json({ success: false, message: 'هذه المحاضرة متاحة للطلاب الجامعيين فقط.' });

@@ -22,7 +22,7 @@
     <!-- Chart.js -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <!-- Platform script (theme + language + auth) — NO defer so functions are available to inline scripts -->
-    <script src="script.js?v=20261204-v13"></script>
+    <script src="script.js?v=20261205-v14"></script>
 
     <style>
         /* ── Custom Teacher Dashboard Layout ── */
@@ -3287,7 +3287,9 @@
                 document.getElementById('tdModalAvatar').textContent = (st.fullName || st.firstName || 'ط').charAt(0);
                 document.getElementById('tdModalStudentName').textContent = st.fullName || `${st.firstName || ''} ${st.lastName || ''}`;
                 document.getElementById('tdModalStudentCode').textContent = `كود: ${(st._id || '').slice(-6).toUpperCase()}`;
-                document.getElementById('tdModalStudentGrade').textContent = st.grade || '—';
+                document.getElementById('tdModalStudentGrade').textContent = st.educationType === 'university'
+                    ? `طالب جامعي${st.university ? ` · ${st.university}` : ''}`
+                    : (st.grade || '—');
                 document.getElementById('tdModalStudentGov').textContent = st.governorate || '—';
 
                 document.getElementById('tdModalAttendCount').textContent = stats.attendancesCount || 0;

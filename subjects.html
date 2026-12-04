@@ -601,6 +601,8 @@ function resolveCardImg(path, apiBase) {
 let loadedTeachersList = [];
 let activeSubjectFilter = 'all';
 let studentRegisteredGrade = null;
+let studentEducationType = null;
+let studentUniversity = '';
 
 async function initSubjectsDirectoryPage() {
     const apiBase = window.location.origin + (window.location.pathname.includes('/masar') ? '/masar' : '');
@@ -628,6 +630,8 @@ async function initSubjectsDirectoryPage() {
     studentRegisteredGrade = (currentUser && currentUser.role === 'student' && currentUser.grade)
         ? currentUser.grade.trim()
         : null;
+    studentEducationType = currentUser?.role === 'student' ? (currentUser.educationType || 'school') : null;
+    studentUniversity = currentUser?.university || '';
 
     // Check if subject is requested via URL query param
     const urlParams = new URLSearchParams(window.location.search);
@@ -644,7 +648,10 @@ async function initSubjectsDirectoryPage() {
     if (indicator && studentRegisteredGrade) {
         indicator.style.display = 'inline-flex';
         indicator.className = 'student-grade-badge';
-        indicator.innerHTML = `<i class="fas fa-user-graduate"></i> مرحلتك الدراسية المسجلة: <strong>${studentRegisteredGrade}</strong> (المعروض مخصص لصفك)`;
+        const scopeLabel = studentEducationType === 'university'
+            ? `التعليم الجامعي${studentUniversity ? ` · ${studentUniversity}` : ''}`
+            : `مرحلتك الدراسية المسجلة: ${studentRegisteredGrade}`;
+        indicator.innerHTML = `<i class="fas fa-user-graduate"></i> <strong>${scopeLabel}</strong> (المعروض مخصص لك)`;
     }
 
     // Build subject chips bar dynamically from available teachers
@@ -655,9 +662,13 @@ async function initSubjectsDirectoryPage() {
 }
 
 function getGradeFilteredTeachers() {
-    if (!studentRegisteredGrade) return loadedTeachersList;
+    if (!studentEducationType) return loadedTeachersList;
 
     return loadedTeachersList.filter(t => {
+        const providerType = ['teacher', 'professor', 'company'].includes(t.providerType) ? t.providerType : 'teacher';
+        if (studentEducationType === 'university') return providerType === 'professor' || providerType === 'company';
+        if (providerType !== 'teacher') return false;
+        if (!studentRegisteredGrade) return true;
         if (!t.grades || !Array.isArray(t.grades) || t.grades.length === 0) return true; // متاح لكل المراحل
         return t.grades.some(g => {
             if (!g) return false;
@@ -896,7 +907,7 @@ if (document.readyState === 'loading') {
 
 <!-- SweetAlert2 -->
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-<script src="script.js?v=20261204-v13" defer></script>
+<script src="script.js?v=20261205-v14" defer></script>
 <script src="disable-inspect.js" defer></script>
 
 </body>

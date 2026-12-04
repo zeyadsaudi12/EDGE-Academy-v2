@@ -4,6 +4,13 @@ const crypto = require('crypto');
 const bcrypt = require('bcryptjs');
 const { COOKIE_NAME, signSession } = require('../middleware/auth');
 
+const SCHOOL_GRADES = new Set([
+    'الصف الأول الإعدادي', 'الصف الثاني الإعدادي', 'الصف الثالث الإعدادي',
+    'الصف الأول الثانوي', 'الصف الثاني الثانوي', 'الصف الثالث الثانوي'
+]);
+const SCHOOL_SECTIONS = new Set(['علمي علوم', 'علمي رياضة', 'أدبي']);
+const SECOND_LANGUAGES = new Set(['فرنسي', 'إيطالي', 'ألماني']);
+
 const sessionCookie = () => ({
     httpOnly: true,
     sameSite: 'lax',
@@ -15,14 +22,19 @@ const sessionCookie = () => ({
 exports.register = async (req, res, next) => {
     try {
         const educationType = req.body.educationType === 'university' ? 'university' : 'school';
-        const { username, firstName, secondName, thirdName, lastName, birthDate, phone, nationalId, governorate, password, university } = req.body;
+        const { username, firstName, secondName, thirdName, lastName, birthDate, phone, nationalId, governorate, password } = req.body;
+        let { university, otherUniversity } = req.body;
         let { parentPhone, grade, section, secondLanguage } = req.body;
 
         if (educationType === 'university') {
-            if (!university) {
+            university = String(university || '').trim();
+            if (university === 'أخرى') university = String(otherUniversity || '').trim();
+            if (!university || university.length > 120) {
                 return res.status(400).json({ success: false, message: 'الرجاء اختيار الجامعة للطالب الجامعي' });
             }
             grade = 'طالب جامعي';
+            section = '';
+            secondLanguage = '';
             parentPhone = parentPhone ? String(parentPhone).trim() : '';
         } else {
             if (!parentPhone) {
@@ -31,6 +43,20 @@ exports.register = async (req, res, next) => {
             if (!grade) {
                 return res.status(400).json({ success: false, message: 'الرجاء اختيار الصف الدراسي' });
             }
+            grade = String(grade).trim();
+            if (!SCHOOL_GRADES.has(grade)) {
+                return res.status(400).json({ success: false, message: 'الصف الدراسي المختار غير صحيح' });
+            }
+            const requiresSection = ['الصف الثاني الثانوي', 'الصف الثالث الثانوي'].includes(grade);
+            section = requiresSection ? String(section || '').trim() : '';
+            if (requiresSection && !SCHOOL_SECTIONS.has(section)) {
+                return res.status(400).json({ success: false, message: 'اختر الشعبة المناسبة للصف الدراسي' });
+            }
+            secondLanguage = String(secondLanguage || '').trim();
+            if (!SECOND_LANGUAGES.has(secondLanguage)) {
+                return res.status(400).json({ success: false, message: 'اختر اللغة الثانية' });
+            }
+            university = '';
         }
 
         if (!username || !firstName || !secondName || !thirdName || !lastName || !birthDate || !phone || !nationalId || !governorate || !password) {

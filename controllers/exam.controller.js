@@ -276,7 +276,16 @@ exports.getAllExams = async (req, res, next) => {
         // published set, even if they add ?all=true to the URL.
         const showAll = isStaff && (all === 'true' || all === true);
         let filter = showAll ? {} : { isActive: true };
-        if (grade && grade !== 'all') filter.grades = grade;
+        if (grade && grade !== 'all' && req.user.role !== 'student') filter.grades = grade;
+        if (req.user.role === 'student') {
+            // Students only receive exams for their registered grade/type plus
+            // exams with no target grades (the platform's open-to-all exams).
+            filter.$or = [
+                { grades: { $exists: false } },
+                { grades: { $size: 0 } },
+                { grades: req.user.grade }
+            ];
+        }
         if (teacherId && teacherId !== 'all') filter.teacherId = teacherId;
         if (['teacher', 'assistant'].includes(req.user.role)) {
             const scopedTeacherId = staffTeacherId(req, res);

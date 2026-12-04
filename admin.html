@@ -2359,6 +2359,7 @@
                             </div>
                             <select class="filter-select" onchange="filterUsersByGrade(this.value)">
                                 <option value="">كل الصفوف</option>
+                                <option value="__university__">الطلاب الجامعيون</option>
                                 <option>الصف الأول الإعدادي</option>
                                 <option>الصف الثاني الإعدادي</option>
                                 <option>الصف الثالث الإعدادي</option>
@@ -2372,7 +2373,7 @@
                                 <tr>
                                     <th>الطالب</th>
                                     <th>رقم الهاتف</th>
-                                    <th>الصف الدراسي</th>
+                                    <th>المرحلة / الجامعة</th>
                                     <th>المحافظة</th>
                                     <th>الشعبة</th>
                                     <th>إجراءات</th>
@@ -3369,7 +3370,7 @@
                     <button type="button" onclick="closeEditTeacherModal()" style="background:var(--bg3); border:1px solid var(--border2); color:var(--txt); padding:10px 20px; border-radius:8px; cursor:pointer; display:flex; align-items:center; gap:8px; font-family:inherit; font-weight:700; transition: background 0.2s;">
                         <i class="ti ti-arrow-right" style="font-size: 1.15rem;"></i> رجوع للوحة التحكم
                     </button>
-                    <h2 style="margin:0; font-size:1.6rem; font-weight:800; color:var(--accent);">📝 تعديل ملف المعلم والسناتر</h2>
+                    <h2 id="editTeacherModalTitle" style="margin:0; font-size:1.6rem; font-weight:800; color:var(--accent);">📝 تعديل ملف المدرس</h2>
                 </div>
             </div>
             <form onsubmit="handleSaveEditTeacher(event)">
@@ -3383,27 +3384,34 @@
                     
                     <div class="form-field">
                         <label style="font-weight:700; color:var(--txt2); margin-bottom:8px; display:block;">المواد الدراسية *</label>
+                        <div id="editTeacherSchoolSubjects">
                         <div class="grades-grid" id="edit-teacher-subjects-pills" style="grid-template-columns:repeat(2, minmax(130px, 1fr));">
                             <label class="grade-pill"><input type="checkbox" name="edit-teacher-subject-check" value="اللغة العربية"><span class="dot"></span> اللغة العربية</label><label class="grade-pill"><input type="checkbox" name="edit-teacher-subject-check" value="اللغة الإنجليزية"><span class="dot"></span> اللغة الإنجليزية</label><label class="grade-pill"><input type="checkbox" name="edit-teacher-subject-check" value="الرياضيات"><span class="dot"></span> الرياضيات</label><label class="grade-pill"><input type="checkbox" name="edit-teacher-subject-check" value="العلوم"><span class="dot"></span> العلوم</label><label class="grade-pill"><input type="checkbox" name="edit-teacher-subject-check" value="الفيزياء"><span class="dot"></span> الفيزياء</label><label class="grade-pill"><input type="checkbox" name="edit-teacher-subject-check" value="الكيمياء"><span class="dot"></span> الكيمياء</label><label class="grade-pill"><input type="checkbox" name="edit-teacher-subject-check" value="الأحياء"><span class="dot"></span> الأحياء</label><label class="grade-pill"><input type="checkbox" name="edit-teacher-subject-check" value="الجيولوجيا"><span class="dot"></span> الجيولوجيا</label><label class="grade-pill"><input type="checkbox" name="edit-teacher-subject-check" value="التاريخ"><span class="dot"></span> التاريخ</label><label class="grade-pill"><input type="checkbox" name="edit-teacher-subject-check" value="الجغرافيا"><span class="dot"></span> الجغرافيا</label><label class="grade-pill"><input type="checkbox" name="edit-teacher-subject-check" value="الفلسفة والمنطق"><span class="dot"></span> الفلسفة والمنطق</label><label class="grade-pill"><input type="checkbox" name="edit-teacher-subject-check" value="علم النفس والاجتماع"><span class="dot"></span> علم النفس والاجتماع</label><label class="grade-pill"><input type="checkbox" name="edit-teacher-subject-check" value="اللغة الفرنسية"><span class="dot"></span> اللغة الفرنسية</label><label class="grade-pill"><input type="checkbox" name="edit-teacher-subject-check" value="اللغة الألمانية"><span class="dot"></span> اللغة الألمانية</label><label class="grade-pill"><input type="checkbox" name="edit-teacher-subject-check" value="اللغة الإيطالية"><span class="dot"></span> اللغة الإيطالية</label><label class="grade-pill"><input type="checkbox" name="edit-teacher-subject-check" value="البرمجة"><span class="dot"></span> البرمجة</label>
+                        </div>
+                        </div>
+                        <div id="editTeacherProviderSubject" style="display:none;">
+                            <input type="text" id="edit-teacher-custom-subject" maxlength="140" placeholder="مثال: المحاسبة المالية، هندسة البرمجيات" style="width:100%; padding:12px; border-radius:8px; border:1px solid var(--border2); background:var(--bg3); color:var(--txt);">
+                            <small style="display:block; margin-top:6px; color:var(--txt3);">اكتب التخصص الجامعي أو مجال الشركة كما سيظهر للطلاب.</small>
                         </div>
                     </div>
                 </div>
                 
                 <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-bottom: 24px;">
                     <div class="form-field">
-                        <label style="font-weight:700; color:var(--txt2); margin-bottom:8px; display:block;">نبذة عن المعلم *</label>
-                        <input type="text" id="edit-teacher-bio" required style="width:100%; padding:12px; border-radius:8px; border:1px solid var(--border2); background:var(--bg3); color:var(--txt);">
+                        <label style="font-weight:700; color:var(--txt2); margin-bottom:8px; display:block;">نبذة تعريفية (اختياري)</label>
+                        <input type="text" id="edit-teacher-bio" style="width:100%; padding:12px; border-radius:8px; border:1px solid var(--border2); background:var(--bg3); color:var(--txt);">
                     </div>
                     
                     <div class="form-field">
                         <label style="font-weight:700; color:var(--txt2); margin-bottom:8px; display:block;">تغيير الصورة الشخصية (اختياري)</label>
-                        <input type="file" id="edit-teacher-image" accept="image/*" style="width:100%; padding:9px; border-radius:8px; border:1px solid var(--border2); background:var(--bg3); color:var(--txt);">
+                        <input type="file" id="edit-teacher-image" accept="image/*" onchange="previewEditTeacherImage(event)" style="width:100%; padding:9px; border-radius:8px; border:1px solid var(--border2); background:var(--bg3); color:var(--txt);">
+                        <img id="editTeacherImagePreview" alt="معاينة صورة المدرس" style="display:none; width:92px; height:92px; margin-top:10px; object-fit:cover; border-radius:12px; border:1px solid var(--border2);">
                     </div>
                 </div>
 
                 <div style="margin-bottom:24px; padding:18px; border:1px solid rgba(6,214,160,.35); border-radius:12px; background:rgba(6,214,160,.05);">
-                    <div style="font-weight:800; color:var(--teal); margin-bottom:5px;"><i class="ti ti-user-shield"></i> حساب المدرس على المنصة</div>
-                    <div style="font-size:12px; color:var(--txt2); margin-bottom:14px;">حساب مستقل للمدرس ليتابع فيديوهاته وطلابه وامتحاناته، ولا يغيّر حساب المساعد.</div>
+                    <div style="font-weight:800; color:var(--teal); margin-bottom:5px;"><i class="ti ti-user-shield"></i> حساب مقدم الخدمة على المنصة</div>
+                    <div style="font-size:12px; color:var(--txt2); margin-bottom:14px;">حساب مستقل لمتابعة المحتوى والطلاب والامتحانات، منفصل عن حساب المساعد.</div>
                     <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
                         <div class="form-field"><label style="font-weight:700; color:var(--txt2); margin-bottom:8px; display:block;">رقم حساب المدرس</label><input type="tel" id="edit-teacher-account-phone" placeholder="01xxxxxxxxx" style="width:100%; padding:12px; border-radius:8px; border:1px solid var(--border2); background:var(--bg3); color:var(--txt);"></div>
                         <div class="form-field"><label style="font-weight:700; color:var(--txt2); margin-bottom:8px; display:block;">كلمة المرور</label><input type="password" id="edit-teacher-account-password" placeholder="اتركها فارغة للإبقاء عليها" style="width:100%; padding:12px; border-radius:8px; border:1px solid var(--border2); background:var(--bg3); color:var(--txt);"></div>
@@ -3567,7 +3575,7 @@
                                 </div>
                             </div>
                             <div class="form-field">
-                                <label>الصفوف الدراسية *</label>
+                                <label id="exam-grades-label">الصفوف الدراسية *</label>
                                 <div class="grades-grid" id="exam-grades-pills">
                                     <label class="grade-pill"><input type="checkbox" name="exam-grades-check"
                                             value="الصف الأول الإعدادي"><span class="dot"></span>1 إعدادي</label>
@@ -3581,6 +3589,8 @@
                                             value="الصف الثاني الثانوي"><span class="dot"></span>2 ثانوي</label>
                                     <label class="grade-pill"><input type="checkbox" name="exam-grades-check"
                                             value="الصف الثالث الثانوي"><span class="dot"></span>3 ثانوي</label>
+                                    <label class="grade-pill"><input type="checkbox" name="exam-grades-check"
+                                            value="طالب جامعي"><span class="dot"></span>طلاب الجامعات</label>
                                 </div>
                             </div>
 
@@ -3723,6 +3733,7 @@
                                 <option value="الصف الأول الإعدادي">الصف الأول الإعدادي</option>
                                 <option value="الصف الثاني الإعدادي">الصف الثاني الإعدادي</option>
                                 <option value="الصف الثالث الإعدادي">الصف الثالث الإعدادي</option>
+                                <option value="طالب جامعي">طلاب الجامعات</option>
                             </select>
                         </div>
                         <div id="admin-exams-list"
@@ -4602,7 +4613,7 @@
         <!-- ===== TOAST ===== -->
         <div id="toast-container"></div>
 
-        <script src="script.js?v=20261204-v13" defer></script>
+        <script src="script.js?v=20261205-v14" defer></script>
         <script>
             // ===== SECURITY GUARD (الحاجز الأمني لحماية لوحة الإدارة) =====
             const currentUserGuard = JSON.parse(localStorage.getItem('currentUser'));
@@ -4940,7 +4951,7 @@
         try {
             const [uR, cR, vR, tR, fcR, crsR, violR, appR] = await Promise.all([
                 fetch(`${API}/api/users`), fetch(`${API}/api/codes`),
-                fetch(`${API}/api/videos?includeHidden=true`), fetch(`${API}/api/teachers?includeHidden=true`),
+                fetch(`${API}/api/videos?includeHidden=true`), fetch(`${API}/api/teachers?includeHidden=true`, { cache: 'no-store' }),
                 fetch(`${API}/api/teachers/follower-counts`),
                 fetch(`${API}/api/courses?includeHidden=true`).catch(() => null),
                 fetch(`${API}/api/security/reports`).catch(() => null),
@@ -5400,13 +5411,15 @@
             function applyUserFilters() {
                 const tb = document.getElementById('users-table-body');
                 let list = [..._users];
-                if (_gradeFilter) list = list.filter(u => u.grade === _gradeFilter);
+                if (_gradeFilter === '__university__') list = list.filter(u => u.educationType === 'university');
+                else if (_gradeFilter) list = list.filter(u => u.educationType !== 'university' && u.grade === _gradeFilter);
                 if (_userFilter) {
                     const q = _userFilter.toLowerCase();
                     list = list.filter(u =>
                         (u.firstName + ' ' + u.lastName).toLowerCase().includes(q) ||
                         (u.phone || '').includes(q) ||
                         (u.username || '').toLowerCase().includes(q) ||
+                        (u.university || '').toLowerCase().includes(q) ||
                         (u.parentPhone || '').includes(q) ||
                         (u.nationalId || '').includes(q)
                     );
@@ -5427,7 +5440,7 @@
                   </div>
                 </td>
                 <td style="direction:ltr;font-family:monospace">${u.phone || '—'}</td>
-                <td><span class="badge badge-blue">${u.grade || '—'}</span></td>
+                <td><span class="badge badge-blue">${u.educationType === 'university' ? 'طالب جامعي' : (u.grade || '—')}</span>${u.educationType === 'university' && u.university ? `<div style="font-size:11px;color:var(--txt3);margin-top:4px">${escapeHtml(u.university)}</div>` : ''}</td>
                 <td>${u.governorate || '—'}</td>
                 <td>${u.section || '—'}</td>
                 <td><div class="action-btns">
@@ -5722,7 +5735,12 @@
                 
                 document.getElementById('edit-teacher-id').value = teacher._id;
                 document.getElementById('edit-teacher-name').value = teacher.name;
+                const editTitle = document.getElementById('editTeacherModalTitle');
+                if (editTitle) editTitle.textContent = teacher.providerType === 'professor' ? '📝 تعديل ملف المحاضر الجامعي' : teacher.providerType === 'company' ? '📝 تعديل ملف الشركة / الأكاديمية' : '📝 تعديل ملف المدرس';
                 const teacherSubjects = String(teacher.subjectAr || '').split('|').map(s => s.trim()).filter(Boolean);
+                document.getElementById('editTeacherSchoolSubjects').style.display = isSchoolTeacher ? '' : 'none';
+                document.getElementById('editTeacherProviderSubject').style.display = isSchoolTeacher ? 'none' : '';
+                document.getElementById('edit-teacher-custom-subject').value = isSchoolTeacher ? '' : String(teacher.subjectAr || '');
                 document.querySelectorAll('#edit-teacher-subjects-pills input[name="edit-teacher-subject-check"]').forEach(cb => {
                     const isChecked = teacherSubjects.includes(cb.value);
                     cb.checked = isChecked;
@@ -5756,8 +5774,33 @@
                 });
                 
                 document.getElementById('edit-teacher-image').value = '';
+                if (editTeacherPreviewUrl) URL.revokeObjectURL(editTeacherPreviewUrl);
+                editTeacherPreviewUrl = '';
+                const imagePreview = document.getElementById('editTeacherImagePreview');
+                if (imagePreview) {
+                    imagePreview.src = teacher.imagePath ? resolveImg(teacher.imagePath) : '';
+                    imagePreview.style.display = teacher.imagePath ? 'block' : 'none';
+                }
                 document.getElementById('editTeacherModal').classList.add('open');
             }
+
+            let editTeacherPreviewUrl = '';
+            window.previewEditTeacherImage = function(event) {
+                const preview = document.getElementById('editTeacherImagePreview');
+                const file = event.target.files && event.target.files[0];
+                if (!preview) return;
+                if (editTeacherPreviewUrl) URL.revokeObjectURL(editTeacherPreviewUrl);
+                editTeacherPreviewUrl = '';
+                if (!file) return;
+                if (!file.type.startsWith('image/')) {
+                    event.target.value = '';
+                    toast('اختر ملف صورة صالحًا', 'error');
+                    return;
+                }
+                editTeacherPreviewUrl = URL.createObjectURL(file);
+                preview.src = editTeacherPreviewUrl;
+                preview.style.display = 'block';
+            };
 
             function isCompleteTeacherSchedule(schedule) {
                 return Boolean(schedule && ['center', 'day', 'grade', 'time'].every(key => String(schedule[key] || '').trim()));
@@ -5775,7 +5818,6 @@
                 event.preventDefault();
                 const id = document.getElementById('edit-teacher-id').value;
                 const name = document.getElementById('edit-teacher-name').value;
-                const subjectAr = Array.from(document.querySelectorAll('#edit-teacher-subjects-pills input[name="edit-teacher-subject-check"]:checked')).map(cb => cb.value).join(' | ');
                 const bio = document.getElementById('edit-teacher-bio').value;
                 const accountPhone = document.getElementById('edit-teacher-account-phone').value.trim();
                 const accountPassword = document.getElementById('edit-teacher-account-password').value;
@@ -5783,6 +5825,9 @@
                 const checkedBoxes = document.querySelectorAll('#edit-teacher-grades-pills input[name="edit-teacher-grades-check"]:checked');
                 const selectedTeacher = _teachers.find(t => t._id === id);
                 const isSchoolTeacher = !selectedTeacher?.providerType || selectedTeacher.providerType === 'teacher';
+                const subjectAr = isSchoolTeacher
+                    ? Array.from(document.querySelectorAll('#edit-teacher-subjects-pills input[name="edit-teacher-subject-check"]:checked')).map(cb => cb.value).join(' | ')
+                    : document.getElementById('edit-teacher-custom-subject').value.trim();
                 const grades = isSchoolTeacher ? Array.from(checkedBoxes).map(cb => cb.value) : [];
                 
                 if (!subjectAr) {
@@ -5835,7 +5880,7 @@
                 const submitButton = event.target.querySelector('button[type="submit"]');
                 const oldButtonText = submitButton ? submitButton.innerHTML : '';
                 if (submitButton) { submitButton.disabled = true; submitButton.innerHTML = '<i class="ti ti-loader-2"></i> جاري الحفظ...'; }
-                toast(accountPhone ? 'جاري إنشاء/تحديث حساب المدرس...' : 'جاري حفظ التعديلات والسناتر...', 'info');
+                toast(accountPhone ? 'جاري إنشاء/تحديث حساب مقدم الخدمة...' : 'جاري حفظ بيانات مقدم الخدمة...', 'info');
                 const controller = new AbortController();
                 const timeout = setTimeout(() => controller.abort(), 30000);
                 // المسار الأساسي للتعديل؛ يعمل على الاستضافة المحلية وVercel
@@ -5848,7 +5893,7 @@
                     })
                     .then(data => {
                         if (!data.success) throw new Error(data.message || 'تعذر حفظ بيانات المدرس');
-                        toast(accountPhone ? 'تم حفظ حساب المدرس بنجاح' : 'تم تعديل بيانات المعلم والسناتر بنجاح', 'success');
+                        toast(accountPhone ? 'تم حفظ حساب مقدم الخدمة بنجاح' : 'تم حفظ بيانات مقدم الخدمة بنجاح', 'success');
                         closeEditTeacherModal();
                         loadAll();
                     })
@@ -5877,6 +5922,7 @@
 
                 el.innerHTML = filtered.map(t => {
                     const initials = (t.name || 'م').split(' ').map(w => w[0]).slice(0, 2).join('');
+                    const teacherImage = t.imagePath ? resolveImg(t.imagePath) : '';
                     const providerType = ['teacher', 'professor', 'company'].includes(t.providerType) ? t.providerType : 'teacher';
                     const providerLabel = providerType === 'professor' ? 'مدرس جامعي' : providerType === 'company' ? 'شركة / أكاديمية' : 'مدرس مدرسي';
                     const gradesArray = providerType === 'teacher' && Array.isArray(t.grades) ? t.grades : [];
@@ -5887,7 +5933,7 @@
                     const followers = _followerCounts[t._id] || 0;
 
                     return `<div class="teacher-row">
-                        <div class="teacher-avatar-placeholder">${initials}</div>
+                        <div class="teacher-avatar-placeholder">${teacherImage ? `<img src="${escapeHtml(teacherImage)}" alt="${escapeHtml(t.name || 'صورة المدرس')}" style="width:100%;height:100%;object-fit:cover;border-radius:inherit;" onerror="this.remove();">` : initials}</div>
                         <div class="teacher-info">
                             <div class="teacher-name-text">${t.name} <span class="badge" style="font-size:10px; margin-inline-start:6px;">${providerLabel}</span></div>
                             ${t.hidden ? '<span class="badge" style="background:rgba(239,68,68,.15);color:#ef4444;margin-top:5px;display:inline-flex;">مخفي عن الطلاب</span>' : '<span class="badge" style="background:rgba(16,185,129,.15);color:#10b981;margin-top:5px;display:inline-flex;">ظاهر للطلاب</span>'}
@@ -6399,14 +6445,21 @@
 
             
             function onExamTeacherChange() {
-                // Auto-tick grades of selected teacher
                 const sel = document.getElementById('exam-teacher-select');
                 const tid = sel.value;
                 const teacher = _teachers.find(t => t._id === tid);
-                if (!teacher || !teacher.grades) return;
+                const isUniversityProvider = ['professor', 'company'].includes(teacher?.providerType);
+                const isSchoolTeacher = !teacher || !isUniversityProvider;
+                const label = document.getElementById('exam-grades-label');
+                if (label) label.textContent = isSchoolTeacher ? 'الصفوف الدراسية *' : 'الفئة المستهدفة *';
                 document.querySelectorAll('input[name="exam-grades-check"]').forEach(cb => {
-                    cb.checked = teacher.grades.includes(cb.value);
-                    cb.closest('.grade-pill').classList.toggle('checked', cb.checked);
+                    const isUniversityTarget = cb.value === 'طالب جامعي';
+                    const pill = cb.closest('.grade-pill');
+                    if (pill) pill.style.display = (isUniversityProvider ? isUniversityTarget : !isUniversityTarget) ? '' : 'none';
+                    cb.checked = isUniversityProvider
+                        ? isUniversityTarget
+                        : Boolean(teacher?.grades && teacher.grades.includes(cb.value));
+                    if (pill) pill.classList.toggle('checked', cb.checked);
                 });
             }
 
@@ -6851,6 +6904,7 @@
                 document.getElementById('exam-title').value = '';
                 document.getElementById('exam-desc').value = '';
                 document.getElementById('exam-teacher-select').value = '';
+                onExamTeacherChange();
                 document.getElementById('exam-duration').value = '30';
                 document.getElementById('exam-random-enable').value = 'false';
                 document.getElementById('exam-random-count').value = '10';
@@ -8533,7 +8587,9 @@
             document.getElementById('sp-fullname').textContent = name || '—';
             document.getElementById('sp-username').textContent = user.username ? `@${user.username}` : '—';
             document.getElementById('sp-email').textContent = user.username ? `${user.username}@edgeacademy.edu` : '—';
-            document.getElementById('sp-grade-badge').textContent = user.grade || '—';
+            document.getElementById('sp-grade-badge').textContent = user.educationType === 'university'
+                ? `طالب جامعي${user.university ? ` · ${user.university}` : ''}`
+                : (user.grade || '—');
             document.getElementById('sp-section-badge').textContent = user.section || '—';
             document.getElementById('sp-created-at').textContent = user.createdAt ? new Date(user.createdAt).toLocaleDateString('ar-EG') : '—';
             document.getElementById('sp-userid').textContent = userId;
