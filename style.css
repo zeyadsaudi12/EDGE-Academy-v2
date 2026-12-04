@@ -7866,31 +7866,26 @@ textarea {
     width: 310px;
     min-width: 0;
     min-height: 0;
-    padding: 12px;
+    padding: 0;
     align-items: stretch;
     text-align: right;
-    border: 1px solid rgba(39, 108, 198, .15);
-    border-radius: 20px;
-    background: rgba(255, 255, 255, .96);
-    box-shadow: 0 10px 24px rgba(28, 74, 140, .1);
+    overflow: hidden;
+    border: 1px solid #e2e7ef;
+    border-radius: 8px;
+    background: #fff;
+    box-shadow: 0 4px 14px rgba(22, 48, 89, .06);
     scroll-snap-align: center;
     transition: transform .22s ease, box-shadow .22s ease, border-color .22s ease;
 }
 
 .home-page .teachers-section .teacher-card::after {
-    display: block;
-    position: absolute;
-    inset: 0 16px auto;
-    height: 3px;
-    border-radius: 0 0 99px 99px;
-    background: linear-gradient(90deg, #1b65cf, #21a8b5);
-    content: '';
+    display: none;
 }
 
 .home-page .teachers-section .teacher-card:hover {
-    transform: translateY(-4px);
-    border-color: rgba(39, 108, 198, .3);
-    box-shadow: 0 16px 30px rgba(28, 74, 140, .16);
+    transform: translateY(-3px);
+    border-color: rgba(39, 108, 198, .24);
+    box-shadow: 0 10px 22px rgba(28, 74, 140, .12);
 }
 
 .home-page .teachers-section .teacher-avatar-container {
@@ -7898,10 +7893,10 @@ textarea {
     width: 100%;
     height: auto;
     aspect-ratio: 1 / 1;
-    margin: 0 0 12px;
+    margin: 0;
     overflow: hidden;
-    border-radius: 15px;
-    background: #edf3fb;
+    border-radius: 0;
+    background: #f4f6f9;
 }
 
 .home-page .teachers-section .teacher-card-number {
@@ -7928,7 +7923,7 @@ textarea {
     width: 100%;
     height: 100%;
     border: 0;
-    border-radius: inherit;
+    border-radius: 0;
 }
 
 .home-page .teachers-section .teacher-avatar {
@@ -7940,26 +7935,26 @@ textarea {
 .home-page .teachers-section .teacher-avatar img {
     object-fit: contain;
     object-position: center;
-    background: #edf3fb;
+    background: #f4f6f9;
 }
 
 .home-page .teachers-section .teacher-name {
-    margin: 0 4px 5px;
+    margin: 0 0 4px;
     color: #172b4d;
-    font-size: 1.08rem;
+    font-size: 1rem;
     line-height: 1.45;
 }
 
 .home-page .teachers-section .teacher-subject {
     width: fit-content;
-    max-width: calc(100% - 8px);
-    margin: 0 4px;
-    padding: 5px 11px;
+    max-width: 100%;
+    margin: 0;
+    padding: 0;
     overflow: hidden;
-    color: #1765cb;
-    background: #eaf2ff;
-    border-radius: 999px;
-    font-size: .8rem;
+    color: #71809a;
+    background: transparent;
+    border-radius: 0;
+    font-size: .78rem;
     line-height: 1.35;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -7968,15 +7963,32 @@ textarea {
 .home-page .teachers-section .teacher-card-meta {
     display: flex;
     min-width: 0;
+    min-height: 78px;
     align-items: center;
     justify-content: space-between;
-    gap: 9px;
-    margin-top: 12px;
+    gap: 10px;
+    margin-top: 0;
+    padding: 11px 13px;
+    border-top: 1px solid #edf0f4;
 }
 
 .home-page .teachers-section .teacher-card-info {
+    flex: 1 1 auto;
     min-width: 0;
     text-align: right;
+}
+
+.home-page .teachers-section .teacher-card .teacher-subject {
+    display: block;
+    width: fit-content;
+    max-width: 100%;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    color: #71809a;
+    background: transparent;
+    box-shadow: none;
 }
 
 .home-page .teachers-section .teacher-bio {
@@ -7985,14 +7997,14 @@ textarea {
 
 .home-page .teachers-section .teacher-btn {
     width: auto;
-    min-height: 40px;
+    min-height: 36px;
     flex: 0 0 auto;
     margin: 0;
-    padding: 8px 11px;
-    border-radius: 12px;
+    padding: 7px 10px;
+    border-radius: 999px;
     background: linear-gradient(105deg, #1b65cf, #287fdf 72%, #19a99e);
     box-shadow: 0 7px 15px rgba(27, 101, 207, .18);
-    font-size: .86rem;
+    font-size: .78rem;
     white-space: nowrap;
 }
 
@@ -8043,6 +8055,11 @@ textarea {
 .dark-mode.home-page .teachers-section .teacher-subject {
     color: #a9ccff;
     background: rgba(55, 123, 211, .2);
+}
+
+.dark-mode.home-page .teachers-section .teacher-card .teacher-subject {
+    color: #a9bbd4;
+    background: transparent;
 }
 
 .dark-mode.home-page .teachers-section .teachers-nav-btn {

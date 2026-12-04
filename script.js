@@ -5964,10 +5964,6 @@ const platformTranslations = {
     'تصفح الجميع': 'Browse All',
     'الكورسات التعليمية المتاحة': 'Available Educational Courses',
     'عرض جميع الكورسات': 'View All Courses',
-    'شركاء النجاح': 'Success Partners',
-    'عايز تنضم لفريق': 'Want to join the',
-    'معلمين EDGE Academy؟': 'EDGE Academy Teachers Team?',
-    'انضم إلى منصة تعليمية تهتم بتجربة المعلم والطالب، وشارك خبرتك في تقديم محتوى مؤثر وبناء جيل متفوق.': 'Join an educational platform that cares about teacher and student experience.',
     'تواصل معنا: 01556448880': 'Contact us: 01556448880',
     'تابعنا على السوشيال ميديا': 'Follow us on social media',
 
