@@ -783,13 +783,13 @@ body.light-mode .appearance-preview-surface {
 #section-add-video .add-video-grid,
 #section-add-course .add-video-grid {
     grid-template-columns: minmax(0, 1.55fr) minmax(290px, .85fr);
-    gap: 18px;
+    gap: 14px;
 }
 
 #section-add-video .av-form-column,
 #section-add-course .av-form-column {
     min-width: 0;
-    gap: 18px !important;
+    gap: 14px !important;
 }
 
 #section-add-video .av-form-column-side {
@@ -799,8 +799,8 @@ body.light-mode .appearance-preview-surface {
 #section-add-video .av-card,
 #section-add-course .av-card {
     min-width: 0;
-    gap: 18px;
-    padding: clamp(16px, 1.8vw, 24px);
+    gap: 13px;
+    padding: clamp(15px, 1.5vw, 20px);
     border: 1px solid var(--border2);
     border-radius: 18px;
     box-shadow: var(--shadow);
@@ -810,7 +810,7 @@ body.light-mode .appearance-preview-surface {
 #section-add-course .av-card-title {
     justify-content: flex-start;
     gap: 12px;
-    padding-bottom: 15px;
+    padding-bottom: 11px;
 }
 
 #section-add-video .av-card-title-left,
@@ -847,8 +847,24 @@ body.light-mode .appearance-preview-surface {
 #section-add-video .form-row,
 #section-add-course .form-row {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 14px;
-    margin-bottom: 2px;
+    gap: 10px;
+    margin-bottom: 0;
+}
+
+#section-add-video .form-field.full,
+#section-add-course .form-field.full {
+    grid-column: 1 / -1;
+    width: 100%;
+}
+
+#section-add-video .form-row:has(> .form-field:only-child),
+#section-add-course .form-row:has(> .form-field:only-child) {
+    grid-template-columns: minmax(0, 1fr);
+}
+
+#section-add-video #av-professional-fields,
+#section-add-course #ac-professional-fields {
+    grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
 }
 
 #section-add-video .form-field,
@@ -873,8 +889,8 @@ body.light-mode .appearance-preview-surface {
 #section-add-course .form-field input:not([type="file"]),
 #section-add-course .form-field select,
 #section-add-course .form-field textarea {
-    min-height: 46px;
-    padding: 11px 13px;
+    min-height: 42px;
+    padding: 9px 12px;
     border-color: var(--border2);
     border-radius: 11px;
     background: var(--bg3);
@@ -993,6 +1009,11 @@ body.light-mode .appearance-preview-surface {
     border-radius: 12px !important;
     background: linear-gradient(120deg, #246bd3, #168f9d);
     box-shadow: 0 8px 18px rgba(39, 117, 218, .2) !important;
+}
+
+#section-add-course .ac-form-actions,
+#section-add-video .av-sticky-footer > div:last-child {
+    gap: 8px !important;
 }
 
 #section-add-course .ac-form-actions .btn-ghost,
