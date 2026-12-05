@@ -74,55 +74,6 @@
     overflow: hidden;
 }
 
-/* ============================================
-   High-Frequency Video Codec Disruptor
-   فصل وتشتيت ترميز كروت الشاشة (Nvidia ShadowPlay NVENC)
-   + Mobile MediaProjection Blackout Layer
-   ============================================ */
-.video-disruptor-layer {
-    position: absolute;
-    inset: 0;
-    z-index: 998;
-    pointer-events: none;
-    background: rgba(255,255,255,0.001);
-    mix-blend-mode: difference;
-    /* تعزيز التسريع العتادي لطبقة الحماية */
-    transform: translate3d(0, 0, 0) rotate(0.001deg);
-    backface-visibility: hidden;
-    perspective: 1000px;
-    animation: disruptNVENC 0.016s steps(1) infinite;
-    will-change: opacity, filter;
-}
-
-@keyframes disruptNVENC {
-    0%   { background: rgba(0,0,0,0.004);   opacity: 0.99;  filter: contrast(100%);   }
-    25%  { background: rgba(255,255,255,0.003); opacity: 1; filter: contrast(100.2%); }
-    50%  { background: rgba(0,0,0,0.004);   opacity: 0.98;  filter: contrast(99.9%);  }
-    75%  { background: rgba(255,255,255,0.002); opacity: 1; filter: contrast(100.1%); }
-    100% { background: rgba(0,0,0,0.004);   opacity: 0.99;  filter: contrast(100%);   }
-}
-
-/* ── طبقة حماية الموبايل من Screen Recording (MediaProjection) ── */
-.mobile-record-shield {
-    position: absolute;
-    inset: 0;
-    z-index: 997;
-    pointer-events: none;
-    /* mix-blend-mode: difference يخلي الفيديو أسود في الـ Screen Recorder */
-    mix-blend-mode: difference;
-    background: #ffffff;
-    opacity: 0.005;
-    transform: translate3d(0, 0, 0);
-    backface-visibility: hidden;
-    will-change: opacity;
-    animation: mobileShield 0.008s steps(1) infinite;
-}
-
-@keyframes mobileShield {
-    0%  { opacity: 0.005; background: #fff; }
-    50% { opacity: 0.006; background: #000; }
-}
-
 .custom-video-controls {
     position: absolute;
     bottom: 0; left: 0; right: 0;

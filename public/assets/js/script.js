@@ -22,44 +22,56 @@
     const appBase = `${window.location.origin}${window.location.pathname.includes('/masar') ? '/masar' : ''}`;
     let knownVersion = null;
     let lastCheckedAt = 0;
+    let lastAppearanceRefreshAt = Date.now();
+    let versionCheckInFlight = null;
+    const CHECK_INTERVAL_MS = 2 * 60 * 1000;
     const isSensitivePage = () => /\/(watch|exams|admin|teacher-dashboard|assistant-dashboard)(?:\.html)?$/i.test(window.location.pathname);
     const isEditingField = () => {
         const el = document.activeElement;
         return Boolean(el && /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName));
     };
 
-    async function checkForUpdates(force = false) {
+    async function checkForUpdates() {
         const now = Date.now();
-        if (!force && now - lastCheckedAt < 10 * 1000) return;
+        if (versionCheckInFlight || now - lastCheckedAt < CHECK_INTERVAL_MS) return;
         lastCheckedAt = now;
-        try {
-            if (window.EdgeSiteAppearance?.refresh) {
-                window.EdgeSiteAppearance.refresh().catch(() => {});
+        versionCheckInFlight = (async () => {
+            try {
+                // The appearance script loads its own cached settings once. Refresh
+                // them occasionally instead of making another API call every poll.
+                if (now - lastAppearanceRefreshAt >= CHECK_INTERVAL_MS && window.EdgeSiteAppearance?.refresh) {
+                    lastAppearanceRefreshAt = now;
+                    window.EdgeSiteAppearance.refresh().catch(() => {});
+                }
+                const res = await fetch(`${appBase}/api/app-version`, { cache: 'no-store' });
+                if (!res.ok) return;
+                const data = await res.json();
+                if (!data?.version) return;
+                if (!knownVersion) {
+                    knownVersion = data.version;
+                    return;
+                }
+                if (data.version !== knownVersion && !isSensitivePage() && !isEditingField()) {
+                    window.location.reload();
+                }
+            } catch (_) {
+            } finally {
+                versionCheckInFlight = null;
             }
-            const res = await fetch(`${appBase}/api/app-version`, { cache: 'no-store' });
-            if (!res.ok) return;
-            const data = await res.json();
-            if (!data?.version) return;
-            if (!knownVersion) {
-                knownVersion = data.version;
-                return;
-            }
-            if (data.version !== knownVersion && !isSensitivePage() && !isEditingField()) {
-                window.location.reload();
-            }
-        } catch (_) {}
+        })();
+        await versionCheckInFlight;
     }
 
     document.addEventListener('visibilitychange', () => {
-        if (document.visibilityState === 'visible') checkForUpdates(true);
+        if (document.visibilityState === 'visible') checkForUpdates();
     });
-    window.addEventListener('focus', () => checkForUpdates(true));
+    window.addEventListener('focus', checkForUpdates);
     window.addEventListener('load', () => {
-        setTimeout(() => checkForUpdates(true), 1200);
+        setTimeout(checkForUpdates, 1200);
     });
     setInterval(() => {
-        if (document.visibilityState === 'visible') checkForUpdates(false);
-    }, 20 * 1000);
+        if (document.visibilityState === 'visible') checkForUpdates();
+    }, CHECK_INTERVAL_MS);
 })();
 
 // ==========================================
@@ -999,6 +1011,7 @@ function setNavActive(activeLink) {
 
 function initHeartbeat() {
     const sendPing = () => {
+        if (document.visibilityState !== 'visible') return;
         const deviceId = localStorage.getItem('masar_device_id') || '';
         fetch(`${API_URL}/api/users/ping`, {
             method: 'POST',
@@ -1015,14 +1028,19 @@ function initHeartbeat() {
             .catch(() => { });
     };
     sendPing();
-    setInterval(sendPing, 30000);
+    setInterval(sendPing, 60 * 1000);
 }
 
 function initRealtimeSync(currentUser) {
 
     if (currentUser.role === 'admin' || currentUser.role === 'teacher') return;
 
+    let syncInFlight = false;
+
     const syncUserData = async () => {
+
+        if (document.visibilityState !== 'visible' || syncInFlight) return;
+        syncInFlight = true;
 
         try {
 
@@ -1102,13 +1120,19 @@ function initRealtimeSync(currentUser) {
 
             // Silently fail without interrupting user experience
 
+        } finally {
+
+            syncInFlight = false;
+
         }
 
     };
 
     setTimeout(syncUserData, 2000);
 
-    setInterval(syncUserData, 5000);
+    // Account changes do not need to poll every five seconds. A minute keeps
+    // balances/subscriptions fresh while substantially reducing API and DB load.
+    setInterval(syncUserData, 60 * 1000);
 
 }
 

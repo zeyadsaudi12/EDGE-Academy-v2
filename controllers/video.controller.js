@@ -157,9 +157,26 @@ exports.likeVideo = async (req, res, next) => {
 exports.getAllVideos = async (req, res, next) => {
     try {
         const isAdminCatalogue = req.query.includeHidden === 'true' && req.user?.role === 'admin';
-        const videos = await Video.find(isAdminCatalogue ? {} : { hidden: { $ne: true } }).sort({ createdAt: -1 }).lean();
+        const videoQuery = Video.find(isAdminCatalogue ? {} : { hidden: { $ne: true } });
+        if (!isAdminCatalogue) {
+            // The public catalogue never returns playable URLs or file lists;
+            // exclude those potentially large fields before loading documents.
+            videoQuery.select('-link -videoPath -bookletFiles -homeworkFiles');
+        }
+        const sortedVideoQuery = videoQuery.sort({ createdAt: -1 }).lean();
+        let videos;
+        let visibleTeacherIds = new Set();
+        if (isAdminCatalogue) {
+            videos = await sortedVideoQuery;
+        } else {
+            const [loadedVideos, visibleTeachers] = await Promise.all([
+                sortedVideoQuery,
+                Teacher.find({ hidden: { $ne: true } }).select('_id').lean()
+            ]);
+            videos = loadedVideos;
+            visibleTeacherIds = new Set(visibleTeachers.map(teacher => String(teacher._id)));
+        }
         if (isAdminCatalogue) return res.json(videos);
-        const visibleTeacherIds = new Set((await Teacher.find({ hidden: { $ne: true } }).select('_id').lean()).map(t => String(t._id)));
         const linkedCourseIds = [...new Set(videos.map(video => String(video.courseId || '')).filter(id => mongoose.Types.ObjectId.isValid(id)))];
         const linkedCourses = linkedCourseIds.length
             ? await Course.find({ _id: { $in: linkedCourseIds } }).select('_id audienceType providerType university grades').lean()

@@ -40,13 +40,22 @@ const fs = require('fs');
 
 // Database Connection
 const connectDB = require('./config/db');
-// The per-request middleware retries the connection, so a transient cold-start
-// failure must never crash the whole process through an unhandled rejection.
-connectDB().catch(err => console.error('❌ Initial MongoDB connection failed:', err.message));
 
 // Express App
 const app = express();
 const port = process.env.PORT || 3000;
+
+function lazyRouter(loadRouter) {
+    let router = null;
+    return (req, res, next) => {
+        try {
+            if (!router) router = loadRouter();
+            return router(req, res, next);
+        } catch (err) {
+            return next(err);
+        }
+    };
+}
 
 // Vercel terminates TLS and forwards the real client address in
 // X-Forwarded-For. Without this, every visitor shares the proxy IP and the
@@ -104,14 +113,6 @@ try {
 
 // The chat assistant can enrich replies with catalogue data when Atlas is
 // available, but remains reachable with a safe fallback if it is not.
-const chatRoutes = require('./routes/chat.routes');
-app.use('/api/chat', chatRoutes);
-const ragRoutes = require('./routes/rag.routes');
-app.use('/api/admin/rag', ragRoutes);
-const chatKnowledgeRoutes = require('./routes/chatKnowledge.routes');
-app.use('/api/admin/chat-knowledge', chatKnowledgeRoutes);
-const siteAppearanceRoutes = require('./routes/siteAppearance.routes');
-
 // ============================================================
 // CLEAN URLs: Redirect *.html, *.php, /index to clean extensionless URLs
 // e.g. /courses.html -> /courses, /admin.html -> /admin, /index.html -> /
@@ -224,6 +225,17 @@ app.get('/api/app-version', (_req, res) => {
     res.json({ version: APP_VERSION });
 });
 
+// Let the assistant answer with its fallback when Atlas is unavailable, while
+// still making a single on-demand connection attempt for live catalogue data.
+app.use('/api/chat', async (req, res, next) => {
+    try {
+        await connectDB();
+    } catch (err) {
+        console.error('❌ تعذر الاتصال بقاعدة البيانات لمساعد المنصة:', err.message);
+    }
+    next();
+}, lazyRouter(() => require('./routes/chat.routes')));
+
 // Database Connection Middleware for API routes: ensures DB is connected before any query runs
 app.use('/api', async (req, res, next) => {
     try {
@@ -239,36 +251,25 @@ app.use('/api', async (req, res, next) => {
     }
 });
 
-app.use('/api/site-appearance', siteAppearanceRoutes);
+// Static files and HTML pages never open a MongoDB pool in a serverless instance.
+app.use('/api/admin/rag', lazyRouter(() => require('./routes/rag.routes')));
+app.use('/api/admin/chat-knowledge', lazyRouter(() => require('./routes/chatKnowledge.routes')));
+app.use('/api/site-appearance', lazyRouter(() => require('./routes/siteAppearance.routes')));
 
 // Route Definitions
-const authRoutes = require('./routes/auth.routes');
-const userRoutes = require('./routes/user.routes');
-const videoRoutes = require('./routes/video.routes');
-const codeRoutes = require('./routes/code.routes');
-const teacherRoutes = require('./routes/teacher.routes');
-const securityRoutes = require('./routes/security.routes');
-const examRoutes = require('./routes/exam.routes');
-const bannerRoutes = require('./routes/banner.routes');
-const courseRoutes = require('./routes/course.routes');
-const videoQuestionRoutes = require('./routes/videoQuestion.routes');
-const attendanceRoutes = require('./routes/attendance.routes');
-const teacherApplicationRoutes = require('./routes/teacherApplication.routes');
-const playStudyRoutes = require('./routes/playStudy.routes');
-
-app.use('/api', authRoutes);
-app.use('/api/users', userRoutes);
-app.use('/api/videos', videoRoutes);
-app.use('/api/codes', codeRoutes);
-app.use('/api/teachers', teacherRoutes);
-app.use('/api/security', securityRoutes);
-app.use('/api/exams', examRoutes);
-app.use('/api/banners', bannerRoutes);
-app.use('/api/courses', courseRoutes);
-app.use('/api/video-questions', videoQuestionRoutes);
-app.use('/api/attendance', attendanceRoutes);
-app.use('/api/teacher-applications', teacherApplicationRoutes);
-app.use('/api/play-study', playStudyRoutes);
+app.use('/api', lazyRouter(() => require('./routes/auth.routes')));
+app.use('/api/users', lazyRouter(() => require('./routes/user.routes')));
+app.use('/api/videos', lazyRouter(() => require('./routes/video.routes')));
+app.use('/api/codes', lazyRouter(() => require('./routes/code.routes')));
+app.use('/api/teachers', lazyRouter(() => require('./routes/teacher.routes')));
+app.use('/api/security', lazyRouter(() => require('./routes/security.routes')));
+app.use('/api/exams', lazyRouter(() => require('./routes/exam.routes')));
+app.use('/api/banners', lazyRouter(() => require('./routes/banner.routes')));
+app.use('/api/courses', lazyRouter(() => require('./routes/course.routes')));
+app.use('/api/video-questions', lazyRouter(() => require('./routes/videoQuestion.routes')));
+app.use('/api/attendance', lazyRouter(() => require('./routes/attendance.routes')));
+app.use('/api/teacher-applications', lazyRouter(() => require('./routes/teacherApplication.routes')));
+app.use('/api/play-study', lazyRouter(() => require('./routes/playStudy.routes')));
 
 // Smart Page Router: Supports Clean URLs, .html, and legacy .php requests
 const pagesDirectory = path.join(__dirname, 'public', 'pages');

@@ -11,28 +11,19 @@
     // ─── Config ───
     const API_URL       = window.location.origin + (window.location.pathname.includes('/masar') ? '/masar' : '');
     const currentUser   = JSON.parse(localStorage.getItem('currentUser')) || {};
-    const currentUserId = currentUser.phone || 'unknown';
     const currentVideoId = new URLSearchParams(window.location.search).get('videoId') || 'unknown';
-    const VISIBILITY_GRACE_MS = 3000;
-
     let violationCount = 0;
-    let blurCount      = 0; 
     let videoElement   = null;
     let isPlaying      = false;
     let lastValidTime  = 0;
-    let hiddenTimestamp = null;
-    let visibilityGraceTimer = null;
-    let pendingVisibilityViolation = false;
-    let blobUrl        = null;
     let activePlayerType = 'html5';
     let ytPlayer       = null;
+    let youtubeProgressTimer = null;
 
     let blackoutEl     = null;
     let isBlackedOut   = false;
     let isLockedOut    = false; 
 
-    let blackCanvas    = null;
-    let blackCanvasCtx = null;
     let _recordingActive = false;
     let flashTimer     = null;
 
@@ -44,7 +35,6 @@
         if (!videoElement) return;
 
         createBlackoutOverlay();
-        createBlackCanvas();
 
         initSecurityShield();
         initCustomControls();
@@ -52,8 +42,6 @@
         // تفعيل الإجراءات الأمنية المتطورة
         initDynamicWatermark();
         initTamperProtection();
-        initPerformanceMonitor();
-        initVideoDisruptor();
 
         // ── التحقق من حالة الحظر مع السيرفر ──
         const sessionLocked = sessionStorage.getItem('masar_video_locked_' + currentVideoId) === 'true';
@@ -76,30 +64,10 @@
             }
         }
 
-        if (currentUser && currentUser._id) {
-            const sendPing = () => {
-                const deviceId = localStorage.getItem('masar_device_id') || '';
-                fetch(`${API_URL}/api/users/ping`, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ userId: currentUser._id, deviceId })
-                })
-                .then(async res => {
-                    if (res.status === 403) {
-                        alert('❌ تم إلغاء ربط هذا الجهاز أو تم تسجيل الدخول من جهاز آخر. سيتم تسجيل خروجك الآن.');
-                        localStorage.removeItem('currentUser');
-                        window.location.href = 'login.html';
-                    }
-                })
-                .catch(() => {});
-            };
-            sendPing();
-            setInterval(sendPing, 30000);
-        }
+        // The shared script already sends the authenticated device heartbeat.
 
         initScreenRecordBlock();
         initAntiCapture();
-        initAntiDevTools();
         initAntiSeeking();
         initMediaKeysBlock();
         initCanvasProtection();
@@ -181,21 +149,6 @@
                 hideBlackout();
             }
         }, durationMs);
-    }
-
-    // ============================================
-    // VIDEO DISRUPTOR LAYER
-    // ============================================
-    function initVideoDisruptor() {
-        const container = document.getElementById('videoContainer');
-        if (!container) return;
-        
-        let disruptor = container.querySelector('.video-disruptor-layer');
-        if (!disruptor) {
-            disruptor = document.createElement('div');
-            disruptor.className = 'video-disruptor-layer';
-            container.appendChild(disruptor);
-        }
     }
 
     // ============================================
@@ -341,36 +294,6 @@
             subtree: true,
             attributeFilter: ['style', 'class']
         });
-    }
-
-    // ============================================
-    // PERFORMANCE MONITOR
-    // ============================================
-    function initPerformanceMonitor() {}
-
-    // ============================================
-    // BLACK CANVAS
-    // ============================================
-    function createBlackCanvas() {
-        blackCanvas    = document.createElement('canvas');
-        blackCanvas.width  = screen.width  || 1920;
-        blackCanvas.height = screen.height || 1080;
-        blackCanvasCtx = blackCanvas.getContext('2d');
-        paintBlackCanvas();
-        setInterval(paintBlackCanvas, 1000);
-    }
-
-    function paintBlackCanvas() {
-        if (!blackCanvasCtx) return;
-        const w = blackCanvas.width;
-        const h = blackCanvas.height;
-        blackCanvasCtx.fillStyle = '#000';
-        blackCanvasCtx.fillRect(0, 0, w, h);
-        blackCanvasCtx.font      = 'bold 32px Arial';
-        blackCanvasCtx.fillStyle = '#333';
-        blackCanvasCtx.textBaseline = 'middle';
-        blackCanvasCtx.textAlign = 'center';
-        blackCanvasCtx.fillText('🚫 المحتوى محمي', w / 2, h / 2);
     }
 
     // ============================================
@@ -530,19 +453,6 @@
                 throw new Error('Stream capture is disabled');
             };
         }
-        if (typeof HTMLCanvasElement !== 'undefined' && HTMLCanvasElement.prototype.captureStream) {
-            const _origCanvasCapture = HTMLCanvasElement.prototype.captureStream;
-            HTMLCanvasElement.prototype.captureStream = function(...args) {
-                if (this !== blackCanvas) {
-                    triggerAdministrativeLockout('canvas_capture_stream');
-                    pauseVideo();
-                    showBlackout();
-                    throw new Error('Canvas stream capture is disabled');
-                }
-                return _origCanvasCapture.apply(this, args);
-            };
-        }
-
         if (navigator.mediaDevices && navigator.mediaDevices.enumerateDevices) {
             navigator.mediaDevices.addEventListener('devicechange', async () => {
                 try {
@@ -572,160 +482,27 @@
                 document.exitPictureInPicture && document.exitPictureInPicture();
             });
 
-            // Enforce inline playback & block native iOS player fullscreen (which strips HTML overlays)
+            // Prefer inline playback; the fullscreen button uses the player container.
             videoElement.setAttribute('playsinline', 'true');
             videoElement.setAttribute('webkit-playsinline', 'true');
             videoElement.setAttribute('x5-playsinline', 'true');
 
-            // Handle iOS webkitBeginFullScreen
-            videoElement.addEventListener('webkitbeginfullscreen', (e) => {
-                e.preventDefault();
-                videoElement.webkitExitFullscreen();
-                showSoftToast('🔒 وضع ملء الشاشة الافتراضي غير مدعوم لحماية المحاضرة');
-            });
         }
-
-        setInterval(() => {
-            if (document.fullscreenElement && document.hidden) {
-                triggerAdministrativeLockout('fullscreen_background_switch');
-            }
-        }, 1500);
     }
 
     // ============================================
-    // 2. Anti Capture (Focus / Visibility) - Mobile Enhanced
+    // 2. Pause playback when the page is backgrounded.
     // ============================================
     function initAntiCapture() {
-        const isMobileDevice = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent)
-                             || ('ontouchstart' in window);
-
-        let _internalClick = false;
-        let _mobileBlackoutUntil = 0; // حماية: لا تفتح الشاشة قبل انتهاء هذا الوقت
-
-        // ── تتبع الكليك الداخلي (Desktop: mouse | Mobile: touch) ──
-        document.addEventListener('mousedown',  () => { _internalClick = true; });
-        document.addEventListener('mouseup',    () => { setTimeout(() => { _internalClick = false; }, 300); });
-        document.addEventListener('touchstart', () => { _internalClick = true;  }, { passive: true });
-        document.addEventListener('touchend',   () => { setTimeout(() => { _internalClick = false; }, 500); }, { passive: true });
-
-        // ── Blur: فقدان التركيز (Desktop + Mobile) ──
-        window.addEventListener('blur', () => {
-            if (_internalClick) return;
-            if (!isLockedOut) {
-                pauseVideo();
-                showBlackout();
-                if (isMobileDevice) {
-                    // على الموبايل: اقفل لمدة 5 ثوانٍ على الأقل
-                    _mobileBlackoutUntil = Date.now() + 5000;
-                }
-            }
-        });
-
-        window.addEventListener('focus', () => {
-            if (isLockedOut) return;
-            if (isMobileDevice) {
-                // على الموبايل: لا تفتح تلقائياً — انتظر انتهاء الكولداون
-                if (Date.now() < _mobileBlackoutUntil) return;
-            }
-            hideBlackout();
-        });
-
-        // ── Visibility Change: الصفحة تروح للخلفية ──
+        // Pause only when the page is actually backgrounded. Browsers fire
+        // blur for ordinary UI actions, notifications, and fullscreen changes.
         document.addEventListener('visibilitychange', () => {
             if (document.hidden) {
-                // الصفحة اختفت → قفل فوري
                 pauseVideo();
-                showBlackout();
-                if (isMobileDevice) {
-                    _mobileBlackoutUntil = Date.now() + 5000;
-                }
-            } else {
-                // الصفحة رجعت
-                if (isLockedOut) return;
-                if (isMobileDevice) {
-                    // على الموبايل: لو رجعت خلال 5 ثوانٍ → سجل مخالفة تسجيل شاشة
-                    if (Date.now() < _mobileBlackoutUntil) {
-                        reportToAdmin('mobile_background_switch_during_playback', false);
-                        // ابقَ مقفولاً — المستخدم لازم يضغط زرار لفتح الشاشة
-                        if (blackoutEl) {
-                            // أضف رسالة للـ blackout تطلب نقرة للمتابعة
-                            const existingMsg = blackoutEl.querySelector('.mobile-unlock-msg');
-                            if (!existingMsg) {
-                                const msg = document.createElement('button');
-                                msg.className = 'mobile-unlock-msg';
-                                msg.textContent = 'اضغط هنا للمتابعة ▶';
-                                msg.style.cssText = `
-                                    margin-top: 16px;
-                                    background: #dda852;
-                                    color: #000;
-                                    border: none;
-                                    padding: 12px 28px;
-                                    border-radius: 50px;
-                                    font-size: 1rem;
-                                    font-weight: 700;
-                                    cursor: pointer;
-                                    font-family: 'Cairo', sans-serif;
-                                `;
-                                msg.addEventListener('click', () => {
-                                    _mobileBlackoutUntil = 0;
-                                    hideBlackout();
-                                    msg.remove();
-                                });
-                                blackoutEl.appendChild(msg);
-                            }
-                        }
-                        return;
-                    }
-                }
+            } else if (!isLockedOut) {
                 hideBlackout();
             }
         });
-
-        // ── Mobile: تغيير الاتجاه أثناء التشغيل قد يكون محاولة تسجيل ──
-        if (isMobileDevice) {
-            window.addEventListener('orientationchange', () => {
-                if (isPlaying) {
-                    pauseVideo();
-                    showBlackout();
-                    _mobileBlackoutUntil = Date.now() + 3000;
-                    setTimeout(() => {
-                        if (!isLockedOut && Date.now() >= _mobileBlackoutUntil) {
-                            hideBlackout();
-                        }
-                    }, 3100);
-                }
-            });
-
-            // ── Mobile Screen Capture API (Android Chrome 94+) ──
-            if (navigator.mediaDevices) {
-                // اكتشاف أي محاولة capture عبر MediaDevices
-                const origGetUserMedia = navigator.mediaDevices.getUserMedia?.bind(navigator.mediaDevices);
-                if (origGetUserMedia) {
-                    navigator.mediaDevices.getUserMedia = async function(...args) {
-                        const constraints = args[0] || {};
-                        if (constraints.video &&
-                            typeof constraints.video === 'object' &&
-                            (constraints.video.mediaSource === 'screen' ||
-                             constraints.video.mediaSource === 'window' ||
-                             constraints.video.displaySurface)) {
-                            triggerAdministrativeLockout('mobile_getUserMedia_screen_capture');
-                            throw new Error('Not allowed');
-                        }
-                        return origGetUserMedia(...args);
-                    };
-                }
-            }
-
-            // ── iOS Safari: منع AirPlay & Screen Mirroring ──
-            if (videoElement) {
-                videoElement.addEventListener('webkitplaybacktargetavailabilitychanged', (e) => {
-                    if (e.availability === 'available') {
-                        triggerAdministrativeLockout('airplay_screen_mirror_detected');
-                    }
-                });
-            }
-        }
-
 
         document.addEventListener('copy',        e => e.preventDefault());
         document.addEventListener('paste',       e => e.preventDefault());
@@ -856,30 +633,7 @@
     }
 
     // ============================================
-    // 6. Anti DevTools
-    // ============================================
-    function initAntiDevTools() {
-        const check = () => {
-            // Detect if the device is mobile/tablet to bypass false-positive screen dimension checks
-            const isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent) || (window.innerWidth <= 768);
-            if (isMobile) return;
-
-            const w = window.outerWidth  - window.innerWidth  > 160;
-            const h = window.outerHeight - window.innerHeight > 160;
-            if (w || h) { 
-                pauseVideo(); 
-                triggerAdministrativeLockout('devtools_inspector_opened'); 
-            }
-        };
-        setInterval(check, 2500);
-
-        const trap = new Image();
-        Object.defineProperty(trap, 'id', { get: () => { triggerAdministrativeLockout('devtools_console_tampering'); } });
-        setInterval(() => { console.log('%c', trap); console.clear(); }, 3500);
-    }
-
-    // ============================================
-    // 7. Security Shield Init
+    // 6. Security Shield Init
     // ============================================
     function initSecurityShield() {
         document.body.classList.add('secure-video-page');
@@ -902,9 +656,47 @@
         return url.replace(/\/view\b/, '/preview').replace(/\/edit\b/, '/preview');
     }
 
-    function setupIframePlayer(url) {
+    function getVimeoEmbedUrl(url) {
+        try {
+            const parsed = new URL(String(url));
+            if (!['http:', 'https:'].includes(parsed.protocol) || !/(^|\.)vimeo\.com$/i.test(parsed.hostname)) return null;
+            const match = parsed.pathname.match(/(?:^|\/)(?:video\/)?(\d+)(?:\/([a-z\d]+))?/i);
+            if (!match) return null;
+            const privacyHash = parsed.searchParams.get('h') || match[2] || '';
+            const hashQuery = privacyHash ? `?h=${encodeURIComponent(privacyHash)}` : '';
+            return `https://player.vimeo.com/video/${match[1]}${hashQuery}`;
+        } catch (_) {
+            return null;
+        }
+    }
+
+    function hideExternalPlayers(nextType) {
+        if (nextType !== 'youtube') {
+            try { ytPlayer?.stopVideo?.(); } catch (_) {}
+            const placeholder = document.getElementById('ytPlayerPlaceholder');
+            const blocker = document.getElementById('videoBlockerOverlay');
+            if (placeholder) placeholder.style.display = 'none';
+            if (blocker) blocker.style.display = 'none';
+        }
+        if (nextType !== 'iframe') {
+            const iframe = document.getElementById('secureVideoIframe');
+            if (iframe) {
+                iframe.style.display = 'none';
+                iframe.onload = null;
+                iframe.src = 'about:blank';
+            }
+        }
+    }
+
+    function setupIframePlayer(url, { cropDriveControls = false } = {}) {
         activePlayerType = 'iframe';
-        if (videoElement) videoElement.style.display = 'none';
+        hideExternalPlayers('iframe');
+        if (videoElement) {
+            videoElement.pause();
+            videoElement.removeAttribute('src');
+            videoElement.load();
+            videoElement.style.display = 'none';
+        }
         document.querySelector('.custom-video-controls')?.style.setProperty('display', 'none');
         const container = document.getElementById('videoContainer');
         if (!container) return;
@@ -912,27 +704,42 @@
         if (!iframe) {
             iframe = document.createElement('iframe');
             iframe.id = 'secureVideoIframe';
-            iframe.style.cssText = `
-                width:100%; height:calc(100% + 120px);
-                border:none; position:absolute; top:-60px; left:0; z-index:1;
-            `;
+            iframe.title = 'مشغل الفيديو';
+            iframe.allow = 'autoplay; encrypted-media; fullscreen; picture-in-picture';
+            iframe.allowFullscreen = true;
+            iframe.referrerPolicy = 'strict-origin-when-cross-origin';
             container.appendChild(iframe);
         }
+        iframe.style.cssText = cropDriveControls
+            ? 'width:100%;height:calc(100% + 120px);border:0;position:absolute;top:-60px;left:0;z-index:1;'
+            : 'width:100%;height:100%;border:0;position:absolute;inset:0;z-index:1;';
+        iframe.style.display = 'block';
+        iframe.onload = () => document.getElementById('loadingOverlay')?.style.setProperty('display', 'none');
         iframe.src = url;
-        document.getElementById('loadingOverlay')?.style.setProperty('display','none');
         document.getElementById('videoWatermark')?.style.setProperty('z-index','5');
     }
 
     function setupYoutubePlayer(videoId) {
         activePlayerType = 'youtube';
-        if (videoElement) videoElement.style.display = 'none';
+        hideExternalPlayers('youtube');
+        if (videoElement) {
+            videoElement.pause();
+            videoElement.removeAttribute('src');
+            videoElement.load();
+            videoElement.style.display = 'none';
+        }
+        document.querySelector('.custom-video-controls')?.style.removeProperty('display');
         const container = document.getElementById('videoContainer');
         if (!container) return;
 
         // ── إذا الـ Player موجود بالفعل، استخدمه مباشرة ──
         if (ytPlayer && typeof ytPlayer.loadVideoById === 'function') {
             try {
-                ytPlayer.loadVideoById({ videoId, suggestedQuality: 'hd1080' });
+                if (typeof ytPlayer.cueVideoById === 'function') {
+                    ytPlayer.cueVideoById({ videoId, suggestedQuality: 'hd1080' });
+                } else {
+                    ytPlayer.loadVideoById({ videoId, suggestedQuality: 'hd1080' });
+                }
                 const ph = document.getElementById('ytPlayerPlaceholder');
                 if (ph) ph.style.display = 'block';
                 const blocker = document.getElementById('videoBlockerOverlay');
@@ -980,7 +787,8 @@
             ytPlayer = new YT.Player('ytPlayerPlaceholder', {
                 height:'100%', width:'100%', videoId,
                 playerVars: { 
-                    autoplay: 1, 
+                    autoplay: 0,
+                    playsinline: 1,
                     controls: 0, 
                     disablekb: 1, 
                     fs: 0, 
@@ -994,24 +802,40 @@
                 },
                 events: {
                     onReady: e => { 
-                        e.target.loadVideoById({
+                        e.target.cueVideoById({
                             videoId: videoId,
                             suggestedQuality: 'hd1080'
                         });
+                        const playerNode = document.getElementById('ytPlayerPlaceholder');
+                        const playerFrame = playerNode?.tagName === 'IFRAME' ? playerNode : playerNode?.querySelector('iframe');
+                        if (playerFrame) {
+                            playerFrame.allow = 'autoplay; encrypted-media; fullscreen; picture-in-picture';
+                            playerFrame.allowFullscreen = true;
+                        }
+                        isPlaying = false;
+                        updatePlayButton();
                         const loader = document.getElementById('loadingOverlay');
                         if (loader) loader.style.display = 'none';
                     },
                     onError: e => {
                         const loader = document.getElementById('loadingOverlay');
                         const blocked = e && (e.data === 101 || e.data === 150);
+                        const errorMessage = blocked
+                            ? 'صاحب الفيديو منع تضمينه خارج يوتيوب.'
+                            : e?.data === 2
+                                ? 'رابط يوتيوب غير صحيح.'
+                                : e?.data === 153
+                                    ? 'تعذر التحقق من مصدر الفيديو. افتح الصفحة من رابط المنصة مباشرة.'
+                                    : 'تعذر تشغيل فيديو يوتيوب. تحقق من اتصال الإنترنت وإعدادات الفيديو.';
                         if (loader) {
                             loader.style.display = 'flex';
-                            loader.innerHTML = `<div style="text-align:center;padding:20px;color:#e74c3c;font-family:'Alexandria','Cairo',sans-serif;"><i class="fas fa-exclamation-triangle" style="font-size:2rem;margin-bottom:10px;"></i><p style="font-weight:bold;margin:0;">${blocked ? 'صاحب الفيديو منع تضمينه خارج يوتيوب' : 'تعذر تشغيل فيديو يوتيوب'}</p></div>`;
+                            loader.innerHTML = `<div style="text-align:center;padding:20px;color:#e74c3c;font-family:'Alexandria','Cairo',sans-serif;"><i class="fas fa-exclamation-triangle" style="font-size:2rem;margin-bottom:10px;"></i><p style="font-weight:bold;margin:0;">${errorMessage}</p></div>`;
                         }
                     },
                     onStateChange: e => {
                         isPlaying = (e.data === 1);
                         updatePlayButton();
+                        if (e.data === 1) document.getElementById('loadingOverlay')?.style.setProperty('display', 'none');
                         document.getElementById('videoContainer')?.classList.toggle('paused', e.data !== 1);
                     }
                 }
@@ -1023,11 +847,18 @@
             if (!window.YT) {
                 const tag = document.createElement('script');
                 tag.src = 'https://www.youtube.com/iframe_api';
+                tag.onerror = () => {
+                    const loader = document.getElementById('loadingOverlay');
+                    if (loader) {
+                        loader.style.display = 'flex';
+                        loader.textContent = 'تعذر تحميل مشغل يوتيوب. تحقق من الاتصال أو افتح الرابط مباشرة من صفحة المنصة.';
+                    }
+                };
                 document.head.appendChild(tag);
             }
             window.onYouTubeIframeAPIReady = initPlayer;
         }
-        setInterval(() => {
+        if (!youtubeProgressTimer) youtubeProgressTimer = setInterval(() => {
             if (activePlayerType === 'youtube' && ytPlayer?.getCurrentTime) {
                 const t = ytPlayer.getCurrentTime(), d = ytPlayer.getDuration() || 0;
                 document.getElementById('progressFill')?.style.setProperty('width', d ? (t/d*100)+'%' : '0');
@@ -1045,14 +876,23 @@
     async function loadVideoSecurely(videoUrl) {
         if (!videoElement) videoElement = document.getElementById('secureVideo');
         if (!videoUrl) return;
+        document.getElementById('loadingOverlay')?.style.setProperty('display', 'flex');
 
         const ytId = getYoutubeId(videoUrl);
         if (ytId) { setupYoutubePlayer(ytId); return; }
-        if (videoUrl.includes('drive.google.com')) { setupIframePlayer(getGoogleDriveEmbedUrl(videoUrl)); return; }
+        if (videoUrl.includes('drive.google.com')) {
+            setupIframePlayer(getGoogleDriveEmbedUrl(videoUrl), { cropDriveControls: true });
+            return;
+        }
+        const vimeoUrl = getVimeoEmbedUrl(videoUrl);
+        if (vimeoUrl) { setupIframePlayer(vimeoUrl); return; }
         if (!videoElement) return;
 
+        activePlayerType = 'html5';
+        hideExternalPlayers('html5');
         // إعادة ظهور عنصر الفيديو لو كان مخفياً من iframe/yt سابق
         videoElement.style.display = '';
+        document.querySelector('.custom-video-controls')?.style.removeProperty('display');
 
         // إضافة listeners مرة واحدة فقط
         if (!_secureLoaderReady) {
@@ -1066,16 +906,35 @@
             videoElement.addEventListener('loadeddata', hideLoader);
             videoElement.addEventListener('canplay', hideLoader);
             videoElement.addEventListener('play', hideLoader);
+            videoElement.addEventListener('play', () => {
+                isPlaying = true;
+                updatePlayButton();
+                document.getElementById('videoContainer')?.classList.remove('paused');
+            });
+            videoElement.addEventListener('pause', () => {
+                isPlaying = false;
+                updatePlayButton();
+                document.getElementById('videoContainer')?.classList.add('paused');
+            });
 
-            videoElement.addEventListener('error', (e) => {
-                console.error("Video Loading Error: ", e);
+            videoElement.addEventListener('error', () => {
+                const code = videoElement.error?.code;
+                const details = code === 2
+                    ? 'انقطع الاتصال أثناء التحميل. تحقق من الشبكة ثم أعد فتح المحاضرة.'
+                    : code === 3
+                        ? 'تعذر فك ترميز الفيديو. أعد رفعه بصيغة MP4 وترميز H.264.'
+                        : code === 4
+                            ? 'صيغة الفيديو أو رابطه غير مدعوم. استخدم MP4 بترميز H.264 أو رابط YouTube أو Vimeo أو Google Drive.'
+                            : 'تحقق من الاتصال بالإنترنت ومن صلاحية رابط الفيديو.';
+                console.error('Video loading failed', { code, networkState: videoElement.networkState, readyState: videoElement.readyState });
                 const loader = document.getElementById('loadingOverlay');
                 if (loader) {
+                    loader.style.display = 'flex';
                     loader.innerHTML = `
                         <div style="text-align:center; padding:20px; color:#e74c3c; font-family:'Cairo';">
                             <i class="fas fa-exclamation-triangle" style="font-size:2rem; margin-bottom:10px;"></i>
                             <p style="font-weight:bold; margin:0;">تعذر تشغيل الفيديو</p>
-                            <p style="font-size:0.8rem; opacity:0.8; margin:5px 0 0;">يرجى التحقق من اتصال الإنترنت أو صلاحية الملف</p>
+                            <p style="font-size:0.8rem; opacity:0.8; margin:5px 0 0;">${details}</p>
                         </div>
                     `;
                 }
@@ -1210,7 +1069,18 @@
     function togglePlay() {
         if (activePlayerType === 'html5') {
             if (!videoElement) return;
-            videoElement.paused ? videoElement.play().catch(()=>{}) : videoElement.pause();
+            if (videoElement.paused) {
+                videoElement.play().catch(error => {
+                    console.warn('Video playback was rejected by the browser:', error?.name || 'unknown');
+                    if (error?.name === 'NotAllowedError') {
+                        showSoftToast('اضغط زر التشغيل مرة أخرى للسماح بتشغيل الفيديو.');
+                    } else {
+                        showSoftToast('تعذر تشغيل الفيديو. تحقق من الرابط أو جودة الاتصال.');
+                    }
+                });
+            } else {
+                videoElement.pause();
+            }
         } else if (activePlayerType === 'youtube' && ytPlayer?.getPlayerState) {
             ytPlayer.getPlayerState() === 1 ? ytPlayer.pauseVideo() : ytPlayer.playVideo();
         }
