@@ -21,7 +21,7 @@ const DEFAULT_APPEARANCE = Object.freeze({
     coursesBackgroundColor: '#FFFFFF',
     faqBackgroundColor: '#F6F8FC',
     benefitsBackgroundColor: '#EAF2FF',
-    footerBackgroundColor: '#13201C',
+    footerBackgroundColor: '#102B4E',
     sectionTitleColor: '#1A2744',
     textColor: '#1A2744',
     buttonTextColor: '#FFFFFF',
@@ -96,6 +96,10 @@ function validateAppearance(body = {}, hasCustomFont = false) {
 
 function publicSettings(saved) {
     const settings = { ...DEFAULT_APPEARANCE, ...(saved || {}) };
+    // Replace the previous green default; custom footer colors remain intact.
+    if (String(settings.footerBackgroundColor).toUpperCase() === '#13201C') {
+        settings.footerBackgroundColor = DEFAULT_APPEARANCE.footerBackgroundColor;
+    }
     delete settings.customFontUrl;
     delete settings.customFontPublicId;
     return settings;

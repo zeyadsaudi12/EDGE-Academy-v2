@@ -18,7 +18,7 @@ const siteAppearanceSchema = new mongoose.Schema({
     coursesBackgroundColor: { type: String, default: '#FFFFFF' },
     faqBackgroundColor: { type: String, default: '#F6F8FC' },
     benefitsBackgroundColor: { type: String, default: '#EAF2FF' },
-    footerBackgroundColor: { type: String, default: '#13201C' },
+    footerBackgroundColor: { type: String, default: '#102B4E' },
     sectionTitleColor: { type: String, default: '#1A2744' },
     textColor: { type: String, default: '#1A2744' },
     buttonTextColor: { type: String, default: '#FFFFFF' },

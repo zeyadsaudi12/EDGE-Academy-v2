@@ -18,7 +18,7 @@
         coursesBackgroundColor: '#FFFFFF',
         faqBackgroundColor: '#F6F8FC',
         benefitsBackgroundColor: '#EAF2FF',
-        footerBackgroundColor: '#13201C',
+        footerBackgroundColor: '#102B4E',
         sectionTitleColor: '#1A2744',
         textColor: '#1A2744',
         buttonTextColor: '#FFFFFF',
@@ -61,6 +61,7 @@
         for (const field of ['primaryColor', 'accentColor', 'backgroundColor', 'surfaceColor', 'cardBackgroundColor', 'cardBorderColor', 'cardBackgroundColorDark', 'cardBorderColorDark', 'textColor', 'buttonTextColor', 'navbarBackgroundColor', 'navbarTextColor', 'heroBackgroundColor', 'teachersBackgroundColor', 'subjectsBackgroundColor', 'coursesBackgroundColor', 'faqBackgroundColor', 'benefitsBackgroundColor', 'footerBackgroundColor', 'sectionTitleColor']) {
             if (typeof input[field] === 'string' && /^#[\da-f]{6}$/i.test(input[field])) result[field] = input[field].toUpperCase();
         }
+        if (result.footerBackgroundColor === '#13201C') result.footerBackgroundColor = DEFAULTS.footerBackgroundColor;
         if (Object.prototype.hasOwnProperty.call(FONT_FAMILIES, input.fontFamily)) result.fontFamily = input.fontFamily;
         if (typeof input.customFontName === 'string') result.customFontName = input.customFontName.slice(0, 120);
         if (['woff2', 'woff', 'ttf', 'otf'].includes(input.customFontFormat)) result.customFontFormat = input.customFontFormat;
@@ -323,7 +324,7 @@
             html[data-site-appearance="active"] body.home-page:not(.dark-mode) .courses-section { background:var(--theme-courses-background)!important; }
             html[data-site-appearance="active"] body.home-page:not(.dark-mode) .home-faq-section { background:var(--theme-faq-background)!important; }
             html[data-site-appearance="active"] body.home-page:not(.dark-mode) .edge-benefits-section { background:var(--theme-benefits-background)!important; }
-            html[data-site-appearance="active"] body.home-page:not(.dark-mode) .site-footer { background:var(--theme-footer-background)!important; }
+            html[data-site-appearance="active"] body .site-footer { background:var(--theme-footer-background)!important; }
             html[data-site-appearance="active"] body.home-page:not(.dark-mode) .teachers-section .section-title,
             html[data-site-appearance="active"] body.home-page:not(.dark-mode) .subjects-section .section-title,
             html[data-site-appearance="active"] body.home-page:not(.dark-mode) .courses-section .section-main-title,

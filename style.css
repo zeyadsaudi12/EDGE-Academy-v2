@@ -2431,11 +2431,13 @@ body:not(.auth-body) {
 
 /* الفوتر */
 .site-footer {
-    background-color: #13201c;
+    position: relative;
+    background-color: var(--theme-footer-background, #102B4E);
     color: #ffffff;
-    padding: 40px 5% 20px;
+    padding: 38px 5% 20px;
     direction: rtl;
     font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    border-top: 3px solid var(--primary, #1A6BDB);
 }
 
 .footer-container {
@@ -2473,17 +2475,30 @@ body:not(.auth-body) {
 
 .social-icons {
     display: flex;
-    gap: 15px;
+    align-items: center;
+    gap: 10px;
 }
 
 .social-icons a {
+    display: inline-flex;
+    width: 40px;
+    height: 40px;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    border-radius: 50%;
     color: white;
-    font-size: 1.2rem;
-    transition: 0.3s;
+    background: rgba(255, 255, 255, 0.08);
+    font-size: 1.05rem;
+    text-decoration: none;
+    transition: background-color .2s ease, border-color .2s ease, transform .2s ease;
 }
 
 .social-icons a:hover {
-    color: #dda852;
+    color: #ffffff;
+    border-color: var(--primary, #1A6BDB);
+    background: var(--primary, #1A6BDB);
+    transform: translateY(-2px);
 }
 
 .footer-line {

@@ -10,7 +10,7 @@
 
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <script src="site-appearance.js?v=20261205-v2" defer data-edge-site-appearance="true"></script>
+        <script src="site-appearance.js?v=20261205-v3" defer data-edge-site-appearance="true"></script>
         <title>لوحة تحكم EDGE Academy</title>
         <script src="https://unpkg.com/html5-qrcode" defer></script>
         <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
@@ -3905,7 +3905,7 @@
                                     <span><input type="color" id="appearance-benefits-background" value="#eaf2ff" oninput="previewSiteAppearance()"><small>مميزات المنصة</small></span>
                                 </label>
                                 <label class="appearance-field">خلفية الفوتر
-                                    <span><input type="color" id="appearance-footer-background" value="#13201c" oninput="previewSiteAppearance()"><small>آخر الصفحة</small></span>
+                                    <span><input type="color" id="appearance-footer-background" value="#102b4e" oninput="previewSiteAppearance()"><small>آخر الصفحة</small></span>
                                 </label>
                                 <label class="appearance-field">لون عناوين الأقسام
                                     <span><input type="color" id="appearance-section-title" value="#1a2744" oninput="previewSiteAppearance()"><small>عناوين الصفحة الرئيسية</small></span>
@@ -4149,7 +4149,7 @@
                 .appearance-demo-view-toggle button { display:inline-flex;align-items:center;gap:5px;border:0;border-radius:7px;padding:6px 8px;background:transparent;color:var(--txt2);font:inherit;font-size:10px;cursor:pointer; }
                 .appearance-demo-view-toggle button.active { background:var(--primary);color:#fff; }
                 .appearance-preview-surface { max-height:72vh;overflow:auto;overscroll-behavior:contain;background:#e9eef7;border:1px solid var(--border2);border-radius:16px;padding:12px; }
-                .appearance-demo-page { --demo-primary:#1a6bdb;--demo-accent:#00b894;--demo-bg:#f0f4ff;--demo-card:#fff;--demo-border:#dde7f7;--demo-text:#1a2744;--demo-muted:#71809a;--demo-title:#1a2744;--demo-navbar-bg:#fff;--demo-navbar-text:#1a2744;--demo-hero-bg:#eaf2ff;--demo-teachers-bg:#f6f8fc;--demo-subjects-bg:#edf4ff;--demo-courses-bg:#fff;--demo-faq-bg:#f6f8fc;--demo-benefits-bg:#eaf2ff;--demo-footer-bg:#13201c;direction:rtl;overflow:hidden;border-radius:13px;background:var(--demo-bg);color:var(--demo-text);font-size:12px;line-height:1.65;box-shadow:0 8px 22px rgba(20,40,80,.13);transition:width .2s ease;font-family:var(--theme-font-family,inherit); }
+                .appearance-demo-page { --demo-primary:#1a6bdb;--demo-accent:#00b894;--demo-bg:#f0f4ff;--demo-card:#fff;--demo-border:#dde7f7;--demo-text:#1a2744;--demo-muted:#71809a;--demo-title:#1a2744;--demo-navbar-bg:#fff;--demo-navbar-text:#1a2744;--demo-hero-bg:#eaf2ff;--demo-teachers-bg:#f6f8fc;--demo-subjects-bg:#edf4ff;--demo-courses-bg:#fff;--demo-faq-bg:#f6f8fc;--demo-benefits-bg:#eaf2ff;--demo-footer-bg:#102b4e;direction:rtl;overflow:hidden;border-radius:13px;background:var(--demo-bg);color:var(--demo-text);font-size:12px;line-height:1.65;box-shadow:0 8px 22px rgba(20,40,80,.13);transition:width .2s ease;font-family:var(--theme-font-family,inherit); }
                 .appearance-preview-surface[data-viewport="mobile"] .appearance-demo-page { width:min(100%,390px);margin-inline:auto; }
                 .appearance-demo-navbar { min-height:48px;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 14px;background:var(--demo-navbar-bg);color:var(--demo-navbar-text);border-bottom:1px solid color-mix(in srgb,var(--demo-primary) 14%,transparent); }
                 .appearance-demo-logo { color:var(--demo-primary);font-size:15px;line-height:1;font-style:italic;letter-spacing:-1px;white-space:nowrap; }
@@ -4606,7 +4606,7 @@
         <!-- ===== TOAST ===== -->
         <div id="toast-container"></div>
 
-        <script src="script.js?v=20261205-v14" defer></script>
+        <script src="script.js?v=20261205-v15" defer></script>
         <script>
             // ===== SECURITY GUARD (الحاجز الأمني لحماية لوحة الإدارة) =====
             const currentUserGuard = JSON.parse(localStorage.getItem('currentUser'));
@@ -9104,7 +9104,7 @@ const DEFAULT_SITE_APPEARANCE = {
     cardBackgroundColorDark: '#152038', cardBorderColorDark: '#2A4070',
     navbarBackgroundColor: '#FFFFFF', navbarTextColor: '#1A2744', heroBackgroundColor: '#EAF2FF',
     teachersBackgroundColor: '#F6F8FC', subjectsBackgroundColor: '#EDF4FF', coursesBackgroundColor: '#FFFFFF',
-    faqBackgroundColor: '#F6F8FC', benefitsBackgroundColor: '#EAF2FF', footerBackgroundColor: '#13201C', sectionTitleColor: '#1A2744',
+    faqBackgroundColor: '#F6F8FC', benefitsBackgroundColor: '#EAF2FF', footerBackgroundColor: '#102B4E', sectionTitleColor: '#1A2744',
     textColor: '#1A2744', buttonTextColor: '#FFFFFF',
     fontFamily: 'BIGX', customFontName: '', customFontFormat: '', customFontVersion: null,
     fontSize: 16, buttonRadius: 14, cardRadius: 8, buttonStyle: 'solid',
@@ -9221,7 +9221,7 @@ function setAppearancePreviewViewport(viewport, button) {
 
 function applyAppearancePreset(preset) {
     const presets = {
-        edge: { primaryColor: '#1A6BDB', accentColor: '#00B894', backgroundColor: '#F0F4FF', surfaceColor: '#FFFFFF', textColor: '#1A2744', navbarBackgroundColor: '#FFFFFF', navbarTextColor: '#1A2744', heroBackgroundColor: '#EAF2FF', teachersBackgroundColor: '#F6F8FC', subjectsBackgroundColor: '#EDF4FF', coursesBackgroundColor: '#FFFFFF', faqBackgroundColor: '#F6F8FC', benefitsBackgroundColor: '#EAF2FF', footerBackgroundColor: '#13201C', sectionTitleColor: '#1A2744' },
+        edge: { primaryColor: '#1A6BDB', accentColor: '#00B894', backgroundColor: '#F0F4FF', surfaceColor: '#FFFFFF', textColor: '#1A2744', navbarBackgroundColor: '#FFFFFF', navbarTextColor: '#1A2744', heroBackgroundColor: '#EAF2FF', teachersBackgroundColor: '#F6F8FC', subjectsBackgroundColor: '#EDF4FF', coursesBackgroundColor: '#FFFFFF', faqBackgroundColor: '#F6F8FC', benefitsBackgroundColor: '#EAF2FF', footerBackgroundColor: '#102B4E', sectionTitleColor: '#1A2744' },
         ocean: { primaryColor: '#087EBA', accentColor: '#17BEBB', backgroundColor: '#EAF7FC', surfaceColor: '#FFFFFF', textColor: '#15324A', navbarBackgroundColor: '#FFFFFF', navbarTextColor: '#15324A', heroBackgroundColor: '#DDF5FC', teachersBackgroundColor: '#F2FAFC', subjectsBackgroundColor: '#E4F5FB', coursesBackgroundColor: '#FFFFFF', faqBackgroundColor: '#F2FAFC', benefitsBackgroundColor: '#DDF5FC', footerBackgroundColor: '#123747', sectionTitleColor: '#15324A' },
         violet: { primaryColor: '#6848C7', accentColor: '#E45A8D', backgroundColor: '#F4F0FF', surfaceColor: '#FFFFFF', textColor: '#2C2447', navbarBackgroundColor: '#FFFFFF', navbarTextColor: '#2C2447', heroBackgroundColor: '#EEE8FF', teachersBackgroundColor: '#F8F5FF', subjectsBackgroundColor: '#F0EBFF', coursesBackgroundColor: '#FFFFFF', faqBackgroundColor: '#F8F5FF', benefitsBackgroundColor: '#EEE8FF', footerBackgroundColor: '#241D3E', sectionTitleColor: '#2C2447' }
     };
