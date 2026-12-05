@@ -29,11 +29,14 @@
             overflow: hidden !important;
         }
         .teacher-directory-card .teacher-avatar-container {
+            position: relative !important;
             width: 100% !important;
-            height: 240px !important;
+            height: 232px !important;
+            aspect-ratio: auto !important;
             margin: 0 !important;
             border-radius: 0 !important;
             overflow: hidden !important;
+            background: #edf4ff !important;
         }
         .teacher-directory-card .teacher-avatar {
             width: 100% !important;
@@ -52,8 +55,76 @@
             height: 100% !important;
             border: 0 !important;
             border-radius: 0 !important;
-            object-fit: cover !important;
-            object-position: center 20% !important;
+            object-fit: contain !important;
+            object-position: bottom center !important;
+        }
+        .teachers-directory-shell #allTeachersGrid {
+            width: 100%;
+            grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), min(100%, 320px))) !important;
+            justify-content: start !important;
+            gap: 20px !important;
+        }
+        .teachers-directory-shell .teacher-directory-card .teacher-card-number {
+            position: absolute;
+            z-index: 2;
+            top: 12px;
+            right: 12px;
+            display: grid !important;
+            width: 36px;
+            height: 36px;
+            place-items: center;
+            border: 2px solid #fff;
+            border-radius: 50%;
+            color: #fff;
+            background: #1a6bdb;
+            box-shadow: 0 5px 14px rgba(14, 59, 128, .22);
+            font-size: .8rem;
+            font-weight: 900;
+            direction: ltr;
+        }
+        .teachers-directory-shell .teacher-directory-card .teacher-card-meta {
+            justify-content: space-between;
+            gap: 12px;
+            min-height: 88px;
+            padding: 12px 15px;
+        }
+        .dark-mode .teachers-directory-shell .teacher-directory-card .teacher-avatar-container {
+            background: #0d1526 !important;
+        }
+        .teacher-directory-arrow {
+            display: grid;
+            width: 38px;
+            height: 38px;
+            flex: 0 0 38px;
+            place-items: center;
+            border-radius: 50%;
+            color: #fff;
+            background: #1a6bdb;
+            box-shadow: 0 5px 13px rgba(26, 107, 219, .2);
+            font-size: .95rem;
+        }
+        @media (max-width: 767px) {
+            .teachers-directory-shell #allTeachersGrid {
+                grid-template-columns: minmax(0, 1fr) !important;
+                gap: 15px !important;
+                margin-top: 14px !important;
+            }
+            .teachers-directory-shell .glass-section-title { margin-bottom: 12px; }
+            .teachers-directory-shell .glass-section-title h3 {
+                font-size: clamp(1.05rem, 4.5vw, 1.3rem);
+                line-height: 1.45;
+            }
+            .teachers-directory-shell .teacher-directory-card .teacher-avatar-container {
+                height: clamp(185px, 58vw, 225px) !important;
+            }
+            .teachers-directory-shell .teacher-directory-card .teacher-card-meta {
+                min-height: 78px;
+                padding: 10px 13px;
+                gap: 10px;
+            }
+            .teachers-directory-shell .teacher-directory-card .teacher-name { font-size: .94rem; }
+            .teachers-directory-shell .teacher-directory-card .teacher-subject { font-size: .76rem; }
+            .teacher-directory-arrow { width: 36px; height: 36px; flex-basis: 36px; }
         }
     </style>
 </head>
@@ -248,7 +319,7 @@
                     }
 
                     // رندر كروت جميع المعلمين بشكل شبكي منسق مع مسارات الصور الصحيحة
-                    grid.innerHTML = teachers.map((teacher) => {
+                    grid.innerHTML = teachers.map((teacher, index) => {
                         const profileUrl = `teacher-profile?id=${encodeURIComponent(teacher._id)}`;
                         const avatarUrl = escapeTeacherHtml(resolveTeacherImg(teacher.imagePath));
                         const teacherName = escapeTeacherHtml(teacher.name || 'مدرس EDGE');
@@ -256,6 +327,7 @@
                         return `
                             <a href="${escapeTeacherHtml(profileUrl)}" class="teacher-card teacher-directory-card" aria-label="عرض صفحة ${teacherName}">
                                 <div class="teacher-avatar-container">
+                                    <span class="teacher-card-number" aria-hidden="true">${String(index + 1).padStart(2, '0')}</span>
                                     <div class="teacher-avatar">
                                         <img src="${avatarUrl}" alt="${teacherName}" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='imges/man.png'">
                                     </div>
@@ -265,6 +337,7 @@
                                         <h3 class="teacher-name">${teacherName}</h3>
                                         <span class="teacher-subject">${teacherSubject}</span>
                                     </div>
+                                    <span class="teacher-directory-arrow" aria-hidden="true"><i class="fas fa-arrow-left"></i></span>
                                 </div>
                             </a>
                         `;

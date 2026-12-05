@@ -372,20 +372,42 @@
 }
 
 @media (max-width: 768px) {
-    .subjects-hero h1 { font-size: 1.8rem; }
-    .subjects-main-container { padding: 22px 16px 40px; }
+    .subjects-hero { padding: 42px 18px 30px; }
+    .subjects-hero h1 { font-size: clamp(1.45rem, 6vw, 1.8rem); line-height: 1.45; }
+    .subjects-hero p { font-size: .94rem; }
+    .subjects-grade-bar { top: 76px; padding: 10px 12px; gap: 8px; }
+    .grade-filter-label { margin-left: 2px; font-size: .82rem; }
+    .grade-chip { min-height: 40px; padding: 8px 13px; font-size: .8rem; }
+    .subjects-main-container { padding: 20px 14px 38px; }
     #directoryLoading,
     #directoryContent { grid-template-columns: minmax(0, 1fr); gap: 16px; }
-    .subject-row-block { padding: 17px; }
-    .subject-teachers-row { grid-template-columns: repeat(auto-fill, minmax(min(100%, 210px), 1fr)); }
+    .subject-row-block { padding: 16px; border-radius: 17px; }
+    .subject-row-header { align-items: center; gap: 9px; margin-bottom: 12px; }
+    .subject-row-title-wrap { gap: 10px; min-width: 0; }
+    .subject-row-title { font-size: 1.12rem; line-height: 1.4; }
+    .subject-row-count { font-size: .74rem; }
+    .subject-icon-box { width: 44px; height: 44px; border-radius: 13px; font-size: 1.18rem; }
+    .subject-teachers-row { grid-template-columns: minmax(0, 1fr); gap: 11px; }
     .teacher-side-card { max-width: none; }
+    .teacher-side-avatar-wrap { width: 74px; height: 74px; margin-bottom: 10px; }
+    .teacher-side-name { font-size: 1rem; white-space: normal; line-height: 1.5; }
+    .teacher-side-subject-badge { margin-bottom: 9px; }
+    .teacher-side-grades { min-height: 0; margin-bottom: 11px; }
+    .teacher-side-btn { min-height: 42px; }
 }
 
 @media (max-width: 480px) {
-    .subject-row-header { align-items: flex-start; }
-    .subject-row-title { font-size: 1.12rem; }
-    .subject-icon-box { width: 44px; height: 44px; border-radius: 13px; font-size: 1.2rem; }
-    .subject-teachers-row { grid-template-columns: minmax(0, 1fr); }
+    .subjects-hero { padding: 34px 16px 25px; }
+    .subjects-hero h1 { font-size: clamp(1.32rem, 6.4vw, 1.58rem); }
+    .subjects-hero p { font-size: .86rem; line-height: 1.65; }
+    .student-grade-badge { max-width: 100%; padding: 6px 11px; font-size: .76rem; }
+    .subjects-grade-bar { top: 70px; padding: 9px 10px; gap: 6px; }
+    .grade-filter-label { font-size: .76rem; }
+    .grade-chip { min-height: 38px; padding: 7px 11px; font-size: .76rem; }
+    .subjects-main-container { padding: 16px 11px 30px; }
+    .subject-row-block { padding: 14px; border-radius: 15px; }
+    .subject-row-title { font-size: 1.02rem; }
+    .subject-row-count { font-size: .7rem; }
 }
 </style>
     <link rel="stylesheet" href="edge-components.css?v=20261205-v1">
