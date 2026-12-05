@@ -15,13 +15,14 @@ function getAudienceType(content) {
 }
 
 function audienceMatchesStudent(user, content) {
+    if (!user) return true;
     const audienceType = getAudienceType(content);
     if (['university', 'professional'].includes(audienceType)) {
         if (['admin', 'teacher', 'assistant'].includes(user?.role)) return true;
-        if (!user || user.role !== 'student' || user.educationType !== 'university') return false;
+        if (user.role !== 'student' || user.educationType !== 'university') return false;
         return !content.university || String(content.university).trim().toLocaleLowerCase() === String(user.university || '').trim().toLocaleLowerCase();
     }
-    if (!user || user.role !== 'student') return true;
+    if (user.role !== 'student') return true;
     if (audienceType === 'school') {
         if (user.educationType === 'university') return false;
         return !Array.isArray(content.grades) || !content.grades.length || content.grades.includes(user.grade);

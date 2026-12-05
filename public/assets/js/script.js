@@ -152,11 +152,11 @@ function getCatalogueGrade(user) {
 }
 
 function isAudienceVisibleToUser(content, user) {
+    if (!user) return true;
     const audienceType = content?.providerType === 'professor' ? 'university'
         : content?.providerType === 'company' ? 'professional' : (content?.audienceType || 'school');
     if (user?.role === 'student' && user.educationType === 'university' && audienceType === 'school') return false;
     if (!['university', 'professional'].includes(audienceType)) return true;
-    if (!user) return false;
     if (['admin', 'teacher', 'assistant'].includes(user.role)) return true;
     if (user.role !== 'student' || user.educationType !== 'university') return false;
     if (!content.university) return true;
@@ -663,11 +663,13 @@ async function loadDataFromDB() {
 
     if (results.some(result => result.status === 'rejected')) {
         console.warn('Some catalogue data could not be loaded; rendering available data.');
+        if (document.getElementById('latest-videos') && !courses.length && !videos.length) renderVideos();
+        if (document.getElementById('coursesGrid') && !courses.length) renderCoursesLibrary();
     }
 
 }
 
-async function fetchJsonWithTimeout(url, timeoutMs = 5000) {
+async function fetchJsonWithTimeout(url, timeoutMs = 15000) {
     const controller = new AbortController();
     const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
 
@@ -3123,9 +3125,9 @@ function renderVideos() {
 
     if (itemsToDisplay.length === 0) {
 
-        if (section) section.style.display = 'none';
+        if (section) section.style.display = 'block';
 
-        container.innerHTML = '<p style="color: var(--gray); text-align: center; width: 100%;">لا توجد كورسات متاحة حالياً.</p>';
+        container.innerHTML = '<p style="color: var(--gray); text-align: center; width: 100%; padding: 24px 0;">لا توجد كورسات متاحة لهذا الاختيار حالياً.</p>';
 
         return;
 
