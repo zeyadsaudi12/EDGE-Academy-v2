@@ -333,19 +333,10 @@
         return config;
     }
 
-    async function refresh() {
-        if (IS_ADMIN_PAGE) return api.current;
-        const response = await fetch(`${API_BASE}/api/site-appearance`, { credentials: 'same-origin', cache: 'no-store' });
-        const data = await response.json().catch(() => null);
-        if (data?.success && data.settings) return apply(data.settings, { persist: true });
-        return api.current;
-    }
-
     const api = {
         defaults: { ...DEFAULTS },
         current: { ...DEFAULTS },
         apply,
-        refresh,
         normaliseSettings
     };
     window.EdgeSiteAppearance = api;
