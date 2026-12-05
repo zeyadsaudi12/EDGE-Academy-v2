@@ -808,7 +808,7 @@ body.secure-video-page {
 <!-- SweetAlert2 -->
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 <script src="script.js?v=20261205-v17" defer></script>
-<script src="video-security.js?v=20261205-v2" defer></script>
+<script src="video-security.js?v=20261205-v3" defer></script>
 <script>
     let isFollowing = false;
     let isLiked = false;
@@ -842,23 +842,25 @@ body.secure-video-page {
         }
 
         const isAdmin = currentUser && (currentUser.role === 'admin' || currentUser.phone === '01556448880' || currentUser.phone === '01234567890' || currentUser.isAdmin === true);
+        const isPrivileged = isAdmin || ['teacher', 'assistant'].includes(currentUser?.role);
 
         const loadingOverlay = document.getElementById('loadingOverlay');
 
         try {
-            let verifyData = { success: true, remainingViews: isAdmin ? '∞' : '3' };
+            let verifyData = { success: true, remainingViews: isPrivileged ? '∞' : '3' };
 
             // Free lectures must be enrolled through the subscribe button;
             // FREE_ACCESS is no longer a valid bypass for student accounts.
-            if (!isAdmin && codeStr === 'FREE_ACCESS') {
+            if (!isPrivileged && codeStr === 'FREE_ACCESS') {
                 alert('يرجى الاشتراك في المحاضرة أولاً قبل المشاهدة.');
                 window.location.href = 'courses';
                 return;
             }
-            if (!isAdmin) {
+            if (!isPrivileged) {
                 // 1. التحقق من الكود
                 const verifyRes = await fetch(`${API_URL}/api/codes/verify`, {
                     method: 'POST',
+                    credentials: 'include',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({
                         codeStr: codeStr === 'ALREADY_SUBSCRIBED' ? '' : codeStr.trim().toUpperCase(),
@@ -866,7 +868,13 @@ body.secure-video-page {
                         studentId: currentUser._id
                     })
                 });
-                verifyData = await verifyRes.json();
+                verifyData = await verifyRes.json().catch(() => ({}));
+                if (verifyRes.status === 401) {
+                    localStorage.removeItem('currentUser');
+                    alert(verifyData.message || 'انتهت صلاحية الجلسة، يرجى تسجيل الدخول مرة أخرى.');
+                    window.location.href = 'login';
+                    return;
+                }
                 if (!verifyRes.ok || !verifyData.success) {
                     alert(verifyData.message || 'فشل التحقق من الكود');
                     window.location.href = '/';
@@ -875,11 +883,18 @@ body.secure-video-page {
             }
 
             // 2. جلب بيانات الفيديو
-            const videoRes  = await fetch(`${API_URL}/api/videos/${currentVideoId}`);
-            const videoData = await videoRes.json();
+            const videoRes  = await fetch(`${API_URL}/api/videos/${currentVideoId}`, { credentials: 'include' });
+            const videoData = await videoRes.json().catch(() => ({}));
+
+            if (videoRes.status === 401) {
+                localStorage.removeItem('currentUser');
+                alert(videoData.message || 'انتهت صلاحية الجلسة، يرجى تسجيل الدخول مرة أخرى.');
+                window.location.href = 'login';
+                return;
+            }
 
             if (!videoRes.ok || !videoData.success) {
-                alert('خطأ في جلب بيانات الفيديو');
+                alert(videoData.message || 'خطأ في جلب بيانات الفيديو');
                 window.location.href = '/';
                 return;
             }

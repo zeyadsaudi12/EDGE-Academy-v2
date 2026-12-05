@@ -29,10 +29,20 @@ exports.verifyCode = async (req, res, next) => {
             return res.status(403).json({ success: false, message: 'هذه المحاضرة مغلقة حالياً بواسطة الإدارة' });
         }
 
-        const course = video.courseId ? await Course.findById(video.courseId).select('audienceType providerType university grades').lean() : null;
+        const course = video.courseId ? await Course.findById(video.courseId).select('audienceType providerType university grades price requiresCode').lean() : null;
         const audienceTarget = course || video;
         if (!audienceMatchesStudent(req.user, audienceTarget)) {
             return res.status(403).json({ success: false, message: 'هذه المحاضرة متاحة للطلاب الجامعيين فقط.' });
+        }
+
+        if (course) {
+            const hasLegacyCourseCodes = Number(course.price) === 0 && course.requiresCode == null
+                ? Boolean(await Code.exists({ videoId: course._id }))
+                : false;
+            const isOpenCourse = course.price == null || (Number(course.price) === 0 && course.requiresCode !== true && !hasLegacyCourseCodes);
+            if (isOpenCourse) {
+                return res.json({ success: true, remainingViews: 'مفتوحة دائماً', alreadySubscribed: true });
+            }
         }
 
         // 1. الأدمن والطلاب المشتركون فقط يمرون مباشرة. المحاضرة المجانية

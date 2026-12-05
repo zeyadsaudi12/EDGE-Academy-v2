@@ -989,7 +989,8 @@
                     showinfo: 0,
                     iv_load_policy: 3,
                     autohide: 1,
-                    vq: 'hd1080'
+                    vq: 'hd1080',
+                    origin: window.location.origin
                 },
                 events: {
                     onReady: e => { 
@@ -999,6 +1000,14 @@
                         });
                         const loader = document.getElementById('loadingOverlay');
                         if (loader) loader.style.display = 'none';
+                    },
+                    onError: e => {
+                        const loader = document.getElementById('loadingOverlay');
+                        const blocked = e && (e.data === 101 || e.data === 150);
+                        if (loader) {
+                            loader.style.display = 'flex';
+                            loader.innerHTML = `<div style="text-align:center;padding:20px;color:#e74c3c;font-family:'Alexandria','Cairo',sans-serif;"><i class="fas fa-exclamation-triangle" style="font-size:2rem;margin-bottom:10px;"></i><p style="font-weight:bold;margin:0;">${blocked ? 'صاحب الفيديو منع تضمينه خارج يوتيوب' : 'تعذر تشغيل فيديو يوتيوب'}</p></div>`;
+                        }
                     },
                     onStateChange: e => {
                         isPlaying = (e.data === 1);
