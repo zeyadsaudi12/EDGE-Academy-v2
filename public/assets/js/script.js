@@ -17,6 +17,51 @@
     (document.head || document.documentElement).appendChild(loader);
 })();
 
+// Automatically pick up newly deployed releases & appearance updates without manual refresh.
+(function initLiveVersionWatcher() {
+    const appBase = `${window.location.origin}${window.location.pathname.includes('/masar') ? '/masar' : ''}`;
+    let knownVersion = null;
+    let lastCheckedAt = 0;
+    const isSensitivePage = () => /\/(watch|exams|admin|teacher-dashboard|assistant-dashboard)(?:\.html)?$/i.test(window.location.pathname);
+    const isEditingField = () => {
+        const el = document.activeElement;
+        return Boolean(el && /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName));
+    };
+
+    async function checkForUpdates(force = false) {
+        const now = Date.now();
+        if (!force && now - lastCheckedAt < 10 * 1000) return;
+        lastCheckedAt = now;
+        try {
+            if (window.EdgeSiteAppearance?.refresh) {
+                window.EdgeSiteAppearance.refresh().catch(() => {});
+            }
+            const res = await fetch(`${appBase}/api/app-version`, { cache: 'no-store' });
+            if (!res.ok) return;
+            const data = await res.json();
+            if (!data?.version) return;
+            if (!knownVersion) {
+                knownVersion = data.version;
+                return;
+            }
+            if (data.version !== knownVersion && !isSensitivePage() && !isEditingField()) {
+                window.location.reload();
+            }
+        } catch (_) {}
+    }
+
+    document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') checkForUpdates(true);
+    });
+    window.addEventListener('focus', () => checkForUpdates(true));
+    window.addEventListener('load', () => {
+        setTimeout(() => checkForUpdates(true), 1200);
+    });
+    setInterval(() => {
+        if (document.visibilityState === 'visible') checkForUpdates(false);
+    }, 20 * 1000);
+})();
+
 // ==========================================
 
 // 1. Global Configuration & Variables

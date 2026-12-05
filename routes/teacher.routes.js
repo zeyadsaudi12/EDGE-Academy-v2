@@ -6,10 +6,10 @@ const { authenticate, optionalAuthenticate, allowRoles } = require('../middlewar
 const { cachePublic, invalidateOnMutate } = require('../utils/publicCache');
 
 router.use(invalidateOnMutate('teachers'));
-router.get('/follower-counts', cachePublic('teachers', 60 * 1000, { browserMaxAge: 30 }), teacherController.getFollowerCounts);
+router.get('/follower-counts', cachePublic('teachers', 60 * 1000, { browserMaxAge: 0 }), teacherController.getFollowerCounts);
 router.get('/dashboard/:id', authenticate, (req, _res, next) => { req.query.userId = String(req.user._id); next(); }, teacherController.getTeacherDashboard);
 router.get('/:id/student-record/:studentId', authenticate, teacherController.getTeacherStudentRecord);
-router.get('/', optionalAuthenticate, cachePublic('teachers', 60 * 1000, { onlyAnonymous: true, browserMaxAge: 30 }), teacherController.getAllTeachers);
+router.get('/', optionalAuthenticate, cachePublic('teachers', 60 * 1000, { onlyAnonymous: true, browserMaxAge: 0 }), teacherController.getAllTeachers);
 router.put('/:id/toggle-visibility', authenticate, allowRoles('admin'), teacherController.toggleTeacherVisibility);
 router.get('/:id', optionalAuthenticate, teacherController.getTeacherById);
 router.post('/', authenticate, allowRoles('admin'), upload.single('image'), teacherController.createTeacher);

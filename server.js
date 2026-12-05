@@ -210,6 +210,20 @@ publicAssetDirectories.forEach(directory => {
 app.use('/imges', serveWebpIfSupported, express.static(imagesDir, publicAssetOptions));
 app.use('/fonts', express.static(path.join(__dirname, 'public', 'assets', 'fonts'), publicAssetOptions));
 
+const crypto = require('crypto');
+const APP_VERSION = (() => {
+    if (process.env.VERCEL_GIT_COMMIT_SHA) return process.env.VERCEL_GIT_COMMIT_SHA;
+    const hash = crypto.createHash('sha1');
+    for (const rel of ['public/assets/dist/js/script.js', 'public/assets/dist/css/style.css', 'public/pages/index.html', 'package.json']) {
+        try { hash.update(fs.readFileSync(path.join(__dirname, rel))); } catch (_) {}
+    }
+    return hash.digest('hex').slice(0, 12);
+})();
+app.get('/api/app-version', (_req, res) => {
+    res.set('Cache-Control', 'no-store');
+    res.json({ version: APP_VERSION });
+});
+
 // Database Connection Middleware for API routes: ensures DB is connected before any query runs
 app.use('/api', async (req, res, next) => {
     try {

@@ -6,7 +6,7 @@ const { authenticate, optionalAuthenticate, allowRoles } = require('../middlewar
 const { cachePublic, invalidateOnMutate } = require('../utils/publicCache');
 
 router.use(invalidateOnMutate('courses'));
-router.get('/', optionalAuthenticate, cachePublic('courses', 60 * 1000, { onlyAnonymous: true, browserMaxAge: 30 }), courseController.getCourses);
+router.get('/', optionalAuthenticate, cachePublic('courses', 60 * 1000, { onlyAnonymous: true, browserMaxAge: 0 }), courseController.getCourses);
 router.get('/:id', optionalAuthenticate, courseController.getCourseById);
 router.get('/:id/videos', optionalAuthenticate, courseController.getCourseVideosForStudent);
 router.get('/:id/students', authenticate, allowRoles('admin', 'teacher'), courseController.getCourseStudents);
