@@ -114,27 +114,42 @@
     color: var(--primary-red, #e76f51);
     transform: translateY(-1px);
 }
-.grade-chip.active {
-    background: linear-gradient(135deg, var(--primary-red, #e76f51), #e63946);
-    border-color: transparent;
+.subjects-page .subjects-grade-bar .grade-chip.active {
+    background: #1a6bdb !important;
+    border-color: #1a6bdb !important;
     color: #fff !important;
-    box-shadow: 0 4px 12px rgba(231, 111, 81, 0.35);
+    box-shadow: 0 4px 12px rgba(26, 107, 219, 0.22) !important;
+}
+.subjects-page .subjects-grade-bar .grade-chip:hover {
+    border-color: #1a6bdb;
+    color: #1a6bdb;
 }
 
 /* Main Container */
 .subjects-main-container {
-    max-width: 1280px;
-    margin: 0 auto;
-    padding: 35px 5% 60px;
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    padding: 32px clamp(18px, 3vw, 48px) 60px;
+}
+
+#directoryLoading,
+#directoryContent {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 520px), 1fr));
+    justify-content: start;
+    align-items: start;
+    gap: 20px;
 }
 
 /* Single Subject Section Row Block */
 .subject-row-block {
+    min-width: 0;
     background: var(--surface, #ffffff);
     border: 1px solid var(--border, #e5e7eb);
     border-radius: 20px;
-    padding: 24px 28px;
-    margin-bottom: 35px;
+    padding: 20px;
+    margin-bottom: 0;
     box-shadow: 0 4px 20px rgba(0, 0, 0, 0.02);
     transition: all 0.3s ease;
 }
@@ -153,8 +168,8 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    margin-bottom: 20px;
-    padding-bottom: 14px;
+    margin-bottom: 16px;
+    padding-bottom: 12px;
     border-bottom: 1.5px solid var(--border, #e5e7eb);
     flex-wrap: wrap;
     gap: 12px;
@@ -190,39 +205,25 @@
     font-weight: 700;
     margin-top: 3px;
 }
-.subject-row-nav-actions {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-}
-/* Teachers Row — معروضين جمب بعض */
+/* Teacher cards wrap into rows as the catalogue grows. */
 .subject-teachers-row {
-    display: flex;
-    gap: 20px;
-    overflow-x: auto;
-    scroll-behavior: smooth;
-    padding: 10px 4px 16px;
-    scroll-snap-type: x mandatory;
-    scrollbar-width: thin;
-    scrollbar-color: var(--border, #e5e7eb) transparent;
-}
-.subject-teachers-row::-webkit-scrollbar {
-    height: 6px;
-}
-.subject-teachers-row::-webkit-scrollbar-thumb {
-    background: var(--border, #e5e7eb);
-    border-radius: 999px;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr));
+    align-items: stretch;
+    gap: 14px;
+    padding: 2px;
 }
 
-/* Teacher Card In Row */
+/* Teacher cards stay compact and flow naturally at every screen size. */
 .teacher-side-card {
-    flex: 0 0 250px;
-    min-width: 250px;
-    scroll-snap-align: start;
+    width: 100%;
+    min-width: 0;
+    max-width: 320px;
+    justify-self: start;
     background: var(--surface-alt, #f9fafb);
     border: 1px solid var(--border, #e5e7eb);
     border-radius: 18px;
-    padding: 24px 18px;
+    padding: 20px 16px;
     text-align: center;
     cursor: pointer;
     transition: all 0.28s cubic-bezier(0.4, 0, 0.2, 1);
@@ -239,8 +240,8 @@
     background: var(--surface, #ffffff);
 }
 .teacher-side-avatar-wrap {
-    width: 95px;
-    height: 95px;
+    width: 82px;
+    height: 82px;
     border-radius: 50%;
     margin-bottom: 14px;
     position: relative;
@@ -343,7 +344,7 @@
     border-radius: 20px;
     border: 1px solid var(--border, #e5e7eb);
     padding: 24px 28px;
-    margin-bottom: 30px;
+    margin-bottom: 0;
     animation: pulse 1.5s infinite;
 }
 .skeleton-header-line {
@@ -354,12 +355,13 @@
     margin-bottom: 20px;
 }
 .skeleton-cards-container {
-    display: flex;
-    gap: 20px;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 160px), 1fr));
+    gap: 14px;
     overflow: hidden;
 }
 .skeleton-card-item {
-    flex: 0 0 250px;
+    min-width: 0;
     height: 280px;
     background: var(--surface-alt, #f3f4f6);
     border-radius: 18px;
@@ -371,8 +373,19 @@
 
 @media (max-width: 768px) {
     .subjects-hero h1 { font-size: 1.8rem; }
-    .subject-row-block { padding: 18px; }
-    .teacher-side-card { flex: 0 0 220px; min-width: 220px; }
+    .subjects-main-container { padding: 22px 16px 40px; }
+    #directoryLoading,
+    #directoryContent { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+    .subject-row-block { padding: 17px; }
+    .subject-teachers-row { grid-template-columns: repeat(auto-fill, minmax(min(100%, 210px), 1fr)); }
+    .teacher-side-card { max-width: none; }
+}
+
+@media (max-width: 480px) {
+    .subject-row-header { align-items: flex-start; }
+    .subject-row-title { font-size: 1.12rem; }
+    .subject-icon-box { width: 44px; height: 44px; border-radius: 13px; font-size: 1.2rem; }
+    .subject-teachers-row { grid-template-columns: minmax(0, 1fr); }
 }
 </style>
     <link rel="stylesheet" href="edge-components.css?v=20261205-v1">
@@ -782,10 +795,9 @@ function renderDirectory() {
         return;
     }
 
-    contentElem.innerHTML = entries.map(([subject, teachersInSubj], idx) => {
+    contentElem.innerHTML = entries.map(([subject, teachersInSubj]) => {
         const safeId = encodeURIComponent(subject);
         const iconClass = getSubjectIconClass(subject);
-        const rowId = `row-teachers-${idx}`;
         const countLabel = teachersInSubj.length === 1 ? 'معلم واحد' : teachersInSubj.length === 2 ? 'معلمان' : `${teachersInSubj.length} معلمين`;
 
         return `
@@ -801,19 +813,10 @@ function renderDirectory() {
                             <span class="subject-row-count">${countLabel} متخصصين في هذا المجال</span>
                         </div>
                     </div>
-                    <!-- Navigation arrows for smooth horizontal scrolling -->
-                    <div class="subject-row-nav-actions">
-                        <button class="edge-button edge-button--icon row-nav-btn" onclick="scrollTeachersRow('${rowId}', 1)" title="التالي" aria-label="التالي">
-                            <i class="fas fa-chevron-right"></i>
-                        </button>
-                        <button class="edge-button edge-button--icon row-nav-btn" onclick="scrollTeachersRow('${rowId}', -1)" title="السابق" aria-label="السابق">
-                            <i class="fas fa-chevron-left"></i>
-                        </button>
-                    </div>
                 </div>
 
-                <!-- Teachers Row: المعلمين معروضين جمب بعض -->
-                <div class="subject-teachers-row" id="${rowId}">
+                <!-- Teacher cards flow into additional rows automatically. -->
+                <div class="subject-teachers-row">
                     ${teachersInSubj.map(teacher => {
                         const avatarUrl = resolveCardImg(teacher.imagePath, apiBase);
                         const gradesPills = (teacher.grades && Array.isArray(teacher.grades) && teacher.grades.length > 0)
@@ -842,14 +845,7 @@ function renderDirectory() {
     }).join('');
 
     loadingElem.style.display = 'none';
-    contentElem.style.display = 'block';
-}
-
-function scrollTeachersRow(rowId, direction) {
-    const row = document.getElementById(rowId);
-    if (!row) return;
-    const scrollAmount = 280; // card width + gap
-    row.scrollBy({ left: direction * scrollAmount, behavior: 'smooth' });
+    contentElem.style.display = 'grid';
 }
 
 // Fire on DOM ready
