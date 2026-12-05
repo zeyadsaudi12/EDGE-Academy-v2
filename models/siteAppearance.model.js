@@ -22,7 +22,7 @@ const siteAppearanceSchema = new mongoose.Schema({
     sectionTitleColor: { type: String, default: '#1A2744' },
     textColor: { type: String, default: '#1A2744' },
     buttonTextColor: { type: String, default: '#FFFFFF' },
-    fontFamily: { type: String, enum: ['BIGX', 'Alexandria', 'Tajawal', 'Cairo', 'Arial', 'Custom'], default: 'BIGX' },
+    fontFamily: { type: String, enum: ['Alexandria', 'Tajawal', 'Cairo', 'Arial', 'Custom'], default: 'Alexandria' },
     customFontName: { type: String, default: '', maxlength: 120 },
     customFontFormat: { type: String, enum: ['', 'woff2', 'woff', 'ttf', 'otf'], default: '' },
     customFontVersion: { type: Number, default: null },

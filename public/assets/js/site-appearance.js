@@ -22,7 +22,7 @@
         sectionTitleColor: '#1A2744',
         textColor: '#1A2744',
         buttonTextColor: '#FFFFFF',
-        fontFamily: 'BIGX',
+        fontFamily: 'Alexandria',
         customFontName: '',
         customFontFormat: '',
         customFontVersion: null,
@@ -38,12 +38,11 @@
         teacherImageFit: 'contain',
         teacherImageHeight: 220
     });
-    const CACHE_KEY = 'edge_site_appearance_v2';
+    const CACHE_KEY = 'edge_site_appearance_v4';
     const CACHE_TTL_MS = 60 * 1000;
     const API_BASE = `${window.location.origin}${window.location.pathname.includes('/masar') ? '/masar' : ''}`;
     const IS_ADMIN_PAGE = /(^|\/)admin(?:\.html)?\/?$/i.test(window.location.pathname);
     const FONT_FAMILIES = {
-        BIGX: "'BIGX Arabic', 'Alexandria', 'Tajawal', 'Segoe UI', Tahoma, sans-serif",
         Alexandria: "'Alexandria', 'Tajawal', 'Segoe UI', Tahoma, sans-serif",
         Tajawal: "'Tajawal', 'Segoe UI', Tahoma, sans-serif",
         Cairo: "'Cairo', 'Segoe UI', Tahoma, sans-serif",
@@ -161,17 +160,6 @@
     }
 
     function ensureFont(fontFamily) {
-        if (fontFamily === 'BIGX') {
-            let style = document.getElementById('edge-bigx-font-css');
-            if (!style) {
-                style = document.createElement('style');
-                style.id = 'edge-bigx-font-css';
-                document.head.appendChild(style);
-            }
-            const src = `${API_BASE}/fonts/BIGX_Arabic_Regular.otf`;
-            style.textContent = `@font-face{font-family:'BIGX Arabic';src:url('${src}') format('opentype');font-style:normal;font-weight:400;font-display:swap;}`;
-            return;
-        }
         if (fontFamily === 'Custom') {
             const config = window.EdgeSiteAppearance?.current;
             if (!config?.customFontVersion || !config?.customFontFormat) return;

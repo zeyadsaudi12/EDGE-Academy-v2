@@ -25,7 +25,7 @@ const DEFAULT_APPEARANCE = Object.freeze({
     sectionTitleColor: '#1A2744',
     textColor: '#1A2744',
     buttonTextColor: '#FFFFFF',
-    fontFamily: 'BIGX',
+    fontFamily: 'Alexandria',
     customFontName: '',
     customFontFormat: '',
     customFontVersion: null,
@@ -49,7 +49,7 @@ const COLOR_FIELDS = [
     'subjectsBackgroundColor', 'coursesBackgroundColor', 'faqBackgroundColor', 'benefitsBackgroundColor',
     'footerBackgroundColor', 'sectionTitleColor'
 ];
-const FONT_FAMILIES = new Set(['BIGX', 'Alexandria', 'Tajawal', 'Cairo', 'Arial', 'Custom']);
+const FONT_FAMILIES = new Set(['Alexandria', 'Tajawal', 'Cairo', 'Arial', 'Custom']);
 const BUTTON_STYLES = new Set(['solid', 'gradient', 'outline']);
 const CARD_STYLES = new Set(['elevated', 'flat', 'outlined', 'glass']);
 const COURSE_IMAGE_RATIOS = new Set(['16:9', '4:3', '1:1']);
@@ -96,6 +96,9 @@ function validateAppearance(body = {}, hasCustomFont = false) {
 
 function publicSettings(saved) {
     const settings = { ...DEFAULT_APPEARANCE, ...(saved || {}) };
+    if (!FONT_FAMILIES.has(settings.fontFamily)) {
+        settings.fontFamily = DEFAULT_APPEARANCE.fontFamily;
+    }
     // Replace the previous green default; custom footer colors remain intact.
     if (String(settings.footerBackgroundColor).toUpperCase() === '#13201C') {
         settings.footerBackgroundColor = DEFAULT_APPEARANCE.footerBackgroundColor;

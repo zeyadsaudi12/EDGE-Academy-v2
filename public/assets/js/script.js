@@ -11,7 +11,7 @@
     if (document.querySelector('script[data-edge-site-appearance]')) return;
     const loader = document.createElement('script');
     const appBase = `${window.location.origin}${window.location.pathname.includes('/masar') ? '/masar' : ''}`;
-    loader.src = `${appBase}/site-appearance.js?v=20261205-v3`;
+    loader.src = `${appBase}/site-appearance.js?v=20261205-v5`;
     loader.async = true;
     loader.dataset.edgeSiteAppearance = 'true';
     (document.head || document.documentElement).appendChild(loader);
