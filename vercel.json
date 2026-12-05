@@ -8,23 +8,15 @@
       "use": "@vercel/node",
       "config": {
         "includeFiles": [
-          "**/*.html",
-          "**/*.css",
-          "**/*.js",
-          "dashboard/**",
-          "img/**",
-          "imges/**",
-          "uploads/**",
-          "*.png",
-          "*.jpg",
-          "*.jpeg",
-          "*.ico",
-          "*.svg",
-          "*.webp",
-          "*.gif",
-          "*.woff",
-          "*.woff2",
-          "*.ttf"
+          "public/**",
+          "controllers/**",
+          "models/**",
+          "routes/**",
+          "middleware/**",
+          "config/**",
+          "services/**",
+          "prompts/**",
+          "uploads/**"
         ]
       }
     }

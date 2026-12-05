@@ -145,13 +145,15 @@ app.use((req, res, next) => {
     next();
 });
 
-// Static assets — CSS, JS, images served directly with correct Content-Type
-const privatePaths = /^\/(?:controllers|models|routes|middleware|config|node_modules|scratch|scripts|\.git)(?:\/|$)|^\/(?:server\.js|package(?:-lock)?\.json|\.env[^/]*|vercel\.json|README\.md|push\.bat|auto-sync\.ps1|start-auto-sync\.bat|security-reports\.json)$|\.(?:bat|ps1|cmd)$/i;
+// Keep existing browser URLs stable while grouping public assets on disk.
+const privatePaths = /^\/(?:controllers|models|routes|middleware|config|node_modules|scratch|scripts|public|\.git)(?:\/|$)|^\/(?:server\.js|package(?:-lock)?\.json|\.env[^/]*|vercel\.json|README\.md|push\.bat|auto-sync\.ps1|start-auto-sync\.bat|security-reports\.json)$|\.(?:bat|ps1|cmd)$/i;
 app.use((req, res, next) => {
     if (privatePaths.test(req.path)) return res.status(404).end();
     next();
 });
-app.use(express.static(path.join(__dirname), {
+
+const publicAssetDirectories = ['css', 'js', 'images'];
+const publicAssetOptions = {
     dotfiles: 'deny',
     maxAge: '1d',
     etag: true,
@@ -169,7 +171,12 @@ app.use(express.static(path.join(__dirname), {
             res.setHeader('Cache-Control', 'no-cache, must-revalidate');
         }
     }
-}));
+};
+publicAssetDirectories.forEach(directory => {
+    app.use(express.static(path.join(__dirname, 'public', 'assets', directory), publicAssetOptions));
+});
+app.use('/imges', express.static(path.join(__dirname, 'public', 'assets', 'images'), publicAssetOptions));
+app.use('/fonts', express.static(path.join(__dirname, 'public', 'assets', 'fonts'), publicAssetOptions));
 
 // Database Connection Middleware for API routes: ensures DB is connected before any query runs
 app.use('/api', async (req, res, next) => {
@@ -218,6 +225,7 @@ app.use('/api/teacher-applications', teacherApplicationRoutes);
 app.use('/api/play-study', playStudyRoutes);
 
 // Smart Page Router: Supports Clean URLs, .html, and legacy .php requests
+const pagesDirectory = path.join(__dirname, 'public', 'pages');
 app.use((req, res, next) => {
     // Skip API routes
     if (req.path.startsWith('/api')) {
@@ -233,7 +241,7 @@ app.use((req, res, next) => {
     let reqPath = req.path;
     if (reqPath === '/' || reqPath === '') {
         res.setHeader('Cache-Control', 'no-cache');
-        return res.sendFile(path.join(__dirname, 'index.html'));
+        return res.sendFile(path.join(pagesDirectory, 'index.html'));
     }
 
     // Remove leading slash
@@ -242,7 +250,7 @@ app.use((req, res, next) => {
     // 1. If path ends with .php, check corresponding .html file
     if (cleanPath.endsWith('.php')) {
         const htmlEquivalent = cleanPath.replace(/\.php$/, '.html');
-        const fullHtmlPath = path.join(__dirname, htmlEquivalent);
+        const fullHtmlPath = path.join(pagesDirectory, htmlEquivalent);
         if (fs.existsSync(fullHtmlPath) && fs.statSync(fullHtmlPath).isFile()) {
             res.setHeader('Cache-Control', 'no-cache');
             return res.sendFile(fullHtmlPath);
@@ -250,7 +258,7 @@ app.use((req, res, next) => {
     }
 
     // 2. If path is extensionless (e.g. /courses or /admin), check if .html exists
-    const candidateHtml = path.join(__dirname, cleanPath + '.html');
+    const candidateHtml = path.join(pagesDirectory, cleanPath + '.html');
     if (fs.existsSync(candidateHtml) && fs.statSync(candidateHtml).isFile()) {
         res.setHeader('Cache-Control', 'no-cache');
         return res.sendFile(candidateHtml);
@@ -264,7 +272,7 @@ app.use((req, res) => {
     if (req.path.startsWith('/api')) {
         return res.status(404).json({ success: false, message: 'المسار غير موجود' });
     }
-    const indexPath = path.join(__dirname, 'index.html');
+    const indexPath = path.join(__dirname, 'public', 'pages', 'index.html');
     if (fs.existsSync(indexPath)) {
         return res.sendFile(indexPath);
     }

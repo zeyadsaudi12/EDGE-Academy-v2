@@ -1,0 +1,825 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <!-- EDGE Academy Favicon -->
+    <link rel="icon" type="image/png" sizes="512x512" href="/imges/edge-tab-light.png?v=20261205-v3">
+    <link rel="icon" type="image/png" sizes="512x512" media="(prefers-color-scheme: dark)" href="/imges/edge-tab-dark.png?v=20261205-v3">
+    <link rel="apple-touch-icon" href="/imges/edge-square.jpg">
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>بوابة المساعد - أسئلة الطلاب</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.47.0/tabler-icons.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css?v=20261205-v42">
+    <style>
+        body {
+            font-family: 'BIGX Arabic', 'Alexandria', 'Tajawal', sans-serif;
+            font-synthesis: none;
+            background: #f0f4ff;
+            color: #1a2744;
+            min-height: 100vh;
+        }
+        body.dark-mode {
+            background: #0d1526;
+            color: #e8effe;
+        }
+        #dashPage > header {
+            position: fixed !important;
+            top: 0 !important;
+            right: 0 !important;
+            left: 0 !important;
+            z-index: 10000 !important;
+        }
+
+        /* ─── LOGIN PAGE ─── */
+        .login-wrap {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            background: radial-gradient(ellipse at top, #1a2540 0%, #0d1526 70%);
+        }
+
+        .login-card {
+            background: #152038;
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 20px;
+            padding: 40px 32px;
+            width: 100%;
+            max-width: 420px;
+            text-align: center;
+            color: #f1f5f9;
+        }
+
+        .login-logo {
+            width: 66px;
+            height: 66px;
+            background: linear-gradient(135deg, #1a6bdb, #3d8ef0);
+            border-radius: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.9rem;
+            margin: 0 auto 18px;
+        }
+
+        .login-card h2 { font-size: 1.45rem; margin-bottom: 6px; color: #fff; }
+        .login-card p { color: #94a3b8; font-size: 0.9rem; margin-bottom: 26px; }
+
+        .login-input {
+            width: 100%;
+            padding: 13px 15px;
+            background: #0f172a;
+            border: 1px solid rgba(148,163,184,0.22);
+            border-radius: 12px;
+            color: #f8fafc;
+            font-family: 'Cairo', sans-serif;
+            font-size: 0.95rem;
+            margin-bottom: 12px;
+            outline: none;
+            transition: border-color 0.2s;
+            text-align: right;
+        }
+        .login-input:focus { border-color: #3d8ef0; }
+        .login-input::placeholder { color: #64748b; }
+
+        .login-btn {
+            width: 100%;
+            padding: 13px;
+            background: #1A6BDB;
+            color: #fff;
+            border: none;
+            border-radius: 12px;
+            font-family: 'Cairo', sans-serif;
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: opacity 0.2s;
+            margin-top: 6px;
+        }
+        .login-btn:hover { opacity: 0.92; }
+
+        .login-error {
+            background: rgba(230,57,70,0.14);
+            border: 1px solid rgba(230,57,70,0.35);
+            color: #fca5a5;
+            padding: 10px 14px;
+            border-radius: 10px;
+            font-size: 0.88rem;
+            margin-top: 12px;
+            display: none;
+        }
+
+        /* ─── DASHBOARD ─── */
+        .main {
+            padding: 28px 24px 60px;
+            max-width: 1220px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        .toolbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 18px;
+        }
+        .toolbar h2 {
+            font-size: 1.3rem;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: var(--text-dark, #0f172a);
+            margin: 0;
+        }
+        .count-badge {
+            background: linear-gradient(135deg, #1a6bdb, #3d8ef0);
+            color: #fff;
+            font-size: 0.8rem;
+            font-weight: 800;
+            padding: 3px 10px;
+            border-radius: 999px;
+        }
+
+        .toolbar-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .q-filter-tabs {
+            display: inline-flex;
+            background: var(--surface, #ffffff);
+            border: 1px solid var(--border, rgba(15,23,42,0.1));
+            border-radius: 12px;
+            padding: 4px;
+            gap: 4px;
+        }
+        body.dark-mode .q-filter-tabs {
+            background: #152038;
+            border-color: rgba(148,163,184,0.16);
+        }
+        .q-filter-tab {
+            border: none;
+            background: transparent;
+            color: var(--gray, #64748b);
+            font-family: 'Cairo', sans-serif;
+            font-size: 0.82rem;
+            font-weight: 700;
+            padding: 6px 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .q-filter-tab.active {
+            background: #1a6bdb;
+            color: #ffffff;
+        }
+
+        .refresh-btn {
+            background: var(--surface, #ffffff);
+            border: 1px solid var(--border, rgba(15,23,42,0.12));
+            color: var(--text-dark, #1e293b);
+            padding: 8px 16px;
+            border-radius: 10px;
+            font-family: 'Cairo', sans-serif;
+            font-size: 0.86rem;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.2s;
+        }
+        body.dark-mode .refresh-btn {
+            background: #152038;
+            border-color: rgba(148,163,184,0.2);
+            color: #e2e8f0;
+        }
+        .refresh-btn:hover { border-color: #1a6bdb; color: #1a6bdb; }
+
+        /* Filter bar */
+        .filter-bar {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 22px;
+            flex-wrap: wrap;
+        }
+        .filter-bar input {
+            flex: 1;
+            min-width: 0;
+            width: 100%;
+            padding: 12px 16px;
+            background: var(--surface, #ffffff);
+            border: 1px solid var(--border, rgba(15,23,42,0.12));
+            border-radius: 14px;
+            color: var(--text-dark, #0f172a);
+            font-family: 'Cairo', sans-serif;
+            font-size: 0.92rem;
+            outline: none;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+        body.dark-mode .filter-bar input {
+            background: #152038;
+            border-color: rgba(148,163,184,0.18);
+            color: #f1f5f9;
+        }
+        .filter-bar input:focus {
+            border-color: #1a6bdb;
+            box-shadow: 0 0 0 3px rgba(26,107,219,0.14);
+        }
+        .filter-bar input::placeholder { color: var(--gray, #64748b); }
+
+        /* Cards grid */
+        #questions-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+            gap: 18px;
+        }
+
+        .q-card {
+            background: var(--surface, #ffffff);
+            border: 1px solid var(--border, rgba(15,23,42,0.1));
+            border-radius: 18px;
+            padding: 20px;
+            box-shadow: 0 4px 18px rgba(15,23,42,0.05);
+            transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s;
+            display: flex;
+            flex-direction: column;
+        }
+        body.dark-mode .q-card {
+            background: #152038;
+            border-color: rgba(148,163,184,0.16);
+            box-shadow: 0 8px 24px rgba(0,0,0,0.28);
+        }
+        .q-card:hover {
+            border-color: rgba(26,107,219,0.4);
+            transform: translateY(-2px);
+        }
+        .q-card.resolved {
+            border-color: rgba(34,197,94,0.35);
+        }
+
+        .q-card-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 14px;
+        }
+        .q-avatar {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #1a6bdb, #3d8ef0);
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.05rem;
+            font-weight: 800;
+            flex-shrink: 0;
+        }
+        .q-name {
+            font-weight: 800;
+            font-size: 1rem;
+            color: var(--text-dark, #0f172a);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        body.dark-mode .q-name { color: #f8fafc; }
+
+        .q-phone {
+            font-size: 0.84rem;
+            color: var(--gray, #64748b);
+            direction: ltr;
+            text-align: right;
+            font-weight: 600;
+            margin-top: 2px;
+        }
+        body.dark-mode .q-phone { color: #94a3b8; }
+
+        .q-time {
+            font-size: 0.76rem;
+            color: var(--gray, #64748b);
+            white-space: nowrap;
+            align-self: flex-start;
+        }
+        body.dark-mode .q-time { color: #94a3b8; }
+
+        .q-video-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(26,107,219,0.1);
+            color: #1a6bdb;
+            padding: 5px 12px;
+            border-radius: 8px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            margin-bottom: 12px;
+            align-self: flex-start;
+        }
+        body.dark-mode .q-video-tag {
+            background: rgba(61,142,240,0.16);
+            color: #60a5fa;
+        }
+
+        .q-text {
+            background: var(--bg, #f4f7fb);
+            border: 1px solid var(--border, rgba(15,23,42,0.06));
+            border-radius: 12px;
+            padding: 14px 16px;
+            font-size: 0.94rem;
+            color: var(--text-dark, #1e293b);
+            line-height: 1.75;
+            margin-bottom: 16px;
+            white-space: pre-wrap;
+            flex: 1;
+        }
+        body.dark-mode .q-text {
+            background: #0f172a;
+            border-color: rgba(148,163,184,0.12);
+            color: #e2e8f0;
+        }
+
+        .q-actions { display: flex; gap: 10px; margin-top: auto; }
+        .btn-wa {
+            flex: 1;
+            background: rgba(22,163,74,0.12);
+            border: 1px solid rgba(22,163,74,0.35);
+            color: #16a34a;
+            padding: 10px 14px;
+            border-radius: 10px;
+            font-family: 'Cairo', sans-serif;
+            font-size: 0.88rem;
+            font-weight: 800;
+            cursor: pointer;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            transition: all 0.2s;
+        }
+        body.dark-mode .btn-wa {
+            background: rgba(34,197,94,0.14);
+            border-color: rgba(34,197,94,0.35);
+            color: #4ade80;
+        }
+        .btn-wa:hover { background: rgba(34,197,94,0.24); }
+
+        .btn-done {
+            background: rgba(217,119,6,0.1);
+            border: 1px solid rgba(217,119,6,0.3);
+            color: #d97706;
+            padding: 10px 16px;
+            border-radius: 10px;
+            font-family: 'Cairo', sans-serif;
+            font-size: 0.86rem;
+            font-weight: 800;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            transition: all 0.2s;
+        }
+        body.dark-mode .btn-done {
+            background: rgba(245,158,11,0.14);
+            border-color: rgba(245,158,11,0.35);
+            color: #fbbf24;
+        }
+        .btn-done:hover { background: rgba(245,158,11,0.24); }
+
+        .empty-state, .spinner {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--gray, #64748b);
+            grid-column: 1 / -1;
+        }
+        .empty-state i { font-size: 3rem; margin-bottom: 12px; display: block; }
+
+        /* Resolved badge */
+        .badge-done {
+            background: rgba(34,197,94,0.14);
+            color: #16a34a;
+            padding: 2px 9px;
+            border-radius: 999px;
+            font-size: 0.74rem;
+            font-weight: 800;
+        }
+        body.dark-mode .badge-done { color: #4ade80; }
+
+        @media (max-width: 900px) {
+            #questions-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 14px;
+            }
+        }
+
+        @media (max-width: 650px) {
+            .main { padding: 16px 14px 48px; }
+            .toolbar {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 10px;
+            }
+            .toolbar h2 { font-size: 1.15rem; }
+            .toolbar-actions { justify-content: space-between; }
+            .q-card {
+                padding: 16px;
+                border-radius: 14px;
+            }
+            #questions-grid { grid-template-columns: 1fr; gap: 12px; }
+            .q-actions {
+                flex-direction: column;
+                gap: 8px;
+            }
+            .q-actions a, .q-actions button {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+    </style>
+    <link rel="stylesheet" href="edge-components.css?v=20261205-v1">
+</head>
+<body>
+
+<!-- ════════════════ LOGIN ════════════════ -->
+<div class="login-wrap" id="loginPage">
+    <div class="login-card">
+        <div class="login-logo">🎓</div>
+        <h2>بوابة المساعد</h2>
+        <p>سجّل الدخول بحساب المدرس أو المساعد المعتمد من صفحة المنصة.</p>
+        <a href="login" class="login-btn">الانتقال لتسجيل الدخول <i class="ti ti-arrow-left"></i></a>
+    </div>
+</div>
+
+<!-- ════════════════ DASHBOARD ════════════════ -->
+<div id="dashPage" style="display:none;">
+    <!-- ════════════ OFFICIAL PLATFORM NAVBAR ════════════ -->
+<header>
+    <div class="header-inner">
+        <!-- اليمين: زر رجوع وشعار المنصة المتغير تلقائياً مع الثيم وزر اللغة -->
+        <div class="header-right">
+            <button type="button" class="nav-back-btn" onclick="goBack()" title="رجوع للصفحة السابقة">
+                <i class="ti ti-arrow-right"></i>
+                <span>رجوع</span>
+            </button>
+            <a href="assistant-hub" class="header-brand" aria-label="EDGE Academy">
+                <img src="imges/logo-light-mode.png" alt="EDGE Academy" class="logo-img logo-light">
+                <img src="imges/logo-dark-mode.png" alt="EDGE Academy" class="logo-img logo-dark">
+            </a>
+            <!-- زر تبديل اللغة بجانب اللوجو -->
+            <button type="button" class="language-switcher" aria-label="تبديل اللغة" title="Switch Language">
+                <span>EN</span>
+                <svg class="lang-globe-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <line x1="2" y1="12" x2="22" y2="12"></line>
+                    <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+                </svg>
+            </button>
+        </div>
+
+        <!-- المنتصف: روابط التنقل الأساسية للمساعد -->
+        <div class="header-center">
+            <a href="assistant-dashboard" class="nav-link-item ">📊 متابعة الطلاب</a>
+            <a href="attendance" class="nav-link-item ">📲 بوابة الحضور</a>
+            <a href="assistant" class="nav-link-item active" style="color:var(--primary); font-weight:800;">💬 أسئلة الطلاب</a>
+            <a href="assistant-exams" class="nav-link-item ">📝 إدارة الامتحانات</a>
+            <a href="assistant-hub" class="nav-link-item ">🎓 بوابة المساعد</a>
+        </div>
+
+        <!-- اليسار: أزرار المستخدم ومحول الأوضاع -->
+        <div class="header-left">
+            <nav class="header-actions" id="authActions" style="display:none;"></nav>
+
+            <!-- قائمة المستخدم عند تسجيل الدخول -->
+            <div class="user-dropdown-container" id="userDropdownArea">
+                <button class="user-menu-btn" onclick="toggleUserMenu()">
+                    <span id="navUserName">مساعد المعلم</span>
+                    <div class="user-icon-circle">👤</div>
+                </button>
+                <div class="user-dropdown-menu" id="userMenu">
+                    <a href="assistant-dashboard" class="menu-item">
+                        <i class="ti ti-layout-dashboard" style="margin-left:6px;"></i> لوحة المتابعة
+                    </a>
+                    <a href="attendance" class="menu-item">
+                        <i class="ti ti-scan" style="margin-left:6px;"></i> بوابة الحضور السريع
+                    </a>
+                    <a href="assistant" class="menu-item">
+                        <i class="ti ti-messages" style="margin-left:6px;"></i> أسئلة الطلاب
+                    </a>
+                    <a href="assistant-exams" class="menu-item">
+                        <i class="ti ti-clipboard-check" style="margin-left:6px;"></i> إدارة الامتحانات
+                    </a>
+                    <a href="assistant-hub" class="menu-item">
+                        <i class="ti ti-home" style="margin-left:6px;"></i> بوابة المساعد الرئيسية
+                    </a>
+                    <hr>
+                    <button onclick="handleLogout()" class="menu-item logout-btn" style="width:100%; text-align:right; border:none; background:none; cursor:pointer;">
+                        🚪 تسجيل خروج
+                    </button>
+                </div>
+            </div>
+
+            <!-- محول الأوضاع بتصميم كبسولة أنيقة (النهار / الليل) المعتمد بالمنصة -->
+            <div class="theme-capsule" aria-label="تبديل المظهر">
+                <button class="icon-btn theme-switcher" data-theme="light" aria-label="وضع النهار" title="وضع النهار">☀</button>
+                <button class="icon-btn theme-switcher" data-theme="dark" aria-label="وضع الظلام" title="وضع الظلام">🌙</button>
+            </div>
+
+            <!-- زر الهامبرغر للموبايل -->
+            <button class="hamburger-btn" onclick="toggleMobileMenu()" aria-label="القائمة">
+                <i class="fas fa-bars"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- قائمة الموبايل المنسدلة المعتمدة بالمنصة -->
+    <div class="mobile-nav-menu" id="mobileNavMenu">
+        <a href="javascript:void(0)" onclick="goBack()" class="mobile-nav-link" style="color:var(--primary); font-weight:900; background:rgba(26,107,219,0.1); border-radius:12px; margin-bottom:8px; display:flex; align-items:center; gap:8px;">
+            <i class="ti ti-arrow-right"></i> ↩️ رجوع للصفحة السابقة
+        </a>
+        <a href="assistant-dashboard" class="mobile-nav-link ">📊 لوحة متابعة الطلاب</a>
+        <a href="attendance" class="mobile-nav-link ">📲 بوابة الحضور السريع</a>
+        <a href="assistant" class="mobile-nav-link active">💬 أسئلة الطلاب</a>
+        <a href="assistant-exams" class="mobile-nav-link ">📝 إدارة الامتحانات</a>
+        <a href="assistant-hub" class="mobile-nav-link ">🎓 بوابة المساعد</a>
+        <div class="mobile-menu-auth" style="border-top:1px solid var(--border); padding-top:10px; margin-top:8px;">
+            <button onclick="handleLogout()" class="mobile-nav-link" style="background:none; border:none; cursor:pointer; width:100%; text-align:right; color:#e74c3c; font-family:inherit; font-weight:800; display:flex; align-items:center; gap:8px;">
+                🚪 تسجيل خروج
+            </button>
+        </div>
+    </div>
+</header>
+    <div class="main">
+        <div class="toolbar">
+            <h2>
+                <i class="ti ti-inbox" style="color:var(--primary, #1a6bdb);"></i>
+                الأسئلة الواردة
+                <span class="count-badge" id="qCount">0</span>
+            </h2>
+            <div class="toolbar-actions">
+                <div class="q-filter-tabs" role="tablist" aria-label="تصفية الأسئلة">
+                    <button type="button" class="q-filter-tab active" onclick="setStatusFilter('all', this)">الكل</button>
+                    <button type="button" class="q-filter-tab" onclick="setStatusFilter('pending', this)">بانتظار الرد</button>
+                    <button type="button" class="q-filter-tab" onclick="setStatusFilter('resolved', this)">تم الرد</button>
+                </div>
+                <button class="refresh-btn" onclick="loadQuestions()">
+                    <i class="ti ti-refresh"></i> تحديث
+                </button>
+            </div>
+        </div>
+
+        <div class="filter-bar">
+            <input type="text" id="searchInput" placeholder="🔍  ابحث باسم الطالب أو السؤال أو اسم المحاضرة..." oninput="renderGrid()" />
+        </div>
+
+        <div id="questions-grid">
+            <div class="spinner"><i class="ti ti-loader ti-spin" style="font-size:2rem;"></i><br>جاري التحميل...</div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // ══════════════ CONFIG ══════════════
+    const API = window.location.origin + (window.location.pathname.includes('/masar') ? '/masar' : '');
+    sessionStorage.removeItem('assistantLoggedIn');
+
+    // Student questions, names and lecture titles are user supplied. Escape
+    // them before inserting into innerHTML.
+    function escapeHtml(value) {
+        return String(value ?? '').replace(/[&<>'"]/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[char]));
+    }
+
+    let allQuestions = [];
+    let currentStatusFilter = 'all';
+
+    function setStatusFilter(filter, btn) {
+        currentStatusFilter = filter;
+        document.querySelectorAll('.q-filter-tab').forEach(b => b.classList.remove('active'));
+        if (btn) btn.classList.add('active');
+        renderGrid();
+    }
+
+    function formatQuestionDate(raw) {
+        if (!raw) return '';
+        const d = new Date(raw);
+        if (Number.isNaN(d.getTime())) return escapeHtml(raw);
+        return d.toLocaleDateString('ar-EG', { day: 'numeric', month: 'short', year: 'numeric' });
+    }
+
+    // ══════════════ AUTH ══════════════
+    function checkAuth() {
+        let currentUser = null;
+        try {
+            currentUser = JSON.parse(localStorage.getItem('currentUser') || 'null');
+        } catch (_) {
+            localStorage.removeItem('currentUser');
+        }
+        if (currentUser?._id === 'assistant-session-id') {
+            localStorage.removeItem('currentUser');
+            currentUser = null;
+        }
+        const isStaff = Boolean(currentUser && ['assistant', 'teacher', 'admin'].includes(currentUser.role));
+        return { isStaff, currentUser };
+    }
+
+    function doLogin() {
+        window.location.href = 'login';
+    }
+
+    
+    function goBack() {
+        if (document.referrer && document.referrer.includes(window.location.host) && !document.referrer.includes('/assistant')) {
+            window.history.back();
+        } else if (window.history.length > 1) {
+            window.history.back();
+        } else {
+            window.location.href = 'assistant-hub';
+        }
+    }
+
+    
+    function handleLogout() {
+        doLogout();
+    }
+
+    function doLogout() {
+        fetch(`${API}/api/logout`, { method: 'POST', credentials: 'include' }).catch(() => {});
+        localStorage.removeItem('currentUser');
+        localStorage.removeItem('token');
+        window.location.href = 'login';
+    }
+
+    function showDash() {
+        const { isStaff, currentUser } = checkAuth();
+        if (!isStaff) {
+            window.location.href = 'login';
+            return;
+        }
+        const nameEl = document.getElementById('navUserName') || document.getElementById('assistantNameDisplay');
+        if (nameEl && currentUser && currentUser.firstName) {
+            nameEl.textContent = currentUser.firstName + ' ' + (currentUser.lastName || '');
+        }
+        const loginPage = document.getElementById('loginPage');
+        const dashPage = document.getElementById('dashPage');
+        if (loginPage) loginPage.style.display = 'none';
+        if (dashPage) dashPage.style.display = 'block';
+        loadQuestions();
+    }
+
+    // Open the dashboard shell only for a recognized staff profile. The API
+    // still verifies the signed session before returning private data.
+    const { isStaff } = checkAuth();
+    if (isStaff) {
+        showDash();
+    } else {
+        document.getElementById('loginPage').style.display = 'flex';
+        document.getElementById('dashPage').style.display = 'none';
+    }
+
+    // ══════════════ DATA ══════════════
+    async function loadQuestions() {
+        const grid = document.getElementById('questions-grid');
+        grid.innerHTML = '<div class="spinner"><i class="ti ti-loader" style="font-size:2rem;animation:spin 1s linear infinite;"></i><br>جاري التحميل...</div>';
+        try {
+            const { currentUser } = checkAuth();
+            const userId = currentUser && currentUser._id ? currentUser._id : '';
+            const teacherId = currentUser && currentUser.teacherId ? currentUser.teacherId : '';
+            const queryParams = new URLSearchParams();
+            if (userId) queryParams.set('userId', userId);
+            if (teacherId) queryParams.set('teacherId', teacherId);
+            const res = await fetch(`${API}/api/video-questions?${queryParams.toString()}`, {
+                credentials: 'include'
+            });
+            if (res.status === 401) {
+                localStorage.removeItem('currentUser');
+                localStorage.removeItem('token');
+                window.location.href = 'login';
+                return;
+            }
+            const data = await res.json();
+            if (data.success && Array.isArray(data.data)) {
+                allQuestions = data.data;
+                renderGrid();
+            } else {
+                grid.innerHTML = `<div class="empty-state"><i class="ti ti-alert-circle"></i>${escapeHtml(data.message || 'حدث خطأ في جلب الأسئلة')}</div>`;
+            }
+        } catch(e) {
+            grid.innerHTML = `<div class="empty-state"><i class="ti ti-wifi-off"></i>تعذّر الاتصال بالسيرفر<br><small>${e.message}</small></div>`;
+        }
+    }
+
+    function renderGrid() {
+        const query = document.getElementById('searchInput').value.trim().toLowerCase();
+        let list = allQuestions;
+        if (currentStatusFilter === 'pending') {
+            list = list.filter(q => q.status !== 'answered');
+        } else if (currentStatusFilter === 'resolved') {
+            list = list.filter(q => q.status === 'answered');
+        }
+        if (query) {
+            list = list.filter(q =>
+                (q.studentName || '').toLowerCase().includes(query) ||
+                (q.question || '').toLowerCase().includes(query) ||
+                (q.videoTitle || '').toLowerCase().includes(query) ||
+                (q.studentPhone || '').includes(query)
+            );
+        }
+
+        document.getElementById('qCount').textContent = list.length;
+
+        if (list.length === 0) {
+            document.getElementById('questions-grid').innerHTML = '<div class="empty-state"><i class="ti ti-messages-off"></i>لا توجد أسئلة</div>';
+            return;
+        }
+
+        document.getElementById('questions-grid').innerHTML = list.map(q => {
+            const initial = (q.studentName || 'ط')[0];
+            const isResolved = q.status === 'answered';
+            const waText = encodeURIComponent(`أهلاً ${q.studentName}، بخصوص سؤالك عن محاضرة (${q.videoTitle}):\n"${q.question}"\n\nالرد:\n`);
+            const waLink = `https://wa.me/2${encodeURIComponent(q.studentPhone || '')}?text=${waText}`;
+            const formattedDate = formatQuestionDate(q.createdAt);
+
+            return `
+            <div class="q-card ${isResolved ? 'resolved' : ''}" id="card-${q._id}">
+                <div class="q-card-header">
+                    <div class="q-avatar">${escapeHtml(initial)}</div>
+                    <div style="flex:1; min-width:0;">
+                        <div class="q-name">${escapeHtml(q.studentName || 'طالب مجهول')} ${isResolved ? '<span class="badge-done">✔ تم الرد</span>' : ''}</div>
+                        <div class="q-phone">${escapeHtml(q.studentPhone || '—')}</div>
+                    </div>
+                    <div class="q-time">${formattedDate}</div>
+                </div>
+                <div class="q-video-tag"><i class="ti ti-video"></i> ${escapeHtml(q.videoTitle || '—')}</div>
+                <div class="q-text">${escapeHtml(q.question)}</div>
+                <div class="q-actions">
+                    <a class="btn-wa" href="${waLink}" target="_blank" rel="noopener noreferrer">
+                        <i class="fab fa-whatsapp" style="font-size:1rem;"></i> رد عبر الواتساب
+                    </a>
+                    <button class="btn-done" onclick="updateQuestionStatus('${q._id}', '${isResolved ? 'pending' : 'answered'}')">
+                        <i class="ti ${isResolved ? 'ti-rotate' : 'ti-check'}"></i> ${isResolved ? 'إعادة للانتظار' : 'تم الرد'}
+                    </button>
+                </div>
+            </div>`;
+        }).join('');
+    }
+
+    async function updateQuestionStatus(id, status) {
+        const card = document.getElementById('card-' + id);
+        const button = card?.querySelector('.btn-done');
+        if (button) button.disabled = true;
+        try {
+            const response = await fetch(`${API}/api/video-questions/${encodeURIComponent(id)}/status`, {
+                method: 'PATCH',
+                credentials: 'include',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ status })
+            });
+            if (response.status === 401) {
+                localStorage.removeItem('currentUser');
+                localStorage.removeItem('token');
+                window.location.href = 'login';
+                return;
+            }
+            const data = await response.json();
+            if (!response.ok || !data.success) throw new Error(data.message || 'تعذر حفظ حالة الرد');
+            const question = allQuestions.find(item => String(item._id) === String(id));
+            if (question) question.status = data.data?.status || status;
+            renderGrid();
+        } catch (error) {
+            if (button) button.disabled = false;
+            let notice = document.querySelector('[data-question-action-error]');
+            if (!notice) {
+                notice = document.createElement('div');
+                notice.className = 'empty-state';
+                notice.dataset.questionActionError = 'true';
+                notice.setAttribute('role', 'alert');
+                document.getElementById('questions-grid').prepend(notice);
+            }
+            notice.textContent = error.message || 'تعذر حفظ حالة الرد';
+        }
+    }
+
+    // Auto-refresh every 60 seconds
+    setInterval(loadQuestions, 60000);
+
+    // Spin animation
+    const style = document.createElement('style');
+    style.textContent = '@keyframes spin { to { transform: rotate(360deg); } }';
+    document.head.appendChild(style);
+</script>
+
+<script src="script.js"></script>
+</body>
+</html>
