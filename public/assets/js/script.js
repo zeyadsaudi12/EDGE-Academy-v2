@@ -29,7 +29,12 @@ const API_URL = window.location.origin + (window.location.pathname.includes('/ma
 // Helper: fix image paths that come from backend as /uploads/... → prepend API_URL
 function resolveImg(path) {
     if (!path) return '';
-    if (path.startsWith('http')) return path;
+    if (path.startsWith('http')) {
+        if (path.includes('res.cloudinary.com/') && path.includes('/image/upload/') && !path.includes('f_auto')) {
+            return path.replace('/image/upload/', '/image/upload/f_auto,q_auto/');
+        }
+        return path;
+    }
     if (path.startsWith('/uploads/')) return API_URL + path;
     return path;
 }
@@ -3136,7 +3141,7 @@ function renderVideos() {
             <div class="course-card course-card-featured" data-course-index="${index}" onclick="${isStandaloneVideo ? '' : `location.href='${destUrl}'`}">
                 <div class="course-thumb-wrap">
                     <span class="${priceBadgeClass}">${priceLabelText}</span>
-                    <img src="${resolveImg(item.imagePath || item.image) || 'imges/st.jpg'}" class="course-thumb" alt="${escapeCardHtml(item.title)}" loading="lazy" onerror="this.onerror=null;this.src='imges/st.jpg'">
+                    <img src="${resolveImg(item.imagePath || item.image) || 'imges/st.jpg'}" class="course-thumb" alt="${escapeCardHtml(item.title)}" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='imges/st.jpg'">
                 </div>
                 <div class="course-body">
                     <div class="course-grade-row">${cardGradesMarkup(item.grades)}</div>
@@ -3342,7 +3347,7 @@ function applyCoursesFilter() {
         <div class="course-card course-card-featured" onclick="location.href='${destUrl}'">
             <div class="course-thumb-wrap">
                 <span class="${priceBadgeClass}">${priceLabelText}</span>
-                <img src="${resolveImg(course.imagePath || course.image) || 'imges/st.jpg'}" class="course-thumb" alt="${escapeCardHtml(course.title)}" loading="lazy" onerror="this.onerror=null;this.src='imges/st.jpg'">
+                <img src="${resolveImg(course.imagePath || course.image) || 'imges/st.jpg'}" class="course-thumb" alt="${escapeCardHtml(course.title)}" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='imges/st.jpg'">
             </div>
             <div class="course-body">
                 <div class="course-grade-row">${cardAudienceMarkup(course)}</div>
@@ -4918,7 +4923,7 @@ async function renderSubscribedVideos() {
 
                 <div class="course-card" style="width: 100%; box-sizing: border-box; background: var(--p-bg); border: 1px solid var(--p-border);">
 
-                    <img src="${resolveImg(video.imagePath) || 'imges/st.jpg'}" class="course-thumb" alt="${video.title}" onerror="this.onerror=null;this.src='imges/st.jpg'">
+                    <img src="${resolveImg(video.imagePath) || 'imges/st.jpg'}" class="course-thumb" alt="${video.title}" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='imges/st.jpg'">
 
                     <div class="course-body" style="padding: 15px;">
 

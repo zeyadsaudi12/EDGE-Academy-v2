@@ -1,6 +1,7 @@
 const express = require('express');
 const controller = require('../controllers/siteAppearance.controller');
 const { authenticate, allowRoles } = require('../middleware/auth');
+const { cachePublic, invalidateOnMutate } = require('../utils/publicCache');
 const multer = require('multer');
 
 const router = express.Router();
@@ -24,7 +25,8 @@ function parseFontUpload(req, res, next) {
     });
 }
 
-router.get('/', controller.get);
+router.use(invalidateOnMutate('site-appearance'));
+router.get('/', cachePublic('site-appearance', 60 * 1000, { browserMaxAge: 0 }), controller.get);
 router.get('/font', controller.serveFont);
 router.put('/', authenticate, allowRoles('admin'), controller.save);
 router.post('/font', authenticate, allowRoles('admin'), parseFontUpload, controller.uploadFont);

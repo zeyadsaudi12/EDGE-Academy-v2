@@ -3,8 +3,10 @@ const router = express.Router();
 const courseController = require('../controllers/course.controller');
 const upload = require('../middleware/upload');
 const { authenticate, optionalAuthenticate, allowRoles } = require('../middleware/auth');
+const { cachePublic, invalidateOnMutate } = require('../utils/publicCache');
 
-router.get('/', optionalAuthenticate, courseController.getCourses);
+router.use(invalidateOnMutate('courses'));
+router.get('/', optionalAuthenticate, cachePublic('courses', 60 * 1000, { onlyAnonymous: true, browserMaxAge: 30 }), courseController.getCourses);
 router.get('/:id', optionalAuthenticate, courseController.getCourseById);
 router.get('/:id/videos', optionalAuthenticate, courseController.getCourseVideosForStudent);
 router.get('/:id/students', authenticate, allowRoles('admin', 'teacher'), courseController.getCourseStudents);

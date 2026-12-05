@@ -163,8 +163,14 @@ const publicAssetOptions = {
     // can remain cached, but stale JavaScript can keep an old broken page
     // alive in the user's browser for a full day.
     setHeaders: (res, filePath) => {
+        const reqUrl = res.req?.originalUrl || '';
+        const hasVersionParam = /[?&]v=/.test(reqUrl);
         if (/\.html?$/i.test(filePath)) {
             res.setHeader('Cache-Control', 'no-store');
+        } else if (hasVersionParam && /\.(js|css|svg|png|jpe?g|webp|ico|woff2?|ttf|otf)$/i.test(filePath)) {
+            res.setHeader('Cache-Control', 'public, max-age=2592000, immutable');
+        } else if (/\.(woff2?|ttf|otf)$/i.test(filePath)) {
+            res.setHeader('Cache-Control', 'public, max-age=604800');
         } else if (/\.(js|css|svg)$/i.test(filePath)) {
             // Revalidate instead of disabling caching entirely; unchanged
             // assets then return a cheap 304 instead of a full download.
