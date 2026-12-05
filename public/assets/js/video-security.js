@@ -893,8 +893,9 @@
     // 0. Video Loading
     // ============================================
     function getYoutubeId(url) {
-        const m = url.match(/^.*(youtu\.be\/|v\/|u\/\w\/|embed\/|watch\?v=|&v=)([^#&?]*).*/);
-        return (m && m[2].length === 11) ? m[2] : null;
+        if (!url) return null;
+        const m = String(url).match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:.*&)?v=|embed\/|v\/|shorts\/|live\/)|[?&]v=)([A-Za-z0-9_-]{11})(?:[?&#/]|$)/i);
+        return m ? m[1] : null;
     }
 
     function getGoogleDriveEmbedUrl(url) {
