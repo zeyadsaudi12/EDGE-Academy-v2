@@ -46,6 +46,36 @@ body.secure-video-page {
     min-width: 0;
 }
 
+.watch-top-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.watch-back-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 18px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text-dark);
+    font-family: inherit;
+    font-size: 0.92rem;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.04);
+    transition: all 0.2s ease;
+}
+
+.watch-back-btn:hover {
+    border-color: var(--primary);
+    color: var(--primary);
+    transform: translateX(3px);
+}
+
 /* ── Video Theater ── */
 .video-theater {
     background: #000;
@@ -483,6 +513,13 @@ body.secure-video-page {
     <!-- ══ Left Col ══ -->
     <div class="watch-left-col">
 
+        <div class="watch-top-bar">
+            <button type="button" class="watch-back-btn" id="watchBackBtn" onclick="goBackFromWatch()" aria-label="الرجوع للصفحة السابقة">
+                <i class="fas fa-arrow-right" aria-hidden="true"></i>
+                <span>رجوع</span>
+            </button>
+        </div>
+
         <!-- مشغل الفيديو -->
         <div class="video-theater">
             <div class="video-secure-container" id="videoContainer">
@@ -770,7 +807,7 @@ body.secure-video-page {
 
 <!-- SweetAlert2 -->
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-<script src="script.js?v=20261205-v16" defer></script>
+<script src="script.js?v=20261205-v17" defer></script>
 <script src="video-security.js?v=20261204-v1" defer></script>
 <script>
     let isFollowing = false;
@@ -962,10 +999,14 @@ body.secure-video-page {
                 }
             }
 
-            // ── تحميل الفيديو بشكل مؤمّن (Blob URL) ──
-            // نستخدم loadVideoSecurely لإخفاء الرابط الحقيقي
+            // ── تحميل الفيديو بشكل مؤمّن ──
+            const resolveMediaUrl = (mediaPath) => {
+                if (!mediaPath) return '';
+                if (/^https?:\/\//i.test(mediaPath)) return mediaPath;
+                return `${API_URL}${mediaPath.startsWith('/') ? '' : '/'}${mediaPath}`;
+            };
             const rawVideoUrl = video.videoPath
-                ? `${API_URL}${video.videoPath}`
+                ? resolveMediaUrl(video.videoPath)
                 : (video.link || '');
 
             if (rawVideoUrl) {
@@ -1126,6 +1167,16 @@ body.secure-video-page {
             window.location.href = '/';
         }
     });
+
+    window.goBackFromWatch = function() {
+        try {
+            if (document.referrer && new URL(document.referrer).origin === window.location.origin && window.history.length > 1) {
+                window.history.back();
+                return;
+            }
+        } catch (_) {}
+        window.location.href = '/courses';
+    };
 
     window.goToVideo = function(videoId) {
         window.location.href = `watch.html?videoId=${videoId}&code=ALREADY_SUBSCRIBED`;
