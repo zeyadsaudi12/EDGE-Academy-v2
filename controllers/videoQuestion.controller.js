@@ -1,7 +1,9 @@
 const VideoQuestion = require('../models/videoQuestion.model');
 const Video = require('../models/video.model');
+const Course = require('../models/course.model');
 const User = require('../models/user.model');
 const mongoose = require('mongoose');
+const { matchesStudentVideo } = require('../utils/studentAudience');
 
 async function getQuestionScope(userId) {
     if (!mongoose.Types.ObjectId.isValid(userId)) return null;
@@ -29,8 +31,21 @@ exports.createQuestion = async (req, res, next) => {
             return res.status(400).json({ success: false, message: 'البيانات غير مكتملة' });
         }
 
-        const video = await Video.findById(videoId).select('title teacherId').lean();
+        const video = await Video.findById(videoId)
+            .select('title teacherId hidden grades courseId audienceType providerType university')
+            .lean();
         if (!video) return res.status(404).json({ success: false, message: 'المحاضرة غير موجودة' });
+        if (video.hidden) return res.status(404).json({ success: false, message: 'المحاضرة غير موجودة' });
+        let audienceTarget = video;
+        if (video.courseId) {
+            const course = await Course.findById(video.courseId)
+                .select('audienceType providerType university grades')
+                .lean();
+            if (course) audienceTarget = course;
+        }
+        if (!matchesStudentVideo(req.user, video, audienceTarget)) {
+            return res.status(403).json({ success: false, message: 'هذه المحاضرة غير متاحة لبيانات دراستك.' });
+        }
         if (!video.teacherId) return res.status(400).json({ success: false, message: 'لا يوجد مدرس محدد لهذه المحاضرة' });
 
         const newQuestion = new VideoQuestion({

@@ -1,9 +1,11 @@
 const Exam = require('../models/exam.model');
+const Teacher = require('../models/teacher.model');
 const mongoose = require('mongoose');
 const fs = require('fs');
 const path = require('path');
 const { PDFParse } = require('pdf-parse');
 const mammoth = require('mammoth');
+const { matchesStudentAudience } = require('../utils/studentAudience');
 
 function staffTeacherId(req, res) {
     if (req.user.role === 'admin') return null;
@@ -18,6 +20,38 @@ function ownsExam(req, exam, res) {
     if (req.user.role === 'admin') return true;
     const teacherId = staffTeacherId(req, res);
     return teacherId !== undefined && String(exam.teacherId) === teacherId;
+}
+
+async function canStudentAccessExam(student, exam) {
+    if (!student || student.role !== 'student') return true;
+    let providerType = 'teacher';
+    if (exam.teacherId && mongoose.Types.ObjectId.isValid(String(exam.teacherId))) {
+        const teacher = await Teacher.findById(exam.teacherId).select('providerType').lean();
+        if (teacher?.providerType) providerType = teacher.providerType;
+    }
+    return matchesStudentAudience(student, { ...exam.toObject(), providerType });
+}
+
+async function studentExamScopeFilter(student) {
+    const universityTeachers = await Teacher.find({
+        providerType: { $in: ['professor', 'company'] }
+    }).select('_id').lean();
+    const universityTeacherIds = universityTeachers.map(teacher => String(teacher._id));
+    const gradeMatch = { grades: student.grade || 'طالب جامعي' };
+
+    if (student.educationType === 'university') {
+        const universityContent = [gradeMatch];
+        if (universityTeacherIds.length) {
+            universityContent.push({ teacherId: { $in: universityTeacherIds } });
+        }
+        return { $or: universityContent };
+    }
+
+    const schoolContent = [gradeMatch];
+    if (universityTeacherIds.length) {
+        schoolContent.push({ teacherId: { $nin: universityTeacherIds } });
+    }
+    return { $and: schoolContent };
 }
 
 // ملفات الامتحانات تُرفع إلى Cloudinary، ولذلك يكون file.path رابطاً في الإنتاج
@@ -243,6 +277,9 @@ exports.getStudentResults = async (req, res, next) => {
             if (teacherId === undefined) return;
             filter.teacherId = teacherId;
         }
+        if (req.user.role === 'student') {
+            filter.$and = [await studentExamScopeFilter(req.user)];
+        }
         const exams = await Exam.find(filter).select('title subject teacherName totalMarks results');
         const studentResults = [];
         exams.forEach(exam => {
@@ -277,20 +314,14 @@ exports.getAllExams = async (req, res, next) => {
         const showAll = isStaff && (all === 'true' || all === true);
         let filter = showAll ? {} : { isActive: true };
         if (grade && grade !== 'all' && req.user.role !== 'student') filter.grades = grade;
-        if (req.user.role === 'student') {
-            // Students only receive exams for their registered grade/type plus
-            // exams with no target grades (the platform's open-to-all exams).
-            filter.$or = [
-                { grades: { $exists: false } },
-                { grades: { $size: 0 } },
-                { grades: req.user.grade }
-            ];
-        }
         if (teacherId && teacherId !== 'all') filter.teacherId = teacherId;
         if (['teacher', 'assistant'].includes(req.user.role)) {
             const scopedTeacherId = staffTeacherId(req, res);
             if (scopedTeacherId === undefined) return;
             filter.teacherId = scopedTeacherId;
+        }
+        if (req.user.role === 'student') {
+            filter.$and = [...(filter.$and || []), await studentExamScopeFilter(req.user)];
         }
 
         const exams = await Exam.find(filter).sort({ createdAt: -1 });
@@ -351,8 +382,8 @@ exports.getExamById = async (req, res, next) => {
             if (!exam.isActive) {
                 return res.status(404).json({ success: false, message: 'الامتحان غير موجود' });
             }
-            if (Array.isArray(exam.grades) && exam.grades.length && !exam.grades.includes(req.user.grade)) {
-                return res.status(403).json({ success: false, message: 'هذا الامتحان غير متاح لصفك الدراسي' });
+            if (!await canStudentAccessExam(req.user, exam)) {
+                return res.status(403).json({ success: false, message: 'هذا الامتحان غير متاح لبيانات دراستك.' });
             }
         }
         if (['teacher', 'assistant'].includes(req.user.role) && !ownsExam(req, exam, res)) return;
@@ -427,8 +458,8 @@ exports.submitExam = async (req, res, next) => {
         if (!exam.isActive) {
             return res.status(404).json({ success: false, message: 'الامتحان غير موجود' });
         }
-        if (Array.isArray(exam.grades) && exam.grades.length && !exam.grades.includes(req.user.grade)) {
-            return res.status(403).json({ success: false, message: 'هذا الامتحان غير متاح لصفك الدراسي' });
+        if (!await canStudentAccessExam(req.user, exam)) {
+            return res.status(403).json({ success: false, message: 'هذا الامتحان غير متاح لبيانات دراستك.' });
         }
 
         const alreadyDone = exam.results.find(r => r.studentId === studentId);

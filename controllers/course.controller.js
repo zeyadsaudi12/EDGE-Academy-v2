@@ -5,34 +5,14 @@ const Teacher = require('../models/teacher.model');
 const Code = require('../models/code.model');
 const mongoose = require('mongoose');
 const { cloudinary } = require('../middleware/upload');
+const { getAudienceType, matchesStudentAudience, matchesStudentVideo } = require('../utils/studentAudience');
 
 const isTrue = value => value === true || value === 1 || value === '1' || value === 'true';
 const hasValidCourseId = id => mongoose.Types.ObjectId.isValid(id);
 const cleanText = value => String(value || '').trim();
 
-function getAudienceType(content) {
-    if (content?.providerType === 'professor') return 'university';
-    if (content?.providerType === 'company') return 'professional';
-    return content?.audienceType || 'school';
-}
-
 function audienceMatchesStudent(user, content) {
-    if (!user) return true;
-    const audienceType = getAudienceType(content);
-    if (['university', 'professional'].includes(audienceType)) {
-        if (['admin', 'teacher', 'assistant'].includes(user?.role)) return true;
-        if (user.role !== 'student' || user.educationType !== 'university') return false;
-        return !content.university || String(content.university).trim().toLocaleLowerCase() === String(user.university || '').trim().toLocaleLowerCase();
-    }
-    if (user.role !== 'student') return true;
-    if (audienceType === 'school') {
-        if (user.educationType === 'university') return false;
-        return !Array.isArray(content.grades) || !content.grades.length || content.grades.includes(user.grade);
-    }
-    if (!content.audienceType && Array.isArray(content.grades) && content.grades.length) {
-        return content.grades.includes(user.grade);
-    }
-    return true;
+    return matchesStudentAudience(user, content);
 }
 
 async function resolveAudience(body, teacherId) {
@@ -185,7 +165,9 @@ exports.getCourseById = async (req, res, next) => {
 
         const videos = await Video.find({ courseId: req.params.id, hidden: { $ne: true } }).sort({ createdAt: 1 }).lean();
         // Do not expose stream/document URLs from the public course endpoint.
-        course.videos = videos.map(({ link, videoPath, bookletFiles, homeworkFiles, ...safeVideo }) => safeVideo);
+        course.videos = videos
+            .filter(video => matchesStudentVideo(req.user, video, course))
+            .map(({ link, videoPath, bookletFiles, homeworkFiles, ...safeVideo }) => safeVideo);
         course.videoCount = videos.length;
 
         res.json({ success: true, course });
@@ -324,9 +306,10 @@ exports.getCourseVideosForStudent = async (req, res, next) => {
         // Hidden lectures are management-only and must never be sent to the
         // student course page.  Previously they were returned by this endpoint
         // and could be displayed by anyone who knew the course URL.
-        const videos = await Video.find({ courseId: req.params.id, hidden: { $ne: true } })
+        const videos = (await Video.find({ courseId: req.params.id, hidden: { $ne: true } })
             .sort({ releaseAfterDays: 1, createdAt: 1 })
-            .lean();
+            .lean())
+            .filter(video => matchesStudentVideo(req.user, video, course));
 
         const effectiveUserId = req.user?._id;
         const userId = effectiveUserId ? String(effectiveUserId) : null;

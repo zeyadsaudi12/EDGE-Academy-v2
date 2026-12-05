@@ -13,6 +13,7 @@ const Video = require('../models/video.model');
 const Teacher = require('../models/teacher.model');
 const { answerQuestion } = require('../services/rag.service');
 const { searchKnowledge, formatKnowledgeContext } = require('../services/chatKnowledge.service');
+const { matchesStudentAudience, matchesStudentTeacher } = require('../utils/studentAudience');
 
 // ─── Session Store: تخزين آخر 5 رسائل لكل sessionId في الذاكرة ──────────────
 // (بسيط وكافي — يُفضَّل Redis في الإنتاج)
@@ -53,18 +54,7 @@ function readablePrice(value, requiresCode = false, openLabel = 'مجاني') {
 }
 
 function courseMatchesStudent(course, user) {
-    const audienceType = course?.providerType === 'professor' ? 'university'
-        : course?.providerType === 'company' ? 'professional' : (course?.audienceType || 'school');
-    if (['university', 'professional'].includes(audienceType)) {
-        if (isPrivileged(user)) return true;
-        if (!user || user.role !== 'student' || user.educationType !== 'university') return false;
-        return !course.university || String(course.university).trim().toLocaleLowerCase() === String(user.university || '').trim().toLocaleLowerCase();
-    }
-    if (user?.role === 'student' && user.educationType === 'university' && audienceType === 'school') return false;
-    return isPrivileged(user)
-        || !Array.isArray(course.grades)
-        || course.grades.length === 0
-        || course.grades.includes(user?.grade);
+    return matchesStudentAudience(user, course);
 }
 
 function compactText(value, limit = 220) {
@@ -153,10 +143,7 @@ async function buildPlatformContext(user) {
         const visibleTeachers = allTeachers
             .filter(teacher =>
                 (!scopedTeacherId || String(teacher._id) === scopedTeacherId)
-                && (user?.role !== 'student' || (user.educationType === 'university'
-                    ? ['professor', 'company'].includes(teacher.providerType)
-                    : (teacher.providerType === 'teacher' || !teacher.providerType)
-                        && (!user.grade || !Array.isArray(teacher.grades) || teacher.grades.length === 0 || teacher.grades.includes(user.grade))))
+                && matchesStudentTeacher(user, teacher)
             )
             .slice(0, MAX_CATALOGUE_ITEMS)
             .map(teacher => `- مدرس: ${compactText(teacher.name, 90)} | المادة: ${compactText(teacher.subjectAr, 90)} | الصفوف: ${(teacher.grades || []).join('، ') || 'كل الصفوف'}`);

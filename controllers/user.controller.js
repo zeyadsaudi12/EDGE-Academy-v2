@@ -6,6 +6,7 @@ const Attendance = require('../models/attendance.model');
 const Teacher = require('../models/teacher.model');
 const mongoose = require('mongoose');
 const { cloudinary } = require('../middleware/upload');
+const { matchesStudentAudience, matchesStudentVideo } = require('../utils/studentAudience');
 
 const SELF_UPDATE_FIELDS = new Set([
     'firstName', 'secondName', 'thirdName', 'lastName', 'parentPhone',
@@ -23,23 +24,7 @@ const ADMIN_UPDATE_FIELDS = new Set([
 const SAFE_NAME_PATTERN = /^[\p{L}\p{M}\s.-]+$/u;
 const NAME_FIELDS = ['firstName', 'secondName', 'thirdName', 'lastName'];
 
-function audienceMatchesStudent(user, content) {
-    const audienceType = getAudienceType(content);
-    if (['university', 'professional'].includes(audienceType)) {
-        if (['admin', 'teacher', 'assistant'].includes(user?.role)) return true;
-        if (!user || user.role !== 'student' || user.educationType !== 'university') return false;
-        return !content.university || String(content.university).trim().toLocaleLowerCase() === String(user.university || '').trim().toLocaleLowerCase();
-    }
-    if (!user || user.role !== 'student') return true;
-    if (audienceType === 'school' && user.educationType === 'university') return false;
-    return true;
-}
-
-function getAudienceType(content) {
-    if (content?.providerType === 'professor') return 'university';
-    if (content?.providerType === 'company') return 'professional';
-    return content?.audienceType || 'school';
-}
+const audienceMatchesStudent = matchesStudentAudience;
 
 async function getAudienceTarget(content) {
     if (content.courseId) {
@@ -166,11 +151,8 @@ exports.subscribe = async (req, res, next) => {
         const user = await User.findById(req.params.id);
         if (!user) return res.status(404).json({ success: false, message: 'المستخدم غير موجود' });
         const target = await getAudienceTarget(video);
-        if (!audienceMatchesStudent(user, target)) {
-            return res.status(403).json({ success: false, message: 'هذه المحاضرة متاحة للطلاب الجامعيين فقط.' });
-        }
-        if (user.role === 'student' && getAudienceType(target) === 'school' && Array.isArray(video.grades) && video.grades.length && !video.grades.includes(user.grade)) {
-            return res.status(403).json({ success: false, message: 'هذه المحاضرة غير متاحة لصفك الدراسي' });
+        if (!matchesStudentVideo(user, video, target)) {
+            return res.status(403).json({ success: false, message: 'هذه المحاضرة غير متاحة لبيانات دراستك.' });
         }
 
         // Claim the code atomically so two students cannot spend it at once.
@@ -221,11 +203,8 @@ exports.subscribeFree = async (req, res, next) => {
         if (!video || video.hidden) return res.status(404).json({ success: false, message: 'المحاضرة غير موجودة' });
         if (video.closed) return res.status(403).json({ success: false, message: 'هذه المحاضرة مغلقة حالياً' });
         const target = await getAudienceTarget(video);
-        if (!audienceMatchesStudent(user, target)) {
-            return res.status(403).json({ success: false, message: 'هذه المحاضرة متاحة للطلاب الجامعيين فقط.' });
-        }
-        if (user.role === 'student' && getAudienceType(target) === 'school' && Array.isArray(video.grades) && video.grades.length && !video.grades.includes(user.grade)) {
-            return res.status(403).json({ success: false, message: 'هذه المحاضرة غير متاحة لصفك الدراسي' });
+        if (!matchesStudentVideo(user, video, target)) {
+            return res.status(403).json({ success: false, message: 'هذه المحاضرة غير متاحة لبيانات دراستك.' });
         }
 
         // A zero/blank price with no generated codes is a free lecture.
@@ -270,9 +249,6 @@ exports.subscribeCourse = async (req, res, next) => {
         if (!user) return res.status(404).json({ success: false, message: 'الطالب غير موجود' });
         if (!audienceMatchesStudent(user, course)) {
             return res.status(403).json({ success: false, message: 'هذا الكورس متاح للطلاب الجامعيين فقط.' });
-        }
-        if (user.role === 'student' && getAudienceType(course) === 'school' && Array.isArray(course.grades) && course.grades.length && !course.grades.includes(user.grade)) {
-            return res.status(403).json({ success: false, message: 'هذا الكورس غير متاح لصفك الدراسي.' });
         }
         if (user.subscribedCourses && user.subscribedCourses.some(c => String(c.courseId) === String(courseId))) {
             return res.status(400).json({ success: false, message: 'أنت مشترك بالفعل في هذا الكورس' });
@@ -324,9 +300,6 @@ exports.buyCourseBalance = async (req, res, next) => {
         if (!user) return res.status(404).json({ success: false, message: 'الطالب غير موجود' });
         if (!audienceMatchesStudent(user, course)) {
             return res.status(403).json({ success: false, message: 'هذا الكورس متاح للطلاب الجامعيين فقط.' });
-        }
-        if (user.role === 'student' && getAudienceType(course) === 'school' && Array.isArray(course.grades) && course.grades.length && !course.grades.includes(user.grade)) {
-            return res.status(403).json({ success: false, message: 'هذا الكورس غير متاح لصفك الدراسي.' });
         }
 
         const hasLegacyCourseCodes = Number(course.price) === 0 && course.requiresCode == null

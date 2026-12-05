@@ -1,14 +1,27 @@
 const PlayStudy = require('../models/playStudy.model');
 const Exam = require('../models/exam.model');
 const Video = require('../models/video.model');
+const Course = require('../models/course.model');
+const Teacher = require('../models/teacher.model');
 const Code = require('../models/code.model');
 const User = require('../models/user.model');
 const QuizSession = require('../models/quizSession.model');
 const crypto = require('crypto');
 const mongoose = require('mongoose');
+const { matchesStudentAudience, matchesStudentVideo } = require('../utils/studentAudience');
 
 const QUIZ_TOKEN_TTL_MS = 15 * 60 * 1000;
 const QUIZ_TOKEN_BYTES = 32;
+
+async function getVideoAudienceTarget(video) {
+    if (video?.courseId) {
+        const course = await Course.findById(video.courseId)
+            .select('audienceType providerType university grades')
+            .lean();
+        if (course) return course;
+    }
+    return video;
+}
 
 // Fallback curated questions per subject
 const FALLBACK_QUESTIONS = {
@@ -99,11 +112,14 @@ exports.markVideoWatched = async (req, res) => {
 
         const [user, video] = await Promise.all([
             User.findById(userId),
-            Video.findById(videoId).select('_id hidden').lean()
+            Video.findById(videoId).select('_id hidden grades courseId audienceType providerType university').lean()
         ]);
         if (!user) return res.status(404).json({ success: false, message: 'المستخدم غير موجود' });
         if (!video || video.hidden) {
             return res.status(404).json({ success: false, message: 'المحاضرة غير موجودة' });
+        }
+        if (!matchesStudentVideo(user, video, await getVideoAudienceTarget(video))) {
+            return res.status(403).json({ success: false, message: 'هذه المحاضرة غير متاحة لبيانات دراستك.' });
         }
 
         if (!Array.isArray(user.watchedVideos)) {
@@ -170,14 +186,22 @@ exports.getProfile = async (req, res) => {
         if (watchedVideoIds.size > 0) {
             const rawVideos = await Video.find({
                 _id: { $in: Array.from(watchedVideoIds) }
-            }).select('_id title imagePath teacherId playlistName grades').lean();
+            }).select('_id title imagePath teacherId playlistName grades courseId audienceType providerType university').lean();
 
-            eligibleLectures = rawVideos.map(v => ({
+            const courseIds = [...new Set(rawVideos.map(video => String(video.courseId || '')).filter(id => mongoose.Types.ObjectId.isValid(id)))];
+            const courses = courseIds.length
+                ? await Course.find({ _id: { $in: courseIds } }).select('audienceType providerType university grades').lean()
+                : [];
+            const coursesById = new Map(courses.map(course => [String(course._id), course]));
+
+            eligibleLectures = rawVideos
+                .filter(video => matchesStudentVideo(user, video, coursesById.get(String(video.courseId || '')) || video))
+                .map(v => ({
                 id: v._id,
                 title: v.title,
                 imagePath: v.imagePath || 'imges/logo-light-mode.png',
                 playlistName: v.playlistName || 'محاضرة تعليمية'
-            }));
+                }));
         }
 
         // Fetch top 10 leaderboard
@@ -274,12 +298,20 @@ exports.startQuiz = async (req, res) => {
         if (videoId) {
             selectedLecture = await Video.findById(videoId).lean();
             if (selectedLecture) {
+                if (selectedLecture.hidden || !matchesStudentVideo(user, selectedLecture, await getVideoAudienceTarget(selectedLecture))) {
+                    return res.status(403).json({ success: false, message: 'هذه المحاضرة غير متاحة لبيانات دراستك.' });
+                }
                 // 1. Try finding questions attached to this video or exam
                 if (selectedLecture.examLink || selectedLecture.requiredExamId) {
                     try {
                         const targetExamId = selectedLecture.requiredExamId || selectedLecture.examLink;
                         const exam = await Exam.findById(targetExamId).lean();
-                        if (exam && Array.isArray(exam.questions)) {
+                        let providerType = 'teacher';
+                        if (exam?.teacherId && mongoose.Types.ObjectId.isValid(String(exam.teacherId))) {
+                            const examTeacher = await Teacher.findById(exam.teacherId).select('providerType').lean();
+                            if (examTeacher?.providerType) providerType = examTeacher.providerType;
+                        }
+                        if (exam && matchesStudentAudience(user, { ...exam, providerType }) && Array.isArray(exam.questions)) {
                             exam.questions.forEach(q => {
                                 if (q.options && q.options.length >= 2) {
                                     pool.push({
@@ -468,6 +500,9 @@ exports.redeemPoints = async (req, res) => {
         let targetVideo = null;
         if (videoId && mongoose.Types.ObjectId.isValid(videoId)) {
             targetVideo = await Video.findById(videoId);
+        }
+        if (targetVideo && !matchesStudentVideo(req.user, targetVideo, await getVideoAudienceTarget(targetVideo))) {
+            return res.status(403).json({ success: false, message: 'هذا المحتوى غير متاح لبيانات دراستك.' });
         }
 
         // Deduct 200 points atomically so two parallel redemption requests

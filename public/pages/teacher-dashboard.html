@@ -1359,11 +1359,107 @@
             display: none !important;
         }
 
+        /* Compact teacher navigation, with one clear active destination. */
+        body.teacher-dashboard-page > header .header-inner {
+            width: calc(100% - 32px) !important;
+            max-width: 1540px !important;
+            min-height: 68px !important;
+            margin: 8px auto !important;
+            padding: 8px 16px !important;
+            gap: 12px !important;
+            border-radius: 22px !important;
+        }
+
+        .teacher-dashboard-page .header-center {
+            flex: 0 1 auto;
+            max-width: 62%;
+            gap: 3px;
+            padding: 5px;
+            border: 1px solid var(--dash-border);
+            border-radius: 16px;
+            background: var(--dash-bg);
+        }
+
+        .teacher-dashboard-page .header-center .nav-link-item {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            padding: 9px 12px;
+            border: 1px solid transparent;
+            color: var(--dash-muted);
+            font-size: 0.84rem;
+            font-weight: 800;
+        }
+
+        .teacher-dashboard-page .header-center .nav-link-item i {
+            font-size: 1.05rem;
+        }
+
+        .teacher-dashboard-page .header-center .nav-link-item:hover {
+            color: var(--dash-primary);
+            background: var(--dash-card);
+            border-color: var(--dash-border);
+        }
+
+        .teacher-dashboard-page .header-center .nav-link-item.active {
+            color: #fff !important;
+            background: var(--dash-primary) !important;
+            border-color: var(--dash-primary) !important;
+            box-shadow: none !important;
+        }
+
+        .teacher-dashboard-page .header-left > .edge-button {
+            min-height: 40px;
+            border-radius: 12px;
+            font-weight: 800;
+        }
+
+        .teacher-dashboard-page .mobile-nav-menu {
+            border: 1px solid var(--dash-border);
+            border-radius: 18px;
+            background: var(--dash-card);
+            box-shadow: 0 16px 38px rgba(15, 35, 70, 0.16);
+        }
+
+        .teacher-dashboard-page .mobile-nav-link {
+            color: var(--dash-muted);
+        }
+
+        .teacher-dashboard-page .mobile-nav-link:hover,
+        .teacher-dashboard-page .mobile-nav-link.active {
+            color: var(--dash-primary);
+            background: var(--dash-primary-light);
+        }
+
+        @media (max-width: 1200px) and (min-width: 993px) {
+            .teacher-dashboard-page .header-center .nav-link-item {
+                gap: 5px;
+                padding: 8px;
+                font-size: 0.77rem;
+            }
+            .teacher-dashboard-page .nav-back-btn span { display: none; }
+        }
+
+        @media (max-width: 992px) {
+            body.teacher-dashboard-page > header .header-inner {
+                width: 100% !important;
+                margin: 0 auto !important;
+                min-height: 60px !important;
+                border-radius: 18px !important;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .teacher-dashboard-page .header-left > .edge-button,
+            .teacher-dashboard-page .nav-back-btn { display: none !important; }
+        }
+
     </style>
     <link rel="stylesheet" href="edge-components.css?v=20261205-v1">
 </head>
 
-<body>
+<body class="teacher-dashboard-page">
     <!-- ════ MAIN PLATFORM HEADER ════ -->
     <header>
         <div class="header-inner">
@@ -1391,10 +1487,10 @@
 
             <!-- Center: Navigation -->
             <nav class="header-center">
-                <a href="teacher-dashboard" class="nav-link-item active" style="color:var(--dash-primary); font-weight:800;">📊 لوحة المعلم</a>
-                <a href="assistant-dashboard" class="nav-link-item">👥 متابعة الطلاب والسناتر</a>
-                <a href="attendance" class="nav-link-item">📲 بوابة التحضير</a>
-                <a href="assistant" class="nav-link-item">💬 أسئلة الطلاب</a>
+                <a href="teacher-dashboard" class="nav-link-item active" aria-current="page"><i class="ti ti-layout-dashboard"></i><span>لوحة المعلم</span></a>
+                <a href="assistant-dashboard" class="nav-link-item"><i class="ti ti-users"></i><span>متابعة الطلاب</span></a>
+                <a href="attendance" class="nav-link-item" data-school-only="true"><i class="ti ti-calendar-check"></i><span>الحضور</span></a>
+                <a href="assistant" class="nav-link-item"><i class="ti ti-message-circle-question"></i><span>أسئلة الطلاب</span></a>
             </nav>
 
             <!-- Left: Actions & Themes -->
@@ -1428,10 +1524,10 @@
             </div>
         </div>
         <div class="mobile-nav-menu" id="mobileNavMenu">
-            <a href="teacher-dashboard" class="mobile-nav-link active">📊 لوحة المعلم</a>
-            <a href="assistant-dashboard" class="mobile-nav-link">👥 متابعة الطلاب والسناتر</a>
-            <a href="attendance" class="mobile-nav-link">📲 بوابة التحضير</a>
-            <a href="assistant" class="mobile-nav-link">💬 أسئلة الطلاب</a>
+            <a href="teacher-dashboard" class="mobile-nav-link active" aria-current="page"><i class="ti ti-layout-dashboard"></i><span>لوحة المعلم</span></a>
+            <a href="assistant-dashboard" class="mobile-nav-link"><i class="ti ti-users"></i><span>متابعة الطلاب</span></a>
+            <a href="attendance" class="mobile-nav-link" data-school-only="true"><i class="ti ti-calendar-check"></i><span>الحضور</span></a>
+            <a href="assistant" class="mobile-nav-link"><i class="ti ti-message-circle-question"></i><span>أسئلة الطلاب</span></a>
             <div class="mobile-menu-auth" id="mobileAuthGuest" style="display:none;"></div>
             <div class="mobile-menu-auth" id="mobileAuthUser" style="display:flex;">
                 <button onclick="handleLogout ? handleLogout() : logout()" class="mobile-nav-link" style="background:none;border:none;cursor:pointer;width:100%;text-align:right;color:#dc2626;font-family:inherit;font-weight:800;">🚪 تسجيل خروج</button>

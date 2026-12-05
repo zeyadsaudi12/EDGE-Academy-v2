@@ -9,6 +9,7 @@ const Code = require('../models/code.model');
 const mongoose = require('mongoose');
 const crypto = require('crypto');
 const { cloudinary } = require('../middleware/upload');
+const { matchesStudentTeacher } = require('../utils/studentAudience');
 
 // المواد المعتمدة فقط؛ تمنع أخطاء الكتابة من إنشاء مادة جديدة في المنصة.
 const ALLOWED_SUBJECTS = new Set([
@@ -87,7 +88,10 @@ exports.getFollowerCounts = async (req, res, next) => {
 exports.getAllTeachers = async (req, res, next) => {
     try {
         const includeHidden = req.query.includeHidden === 'true' && req.user?.role === 'admin';
-        const teachers = await Teacher.find(includeHidden ? {} : { hidden: { $ne: true } }).lean();
+        let teachers = await Teacher.find(includeHidden ? {} : { hidden: { $ne: true } }).lean();
+        if (req.user?.role === 'student') {
+            teachers = teachers.filter(teacher => matchesStudentTeacher(req.user, teacher));
+        }
         res.json(teachers);
     } catch (err) {
         next(err);
@@ -104,6 +108,9 @@ exports.getTeacherById = async (req, res, next) => {
         const canViewHidden = req.query.includeHidden === 'true' && req.user?.role === 'admin';
         if (!teacher || (teacher.hidden && !canViewHidden)) {
             return res.status(404).json({ success: false, message: 'المعلم غير موجود' });
+        }
+        if (!matchesStudentTeacher(req.user, teacher)) {
+            return res.status(404).json({ success: false, message: 'المعلم غير متاح لبيانات دراستك.' });
         }
 
         res.json(teacher);

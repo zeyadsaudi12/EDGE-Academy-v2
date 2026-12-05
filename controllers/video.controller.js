@@ -4,33 +4,13 @@ const Teacher = require('../models/teacher.model');
 const Course = require('../models/course.model');
 const Code = require('../models/code.model');
 const mongoose = require('mongoose');
+const { getAudienceType, matchesStudentAudience, matchesStudentVideo } = require('../utils/studentAudience');
 
 const isTrue = value => value === true || value === 1 || value === '1' || value === 'true';
 const cleanText = value => String(value || '').trim();
 
-function getAudienceType(content) {
-    if (content?.providerType === 'professor') return 'university';
-    if (content?.providerType === 'company') return 'professional';
-    return content?.audienceType || 'school';
-}
-
 function audienceMatchesStudent(user, content) {
-    if (!user) return true;
-    const audienceType = getAudienceType(content);
-    if (['university', 'professional'].includes(audienceType)) {
-        if (['admin', 'teacher', 'assistant'].includes(user?.role)) return true;
-        if (user.role !== 'student' || user.educationType !== 'university') return false;
-        return !content.university || String(content.university).trim().toLocaleLowerCase() === String(user.university || '').trim().toLocaleLowerCase();
-    }
-    if (user.role !== 'student') return true;
-    if (audienceType === 'school') {
-        if (user.educationType === 'university') return false;
-        return !Array.isArray(content.grades) || !content.grades.length || content.grades.includes(user.grade);
-    }
-    if (!content.audienceType && Array.isArray(content.grades) && content.grades.length) {
-        return content.grades.includes(user.grade);
-    }
-    return true;
+    return matchesStudentAudience(user, content);
 }
 
 async function resolveAudience(body, teacherId) {
@@ -185,7 +165,8 @@ exports.getAllVideos = async (req, res, next) => {
         res.json(videos
             .filter(video => {
                 const target = coursesById.get(String(video.courseId || '')) || video;
-                return (!video.teacherId || visibleTeacherIds.has(String(video.teacherId))) && audienceMatchesStudent(req.user, target);
+                return (!video.teacherId || visibleTeacherIds.has(String(video.teacherId)))
+                    && matchesStudentVideo(req.user, video, target);
             })
             .map(video => {
                 const target = coursesById.get(String(video.courseId || ''));
@@ -305,11 +286,8 @@ exports.getVideoById = async (req, res, next) => {
             const course = await Course.findById(video.courseId).lean();
             if (course) target = course;
         }
-        if (!audienceMatchesStudent(req.user, target)) {
+        if (!matchesStudentVideo(req.user, video, target)) {
             return res.status(403).json({ success: false, message: 'هذه المحاضرة غير متاحة لبيانات دراستك.' });
-        }
-        if (!isPrivileged && getAudienceType(target) === 'school' && Array.isArray(video.grades) && video.grades.length && !video.grades.includes(req.user.grade)) {
-            return res.status(403).json({ success: false, message: 'هذه المحاضرة غير متاحة لصفك الدراسي' });
         }
         const subscribed = (req.user.subscribedVideos || []).some(id => String(id) === String(video._id));
         const courseSubscribed = video.courseId && (req.user.subscribedCourses || []).some(e => String(e.courseId) === String(video.courseId));
