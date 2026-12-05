@@ -13,6 +13,49 @@
     <title>المعلمون | EDGE Academy</title>
     
     <link rel="stylesheet" href="edge-components.css?v=20261205-v1">
+    <style>
+        .royal-content.teachers-directory-shell {
+            background: transparent !important;
+            border: none !important;
+            box-shadow: none !important;
+            padding: 0 !important;
+            backdrop-filter: none !important;
+        }
+        .teachers-directory-shell .glass-section-title {
+            margin-bottom: 18px;
+        }
+        .teacher-directory-card {
+            padding: 0 !important;
+            overflow: hidden !important;
+        }
+        .teacher-directory-card .teacher-avatar-container {
+            width: 100% !important;
+            height: 240px !important;
+            margin: 0 !important;
+            border-radius: 0 !important;
+            overflow: hidden !important;
+        }
+        .teacher-directory-card .teacher-avatar {
+            width: 100% !important;
+            height: 100% !important;
+            padding: 0 !important;
+            border: 0 !important;
+            border-radius: 0 !important;
+            background: transparent !important;
+            box-shadow: none !important;
+        }
+        .teacher-directory-card .teacher-avatar::after {
+            display: none !important;
+        }
+        .teacher-directory-card .teacher-avatar img {
+            width: 100% !important;
+            height: 100% !important;
+            border: 0 !important;
+            border-radius: 0 !important;
+            object-fit: cover !important;
+            object-position: center 20% !important;
+        }
+    </style>
 </head>
 <body class="royal-dashboard">
 <header>
@@ -168,12 +211,13 @@
 
                 const content = document.querySelector('.royal-content');
                 if (content) {
+                    content.classList.add('teachers-directory-shell');
                     content.style.width = '100%';
                     content.innerHTML = `
                         <div class="glass-section-title">
                             <h3><i class="fas fa-users"></i> جميع معلمي منصة EDGE Academy</h3>
                         </div>
-                        <div class="teachers-grid" id="allTeachersGrid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 25px; margin-top: 20px;">
+                        <div class="teachers-grid" id="allTeachersGrid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 24px; margin-top: 20px;">
                             <p style="color: var(--gray); text-align: center; width: 100%;">جاري تحميل المعلمين...</p>
                         </div>
                     `;
@@ -361,7 +405,7 @@
 
 <!-- SweetAlert2 -->
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-<script src="script.js?v=20261205-v16" defer></script>
+<script src="script.js?v=20261205-v18" defer></script>
 <script src="disable-inspect.js" defer></script>
 
 </body>
