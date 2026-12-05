@@ -178,10 +178,36 @@ const publicAssetOptions = {
         }
     }
 };
+const imagesDir = path.join(__dirname, 'public', 'assets', 'images');
+function serveWebpIfSupported(req, res, next) {
+    if (req.method !== 'GET' && req.method !== 'HEAD') return next();
+    const accept = req.headers.accept || '';
+    if (!accept.includes('image/webp')) return next();
+    const qIdx = req.url.indexOf('?');
+    const urlPath = qIdx === -1 ? req.url : req.url.slice(0, qIdx);
+    if (!/\.(png|jpe?g)$/i.test(urlPath)) return next();
+    const relPath = urlPath.replace(/^\/+/, '');
+    const webpRel = relPath.replace(/\.(png|jpe?g)$/i, '.webp');
+    const resolved = path.resolve(imagesDir, webpRel);
+    if (!resolved.startsWith(imagesDir + path.sep)) return next();
+    if (fs.existsSync(resolved)) {
+        res.vary('Accept');
+        req.url = '/' + webpRel + (qIdx === -1 ? '' : req.url.slice(qIdx));
+    }
+    return next();
+}
+
+['css', 'js'].forEach(directory => {
+    const distDir = path.join(__dirname, 'public', 'assets', 'dist', directory);
+    if (fs.existsSync(distDir)) {
+        app.use(express.static(distDir, publicAssetOptions));
+    }
+});
+app.use(serveWebpIfSupported);
 publicAssetDirectories.forEach(directory => {
     app.use(express.static(path.join(__dirname, 'public', 'assets', directory), publicAssetOptions));
 });
-app.use('/imges', express.static(path.join(__dirname, 'public', 'assets', 'images'), publicAssetOptions));
+app.use('/imges', serveWebpIfSupported, express.static(imagesDir, publicAssetOptions));
 app.use('/fonts', express.static(path.join(__dirname, 'public', 'assets', 'fonts'), publicAssetOptions));
 
 // Database Connection Middleware for API routes: ensures DB is connected before any query runs

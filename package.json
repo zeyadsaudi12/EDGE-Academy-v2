@@ -6,6 +6,7 @@
   "scripts": {
     "start": "node server.js",
     "dev": "node server.js",
+    "build:assets": "node scripts/build-assets.js",
     "create-admin": "node scripts/admin/create-admin.js",
     "sync": "cmd /c push.bat",
     "auto-sync": "cmd /c start-auto-sync.bat"
@@ -36,5 +37,8 @@
     "nodemailer": "^10.6.2",
     "pdf-lib": "^1.17.1",
     "pdf-parse": "^2.4.5"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2"
   }
 }
