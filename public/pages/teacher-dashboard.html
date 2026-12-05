@@ -3283,7 +3283,7 @@
             }
 
             grid.innerHTML = questions.map(q => {
-                const dateStr = q.createdAt ? new Date(q.createdAt).toLocaleDateString('ar-EG', { dateStyle: 'short', timeStyle: 'short' }) : 'مؤخراً';
+                const dateStr = q.createdAt ? new Date(q.createdAt).toLocaleString('ar-EG', { dateStyle: 'short', timeStyle: 'short' }) : 'مؤخراً';
                 const waText = encodeURIComponent(`أهلاً يا ${q.studentName || 'طالب'}، بخصوص سؤالك في مادة ${dashData?.teacher?.subjectAr || ''} على درس (${q.videoTitle || ''}):\n\n"${q.question || ''}"\n\nإجابتك كالتالي: `);
                 return `
                     <div class="center-info-pill" style="display:flex; flex-direction:column; justify-content:space-between; gap:12px; border-right:4px solid var(--accent-orange);" data-q="${escapeHtml((q.studentName || '') + ' ' + (q.videoTitle || '') + ' ' + (q.question || '')).toLowerCase()}">
