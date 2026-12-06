@@ -744,6 +744,23 @@
         }
     }
 
+    function showPlayStudyLoadError(message, needsLogin = false) {
+        const container = document.querySelector('.ps-container');
+        if (!container) return;
+        container.innerHTML = `
+            <div style="grid-column:1/-1; margin:24px auto; max-width:640px; background:var(--ps-card); border:1px solid var(--ps-border); border-radius:20px; padding:32px 24px; text-align:center; color:var(--ps-text); box-shadow:0 12px 32px rgba(15,23,42,.08);">
+                <i class="fas fa-cloud-arrow-down" style="font-size:2.5rem; color:var(--ps-primary); margin-bottom:14px;"></i>
+                <h2 style="margin:0 0 10px; font-weight:900;">تعذر تحميل بيانات Play &amp; Study</h2>
+                <p id="playStudyLoadErrorMessage" style="margin:0 0 20px; color:var(--ps-muted); line-height:1.8;"></p>
+                <a href="${needsLogin ? 'login' : 'play-study'}" style="display:inline-flex; align-items:center; justify-content:center; gap:8px; padding:11px 22px; border-radius:12px; background:var(--ps-primary); color:#fff; text-decoration:none; font-weight:800;">
+                    <i class="fas ${needsLogin ? 'fa-right-to-bracket' : 'fa-rotate-right'}"></i>${needsLogin ? 'تسجيل الدخول' : 'إعادة المحاولة'}
+                </a>
+            </div>
+        `;
+        const messageEl = document.getElementById('playStudyLoadErrorMessage');
+        if (messageEl) messageEl.textContent = message;
+    }
+
     async function loadPlayStudyProfile() {
         const userId = getUserId();
         if (!userId) {
@@ -756,12 +773,18 @@
             return;
         }
 
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), 15000);
         try {
-            const res = await fetch(`/api/play-study/profile?userId=${encodeURIComponent(userId)}`);
-            const json = await res.json();
+            const res = await fetch('/api/play-study/profile', {
+                credentials: 'include',
+                cache: 'no-store',
+                signal: controller.signal
+            });
+            const json = await res.json().catch(() => ({}));
             
             // Anti-Cheat Ban Detection:
-            if (res.status === 403 || json.isBanned) {
+            if (json.isBanned === true) {
                 Swal.fire({
                     icon: 'error',
                     title: '🚫 تم إيقاف اللعبة وحسابك محظور',
@@ -784,8 +807,17 @@
                 return;
             }
 
-            if (json.success) {
-                const d = json.data;
+            if (res.status === 401) {
+                showPlayStudyLoadError('انتهت جلسة تسجيل الدخول. سجّل الدخول مرة أخرى ثم أعد فتح الصفحة.', true);
+                return;
+            }
+
+            if (!res.ok || !json.success || !json.data) {
+                showPlayStudyLoadError(json.message || 'حصلت مشكلة أثناء تحميل بيانات النقاط والمحاضرات. حاول مرة أخرى.');
+                return;
+            }
+
+            const d = json.data;
                 document.getElementById('hudPoints').textContent = d.points;
                 document.getElementById('hudEnergy').textContent = `${d.dailyEnergy} / 4`;
 
@@ -835,9 +867,13 @@
                         `;
                     }).join('');
                 }
-            }
         } catch (err) {
             console.error('Failed to load play study profile:', err);
+            showPlayStudyLoadError(err.name === 'AbortError'
+                ? 'استغرق الاتصال وقتاً أطول من المعتاد. تحقق من الاتصال ثم حاول مرة أخرى.'
+                : 'تعذر الاتصال بالخادم. تحقق من الاتصال ثم حاول مرة أخرى.');
+        } finally {
+            clearTimeout(timeoutId);
         }
     }
 

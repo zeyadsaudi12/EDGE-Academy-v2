@@ -48,40 +48,7 @@
             padding-top: 104px !important;
         }
 
-        /* Toggleable Sidebar Controls (Desktop + Mobile, matching Teacher Dashboard) */
-        .profile-sidebar-bar {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 12px;
-            margin-bottom: 18px;
-            padding-bottom: 14px;
-            border-bottom: 1px solid var(--profile-border);
-        }
-
-        .profile-sidebar-toggle-btn {
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            padding: 8px 16px;
-            border-radius: 12px;
-            border: 1px solid var(--profile-border);
-            background: var(--profile-card);
-            color: var(--profile-primary);
-            font-family: inherit;
-            font-size: 0.88rem;
-            font-weight: 700;
-            cursor: pointer;
-            box-shadow: 0 2px 10px rgba(26, 107, 219, 0.06);
-            transition: all 0.2s ease;
-        }
-
-        .profile-sidebar-toggle-btn:hover {
-            background: var(--profile-primary);
-            color: #ffffff;
-            border-color: var(--profile-primary);
-        }
-
+        /* Keep the account menu fixed on desktop; mobile uses one drawer button. */
         .sidebar-mobile-toggle {
             display: none;
             position: fixed;
@@ -396,20 +363,6 @@
             display: flex;
             align-items: center;
             gap: 8px;
-        }
-
-        .btn-change-section {
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            padding: 6px 14px;
-            border-radius: 50px;
-            background: var(--profile-primary);
-            color: #ffffff;
-            font-size: 0.8rem;
-            font-weight: 800;
-            border: none;
-            flex-shrink: 0;
         }
 
         /* ── Mobile Sidebar Backdrop ── */
@@ -1012,7 +965,6 @@
                 border-radius: 0 !important;
                 box-shadow: -4px 0 20px rgba(0, 0, 0, 0.03) !important;
                 z-index: 90;
-                transition: right 0.28s cubic-bezier(0.16, 1, 0.3, 1) !important;
             }
 
             .sidebar-close-btn {
@@ -1037,19 +989,6 @@
                 transition: margin-right 0.28s cubic-bezier(0.16, 1, 0.3, 1);
             }
 
-            body.sidebar-collapsed .royal-sidebar {
-                right: -290px !important;
-            }
-
-            body.sidebar-collapsed .royal-content,
-            body.sidebar-collapsed .site-footer {
-                margin-right: 0 !important;
-            }
-
-            body.sidebar-collapsed .sidebar-mobile-toggle {
-                display: grid;
-                place-items: center;
-            }
         }
 
         /* Off-canvas drawer on tablets and phones (like teacher dashboard) */
@@ -1063,10 +1002,6 @@
                 width: 100%;
                 margin: 0;
                 padding: 12px 14px 40px;
-            }
-
-            .profile-sidebar-bar {
-                display: none;
             }
 
             .sidebar-mobile-toggle {
@@ -1096,6 +1031,14 @@
 
             .mobile-section-header-card {
                 display: flex !important;
+                justify-content: flex-start;
+                cursor: default;
+            }
+
+            .mobile-section-header-card:hover,
+            .mobile-section-header-card:active {
+                background: var(--profile-card-alt);
+                border-color: var(--profile-border);
             }
 
             .sidebar-close-btn {
@@ -1272,33 +1215,21 @@
     
 
 
-    <!-- زر فتح/إخفاء القائمة الجانبية للموبايل والشاشات الأخرى -->
+    <!-- زر فتح القائمة على الهاتف والتابلت فقط -->
     <button class="sidebar-mobile-toggle" id="profileSidebarToggleBtn" type="button" onclick="toggleProfileSidebar()" aria-label="إظهار أو إخفاء القائمة الجانبية">
         <i class="fas fa-bars" aria-hidden="true"></i>
     </button>
 
     <!-- منطقة المحتوى الرئيسية -->
     <main class="royal-content">
-        <!-- شريط التحكم بالقائمة الجانبية على الكمبيوتر -->
-        <div class="profile-sidebar-bar">
-            <button type="button" class="profile-sidebar-toggle-btn" id="desktopSidebarToggleBtn" onclick="toggleProfileSidebar()">
-                <i class="fas fa-bars" aria-hidden="true"></i>
-                <span id="desktopSidebarToggleLabel">إخفاء القائمة الجانبية</span>
-            </button>
-        </div>
-
-        <!-- كارت التنقل السريع بين الأقسام للموبايل والتابلت -->
-        <div class="mobile-section-header-card" onclick="toggleProfileSidebar(true)" role="button" tabindex="0" aria-label="تغيير القسم">
+        <!-- مؤشر القسم الحالي على الهاتف والتابلت -->
+        <div class="mobile-section-header-card" aria-label="القسم الحالي">
             <div class="mobile-section-info">
                 <span class="mobile-section-label">القسم المعروض:</span>
                 <h3 class="mobile-section-current">
                     <i class="fas fa-user-circle" id="mobileActiveTabIcon"></i>
                     <span id="mobileActiveTabTitle">ملف المستخدم</span>
                 </h3>
-            </div>
-            <div class="btn-change-section">
-                <span>تغيير القسم</span>
-                <i class="fas fa-chevron-left"></i>
             </div>
         </div>
         

@@ -130,10 +130,10 @@ exports.markVideoWatched = async (req, res) => {
             return res.status(400).json({ success: false, message: 'معرف المحاضرة غير صالح' });
         }
 
-        const [user, video] = await Promise.all([
-            User.findById(userId),
-            Video.findById(videoId).select('_id hidden price grades courseId releaseAfterDays audienceType providerType university').lean()
-        ]);
+        const video = await Video.findById(videoId)
+            .select('_id hidden price grades courseId releaseAfterDays audienceType providerType university')
+            .lean();
+        const user = req.user;
         if (!user) return res.status(404).json({ success: false, message: 'المستخدم غير موجود' });
         if (!video || video.hidden) {
             return res.status(404).json({ success: false, message: 'المحاضرة غير موجودة' });
@@ -146,23 +146,37 @@ exports.markVideoWatched = async (req, res) => {
             return res.status(403).json({ success: false, message: 'اشترك في الكورس أولاً قبل تسجيل مشاهدة محاضراته.' });
         }
 
-        if (!Array.isArray(user.watchedVideos)) {
-            user.watchedVideos = [];
+        const watchedAt = new Date();
+        const updateExisting = await User.updateOne(
+            { _id: userId, 'watchedVideos.videoId': video._id },
+            {
+                $set: { 'watchedVideos.$.watchedAt': watchedAt },
+                $inc: { 'watchedVideos.$.watchCount': 1 }
+            }
+        );
+
+        if (!updateExisting.matchedCount) {
+            const insertWatch = await User.updateOne(
+                { _id: userId, 'watchedVideos.videoId': { $ne: video._id } },
+                { $push: { watchedVideos: { videoId: video._id, watchedAt, watchCount: 1 } } }
+            );
+
+            // A second tab can add the same lecture at the same time. In that
+            // case, update the row it just created instead of adding a duplicate.
+            if (!insertWatch.matchedCount) {
+                const retryExisting = await User.updateOne(
+                    { _id: userId, 'watchedVideos.videoId': video._id },
+                    {
+                        $set: { 'watchedVideos.$.watchedAt': watchedAt },
+                        $inc: { 'watchedVideos.$.watchCount': 1 }
+                    }
+                );
+                if (!retryExisting.matchedCount) {
+                    return res.status(404).json({ success: false, message: 'المستخدم غير موجود' });
+                }
+            }
         }
 
-        const existing = user.watchedVideos.find(v => String(v.videoId) === String(videoId));
-        if (existing) {
-            existing.watchedAt = new Date();
-            existing.watchCount = (existing.watchCount || 1) + 1;
-        } else {
-            user.watchedVideos.push({
-                videoId,
-                watchedAt: new Date(),
-                watchCount: 1
-            });
-        }
-
-        await user.save();
         res.json({ success: true, message: 'تم تسجيل مشاهدة المحاضرة بنجاح' });
     } catch (err) {
         console.error('markVideoWatched error:', err);
@@ -188,8 +202,9 @@ exports.getProfile = async (req, res) => {
             });
         }
 
-        // Fetch student's watched / unlocked lectures
-        const user = await User.findById(userId).lean();
+        // The authentication middleware already loaded this student's record.
+        // Reuse it instead of querying MongoDB a second time.
+        const user = req.user;
         const watchedVideoIds = new Set();
 
         // 1. From user.watchedVideos
@@ -206,12 +221,22 @@ exports.getProfile = async (req, res) => {
             });
         }
 
-        let eligibleLectures = [];
-        if (watchedVideoIds.size > 0) {
-            const rawVideos = await Video.find({
-                _id: { $in: Array.from(watchedVideoIds) }
-            }).select('_id title imagePath teacherId playlistName grades courseId releaseAfterDays audienceType providerType university hidden price').lean();
+        const videoIds = Array.from(watchedVideoIds);
+        const [rawVideos, leaderboard] = await Promise.all([
+            videoIds.length
+                ? Video.find({ _id: { $in: videoIds } })
+                    .select('_id title imagePath teacherId playlistName grades courseId releaseAfterDays audienceType providerType university hidden price')
+                    .lean()
+                : Promise.resolve([]),
+            PlayStudy.find()
+                .sort({ points: -1 })
+                .limit(10)
+                .populate('userId', 'firstName lastName grade')
+                .lean()
+        ]);
 
+        let eligibleLectures = [];
+        if (rawVideos.length > 0) {
             const courseIds = [...new Set(rawVideos.map(video => String(video.courseId || '')).filter(id => mongoose.Types.ObjectId.isValid(id)))];
             const courses = courseIds.length
                 ? await Course.find({ _id: { $in: courseIds } }).select('audienceType providerType university grades hidden').lean()
@@ -230,12 +255,6 @@ exports.getProfile = async (req, res) => {
                 playlistName: v.playlistName || 'محاضرة تعليمية'
                 }));
         }
-
-        // Fetch top 10 leaderboard
-        const leaderboard = await PlayStudy.find()
-            .sort({ points: -1 })
-            .limit(10)
-            .populate('userId', 'firstName lastName grade');
 
         const formattedLeaderboard = leaderboard.map((item, idx) => ({
             rank: idx + 1,

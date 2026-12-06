@@ -4579,17 +4579,9 @@ window.toggleProfileSidebar = function (open) {
     const backdrop = document.getElementById('sidebarBackdrop');
     if (!sidebar) return;
 
-    if (window.innerWidth > 992) {
-        const currentlyCollapsed = document.body.classList.contains('sidebar-collapsed');
-        const shouldCollapse = (open !== undefined) ? !open : !currentlyCollapsed;
-        document.body.classList.toggle('sidebar-collapsed', shouldCollapse);
-        sidebar.classList.remove('open');
-        backdrop?.classList.remove('show');
-        document.body.style.overflow = '';
-        const lbl = document.getElementById('desktopSidebarToggleLabel');
-        if (lbl) lbl.textContent = shouldCollapse ? 'إظهار القائمة الجانبية' : 'إخفاء القائمة الجانبية';
-        return;
-    }
+    // On wide screens the profile sidebar stays fixed. Only phones/tablets
+    // use the drawer control.
+    if (window.innerWidth > 992) return;
 
     const shouldOpen = (open !== undefined) ? open : !sidebar.classList.contains('open');
     if (shouldOpen) {

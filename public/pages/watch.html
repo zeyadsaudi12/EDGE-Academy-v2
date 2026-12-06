@@ -1051,11 +1051,18 @@ body.secure-video-page {
             // تحديث العناوين
             
             // ── تسجيل استماع ومشاهدة المحاضرة لتفعيل أسئلتها في Play & Study ──
-            if (!isAdmin && currentUser && currentUser._id && currentVideoId) {
+            if (currentUser?.role === 'student' && currentUser._id && currentVideoId) {
                 fetch('/api/play-study/mark-watched', {
                     method: 'POST',
+                    credentials: 'include',
+                    keepalive: true,
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ userId: currentUser._id, videoId: currentVideoId })
+                    body: JSON.stringify({ videoId: currentVideoId })
+                }).then(async response => {
+                    if (!response.ok) {
+                        const result = await response.json().catch(() => ({}));
+                        console.warn('Play & Study could not save this lecture:', result.message || response.status);
+                    }
                 }).catch(err => console.error('Failed to mark video watched for Play & Study:', err));
             }
 
