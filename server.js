@@ -245,8 +245,7 @@ app.use('/api', async (req, res, next) => {
         console.error('❌ خطأ في الاتصال بقاعدة البيانات قبل تنفيذ الطلب:', err.message);
         return res.status(503).json({
             success: false,
-            message: 'تعذر الاتصال بقاعدة البيانات. تأكد من إضافة 0.0.0.0/0 في Network Access في MongoDB Atlas.',
-            error: err.message
+            message: 'تعذر الاتصال بقاعدة البيانات. حاول مرة أخرى لاحقاً.'
         });
     }
 });

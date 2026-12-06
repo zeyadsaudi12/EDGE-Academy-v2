@@ -11,6 +11,7 @@ const mongoose = require('mongoose');
 const crypto = require('crypto');
 const { cloudinary } = require('../middleware/upload');
 const { matchesStudentTeacher } = require('../utils/studentAudience');
+const { hasTeacherStudentRelationship } = require('../utils/authorization');
 
 // المواد المعتمدة فقط؛ تمنع أخطاء الكتابة من إنشاء مادة جديدة في المنصة.
 const ALLOWED_SUBJECTS = new Set([
@@ -743,21 +744,31 @@ exports.getTeacherStudentRecord = async (req, res, next) => {
             ? { _id: studentId, role: 'student' }
             : { $or: [{ phone: studentId }, { username: studentId }], role: 'student' };
         
+        const studentFields = '_id firstName secondName thirdName lastName username phone parentPhone governorate grade educationType university section secondLanguage createdAt imagePath subscribedVideos watchedVideos subscribedCourses';
         const student = await User.findOne(studentQuery)
-            .select('_id firstName secondName thirdName lastName username phone parentPhone nationalId governorate grade educationType university section secondLanguage balance createdAt lastActive imagePath subscribedVideos watchedVideos')
+            .select(isAdmin ? `${studentFields} nationalId balance lastActive` : studentFields)
             .lean();
 
         if (!student) {
             return res.status(404).json({ success: false, message: 'الطالب غير موجود' });
         }
 
-        // Teacher, videos & exams
-        const [teacher, videos, exams] = await Promise.all([
+        // Load only this teacher's catalogue before checking the student's
+        // relationship to it. A teacher must not be able to look up arbitrary
+        // students by phone, username, or database ID.
+        const [teacher, courses, exams] = await Promise.all([
             Teacher.findById(teacherId).select('name subjectAr').lean(),
-            Video.find({ teacherId: String(teacherId) }).select('_id title price playlistName').lean(),
+            Course.find({ teacherId: String(teacherId) }).select('_id').lean(),
             Exam.find({ teacherId: String(teacherId) }).select('_id title totalMarks duration questions results').lean()
         ]);
 
+        const courseIds = courses.map(course => String(course._id));
+        const videos = await Video.find({
+            $or: [
+                { teacherId: String(teacherId) },
+                { courseId: { $in: courseIds } }
+            ]
+        }).select('_id title price playlistName').lean();
         const videoIds = videos.map(v => String(v._id));
         const videoMap = Object.fromEntries(videos.map(v => [String(v._id), v]));
 
@@ -788,6 +799,15 @@ exports.getTeacherStudentRecord = async (req, res, next) => {
         });
         studentExamResults.sort((a, b) => new Date(b.submittedAt || 0) - new Date(a.submittedAt || 0));
 
+        if (!isAdmin && !hasTeacherStudentRelationship(student, {
+            courseIds,
+            videoIds,
+            hasAttendance: attendances.length > 0,
+            hasExamResult: studentExamResults.length > 0
+        })) {
+            return res.status(404).json({ success: false, message: 'الطالب غير موجود ضمن سجلات هذا المعلم' });
+        }
+
         // 3. Watched & Subscribed videos for this teacher
         const studentWatchedVideos = [];
         const watchedMap = Object.fromEntries((student.watchedVideos || []).map(w => [String(w.videoId), w]));
@@ -810,14 +830,37 @@ exports.getTeacherStudentRecord = async (req, res, next) => {
         });
 
         const fullName = `${student.firstName || ''} ${student.secondName || ''} ${student.lastName || ''}`.replace(/\s+/g, ' ').trim() || student.username;
+        const studentResponse = {
+            _id: student._id,
+            firstName: student.firstName,
+            secondName: student.secondName,
+            thirdName: student.thirdName,
+            lastName: student.lastName,
+            username: student.username,
+            phone: student.phone,
+            parentPhone: student.parentPhone,
+            governorate: student.governorate,
+            grade: student.grade,
+            educationType: student.educationType,
+            university: student.university,
+            section: student.section,
+            secondLanguage: student.secondLanguage,
+            createdAt: student.createdAt,
+            imagePath: student.imagePath,
+            fullName
+        };
+        if (isAdmin) {
+            Object.assign(studentResponse, {
+                nationalId: student.nationalId,
+                balance: student.balance,
+                lastActive: student.lastActive
+            });
+        }
 
         res.json({
             success: true,
             teacher,
-            student: {
-                ...student,
-                fullName
-            },
+            student: studentResponse,
             attendances,
             examResults: studentExamResults,
             watchedVideos: studentWatchedVideos,

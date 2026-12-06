@@ -7,6 +7,7 @@ const PlayStudyQuiz = require('../models/playStudyQuiz.model');
 const { cloudinary } = require('../middleware/upload');
 const mongoose = require('mongoose');
 const { getAudienceType, matchesStudentAudience, matchesStudentVideo } = require('../utils/studentAudience');
+const { isAdmin, ownsTeacherContent } = require('../utils/authorization');
 const CONTENT_POINTS_PER_EGP = 2;
 
 const isTrue = value => value === true || value === 1 || value === '1' || value === 'true';
@@ -420,16 +421,22 @@ exports.getVideoById = async (req, res, next) => {
     try {
         const video = await Video.findById(req.params.id);
         if (!video) return res.status(404).json({ success: false, message: 'الفيديو غير موجود' });
-        const isPrivileged = ['admin', 'teacher', 'assistant'].includes(req.user.role);
-        if (video.hidden && !isPrivileged) return res.status(404).json({ success: false, message: 'الفيديو غير موجود' });
+        const adminAccess = isAdmin(req.user);
         let target = video;
         let course = null;
         if (video.courseId) {
             course = await Course.findById(video.courseId).lean();
             if (course) target = course;
         }
+        const ownerIds = [video.teacherId, course?.teacherId].filter(Boolean);
+        const staffAccess = ownsTeacherContent(req.user, ownerIds);
+        if (['teacher', 'assistant'].includes(req.user.role) && !staffAccess) {
+            return res.status(404).json({ success: false, message: 'الفيديو غير موجود' });
+        }
+        const isPrivileged = adminAccess || staffAccess;
+        if (video.hidden && !isPrivileged) return res.status(404).json({ success: false, message: 'الفيديو غير موجود' });
         if (course?.hidden && !isPrivileged) return res.status(404).json({ success: false, message: 'الفيديو غير موجود' });
-        if (!matchesStudentVideo(req.user, video, target)) {
+        if (!isPrivileged && !matchesStudentVideo(req.user, video, target)) {
             return res.status(403).json({ success: false, message: 'هذه المحاضرة غير متاحة لبيانات دراستك.' });
         }
         const subscribed = (req.user.subscribedVideos || []).some(id => String(id) === String(video._id));

@@ -6,6 +6,7 @@
   "scripts": {
     "start": "node server.js",
     "dev": "node server.js",
+    "test": "node --test tests/authorization.test.js",
     "build:assets": "node scripts/build-assets.js",
     "create-admin": "node scripts/admin/create-admin.js",
     "sync": "cmd /c push.bat",
@@ -32,7 +33,7 @@
     "jsonwebtoken": "^9.0.2",
     "langchain": "^1.6.6",
     "mammoth": "^1.12.1",
-    "mongoose": "^9.11.4",
+    "mongoose": "^9.13.2",
     "multer": "^2.5.0",
     "nodemailer": "^10.6.2",
     "pdf-lib": "^1.17.1",

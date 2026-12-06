@@ -3,6 +3,7 @@ const Video = require('../models/video.model');
 const Course = require('../models/course.model');
 const User = require('../models/user.model');
 const PlayStudy = require('../models/playStudy.model');
+const { isAdmin, ownsTeacherContent } = require('../utils/authorization');
 const mongoose = require('mongoose');
 const crypto = require('crypto');
 
@@ -41,8 +42,7 @@ exports.verifyCode = async (req, res, next) => {
             return res.status(403).json({ success: false, message: 'هذه المحاضرة متاحة للطلاب الجامعيين فقط.' });
         }
         if (course) {
-            const isPrivileged = ['admin', 'teacher', 'assistant'].includes(req.user?.role) ||
-                ['01556448880', '01234567890'].includes(String(req.user?.phone || ''));
+            const isPrivileged = isAdmin(req.user) || ownsTeacherContent(req.user, course.teacherId);
             const enrolled = (req.user?.subscribedCourses || []).some(entry =>
                 String(typeof entry === 'string' ? entry : (entry.courseId || entry._id || '')) === String(course._id)
             );
@@ -60,7 +60,7 @@ exports.verifyCode = async (req, res, next) => {
         if (studentId && mongoose.Types.ObjectId.isValid(studentId)) {
             const user = await User.findById(studentId);
             if (user) {
-                const isAdmin = user.role === 'admin' || user.phone === '01556448880' || user.phone === '01234567890';
+                const hasAdminAccess = isAdmin(user);
                 const hasVideoSubscription = Array.isArray(user.subscribedVideos) && user.subscribedVideos
                     .map(id => String(id))
                     .includes(String(videoId));
@@ -68,7 +68,7 @@ exports.verifyCode = async (req, res, next) => {
                 // لاشتراك الفيديو المنفرد فقط، فيمنع الطالب المشترك في الكورس.
                 const hasCourseSubscription = Boolean(video.courseId) && Array.isArray(user.subscribedCourses) && user.subscribedCourses
                     .some(enrollment => String(typeof enrollment === 'string' ? enrollment : enrollment.courseId) === String(video.courseId));
-                if (isAdmin || hasVideoSubscription || hasCourseSubscription) {
+                if (hasAdminAccess || hasVideoSubscription || hasCourseSubscription) {
                     return res.json({ success: true, remainingViews: 'مفتوحة دائماً', alreadySubscribed: true });
                 }
             }
