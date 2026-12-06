@@ -17,5 +17,6 @@ router.post('/', applicationSubmissionLimit, upload.single('photo'), controller.
 router.get('/', authenticate, allowRoles('admin'), controller.listApplications);
 router.put('/:id/approve', authenticate, allowRoles('admin'), controller.approveApplication);
 router.put('/:id/reject', authenticate, allowRoles('admin'), controller.rejectApplication);
+router.delete('/:id', authenticate, allowRoles('admin'), controller.deleteRejectedApplication);
 
 module.exports = router;

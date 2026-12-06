@@ -3,6 +3,7 @@ const User = require('../models/user.model');
 const Teacher = require('../models/teacher.model');
 const Course = require('../models/course.model');
 const Code = require('../models/code.model');
+const { cloudinary } = require('../middleware/upload');
 const mongoose = require('mongoose');
 const { getAudienceType, matchesStudentAudience, matchesStudentVideo } = require('../utils/studentAudience');
 
@@ -11,6 +12,33 @@ const cleanText = value => String(value || '').trim();
 
 function audienceMatchesStudent(user, content) {
     return matchesStudentAudience(user, content);
+}
+
+function cloudinaryAssetFromUrl(value) {
+    if (typeof value !== 'string' || !value) return null;
+    try {
+        const url = new URL(value);
+        if (url.hostname !== 'res.cloudinary.com') return null;
+
+        const segments = url.pathname.split('/').filter(Boolean);
+        const uploadIndex = segments.indexOf('upload');
+        if (uploadIndex < 2) return null;
+        const resourceType = segments[uploadIndex - 1];
+        if (!['image', 'video', 'raw'].includes(resourceType)) return null;
+
+        const versionIndex = segments.findIndex((segment, index) => index > uploadIndex && /^v\d+$/.test(segment));
+        const publicIdSegments = segments.slice(versionIndex >= 0 ? versionIndex + 1 : uploadIndex + 1);
+        if (!publicIdSegments.length) return null;
+        const lastSegment = publicIdSegments[publicIdSegments.length - 1];
+        // Cloudinary raw public IDs include their extension; image/video IDs do not.
+        if (resourceType !== 'raw') {
+            publicIdSegments[publicIdSegments.length - 1] = lastSegment.replace(/\.[^.]+$/, '');
+        }
+        const publicId = publicIdSegments.join('/');
+        return publicId ? { publicId, resourceType } : null;
+    } catch (_) {
+        return null;
+    }
 }
 
 async function resolveAudience(body, teacherId) {
@@ -103,8 +131,52 @@ exports.updateVideo = async (req, res, next) => {
 
 exports.deleteVideo = async (req, res, next) => {
     try {
-        await Video.findByIdAndDelete(req.params.id);
-        res.json({ success: true });
+        if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
+            return res.status(400).json({ success: false, message: 'معرّف المحاضرة غير صالح.' });
+        }
+        const video = await Video.findById(req.params.id);
+        if (!video) return res.status(404).json({ success: false, message: 'المحاضرة غير موجودة.' });
+
+        // The lecture record is removed, while student attendance/questions
+        // remain as history. Cloudinary files are cleaned up separately.
+        await Video.findByIdAndDelete(video._id);
+
+        let cleanupWarnings = 0;
+        try {
+            // Unused access codes cannot be redeemed after the lecture is
+            // removed. Keep used codes as purchase/history records.
+            await Code.deleteMany({ videoId: video._id, used: false });
+        } catch (error) {
+            cleanupWarnings += 1;
+            console.error(`[Video] unused code cleanup failed for ${video._id}:`, error.name);
+        }
+
+        const urls = [
+            video.imagePath,
+            video.videoPath,
+            ...(Array.isArray(video.bookletFiles) ? video.bookletFiles.map(file => file?.url) : []),
+            ...(Array.isArray(video.homeworkFiles) ? video.homeworkFiles.map(file => file?.url) : [])
+        ];
+        const assets = [...new Map(urls.map(cloudinaryAssetFromUrl).filter(Boolean)
+            .map(asset => [`${asset.resourceType}:${asset.publicId}`, asset])).values()];
+        const cleanupResults = await Promise.allSettled(assets.map(asset => cloudinary.uploader.destroy(asset.publicId, {
+            resource_type: asset.resourceType,
+            invalidate: true
+        })));
+        const failedCleanupCount = cleanupResults.filter(result => result.status === 'rejected' ||
+            !['ok', 'not found'].includes(result.value?.result)).length;
+        cleanupWarnings += failedCleanupCount;
+        if (failedCleanupCount) {
+            console.error(`[Video] ${failedCleanupCount} Cloudinary asset(s) could not be removed for ${video._id}`);
+        }
+
+        res.json({
+            success: true,
+            cleanupWarnings,
+            message: cleanupWarnings
+                ? 'تم حذف سجل المحاضرة، لكن تعذّر تنظيف بعض الملفات أو الأكواد غير المستخدمة.'
+                : 'تم حذف المحاضرة وملفاتها المرتبطة.'
+        });
     } catch (err) {
         next(err);
     }

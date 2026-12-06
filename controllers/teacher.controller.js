@@ -6,6 +6,7 @@ const VideoQuestion = require('../models/videoQuestion.model');
 const Attendance = require('../models/attendance.model');
 const Course = require('../models/course.model');
 const Code = require('../models/code.model');
+const TeacherApplication = require('../models/teacherApplication.model');
 const mongoose = require('mongoose');
 const crypto = require('crypto');
 const { cloudinary } = require('../middleware/upload');
@@ -663,20 +664,60 @@ exports.deleteTeacher = async (req, res, next) => {
             return res.status(404).json({ success: false, message: 'المعلم غير موجود' });
         }
 
-        const teacher = await Teacher.findByIdAndDelete(req.params.id);
+        const teacher = await Teacher.findById(req.params.id);
         if (!teacher) {
             return res.status(404).json({ success: false, message: 'المعلم غير موجود' });
         }
 
-        // حذف الصورة من Cloudinary
-        const publicId = extractCloudinaryPublicId(teacher.imagePath);
-        if (publicId) {
-            cloudinary.uploader.destroy(publicId).catch(e => console.error('خطأ في حذف صورة المعلم من Cloudinary:', e));
+        // Do not leave courses, lectures, exams, or student history pointing
+        // at a deleted provider. Hide the profile while that content is still
+        // in use, then remove the teacher after it has been safely handled.
+        const [hasCourses, hasVideos, hasExams, hasAttendance, hasQuestions] = await Promise.all([
+            Course.exists({ teacherId: String(teacher._id) }),
+            Video.exists({ teacherId: String(teacher._id) }),
+            Exam.exists({ teacherId: String(teacher._id) }),
+            Attendance.exists({ teacherId: String(teacher._id) }),
+            VideoQuestion.exists({ teacherId: String(teacher._id) })
+        ]);
+        if (hasCourses || hasVideos || hasExams || hasAttendance || hasQuestions) {
+            return res.status(409).json({
+                success: false,
+                message: 'لا يمكن حذف هذا المعلم نهائيًا لوجود كورسات أو محاضرات أو امتحانات أو سجلات طلاب مرتبطة به. أخفه عن الطلاب أو تعامل مع المحتوى المرتبط أولًا.'
+            });
         }
 
-        await User.deleteMany({ teacherId: req.params.id });
+        await Teacher.findByIdAndDelete(teacher._id);
 
-        res.json({ success: true, message: 'تم حذف المعلم بنجاح' });
+        // حذف الصورة من Cloudinary
+        const publicId = extractCloudinaryPublicId(teacher.imagePath);
+        let imageDeleted = true;
+        if (publicId) {
+            try {
+                const result = await cloudinary.uploader.destroy(publicId, { resource_type: 'image', invalidate: true });
+                imageDeleted = result?.result === 'ok' || result?.result === 'not found';
+            } catch (error) {
+                imageDeleted = false;
+                console.error('خطأ في حذف صورة المعلم من Cloudinary:', error.name);
+            }
+        }
+
+        await User.deleteMany({ teacherId: { $in: [String(teacher._id), teacher._id] } });
+        await User.updateMany({ followedTeachers: String(teacher._id) }, {
+            $pull: { followedTeachers: String(teacher._id) }
+        });
+        // Keep the approved application as an audit record without a dangling
+        // reference to the removed teacher profile.
+        await TeacherApplication.updateMany({ teacherId: teacher._id }, {
+            $set: { teacherId: null }
+        });
+
+        res.json({
+            success: true,
+            imageDeleted,
+            message: imageDeleted
+                ? 'تم حذف المعلم وحسابه وصورته.'
+                : 'تم حذف المعلم وحسابه، لكن تعذّر حذف الصورة من التخزين.'
+        });
     } catch (err) {
         next(err);
     }

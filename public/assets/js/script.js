@@ -3994,7 +3994,7 @@ function handleAddTeacher(event) {
 
 function deleteTeacher(id) {
 
-    if (!confirm('تأكيد الحذف؟')) return;
+    if (!confirm('سيُحذف المعلم نهائيًا فقط إذا لم يكن مرتبطًا بمحتوى أو سجلات طلاب. يمكنك إخفاؤه بدلًا من ذلك. هل تريد المتابعة؟')) return;
 
     fetch(`${API_URL}/api/teachers/${id}`, { method: 'DELETE' })
 
@@ -4005,6 +4005,10 @@ function deleteTeacher(id) {
             if (data.success) {
 
                 loadDataFromDB().then(() => displayAdminTeachers());
+
+            } else {
+
+                alert(data.message || 'تعذّر حذف المعلم.');
 
             }
 

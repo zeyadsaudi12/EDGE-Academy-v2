@@ -297,3 +297,52 @@ exports.rejectApplication = async (req, res, next) => {
         next(error);
     }
 };
+
+// Permanent removal is intentionally separate from rejection. Keep pending
+// and approved applications as review/audit records; only rejected requests
+// can be purged from the admin list.
+exports.deleteRejectedApplication = async (req, res, next) => {
+    try {
+        if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
+            return res.status(400).json({ success: false, message: 'معرّف الطلب غير صالح.' });
+        }
+
+        const application = await TeacherApplication.findOneAndDelete({
+            _id: req.params.id,
+            status: 'rejected'
+        });
+        if (!application) {
+            const exists = await TeacherApplication.exists({ _id: req.params.id });
+            return res.status(exists ? 409 : 404).json({
+                success: false,
+                message: exists
+                    ? 'يمكن حذف الطلبات المرفوضة نهائيًا فقط.'
+                    : 'طلب الانضمام غير موجود.'
+            });
+        }
+
+        let photoDeleted = true;
+        if (application.photoPublicId) {
+            try {
+                const result = await cloudinary.uploader.destroy(application.photoPublicId, {
+                    resource_type: 'image',
+                    invalidate: true
+                });
+                photoDeleted = result?.result === 'ok' || result?.result === 'not found';
+            } catch (error) {
+                photoDeleted = false;
+                console.error('[Teacher application] rejected photo cleanup failed:', error.name);
+            }
+        }
+
+        res.json({
+            success: true,
+            photoDeleted,
+            message: photoDeleted
+                ? 'تم حذف الطلب المرفوض وصورته نهائيًا.'
+                : 'تم حذف الطلب، لكن تعذّر حذف الصورة من التخزين.'
+        });
+    } catch (error) {
+        next(error);
+    }
+};

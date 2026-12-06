@@ -5030,11 +5030,26 @@
                     const [statusLabel, color] = labels[application.status] || labels.pending;
                     const grades = (application.grades || []).map(grade => `<span class="teacher-grade-tag">${escapeAdminHtml(String(grade).replace('الصف ', ''))}</span>`).join('');
                     const created = application.createdAt ? new Date(application.createdAt).toLocaleDateString('ar-EG', { dateStyle: 'medium' }) : '—';
-                    const actionButtons = application.status === 'pending' ? `<div class="action-btns"><button class="action-btn" style="color:#10b981" onclick="reviewTeacherApplication('${application._id}', 'approve')" title="قبول"><i class="ti ti-check"></i></button><button class="action-btn danger" onclick="reviewTeacherApplication('${application._id}', 'reject')" title="رفض"><i class="ti ti-x"></i></button></div>` : '';
+                    const actionButtons = application.status === 'pending' ? `<button class="action-btn" style="color:#10b981" onclick="reviewTeacherApplication('${application._id}', 'approve')" title="قبول"><i class="ti ti-check"></i></button><button class="action-btn danger" onclick="reviewTeacherApplication('${application._id}', 'reject')" title="رفض"><i class="ti ti-x"></i></button>` : '';
+                    const deleteButton = application.status === 'rejected' ? `<button class="action-btn danger" onclick="deleteRejectedTeacherApplication('${application._id}')" title="حذف الطلب المرفوض نهائيًا"><i class="ti ti-trash"></i></button>` : '';
                     const photoAction = application.photoPath ? `<a class="action-btn" href="${escapeAdminHtml(application.photoPath)}" target="_blank" rel="noopener" title="عرض وتحميل الصورة الشخصية"><i class="ti ti-photo"></i></a>` : '';
-                    return `<div class="teacher-row" data-teacher-application-id="${escapeAdminHtml(application._id)}" style="align-items:center"><div class="teacher-avatar-placeholder" style="background:linear-gradient(135deg,var(--accent),var(--teal));color:#fff"><i class="ti ti-user-plus"></i></div><div class="teacher-info"><div class="teacher-name-text">${escapeAdminHtml(application.fullName)}</div><div class="teacher-meta"><i class="ti ti-book"></i> ${escapeAdminHtml(application.subject)} · <i class="ti ti-calendar"></i> ${created}</div><div class="teacher-grades" style="margin-top:7px">${grades}</div><div class="teacher-meta" style="margin-top:8px"><i class="ti ti-mail"></i> ${escapeAdminHtml(application.email || 'لا يوجد بريد محفوظ')}<br><i class="ti ti-phone"></i> ${escapeAdminHtml(application.phone)} &nbsp; <i class="ti ti-brand-whatsapp"></i> ${escapeAdminHtml(application.whatsapp)}</div></div><div style="display:flex;flex-direction:column;gap:8px;align-items:center;min-width:120px"><span class="badge" style="background:${color}1a;color:${color}">${statusLabel}</span><div class="action-btns">${photoAction}${actionButtons}</div></div></div>`;
+                    return `<div class="teacher-row" data-teacher-application-id="${escapeAdminHtml(application._id)}" style="align-items:center"><div class="teacher-avatar-placeholder" style="background:linear-gradient(135deg,var(--accent),var(--teal));color:#fff"><i class="ti ti-user-plus"></i></div><div class="teacher-info"><div class="teacher-name-text">${escapeAdminHtml(application.fullName)}</div><div class="teacher-meta"><i class="ti ti-book"></i> ${escapeAdminHtml(application.subject)} · <i class="ti ti-calendar"></i> ${created}</div><div class="teacher-grades" style="margin-top:7px">${grades}</div><div class="teacher-meta" style="margin-top:8px"><i class="ti ti-mail"></i> ${escapeAdminHtml(application.email || 'لا يوجد بريد محفوظ')}<br><i class="ti ti-phone"></i> ${escapeAdminHtml(application.phone)} &nbsp; <i class="ti ti-brand-whatsapp"></i> ${escapeAdminHtml(application.whatsapp)}</div></div><div style="display:flex;flex-direction:column;gap:8px;align-items:center;min-width:120px"><span class="badge" style="background:${color}1a;color:${color}">${statusLabel}</span><div class="action-btns">${photoAction}${actionButtons}${deleteButton}</div></div></div>`;
                 }).join('');
             }
+
+            window.deleteRejectedTeacherApplication = function (id) {
+                showModal('حذف الطلب نهائيًا', 'سيُحذف الطلب المرفوض وصورته من التخزين نهائيًا. لن يؤثر ذلك على حساب مدرس أو محتوى آخر.', async () => {
+                    try {
+                        const response = await fetch(`${API}/api/teacher-applications/${id}`, { method: 'DELETE' });
+                        const data = await response.json().catch(() => ({}));
+                        if (!response.ok || !data.success) throw new Error(data.message || 'تعذّر حذف الطلب.');
+                        toast(data.message, data.photoDeleted === false ? 'error' : 'success');
+                        await loadAll();
+                    } catch (error) {
+                        toast(error.message || 'تعذّر الاتصال بالخادم.', 'error');
+                    }
+                });
+            };
 
             window.reviewTeacherApplication = function (id, action) {
                 const approving = action === 'approve';
@@ -5214,14 +5229,16 @@
 
             // حذف المحاضرة
             window.confirmDeleteVideo = function (id, title) {
-                showModal('حذف المحاضرة', `هل تريد حذف المحاضرة "${title}" نهائياً من المنصة؟`, () => {
-                    fetch(`${API}/api/videos/${id}`, { method: 'DELETE' })
-                        .then(r => r.json()).then(d => {
-                            if (d.success) {
-                                toast('تم حذف المحاضرة بنجاح', 'success');
-                                loadAll();
-                            }
-                        });
+                showModal('حذف المحاضرة نهائيًا', `سيُحذف سجل المحاضرة وملفاتها وأكوادها غير المستخدمة، مع الاحتفاظ بسجلات الحضور وأسئلة الطلاب والأكواد المستخدمة. هل تريد المتابعة؟`, async () => {
+                    try {
+                        const response = await fetch(`${API}/api/videos/${id}`, { method: 'DELETE' });
+                        const data = await response.json().catch(() => ({}));
+                        if (!response.ok || !data.success) throw new Error(data.message || 'تعذّر حذف المحاضرة.');
+                        toast(data.message || `تم حذف المحاضرة "${title}"`, data.cleanupWarnings ? 'error' : 'success');
+                        await loadAll();
+                    } catch (error) {
+                        toast(error.message || 'تعذّر الاتصال بالخادم.', 'error');
+                    }
                 });
             };
 
@@ -6127,11 +6144,16 @@
                 };
             }
             function confirmDeleteTeacher(id, name) {
-                showModal('حذف المعلم', `هل تريد حذف المعلم "${name}"؟`, () => {
-                    fetch(`${API}/api/teachers/${id}`, { method: 'DELETE' })
-                        .then(r => r.json()).then(d => {
-                            if (d.success) { toast('تم حذف المعلم', 'success'); loadAll(); }
-                        });
+                showModal('حذف المعلم نهائيًا', `هل تريد حذف المعلم "${name}"؟ إذا كان مرتبطًا بكورسات أو محاضرات أو امتحانات أو سجلات طلاب، سيُرفض الحذف لحماية هذه البيانات. يمكنك إخفاؤه عن الطلاب بدلًا من ذلك.`, async () => {
+                    try {
+                        const response = await fetch(`${API}/api/teachers/${id}`, { method: 'DELETE' });
+                        const data = await response.json().catch(() => ({}));
+                        if (!response.ok || !data.success) throw new Error(data.message || 'تعذّر حذف المعلم.');
+                        toast(data.message || 'تم حذف المعلم', data.imageDeleted === false ? 'error' : 'success');
+                        await loadAll();
+                    } catch (error) {
+                        toast(error.message || 'تعذّر الاتصال بالخادم.', 'error');
+                    }
                 });
             }
 
