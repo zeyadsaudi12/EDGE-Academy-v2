@@ -1991,7 +1991,7 @@
                 position: relative;
             }
         </style>
-        <link rel="stylesheet" href="admin-modern.css?v=20261205-v7">
+        <link rel="stylesheet" href="admin-modern.css?v=20261206-responsive-v1">
         <link rel="stylesheet" href="edge-components.css?v=20261205-v1">
 </head>
 
@@ -2326,24 +2326,25 @@
                                 <option>الصف الثالث الثانوي</option>
                             </select>
                         </div>
-                        <table>
-                            <thead>
-                                <tr>
-                                    <th>الطالب</th>
-                                    <th>رقم الهاتف</th>
-                                    <th>المرحلة / الجامعة</th>
-                                    <th>المحافظة</th>
-                                    <th>الشعبة</th>
-                                    <th>إجراءات</th>
-                                </tr>
-                            </thead>
-                            <tbody id="users-table-body">
-                                <tr>
-                                    <td colspan="6" style="text-align:center; padding: 40px; color: var(--txt3);">جاري
-                                        التحميل...</td>
-                                </tr>
-                            </tbody>
-                        </table>
+                        <div class="table-responsive admin-table-scroll">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>الطالب</th>
+                                        <th>رقم الهاتف</th>
+                                        <th>المرحلة / الجامعة</th>
+                                        <th>المحافظة</th>
+                                        <th>الشعبة</th>
+                                        <th>إجراءات</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="users-table-body">
+                                    <tr>
+                                        <td colspan="6" style="text-align:center; padding: 40px; color: var(--txt3);">جاري التحميل...</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
                     </div>
                 </div>
 
@@ -4352,26 +4353,28 @@
                         </div>
 
                         <!-- Players Table -->
-                        <table style="width:100%; border-collapse:collapse; text-align:right;">
-                            <thead>
-                                <tr>
-                                    <th style="padding:14px 18px;">الطالب</th>
-                                    <th style="padding:14px 18px;">المرحلة الدراسية</th>
-                                    <th style="padding:14px 18px;">رصيد النقاط</th>
-                                    <th style="padding:14px 18px;">طاقة اليوم</th>
-                                    <th style="padding:14px 18px;">الفوز الكامل</th>
-                                    <th style="padding:14px 18px;">الحالة والتحكم</th>
-                                    <th style="padding:14px 18px; text-align:center;">إجراءات الإدارة</th>
-                                </tr>
-                            </thead>
-                            <tbody id="playstudy-players-tbody">
-                                <tr>
-                                    <td colspan="7" style="text-align:center; padding:35px; color:var(--txt3);">
-                                        <i class="ti ti-loader fa-spin"></i> جاري تحميل بيانات الطلاب...
-                                    </td>
-                                </tr>
-                            </tbody>
-                        </table>
+                        <div class="table-responsive admin-table-scroll">
+                            <table style="width:100%; border-collapse:collapse; text-align:right;">
+                                <thead>
+                                    <tr>
+                                        <th style="padding:14px 18px;">الطالب</th>
+                                        <th style="padding:14px 18px;">المرحلة الدراسية</th>
+                                        <th style="padding:14px 18px;">رصيد النقاط</th>
+                                        <th style="padding:14px 18px;">طاقة اليوم</th>
+                                        <th style="padding:14px 18px;">الفوز الكامل</th>
+                                        <th style="padding:14px 18px;">الحالة والتحكم</th>
+                                        <th style="padding:14px 18px; text-align:center;">إجراءات الإدارة</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="playstudy-players-tbody">
+                                    <tr>
+                                        <td colspan="7" style="text-align:center; padding:35px; color:var(--txt3);">
+                                            <i class="ti ti-loader fa-spin"></i> جاري تحميل بيانات الطلاب...
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
                     </div>
                 </div>
 

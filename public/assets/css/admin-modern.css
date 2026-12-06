@@ -573,6 +573,7 @@ select:focus-visible {
         inset: 72px 0 0;
         z-index: 100;
         display: block;
+        display: block;
         border: 0;
         background: rgba(3, 9, 19, 0.55);
         backdrop-filter: blur(3px);
@@ -1308,5 +1309,262 @@ body.light-mode .appearance-preview-surface {
     #section-add-course .ac-form-actions {
         align-items: stretch;
         flex-direction: column;
+    }
+}
+
+/* Admin layout adjustments for laptops, tablets, and phones. */
+html,
+body {
+    max-width: 100%;
+    overflow-x: clip;
+}
+
+.main,
+.content,
+.section,
+.table-card,
+.form-card,
+.form-panel,
+.overview-layout,
+.table-header,
+.table-toolbar {
+    min-width: 0;
+    max-width: 100%;
+}
+
+.table-responsive,
+.table-wrapper {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: auto;
+    overscroll-behavior-inline: contain;
+    -webkit-overflow-scrolling: touch;
+}
+
+.admin-table-scroll {
+    scrollbar-width: thin;
+    scrollbar-color: var(--border2) transparent;
+}
+
+.table-toolbar {
+    flex-wrap: wrap;
+}
+
+.table-toolbar .search-wrapper {
+    flex: 1 1 240px;
+    min-width: min(100%, 220px);
+}
+
+.table-toolbar .search-input,
+.table-toolbar .filter-select {
+    max-width: 100%;
+}
+
+.table-header {
+    flex-wrap: wrap;
+}
+
+.topbar {
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.topbar-actions {
+    flex-wrap: wrap;
+}
+
+@media (max-width: 1100px) {
+    .sidebar-toggle-btn {
+        display: inline-flex !important;
+        margin: 0 !important;
+    }
+
+    .sidebar {
+        top: 72px;
+        right: 0;
+        bottom: 0;
+        width: min(300px, 88vw);
+        transform: translateX(105%);
+        transition: transform 0.28s cubic-bezier(0.2, 0.75, 0.25, 1);
+        z-index: 101;
+    }
+
+    .sidebar.active {
+        right: 0 !important;
+        transform: translateX(0);
+    }
+
+    .sidebar-backdrop {
+        position: fixed;
+        inset: 72px 0 0;
+        z-index: 100;
+    }
+
+    .main {
+        margin-right: 0 !important;
+    }
+
+    #adminNavbar .masar-nav-links {
+        display: none !important;
+    }
+
+    .overview-layout {
+        grid-template-columns: minmax(0, 1fr) minmax(220px, 0.72fr);
+    }
+}
+
+@media (max-width: 900px) {
+    .overview-layout,
+    #section-site-appearance .appearance-workspace {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .content {
+        padding: 18px !important;
+    }
+
+    .table-header,
+    .table-toolbar {
+        padding-inline: 16px !important;
+    }
+
+    #section-site-appearance.section.active {
+        padding: 20px 16px !important;
+    }
+
+    .kpi-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    }
+}
+
+@media (max-width: 768px) {
+    .masar-nav-inner {
+        min-width: 0;
+    }
+
+    .sidebar {
+        top: 62px;
+    }
+
+    .sidebar-backdrop {
+        inset-block-start: 62px;
+    }
+
+    .topbar {
+        min-height: 62px;
+        height: auto;
+        padding: 12px 15px !important;
+    }
+
+    .topbar > div:first-child {
+        min-width: 0;
+        flex: 1 1 150px;
+    }
+
+    .topbar-actions {
+        flex: 0 1 auto;
+    }
+
+    .topbar-subtitle {
+        max-width: 56vw;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .content {
+        padding: 14px 12px !important;
+    }
+
+    .table-header {
+        align-items: flex-start;
+        gap: 10px;
+    }
+
+    .table-header > div,
+    .table-header > button {
+        max-width: 100%;
+    }
+
+    .table-responsive > table,
+    .table-wrapper > table {
+        min-width: 720px;
+    }
+
+    .overview-table-scroll > table {
+        min-width: 640px;
+    }
+}
+
+@media (max-width: 560px) {
+    .topbar {
+        align-items: flex-start;
+    }
+
+    .topbar-actions {
+        width: 100%;
+        justify-content: flex-start;
+    }
+
+    .topbar-subtitle {
+        display: none;
+    }
+
+    .table-toolbar {
+        align-items: stretch;
+    }
+
+    .table-toolbar .search-wrapper,
+    .table-toolbar .filter-select {
+        flex: 1 1 100%;
+        width: 100%;
+        min-width: 0;
+    }
+
+    .table-header .topbar-btn {
+        flex: 1 1 auto;
+    }
+
+    .modal-box {
+        width: calc(100vw - 20px) !important;
+        max-width: 100% !important;
+        padding: 16px !important;
+    }
+
+    .modal-box > .table-responsive,
+    .modal-box > div[style*="max-height"] {
+        max-width: 100%;
+        overflow-x: auto !important;
+    }
+
+    .kpi-grid {
+        grid-template-columns: minmax(0, 1fr) !important;
+        gap: 10px;
+    }
+
+    .kpi-card {
+        min-height: 112px;
+    }
+
+    #section-site-appearance.section.active {
+        padding: 16px 12px !important;
+    }
+}
+
+@media (max-width: 380px) {
+    .masar-logo img {
+        max-width: 88px;
+    }
+
+    .masar-nav-inner {
+        gap: 5px;
+    }
+
+    .content {
+        padding-inline: 9px !important;
+    }
+
+    .topbar {
+        padding-inline: 11px !important;
     }
 }
