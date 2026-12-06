@@ -744,6 +744,16 @@
         }
     }
 
+    function escapeHtml(value) {
+        return String(value ?? '').replace(/[&<>"']/g, character => ({
+            '&': '&amp;',
+            '<': '&lt;',
+            '>': '&gt;',
+            '"': '&quot;',
+            "'": '&#39;'
+        })[character]);
+    }
+
     function showPlayStudyLoadError(message, needsLogin = false) {
         const container = document.querySelector('.ps-container');
         if (!container) return;
@@ -775,6 +785,7 @@
 
         const controller = new AbortController();
         const timeoutId = setTimeout(() => controller.abort(), 15000);
+        let responseReceived = false;
         try {
             const res = await fetch('/api/play-study/profile', {
                 credentials: 'include',
@@ -782,6 +793,7 @@
                 signal: controller.signal
             });
             const json = await res.json().catch(() => ({}));
+            responseReceived = true;
             
             // Anti-Cheat Ban Detection:
             if (json.isBanned === true) {
@@ -869,9 +881,11 @@
                 }
         } catch (err) {
             console.error('Failed to load play study profile:', err);
-            showPlayStudyLoadError(err.name === 'AbortError'
-                ? 'استغرق الاتصال وقتاً أطول من المعتاد. تحقق من الاتصال ثم حاول مرة أخرى.'
-                : 'تعذر الاتصال بالخادم. تحقق من الاتصال ثم حاول مرة أخرى.');
+            showPlayStudyLoadError(!responseReceived
+                ? (err.name === 'AbortError'
+                    ? 'استغرق الاتصال وقتاً أطول من المعتاد. تحقق من الاتصال ثم حاول مرة أخرى.'
+                    : 'تعذر الاتصال بالخادم. تحقق من الاتصال ثم حاول مرة أخرى.')
+                : 'وصلت البيانات لكن تعذر عرضها. أعد تحميل الصفحة، وإذا تكررت المشكلة تواصل مع الدعم.');
         } finally {
             clearTimeout(timeoutId);
         }
