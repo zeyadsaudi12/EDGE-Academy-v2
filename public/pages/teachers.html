@@ -422,8 +422,14 @@
                     return;
                 }
 
+                const enrolledCourseIds = new Set((currentUser?.subscribedCourses || []).map(entry =>
+                    String(typeof entry === 'string' ? entry : (entry.courseId || entry._id || ''))
+                ));
                 container.innerHTML = filteredVideos.map(video => {
-                    const isSubscribed = currentUser && (currentUser.subscribedVideos || []).includes(video._id);
+                    const isSubscribed = currentUser && (
+                        (currentUser.subscribedVideos || []).some(entry => String(typeof entry === 'object' ? (entry.videoId?._id || entry.videoId || entry._id || '') : entry) === String(video._id)) ||
+                        (video.courseId && enrolledCourseIds.has(String(video.courseId)))
+                    );
                     const actionButtonHTML = isSubscribed
                         ? `<button class="edge-button edge-button--primary btn-join" onclick="watchVideo('${video._id}')" style="width:100%;">مشاهدة المحاضرة !</button>`
                         : `<button class="edge-button edge-button--secondary btn-enter" onclick="subscribeVideo('${video._id}')" style="width:100%;">اشترك الآن 💰</button>`;
@@ -478,7 +484,7 @@
 
 <!-- SweetAlert2 -->
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-<script src="script.js?v=20261205-v20" defer></script>
+<script src="script.js?v=20261206-v2" defer></script>
 <script src="disable-inspect.js" defer></script>
 
 </body>

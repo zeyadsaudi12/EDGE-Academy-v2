@@ -371,7 +371,7 @@ exports.getProfile = async (req, res) => {
         }
 
         const videoIds = Array.from(watchedVideoIds);
-        const [rawVideos, leaderboard, availableQuizRows] = await Promise.all([
+        const [rawVideos, leaderboard, availableQuizRows, redeemableVideos] = await Promise.all([
             videoIds.length
                 ? Video.find({ _id: { $in: videoIds } })
                     .select('_id title imagePath teacherId playlistName grades courseId releaseAfterDays audienceType providerType university hidden price')
@@ -384,8 +384,16 @@ exports.getProfile = async (req, res) => {
                 .lean(),
             videoIds.length
                 ? PlayStudyQuiz.find({ videoId: { $in: videoIds } }).select('videoId').lean()
-                : Promise.resolve([])
+                : Promise.resolve([]),
+            Video.find({ hidden: { $ne: true }, closed: { $ne: true }, price: { $gt: 0, $lte: 100 }, $or: [{ courseId: '' }, { courseId: null }] })
+                .select('_id title price grades audienceType providerType university')
+                .sort({ title: 1 })
+                .limit(200)
+                .lean()
         ]);
+        const studentRedeemableVideos = redeemableVideos
+            .filter(video => matchesStudentVideo(user, video, video))
+            .map(video => ({ id: String(video._id), title: video.title, price: Number(video.price) }));
         const videosWithQuizzes = new Set(availableQuizRows.map(row => String(row.videoId)));
 
         let eligibleLectures = [];
@@ -428,7 +436,8 @@ exports.getProfile = async (req, res) => {
                 redeemedCoupons: ps.redeemedCoupons,
                 history: ps.history.slice(-10).reverse(),
                 leaderboard: formattedLeaderboard,
-                eligibleLectures // Only lectures the student actually watched!
+                eligibleLectures, // Only lectures the student actually watched!
+                redeemableVideos: studentRedeemableVideos
             }
         });
     } catch (err) {
@@ -685,6 +694,7 @@ exports.submitQuiz = async (req, res) => {
 
 // 5. Redeem 200 Points for a 100 EGP Voucher / Code on Video of Choice
 exports.redeemPoints = async (req, res) => {
+    let session;
     try {
         const userId = String(req.user._id);
         const { videoId } = req.body;
@@ -692,76 +702,68 @@ exports.redeemPoints = async (req, res) => {
             return res.status(401).json({ success: false, message: 'يجب تسجيل الدخول' });
         }
 
-        const ps = await getOrCreatePlayStudy(userId);
-
-        if (ps.points < 200) {
-            return res.status(400).json({
-                success: false,
-                message: `رصيد نقاطك (${ps.points}) غير كافٍ. تحتاج إلى 200 نقطة لاستبدالها بكوبون 100 جنيه.`
-            });
+        if (!videoId || !mongoose.Types.ObjectId.isValid(String(videoId))) {
+            return res.status(400).json({ success: false, message: 'اختر محاضرة مستقلة لتحويل النقاط إليها.' });
         }
-
-        let targetVideo = null;
-        if (videoId && mongoose.Types.ObjectId.isValid(videoId)) {
-            targetVideo = await Video.findById(videoId);
+        const targetVideo = await Video.findById(videoId);
+        if (!targetVideo || targetVideo.hidden || targetVideo.closed) {
+            return res.status(404).json({ success: false, message: 'المحاضرة المختارة غير متاحة.' });
         }
-        if (targetVideo && !matchesStudentVideo(req.user, targetVideo, await getVideoAudienceTarget(targetVideo))) {
+        if (targetVideo.courseId) {
+            return res.status(400).json({ success: false, message: 'اختَر محاضرة مستقلة؛ محاضرات الكورسات تُفتح باشتراك الكورس.' });
+        }
+        const cashPrice = Number(targetVideo.price);
+        if (!Number.isFinite(cashPrice) || cashPrice <= 0 || cashPrice > 100) {
+            return res.status(400).json({ success: false, message: 'كود 100 جنيه يفتح محاضرة مستقلة سعرها 100 جنيه أو أقل.' });
+        }
+        if (!matchesStudentVideo(req.user, targetVideo, targetVideo)) {
             return res.status(403).json({ success: false, message: 'هذا المحتوى غير متاح لبيانات دراستك.' });
         }
+        session = await mongoose.startSession();
+        let result;
+        await session.withTransaction(async () => {
+            const charged = await PlayStudy.findOneAndUpdate(
+                { userId, points: { $gte: 200 } },
+                { $inc: { points: -200 } },
+                { new: true, session }
+            );
+            if (!charged) throw Object.assign(new Error('رصيد نقاط اللعبة غير كافٍ. تحتاج إلى 200 نقطة.'), { statusCode: 400 });
 
-        // Deduct 200 points atomically so two parallel redemption requests
-        // cannot both spend the same balance.
-        const charged = await PlayStudy.findOneAndUpdate(
-            { userId, points: { $gte: 200 } },
-            { $inc: { points: -200 } },
-            { new: true }
-        );
-        if (!charged) {
-            return res.status(400).json({
-                success: false,
-                message: 'رصيد نقاطك غير كافٍ لاستبدال الكوبون.'
-            });
-        }
-
-        const rawCode = 'EDGE-PLAY-' + crypto.randomBytes(4).toString('hex').toUpperCase();
-
-        if (targetVideo) {
-            try {
-                await Code.create({
-                    code: rawCode,
-                    videoId: targetVideo._id,
-                    videoTitle: targetVideo.title,
-                    value: 100,
-                    used: false
-                });
-            } catch (_) {}
-        }
-
-        const couponRecord = {
-            code: rawCode,
-            value: 100,
-            used: false,
-            videoId: targetVideo ? targetVideo._id : null,
-            videoTitle: targetVideo ? targetVideo.title : 'كود خصم 100 جنيه للمنصة',
-            createdAt: new Date()
-        };
-
-        await PlayStudy.updateOne(
-            { _id: charged._id },
-            { $push: { redeemedCoupons: couponRecord } }
-        );
-
+            const rawCode = 'EDGE-PLAY-' + crypto.randomBytes(6).toString('hex').toUpperCase();
+            const createdAt = new Date();
+            await Code.create([{
+                code: rawCode,
+                videoId: targetVideo._id,
+                videoTitle: targetVideo.title,
+                value: 100,
+                used: false,
+                views: 0,
+                studentId: userId
+            }], { session });
+            await PlayStudy.updateOne(
+                { _id: charged._id },
+                { $push: { redeemedCoupons: { code: rawCode, value: 100, used: false, videoId: targetVideo._id, videoTitle: targetVideo.title, createdAt } } },
+                { session }
+            );
+            result = {
+                success: true,
+                message: 'تم استبدال 200 نقطة بكود يفتح المحاضرة المختارة.',
+                code: rawCode,
+                value: 100,
+                remainingPoints: charged.points,
+                videoId: String(targetVideo._id),
+                videoTitle: targetVideo.title
+            };
+        });
         res.json({
-            success: true,
-            message: '🎉 تهانينا! تم استبدال 200 نقطة بكود خصم بقيمة 100 جنيه بنجاح!',
-            code: rawCode,
-            value: 100,
-            remainingPoints: charged.points,
-            videoTitle: couponRecord.videoTitle
+            ...(result || { success: true })
         });
     } catch (err) {
+        if (err.statusCode) return res.status(err.statusCode).json({ success: false, message: err.message });
         console.error('PlayStudy redeem error:', err);
         res.status(500).json({ success: false, message: 'حدث خطأ في عملية استبدال النقاط' });
+    } finally {
+        if (session) await session.endSession();
     }
 };
 
@@ -781,7 +783,7 @@ exports.findEdgeRobot = async (req, res) => {
 exports.adminGetAllPlayers = async (req, res) => {
     try {
         const [students, records] = await Promise.all([
-            User.find({ role: 'student' }).select('_id firstName lastName phone grade').lean(),
+            User.find({ role: 'student' }).select('_id firstName lastName phone grade contentPoints').lean(),
             PlayStudy.find().lean()
         ]);
         const recordsByUserId = new Map(records.map(record => [String(record.userId), record]));
@@ -796,6 +798,7 @@ exports.adminGetAllPlayers = async (req, res) => {
                 name: fullName,
                 phone: u.phone || '-',
                 grade: u.grade || '-',
+                contentPoints: Math.max(0, Number(u.contentPoints) || 0),
                 points: Number(r?.points) || 0,
                 dailyEnergy: r?.dailyEnergy !== undefined ? Number(r.dailyEnergy) : 4,
                 totalAttempts: Number(r?.totalAttempts) || 0,
@@ -813,6 +816,45 @@ exports.adminGetAllPlayers = async (req, res) => {
     } catch (err) {
         console.error('Admin getAllPlayers error:', err);
         res.status(500).json({ success: false, message: 'تعذر جلب سجلات الطلاب', error: err.message });
+    }
+};
+
+exports.adminAdjustContentPoints = async (req, res) => {
+    try {
+        const { userId, operation = 'add', amount: rawAmount } = req.body || {};
+        const amount = Number(rawAmount);
+        if (!userId || !mongoose.Types.ObjectId.isValid(String(userId))) {
+            return res.status(400).json({ success: false, message: 'حدد حساب الطالب بشكل صحيح.' });
+        }
+        if (!['add', 'deduct', 'set'].includes(operation) || !Number.isSafeInteger(amount) ||
+            amount < (operation === 'set' ? 0 : 1) || amount > 1000000) {
+            return res.status(400).json({ success: false, message: 'أدخل عدد نقاط صحيحًا بين 1 و1,000,000.' });
+        }
+
+        const student = await User.findOne({ _id: userId, role: 'student' }).select('_id').lean();
+        if (!student) return res.status(404).json({ success: false, message: 'حساب الطالب غير موجود.' });
+
+        const update = operation === 'add'
+            ? { $inc: { contentPoints: amount } }
+            : operation === 'deduct'
+                ? { $inc: { contentPoints: -amount } }
+                : { $set: { contentPoints: amount } };
+        const query = { _id: student._id, role: 'student' };
+        if (operation === 'deduct') query.contentPoints = { $gte: amount };
+
+        const updated = await User.findOneAndUpdate(query, update, { new: true, runValidators: true })
+            .select('_id contentPoints')
+            .lean();
+        if (!updated) return res.status(400).json({ success: false, message: 'رصيد نقاط المحتوى أقل من قيمة الخصم.' });
+
+        res.json({
+            success: true,
+            currentContentPoints: Math.max(0, Number(updated.contentPoints) || 0),
+            message: operation === 'add' ? 'تمت إضافة نقاط المحتوى.' : operation === 'deduct' ? 'تم خصم نقاط المحتوى.' : 'تم ضبط رصيد نقاط المحتوى.'
+        });
+    } catch (err) {
+        console.error('Admin adjust content points error:', err);
+        res.status(500).json({ success: false, message: 'تعذر تعديل نقاط فتح المحتوى.' });
     }
 };
 

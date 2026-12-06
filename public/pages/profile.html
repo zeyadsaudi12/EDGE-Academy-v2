@@ -1241,6 +1241,7 @@
                 <div class="info-item"><span>الهاتف:</span> <b id="u-phone">-</b></div>
                 <div class="info-item"><span>البريد:</span> <b id="u-email">-</b></div>
                 <div class="info-item"><span>المرحلة التعليمية:</span> <b id="u-grade">-</b></div>
+                <div class="info-item"><span>نقاط فتح المحتوى:</span> <b id="u-content-points">0 نقطة</b></div>
             </div>
         </div>
 
@@ -1295,11 +1296,7 @@
         <!-- 4. كورساتي -->
         <div id="tab-my-courses" class="profile-pane">
             <div class="glass-section-title"><h3>مكتبة كورساتي</h3></div>
-            <div class="filter-controls">
-                <select id="courseSubject"><option>كل المواد</option></select>
-                <select id="courseTeacher"><option>كل المدرسين</option></select>
-            </div>
-            <div class="empty-state-royal"><p>لا توجد كورسات مشتراة حالياً.</p></div>
+            <div id="student-learning-library"><div class="empty-state-royal"><p>جاري تحميل الكورسات والمحاضرات...</p></div></div>
         </div>
 
         <!-- 5. الفواتير -->
@@ -1462,7 +1459,7 @@
 
 <!-- SweetAlert2 -->
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-<script src="script.js?v=20261205-v20" defer></script>
+<script src="script.js?v=20261206-v2" defer></script>
 <script src="disable-inspect.js" defer></script>
 
     <!-- غطاء معتم للقائمة الجانبية للموبايل -->

@@ -3,7 +3,6 @@ const Video = require('../models/video.model');
 const User = require('../models/user.model');
 const Teacher = require('../models/teacher.model');
 const Code = require('../models/code.model');
-const PlayStudy = require('../models/playStudy.model');
 const mongoose = require('mongoose');
 const { cloudinary } = require('../middleware/upload');
 const { getAudienceType, matchesStudentAudience, matchesStudentVideo } = require('../utils/studentAudience');
@@ -387,7 +386,7 @@ exports.subscribeToCourse = async (req, res, next) => {
         const effectiveUserId = req.user?._id;
         const userId = effectiveUserId ? String(effectiveUserId) : null;
         const courseId = req.params.id;
-        const codeStr = String(req.body?.codeStr || '').trim();
+        const codeStr = String(req.body?.codeStr || '').trim().toUpperCase();
         const paymentMethod = req.body?.paymentMethod === 'points' ? 'points' : 'code';
 
         if (!mongoose.Types.ObjectId.isValid(userId)) {
@@ -433,23 +432,23 @@ exports.subscribeToCourse = async (req, res, next) => {
                     throw Object.assign(new Error('هذا الكورس لا يدعم الاشتراك بالنقاط؛ استخدم كود التفعيل.'), { statusCode: 400 });
                 }
                 pointsCost = Math.max(1, Math.ceil(cashPrice * POINTS_PER_EGP));
-                const charged = await PlayStudy.findOneAndUpdate(
-                    { userId: user._id, points: { $gte: pointsCost } },
-                    { $inc: { points: -pointsCost } },
+                const charged = await User.findOneAndUpdate(
+                    { _id: user._id, role: 'student', contentPoints: { $gte: pointsCost } },
+                    { $inc: { contentPoints: -pointsCost } },
                     { new: true, session }
                 );
                 if (!charged) {
-                    throw Object.assign(new Error(`رصيد نقاطك غير كافٍ. تحتاج إلى ${pointsCost} نقطة.`), { statusCode: 400 });
+                    throw Object.assign(new Error(`رصيد نقاط فتح المحتوى غير كافٍ. تحتاج إلى ${pointsCost} نقطة.`), { statusCode: 400 });
                 }
                 codeUsed = `POINTS:${pointsCost}`;
-                pointsRemaining = charged.points;
+                pointsRemaining = charged.contentPoints;
             } else if (!isFreeOpen) {
                 if (!codeStr) {
                     throw Object.assign(new Error('أدخل كود الاشتراك أو اختر الدفع بالنقاط.'), { statusCode: 400 });
                 }
                 const code = await Code.findOne({ code: codeStr, videoId: courseId }).session(session);
                 if (!code) throw Object.assign(new Error('كود الاشتراك غير صحيح أو لا يخص هذا الكورس'), { statusCode: 404 });
-                if (Number(code.views || 0) >= 1) throw Object.assign(new Error('هذا الكود مستخدم بالفعل'), { statusCode: 400 });
+                if (code.used || Number(code.views || 0) >= 1) throw Object.assign(new Error('هذا الكود مستخدم بالفعل'), { statusCode: 400 });
                 if (code.studentId && String(code.studentId) !== userId) {
                     throw Object.assign(new Error('هذا الكود مستخدم بالفعل بواسطة طالب آخر'), { statusCode: 403 });
                 }
@@ -457,6 +456,7 @@ exports.subscribeToCourse = async (req, res, next) => {
                 const claimed = await Code.findOneAndUpdate(
                     {
                         _id: code._id,
+                        used: { $ne: true },
                         views: { $lt: 1 },
                         $or: [{ studentId: { $exists: false } }, { studentId: null }, { studentId: userId }]
                     },
@@ -491,7 +491,8 @@ exports.subscribeToCourse = async (req, res, next) => {
                 courseId,
                 codeUsed,
                 pointsCost,
-                pointsRemaining
+                pointsRemaining,
+                contentPointsRemaining: pointsRemaining
             };
         });
 

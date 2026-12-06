@@ -732,6 +732,7 @@
         <div style="font-size: 2.5rem; margin-bottom: 6px;">🔑</div>
         <h3>تفعيل واشتراك في الكورس</h3>
         <p id="cvModalDesc">اختر طريقة الاشتراك لإتاحة محاضرات الكورس.</p>
+        <p id="cvContentPointsInfo" style="margin:4px 0 12px;color:var(--gray);font-size:.86rem;font-weight:700;"></p>
         <div id="cvCodePaymentGroup">
             <input type="text" class="cv-code-input" id="cvModalCodeInput" placeholder="أدخل كود الاشتراك هنا..." maxlength="40">
             <button class="cv-submit-btn" id="cvModalSubmitBtn" onclick="handleCourseActivation()">✅ الاشتراك بالكود</button>
@@ -773,7 +774,7 @@
 
 <!-- SweetAlert2 -->
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-<script src="script.js?v=20261205-v20" defer></script>
+<script src="script.js?v=20261206-v2" defer></script>
 <script src="disable-inspect.js" defer></script>
 <script>
 /* Course details page: kept here so this page can load independently of the
@@ -805,7 +806,7 @@
         const hasAccess = isEnrolled || isAdmin;
         const grades = Array.isArray(course.grades) ? course.grades : [];
         const pointsCost = Number(course.pointsCost) || (Number(course.price) > 0 ? Math.max(1, Math.ceil(Number(course.price) * 2)) : 0);
-        const priceText = isOpen ? 'مجاني' : (Number(course.price) > 0 ? `${course.price} جنيه · ${pointsCost} نقطة` : 'مجاني بكود');
+        const priceText = isOpen ? 'مجاني' : (Number(course.price) > 0 ? `${course.price} جنيه · ${pointsCost} نقطة محتوى` : 'مجاني بكود');
         const teacher = course.teacherName ? `
             <div class="cv-teacher-row">
                 <img class="cv-teacher-avatar" src="${escapeHtml(imageUrl(course.teacherImage))}" alt="${escapeHtml(course.teacherName)}" onerror="this.src='imges/st.jpg'">
@@ -881,6 +882,9 @@
         document.getElementById('cvFreeEnrollBtn').style.display = isOpen ? 'block' : 'none';
         document.getElementById('cvPointsEnrollBtn').style.display = !isOpen && Number(courseData?.price) > 0 ? 'block' : 'none';
         document.getElementById('cvPointsEnrollBtn').textContent = `اشترك بالنقاط (${pointsCost} نقطة)`;
+        document.getElementById('cvContentPointsInfo').textContent = Number(courseData?.price) > 0
+            ? `رصيد محفظة فتح المحتوى: ${Number(user.contentPoints) || 0} نقطة. كل جنيه يعادل نقطتين.`
+            : '';
         document.getElementById('cvModalDesc').textContent = isOpen
             ? 'هذا الكورس مجاني؛ اشترك مرة واحدة لفتح محاضراته.'
             : Number(courseData?.price) > 0
@@ -913,6 +917,7 @@
                 purchasedAt: new Date().toISOString(),
                 codeUsed: data.codeUsed || (paymentMethod === 'points' ? `POINTS:${data.pointsCost || ''}` : paymentMethod === 'free' ? 'FREE_OPEN' : codeStr)
             }];
+            if (Number.isFinite(Number(data.contentPointsRemaining))) user.contentPoints = Number(data.contentPointsRemaining);
             localStorage.setItem('currentUser', JSON.stringify(user));
             isEnrolled = true;
             closeActivationModal();
@@ -925,7 +930,7 @@
     window.handleFreeCourseEnrollment = () => submitCourseEnrollment('free');
     window.handlePointsCourseEnrollment = () => {
         const cost = Number(courseData?.pointsCost) || Math.max(1, Math.ceil(Number(courseData?.price || 0) * 2));
-        if (!window.confirm(`سيتم خصم ${cost} نقطة من رصيدك للاشتراك في هذا الكورس. متابعة؟`)) return;
+        if (!window.confirm(`سيتم خصم ${cost} نقطة من محفظة فتح المحتوى (المستقلّة عن نقاط اللعبة). متابعة؟`)) return;
         return submitCourseEnrollment('points');
     };
     window.handleCourseActivation = async function () {

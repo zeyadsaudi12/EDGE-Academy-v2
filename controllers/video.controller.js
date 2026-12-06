@@ -7,6 +7,7 @@ const PlayStudyQuiz = require('../models/playStudyQuiz.model');
 const { cloudinary } = require('../middleware/upload');
 const mongoose = require('mongoose');
 const { getAudienceType, matchesStudentAudience, matchesStudentVideo } = require('../utils/studentAudience');
+const CONTENT_POINTS_PER_EGP = 2;
 
 const isTrue = value => value === true || value === 1 || value === '1' || value === 'true';
 const cleanText = value => String(value || '').trim();
@@ -208,6 +209,67 @@ exports.likeVideo = async (req, res, next) => {
 
         await video.save();
         res.json({ success: true, liked, likesCount: video.likes.length, likes: video.likes });
+    } catch (err) {
+        next(err);
+    }
+};
+
+exports.buyVideoWithPoints = async (req, res, next) => {
+    try {
+        if (req.user?.role !== 'student') {
+            return res.status(403).json({ success: false, message: 'فتح المحاضرات بالنقاط متاح لحساب الطالب فقط.' });
+        }
+        const video = await Video.findById(req.params.id).select('_id title price hidden closed courseId grades audienceType providerType university').lean();
+        if (!video || video.hidden) return res.status(404).json({ success: false, message: 'المحاضرة غير موجودة.' });
+        if (video.closed) return res.status(403).json({ success: false, message: 'المحاضرة مغلقة حالياً.' });
+        if (video.courseId) {
+            return res.status(400).json({ success: false, message: 'هذه المحاضرة تابعة لكورس؛ اشترك في الكورس لفتح محاضراته.' });
+        }
+        const price = Number(video.price);
+        if (!Number.isFinite(price) || price <= 0) {
+            return res.status(400).json({ success: false, message: 'المحاضرة مجانية؛ استخدم زر الاشتراك المجاني.' });
+        }
+        if (!matchesStudentVideo(req.user, video, video)) {
+            return res.status(403).json({ success: false, message: 'المحاضرة غير متاحة لبيانات دراستك.' });
+        }
+
+        const userId = String(req.user._id);
+        if ((req.user.subscribedVideos || []).some(id => String(id) === String(video._id))) {
+            return res.json({ success: true, alreadySubscribed: true, contentPoints: Number(req.user.contentPoints) || 0 });
+        }
+        const cost = Math.max(1, Math.ceil(price * CONTENT_POINTS_PER_EGP));
+        const updated = await User.findOneAndUpdate(
+            {
+                _id: userId,
+                role: 'student',
+                contentPoints: { $gte: cost },
+                subscribedVideos: { $nin: [String(video._id), video._id] }
+            },
+            {
+                $inc: { contentPoints: -cost },
+                $addToSet: { subscribedVideos: String(video._id) }
+            },
+            { new: true }
+        ).select('_id contentPoints subscribedVideos').lean();
+        if (!updated) {
+            const latest = await User.findById(userId).select('contentPoints subscribedVideos').lean();
+            if (latest?.subscribedVideos?.some(id => String(id) === String(video._id))) {
+                return res.json({ success: true, alreadySubscribed: true, contentPoints: Number(latest.contentPoints) || 0 });
+            }
+            return res.status(400).json({
+                success: false,
+                requiredPoints: cost,
+                contentPoints: Number(latest?.contentPoints) || 0,
+                message: 'رصيد نقاط فتح المحتوى غير كافٍ. تحتاج إلى ' + cost + ' نقطة.'
+            });
+        }
+        res.json({
+            success: true,
+            message: 'تم فتح المحاضرة بالنقاط وإضافتها إلى مكتبتك.',
+            videoId: String(video._id),
+            pointsSpent: cost,
+            contentPoints: Math.max(0, Number(updated.contentPoints) || 0)
+        });
     } catch (err) {
         next(err);
     }

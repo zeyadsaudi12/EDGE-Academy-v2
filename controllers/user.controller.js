@@ -131,16 +131,19 @@ exports.subscribe = async (req, res, next) => {
 
         const [video, code] = await Promise.all([
             Video.findById(videoId).select('hidden grades closed courseId audienceType providerType university').lean(),
-            Code.findOne({ code: codeStr, videoId })
+            Code.findOne({ code: String(codeStr || '').trim().toUpperCase(), videoId })
         ]);
         if (!video || video.hidden || video.closed) {
             return res.status(404).json({ success: false, message: 'المحاضرة غير متاحة' });
+        }
+        if (video.courseId) {
+            return res.status(400).json({ success: false, requiresCourseEnrollment: true, message: 'اشترك في الكورس أولاً؛ لا يمكن فتح محاضراته بكود منفصل.' });
         }
         // 1. التحقق من كود الشحن وصلاحيته لهذا الفيديو
         if (!code) {
             return res.status(404).json({ success: false, message: 'كود الشحن غير صحيح أو لا يخص هذه المحاضرة' });
         }
-        if (code.views >= 1) {
+        if (code.used || code.views >= 1) {
             return res.status(400).json({ success: false, message: 'هذا الكود مستخدم بالفعل (صالح للاستخدام مرة واحدة فقط)' });
         }
         if (code.studentId && code.studentId.toString() !== req.params.id) {
@@ -159,6 +162,7 @@ exports.subscribe = async (req, res, next) => {
         const claimed = await Code.findOneAndUpdate(
             {
                 _id: code._id,
+                used: { $ne: true },
                 views: { $lt: 1 },
                 $or: [{ studentId: { $exists: false } }, { studentId: null }, { studentId: req.params.id }]
             },
@@ -207,6 +211,10 @@ exports.subscribeFree = async (req, res, next) => {
             return res.status(403).json({ success: false, message: 'هذه المحاضرة غير متاحة لبيانات دراستك.' });
         }
 
+        if (video.courseId) {
+            return res.status(400).json({ success: false, requiresCourseEnrollment: true, message: 'اشترك في الكورس أولاً؛ الاشتراك المجاني الفردي لا يفتح محاضرات الكورسات.' });
+        }
+
         // A zero/blank price with no generated codes is a free lecture.
         if (Number(video.price || 0) !== 0 || codeCount > 0) {
             return res.status(400).json({ success: false, requiresCode: true, message: 'هذه المحاضرة تحتاج كود اشتراك' });
@@ -237,11 +245,12 @@ exports.subscribeCourse = async (req, res, next) => {
 
         const course = await Course.findById(courseId).select('hidden grades audienceType providerType university').lean();
         if (!course || course.hidden) return res.status(404).json({ success: false, message: 'الكورس غير موجود' });
-        const code = await Code.findOne({ code: codeStr, videoId: courseId });
+        const normalizedCode = String(codeStr || '').trim().toUpperCase();
+        const code = await Code.findOne({ code: normalizedCode, videoId: courseId });
         if (!code) {
             return res.status(404).json({ success: false, message: 'كود الاشتراك غير صحيح أو لا يخص هذا الكورس' });
         }
-        if (code.views >= 1) {
+        if (code.used || code.views >= 1) {
             return res.status(400).json({ success: false, message: 'هذا الكود مستخدم بالفعل' });
         }
 
@@ -258,6 +267,7 @@ exports.subscribeCourse = async (req, res, next) => {
         const claimed = await Code.findOneAndUpdate(
             {
                 _id: code._id,
+                used: { $ne: true },
                 views: { $lt: 1 },
                 $or: [{ studentId: { $exists: false } }, { studentId: null }, { studentId }]
             },
@@ -272,7 +282,7 @@ exports.subscribeCourse = async (req, res, next) => {
         user.subscribedCourses.push({
             courseId,
             purchasedAt: new Date(),
-            codeUsed: codeStr
+            codeUsed: normalizedCode
         });
         await user.save();
         res.json({ success: true, message: 'تم الاشتراك في الكورس بنجاح 🎉', user });

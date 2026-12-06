@@ -2,6 +2,7 @@ const Code = require('../models/code.model');
 const Video = require('../models/video.model');
 const Course = require('../models/course.model');
 const User = require('../models/user.model');
+const PlayStudy = require('../models/playStudy.model');
 const mongoose = require('mongoose');
 const crypto = require('crypto');
 
@@ -18,9 +19,14 @@ function audienceMatchesStudent(user, content) {
 }
 
 exports.verifyCode = async (req, res, next) => {
+    let session;
     try {
         const { codeStr, videoId } = req.body;
         const studentId = String(req.user._id);
+        const normalizedCode = String(codeStr || '').trim().toUpperCase();
+        if (!mongoose.Types.ObjectId.isValid(String(videoId || ''))) {
+            return res.status(400).json({ success: false, message: 'المحاضرة غير صحيحة.' });
+        }
 
         // 0. التحقق من حالة قفل المحاضرة أولاً
         const video = await Video.findById(videoId);
@@ -34,14 +40,14 @@ exports.verifyCode = async (req, res, next) => {
         if (!audienceMatchesStudent(req.user, audienceTarget)) {
             return res.status(403).json({ success: false, message: 'هذه المحاضرة متاحة للطلاب الجامعيين فقط.' });
         }
-
         if (course) {
-            const hasLegacyCourseCodes = Number(course.price) === 0 && course.requiresCode == null
-                ? Boolean(await Code.exists({ videoId: course._id }))
-                : false;
-            const isOpenCourse = course.price == null || (Number(course.price) === 0 && course.requiresCode !== true && !hasLegacyCourseCodes);
-            if (isOpenCourse) {
-                return res.json({ success: true, remainingViews: 'مفتوحة دائماً', alreadySubscribed: true });
+            const isPrivileged = ['admin', 'teacher', 'assistant'].includes(req.user?.role) ||
+                ['01556448880', '01234567890'].includes(String(req.user?.phone || ''));
+            const enrolled = (req.user?.subscribedCourses || []).some(entry =>
+                String(typeof entry === 'string' ? entry : (entry.courseId || entry._id || '')) === String(course._id)
+            );
+            if (!isPrivileged && !enrolled) {
+                return res.status(403).json({ success: false, message: 'اشترك في الكورس أولاً قبل مشاهدة محاضراته.' });
             }
         }
 
@@ -69,43 +75,94 @@ exports.verifyCode = async (req, res, next) => {
         }
 
         // 2. إذا لم يكن مشتركاً، نطالبه بالتحقق من كود الشحن
-        if (!codeStr) {
+        if (!normalizedCode) {
             return res.status(400).json({ success: false, message: 'يرجى إدخال كود الشحن لتفعيل الاشتراك' });
         }
 
-        const code = await Code.findOne({ code: codeStr, videoId });
-        if (!code) {
-            return res.status(404).json({ success: false, message: 'كود غير صحيح' });
-        }
-        if (code.views >= 1) {
-            return res.status(400).json({ success: false, message: 'هذا الكود تم استخدامه بالفعل (صالح للاستخدام مرة واحدة فقط)' });
-        }
-        if (code.studentId && code.studentId.toString() !== studentId) {
-            return res.status(403).json({ success: false, message: 'كود مستخدم من طالب آخر' });
-        }
-
-        // تفعيل الاشتراك الدائم للطالب في الداتابيز ليراها في بروفايله وتفتح له دائماً
-        if (studentId && mongoose.Types.ObjectId.isValid(studentId) && studentId !== 'admin-master-id') {
-            const user = await User.findById(studentId);
-            if (user) {
-                if (!user.subscribedVideos) user.subscribedVideos = [];
-                if (!user.subscribedVideos.includes(videoId)) {
-                    user.subscribedVideos.push(videoId);
-                    await user.save();
+        session = await mongoose.startSession();
+        let remainingViews = 0;
+        await session.withTransaction(async () => {
+            let code = await Code.findOne({ code: normalizedCode, videoId }).session(session);
+            if (!code) {
+                const codeForOtherContent = await Code.exists({ code: normalizedCode }).session(session);
+                if (codeForOtherContent) {
+                    throw Object.assign(new Error('هذا الكود مخصص لمحاضرة أخرى.'), { statusCode: 400 });
                 }
+                // Older game-point redemptions could show a voucher that was not
+                // stored in Code. Bind that student's unused voucher once, to
+                // the selected standalone video, then complete activation below.
+                if (video.courseId) {
+                    throw Object.assign(new Error('أكواد النقاط تفتح المحاضرات المستقلة فقط.'), { statusCode: 400 });
+                }
+                const playStudy = await PlayStudy.findOne({
+                    userId: studentId,
+                    redeemedCoupons: { $elemMatch: { code: normalizedCode, used: { $ne: true } } }
+                }).session(session);
+                const coupon = playStudy?.redeemedCoupons?.find(item => item.code === normalizedCode);
+                if (!coupon || coupon.used) {
+                    throw Object.assign(new Error('كود غير صحيح أو تم استخدامه بالفعل.'), { statusCode: 404 });
+                }
+                if (coupon.videoId && String(coupon.videoId) !== String(video._id)) {
+                    throw Object.assign(new Error('هذا الكود مخصص لمحاضرة أخرى.'), { statusCode: 400 });
+                }
+                const videoPrice = Number(video.price);
+                if (!Number.isFinite(videoPrice) || videoPrice <= 0 || videoPrice > Number(coupon.value || 100)) {
+                    throw Object.assign(new Error('قيمة الكود لا تكفي لفتح هذه المحاضرة.'), { statusCode: 400 });
+                }
+                [code] = await Code.create([{
+                    code: normalizedCode,
+                    videoId: video._id,
+                    videoTitle: video.title,
+                    value: Number(coupon.value || 100),
+                    used: false,
+                    views: 0,
+                    studentId
+                }], { session });
             }
-        }
 
-        code.views += 1;
-        code.used = true;
-        if (!code.studentId && studentId && mongoose.Types.ObjectId.isValid(studentId) && studentId !== 'admin-master-id') {
-            code.studentId = studentId;
-        }
-        await code.save();
+            if (code.used || Number(code.views) >= 1) {
+                throw Object.assign(new Error('هذا الكود تم استخدامه بالفعل (صالح للاستخدام مرة واحدة فقط).'), { statusCode: 400 });
+            }
+            if (code.studentId && String(code.studentId) !== studentId) {
+                throw Object.assign(new Error('كود مستخدم من طالب آخر.'), { statusCode: 403 });
+            }
 
-        res.json({ success: true, remainingViews: 1 - code.views, code });
+            const claimed = await Code.findOneAndUpdate(
+                {
+                    _id: code._id,
+                    used: { $ne: true },
+                    $and: [
+                        { $or: [{ views: { $lt: 1 } }, { views: { $exists: false } }] },
+                        { $or: [{ studentId: { $exists: false } }, { studentId: null }, { studentId }] }
+                    ]
+                },
+                { $inc: { views: 1 }, $set: { used: true, studentId } },
+                { new: true, session }
+            );
+            if (!claimed) throw Object.assign(new Error('هذا الكود تم استخدامه بالفعل.'), { statusCode: 400 });
+
+            if (mongoose.Types.ObjectId.isValid(studentId) && studentId !== 'admin-master-id') {
+                await User.updateOne(
+                    { _id: studentId },
+                    { $addToSet: { subscribedVideos: String(video._id) } },
+                    { session }
+                );
+                await PlayStudy.updateOne(
+                    { userId: studentId, 'redeemedCoupons.code': normalizedCode },
+                    { $set: { 'redeemedCoupons.$.used': true, 'redeemedCoupons.$.usedAt': new Date() } },
+                    { session }
+                );
+            }
+            remainingViews = Math.max(0, 1 - Number(claimed.views || 0));
+        });
+
+        res.json({ success: true, remainingViews });
     } catch (err) {
+        if (err.statusCode) return res.status(err.statusCode).json({ success: false, message: err.message });
+        if (err.code === 11000) return res.status(400).json({ success: false, message: 'هذا الكود تم استخدامه بالفعل أو غير صالح.' });
         next(err);
+    } finally {
+        if (session) await session.endSession();
     }
 };
 

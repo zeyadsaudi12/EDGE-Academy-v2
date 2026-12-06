@@ -1060,11 +1060,17 @@ function initRealtimeSync(currentUser) {
 
             let changed = false;
 
-            const freshSubs = JSON.stringify((fresh.subscribedVideos || []).slice().sort());
-
-            const localSubs = JSON.stringify((local.subscribedVideos || []).slice().sort());
-
-            if (freshSubs !== localSubs) changed = true;
+            const normalizeIds = entries => (entries || []).map(entry => String(
+                typeof entry === 'string' ? entry : (entry.videoId?._id || entry.videoId || entry.courseId || entry._id || '')
+            )).filter(Boolean).sort();
+            const freshSubs = JSON.stringify(normalizeIds(fresh.subscribedVideos));
+            const localSubs = JSON.stringify(normalizeIds(local.subscribedVideos));
+            const freshWatched = JSON.stringify(normalizeIds(fresh.watchedVideos));
+            const localWatched = JSON.stringify(normalizeIds(local.watchedVideos));
+            const freshCourses = JSON.stringify(normalizeIds(fresh.subscribedCourses));
+            const localCourses = JSON.stringify(normalizeIds(local.subscribedCourses));
+            const libraryChanged = freshSubs !== localSubs || freshWatched !== localWatched || freshCourses !== localCourses;
+            if (libraryChanged || Number(fresh.contentPoints || 0) !== Number(local.contentPoints || 0)) changed = true;
 
             if (fresh.balance !== local.balance) changed = true;
 
@@ -1095,12 +1101,15 @@ function initRealtimeSync(currentUser) {
                 const upPoints = document.getElementById('userPoints');
 
                 const upMobile = document.getElementById('mobileUserPoints');
+                const contentPointsEl = document.getElementById('u-content-points');
+
+                if (contentPointsEl) contentPointsEl.textContent = `${Math.max(0, Number(fresh.contentPoints) || 0)} نقطة`;
 
                 if (upPoints) upPoints.textContent = fresh.balance !== undefined ? fresh.balance : 0;
 
                 if (upMobile) upMobile.textContent = fresh.balance !== undefined ? fresh.balance : 0;
 
-                if (freshSubs !== localSubs) {
+                if (libraryChanged) {
 
                     const videoRes = await fetch(`${API_URL}/api/videos`);
 
@@ -1108,9 +1117,9 @@ function initRealtimeSync(currentUser) {
 
                     renderVideos();
 
-                    const myCoursesContainer = document.getElementById('my-courses-list');
-
-                    if (myCoursesContainer) renderSubscribedVideos();
+                    const myCoursesContainer = document.getElementById('student-learning-library');
+                    const libraryPane = document.getElementById('tab-my-courses');
+                    if (myCoursesContainer && libraryPane?.classList.contains('active')) renderSubscribedVideos();
 
                 }
 
@@ -3163,7 +3172,9 @@ function renderVideos() {
         if (typeof e === 'string') return e;
         return String(e.courseId || e._id || '');
     }).filter(Boolean) : [];
-    const enrolledVideoIds = currentUser ? (currentUser.subscribedVideos || []).map(v => String(v)) : [];
+    const enrolledVideoIds = currentUser ? (currentUser.subscribedVideos || []).map(entry => String(
+        typeof entry === 'string' ? entry : (entry.videoId?._id || entry.videoId || entry._id || '')
+    )).filter(Boolean) : [];
     const isAdmin = currentUser && (currentUser.role === 'admin' || currentUser.isAdmin === true);
 
     container.innerHTML = itemsToDisplay.map((item, index) => {
@@ -3452,10 +3463,38 @@ async function watchVideo(videoId) {
 
     // Free lectures require a one-click subscription too, so the teacher can
     // see every enrolled student in the watcher list.
-    const videoObj = (window._allVideos || []).find(v => v._id === videoId);
-    const isSubscribed = (currentUser.subscribedVideos || []).includes(videoId);
+    let videoObj = (window._allVideos || []).find(v => String(v._id) === String(videoId));
+    if (!videoObj) {
+        try {
+            const catalogueRes = await fetch(`${API_URL}/api/videos`, { credentials: 'same-origin' });
+            const catalogue = catalogueRes.ok ? await catalogueRes.json() : [];
+            if (Array.isArray(catalogue)) {
+                window._allVideos = catalogue;
+                videoObj = catalogue.find(video => String(video._id) === String(videoId));
+            }
+        } catch (err) {
+            console.warn('Could not load video details before activation:', err);
+        }
+    }
+    const isSubscribed = (currentUser.subscribedVideos || []).some(entry =>
+        String(typeof entry === 'object' ? (entry.videoId?._id || entry.videoId || entry._id || '') : entry) === String(videoId)
+    );
 
     const isAdmin = currentUser.role === 'admin' || currentUser.phone === '01556448880' || currentUser.phone === '01234567890';
+
+    const enrolledCourseIds = (currentUser.subscribedCourses || []).map(entry =>
+        String(typeof entry === 'string' ? entry : (entry.courseId || entry._id || ''))
+    );
+    if (videoObj?.courseId) {
+        if (!isAdmin && !enrolledCourseIds.includes(String(videoObj.courseId))) {
+            window.location.href = `course-view?id=${encodeURIComponent(videoObj.courseId)}&activate=1`;
+            return;
+        }
+        if (!isAdmin) {
+            window.location.href = `watch?videoId=${encodeURIComponent(videoId)}&code=ALREADY_SUBSCRIBED`;
+            return;
+        }
+    }
 
     if (isSubscribed || isAdmin) {
 
@@ -3533,11 +3572,16 @@ async function watchVideo(videoId) {
 
     }
 
-    const { value: code } = await Swal.fire({
+    const videoPointsCost = videoObj && !videoObj.courseId && Number(videoObj.price) > 0
+        ? Math.max(1, Math.ceil(Number(videoObj.price) * 2))
+        : 0;
+    const activationChoice = await Swal.fire({
 
         title: 'تفعيل المحاضرة',
 
-        text: 'أدخل كود الشحن للاشتراك في هذه المحاضرة وتفعيلها دائماً في بروفايلك:',
+        text: videoPointsCost
+            ? `أدخل كود الشحن أو افتح المحاضرة مقابل ${videoPointsCost} نقطة من محفظة المحتوى. رصيدك الحالي ${Number(currentUser.contentPoints) || 0} نقطة.`
+            : 'أدخل كود الشحن للاشتراك في هذه المحاضرة وتفعيلها دائماً في بروفايلك:',
 
         input: 'text',
 
@@ -3547,7 +3591,9 @@ async function watchVideo(videoId) {
 
         showCancelButton: true,
 
+        showDenyButton: videoPointsCost > 0,
         confirmButtonText: 'تفعيل الآن',
+        denyButtonText: videoPointsCost > 0 ? `فتح بالنقاط (${videoPointsCost})` : undefined,
 
         cancelButtonText: 'إلغاء',
 
@@ -3563,7 +3609,42 @@ async function watchVideo(videoId) {
 
     });
 
-    if (!code) return;
+    if (activationChoice.isDenied && videoPointsCost > 0) {
+        const confirmation = await Swal.fire({
+            title: 'فتح المحاضرة بالنقاط؟',
+            text: `سيتم خصم ${videoPointsCost} نقطة من محفظة المحتوى، ولن تتغير نقاط Play & Study.`,
+            icon: 'question',
+            showCancelButton: true,
+            confirmButtonText: 'تأكيد وفتح',
+            cancelButtonText: 'إلغاء'
+        });
+        if (!confirmation.isConfirmed) return;
+        try {
+            const res = await fetch(`${API_URL}/api/videos/${encodeURIComponent(videoId)}/buy-points`, {
+                method: 'POST',
+                credentials: 'include',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({})
+            });
+            const data = await res.json();
+            if (!res.ok || !data.success) {
+                await Swal.fire({ icon: 'error', title: 'تعذّر فتح المحاضرة', text: data.message || 'حاول مرة أخرى.' });
+                return;
+            }
+            currentUser.contentPoints = data.contentPoints;
+            currentUser.subscribedVideos = currentUser.subscribedVideos || [];
+            if (!currentUser.subscribedVideos.map(String).includes(String(videoId))) currentUser.subscribedVideos.push(String(videoId));
+            localStorage.setItem('currentUser', JSON.stringify(currentUser));
+            await Swal.fire({ icon: 'success', title: 'تم فتح المحاضرة', text: `رصيد نقاط المحتوى المتبقي: ${data.contentPoints} نقطة.` });
+            window.location.href = `watch?videoId=${encodeURIComponent(videoId)}&code=ALREADY_SUBSCRIBED`;
+        } catch (err) {
+            console.error('Video points purchase error:', err);
+            await Swal.fire({ icon: 'error', title: 'تعذر الاتصال', text: 'لم نتمكن من إتمام العملية. حاول مرة أخرى.' });
+        }
+        return;
+    }
+    const code = activationChoice.value;
+    if (!activationChoice.isConfirmed || !code) return;
 
     Swal.fire({
 
@@ -3665,152 +3746,8 @@ async function watchVideo(videoId) {
 
 }
 
-window.subscribeVideo = async function (videoId) {
-
-    const currentUser = JSON.parse(localStorage.getItem('currentUser'));
-
-    if (!currentUser) {
-
-        Swal.fire({
-
-            title: 'يرجى تسجيل الدخول',
-
-            text: 'يجب تسجيل الدخول أولاً للاشتراك في المحاضرات',
-
-            icon: 'warning',
-
-            confirmButtonText: 'تسجيل الدخول',
-
-            confirmButtonColor: '#65fc5f',
-
-            showCancelButton: true,
-
-            cancelButtonText: 'إلغاء'
-
-        }).then((result) => {
-
-            if (result.isConfirmed) {
-
-                window.location.href = 'login';
-
-            }
-
-        });
-
-        return;
-
-    }
-
-    const { value: codeStr } = await Swal.fire({
-
-        title: 'الاشتراك في المحاضرة',
-
-        text: 'أدخل كود الشحن لتفعيل الاشتراك في هذه المحاضرة:',
-
-        input: 'text',
-
-        inputPlaceholder: 'أدخل الكود هنا',
-
-        icon: 'info',
-
-        showCancelButton: true,
-
-        confirmButtonText: 'تفعيل الآن',
-
-        cancelButtonText: 'إلغاء',
-
-        confirmButtonColor: '#65fc5f',
-
-        cancelButtonColor: '#ef4444',
-
-        inputValidator: (value) => {
-
-            if (!value) return 'يرجى إدخال الكود!';
-
-        }
-
-    });
-
-    if (!codeStr) return;
-
-    Swal.fire({
-
-        title: 'جاري التفعيل...',
-
-        text: 'الرجاء الانتظار قليلاً',
-
-        allowOutsideClick: false,
-
-        didOpen: () => { Swal.showLoading(); }
-
-    });
-
-    try {
-
-        const res = await fetch(`${API_URL}/api/users/${currentUser._id}/subscribe`, {
-
-            method: 'POST',
-
-            headers: { 'Content-Type': 'application/json' },
-
-            body: JSON.stringify({ codeStr: codeStr.trim().toUpperCase(), videoId })
-
-        });
-
-        const data = await res.json();
-
-        if (data.success) {
-
-            Swal.fire({
-
-                title: 'تم الاشتراك بنجاح!',
-
-                text: `🎉 تم الاشتراك بنجاح! المشاهدات المتبقية لكودك: ${data.remainingViews}`,
-
-                icon: 'success',
-
-                confirmButtonColor: '#10b981'
-
-            });
-
-            localStorage.setItem('currentUser', JSON.stringify(data.user));
-
-            renderVideos();
-
-        } else {
-
-            Swal.fire({
-
-                title: 'خطأ',
-
-                text: 'âŒ ' + data.message,
-
-                icon: 'error',
-
-                confirmButtonColor: '#ef4444'
-
-            });
-
-        }
-
-    } catch (err) {
-
-        Swal.fire({
-
-            title: 'خطأ في الاتصال',
-
-            text: 'حدث خطأ أثناء الاتصال بالسيرفر.',
-
-            icon: 'error',
-
-            confirmButtonColor: '#ef4444'
-
-        });
-
-        console.error(err);
-
-    }
-
+window.subscribeVideo = function (videoId) {
+    return watchVideo(videoId);
 };
 
 // ==========================================
@@ -4249,9 +4186,21 @@ window.scrollToIndex = function (index) {
 
 async function loadFullProfile() {
 
-    const user = JSON.parse(localStorage.getItem('currentUser'));
+    let user = JSON.parse(localStorage.getItem('currentUser'));
 
     if (!user) { window.location.href = 'login'; return; }
+
+    // Refresh private account data from the server before showing balances and library state.
+    try {
+        const profileRes = await fetch(`${API_URL}/api/users/${encodeURIComponent(user._id)}`, { credentials: 'same-origin', cache: 'no-store' });
+        const profileData = profileRes.ok ? await profileRes.json() : null;
+        if (profileData?.success && profileData.user) {
+            user = Object.assign({}, user, profileData.user);
+            localStorage.setItem('currentUser', JSON.stringify(user));
+        }
+    } catch (err) {
+        console.warn('Could not refresh student profile from server:', err);
+    }
 
     const studentEmail = `${user.username || 'student'}@edgeacademy.edu`;
     const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=250x250&data=${encodeURIComponent(studentEmail)}&color=111827&bgcolor=ffffff&margin=10`;
@@ -4294,6 +4243,7 @@ async function loadFullProfile() {
     const uEmail = document.getElementById('u-email');
 
     const uGrade = document.getElementById('u-grade');
+    const uContentPoints = document.getElementById('u-content-points');
 
     if (sideUserName) sideUserName.textContent = user.firstName || '';
 
@@ -4312,6 +4262,8 @@ async function loadFullProfile() {
     }
 
     if (uGrade) uGrade.textContent = academicLabel;
+
+    if (uContentPoints) uContentPoints.textContent = `${Math.max(0, Number(user.contentPoints) || 0)} نقطة`;
 
     if (user.profileImage) {
 
@@ -4363,7 +4315,10 @@ async function loadFullProfile() {
         });
     }
 
-    let watchedVideosCount = (user.subscribedVideos && user.subscribedVideos.length) || 0;
+    const watchedVideoIds = new Set((user.watchedVideos || []).map(entry => String(
+        typeof entry === 'object' ? (entry.videoId?._id || entry.videoId || '') : entry
+    )).filter(Boolean));
+    let watchedVideosCount = watchedVideoIds.size;
 
     let examsCount = 0;
 
@@ -4939,76 +4894,92 @@ async function renderFollowedTeachers() {
 
 async function renderSubscribedVideos() {
 
-    const container = document.getElementById('tab-my-courses');
-
+    const pane = document.getElementById('tab-my-courses');
+    const container = document.getElementById('student-learning-library') || pane;
     if (!container) return;
 
-    const user = JSON.parse(localStorage.getItem('currentUser'));
-
-    if (!user || !user.subscribedVideos || user.subscribedVideos.length === 0) {
-
-        container.innerHTML = `
-
-            <div class="glass-section-title"><h3>مكتبة كورساتي</h3></div>
-
-            <div class="empty-state-royal"><i class="fas fa-graduation-cap"></i><p>لا توجد كورسات مشتراة حالياً.</p></div>`;
-
+    const renderEmpty = message => {
+        container.innerHTML = `<div class="empty-state-royal"><i class="fas fa-graduation-cap"></i><p>${escapeCardHtml(message)}</p></div>`;
+    };
+    let user;
+    try { user = JSON.parse(localStorage.getItem('currentUser') || 'null'); } catch (_) { user = null; }
+    if (!user?._id) {
+        renderEmpty('سجّل الدخول لعرض مكتبتك التعليمية.');
         return;
-
     }
 
+    renderEmpty('جاري تحميل الكورسات والمحاضرات...');
     try {
-
-        const res = await fetch(`${API_URL}/api/videos`);
-
-        const allVideos = await res.json();
-
-        const subscribed = allVideos.filter(v => user.subscribedVideos.includes(v._id));
-
-        if (subscribed.length === 0) {
-
-            container.innerHTML = `
-
-                <div class="glass-section-title"><h3>مكتبة كورساتي</h3></div>
-
-                <div class="empty-state-royal"><i class="fas fa-graduation-cap"></i><p>لا توجد كورسات مشتراة حالياً.</p></div>`;
-
-            return;
-
+        const [profileRes, videosRes, coursesRes] = await Promise.all([
+            fetch(`${API_URL}/api/users/${encodeURIComponent(user._id)}`, { credentials: 'same-origin', cache: 'no-store' }),
+            fetch(`${API_URL}/api/videos`, { credentials: 'same-origin' }),
+            fetch(`${API_URL}/api/courses`, { credentials: 'same-origin' })
+        ]);
+        const [profileData, videosData, coursesData] = await Promise.all([
+            profileRes.ok ? profileRes.json() : null,
+            videosRes.ok ? videosRes.json() : [],
+            coursesRes.ok ? coursesRes.json() : []
+        ]);
+        if (profileData?.success && profileData.user) {
+            user = Object.assign({}, user, profileData.user);
+            localStorage.setItem('currentUser', JSON.stringify(user));
+            const pointsEl = document.getElementById('u-content-points');
+            if (pointsEl) pointsEl.textContent = `${Math.max(0, Number(user.contentPoints) || 0)} نقطة`;
         }
 
-        let html = '<div class="glass-section-title"><h3>مكتبة كورساتي</h3></div>';
+        const courseIds = new Set((user.subscribedCourses || []).map(entry => String(
+            typeof entry === 'string' ? entry : (entry.courseId || entry._id || '')
+        )).filter(Boolean));
+        const subscribedVideoIds = new Set((user.subscribedVideos || []).map(entry => String(
+            typeof entry === 'string' ? entry : (entry.videoId?._id || entry.videoId || entry._id || '')
+        )).filter(Boolean));
+        const watchedVideoIds = new Set((user.watchedVideos || []).map(entry => String(
+            typeof entry === 'string' ? entry : (entry.videoId?._id || entry.videoId || '')
+        )).filter(Boolean));
 
-        html += '<div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 20px; margin-top: 20px;">';
+        const allCourses = Array.isArray(coursesData) ? coursesData : [];
+        const allVideos = Array.isArray(videosData) ? videosData : [];
+        window._allVideos = allVideos;
+        const myCourses = allCourses.filter(course => courseIds.has(String(course._id)));
+        const myVideos = allVideos.filter(video => subscribedVideoIds.has(String(video._id)) || watchedVideoIds.has(String(video._id)));
+        const wallet = `<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px 16px;margin-bottom:18px;border:1px solid var(--p-border);border-radius:14px;background:var(--p-bg);">
+            <strong><i class="fas fa-wallet" aria-hidden="true"></i> رصيد فتح المحتوى: ${Math.max(0, Number(user.contentPoints) || 0)} نقطة</strong>
+            <small style="opacity:.75">منفصل عن نقاط Play & Study</small>
+        </div>`;
 
-        subscribed.forEach(video => {
+        const courseCards = myCourses.map(course => {
+            const image = resolveImg(course.imagePath) || 'imges/st.jpg';
+            return `<article class="course-card" style="width:100%;box-sizing:border-box;background:var(--p-bg);border:1px solid var(--p-border);">
+                <img src="${escapeCardHtml(image)}" class="course-thumb" alt="${escapeCardHtml(course.title || 'كورس')}" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='imges/st.jpg'">
+                <div class="course-body" style="padding:15px;">
+                    <span style="font-size:.8rem;color:var(--primary-blue,#2563eb);font-weight:800">كورس مشترك فيه</span>
+                    <h3 class="course-title" style="font-size:1rem;margin:8px 0">${escapeCardHtml(course.title || 'كورس')}</h3>
+                    <p style="margin:0;opacity:.75">${escapeCardHtml(course.teacherName || (course.providerType === 'company' ? 'محتوى شركة' : 'كورس تعليمي'))}</p>
+                    <a class="edge-button edge-button--primary btn-join" href="course-view?id=${encodeURIComponent(course._id)}" style="display:flex;align-items:center;justify-content:center;width:100%;margin-top:12px;text-decoration:none">فتح الكورس</a>
+                </div>
+            </article>`;
+        }).join('');
 
-            html += `
+        const videoCards = myVideos.map(video => {
+            const image = resolveImg(video.imagePath) || 'imges/st.jpg';
+            const watched = watchedVideoIds.has(String(video._id));
+            return `<article class="course-card" style="width:100%;box-sizing:border-box;background:var(--p-bg);border:1px solid var(--p-border);">
+                <img src="${escapeCardHtml(image)}" class="course-thumb" alt="${escapeCardHtml(video.title || 'محاضرة')}" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='imges/st.jpg'">
+                <div class="course-body" style="padding:15px;">
+                    <span style="font-size:.8rem;color:var(--primary-blue,#2563eb);font-weight:800">${watched ? 'تمت مشاهدتها' : 'مفعّلة في حسابك'}</span>
+                    <h3 class="course-title" style="font-size:1rem;margin:8px 0">${escapeCardHtml(video.title || 'محاضرة')}</h3>
+                    <button class="edge-button edge-button--primary btn-join" onclick="watchVideo('${escapeCardHtml(video._id)}')" style="width:100%;margin-top:12px">مشاهدة المحاضرة</button>
+                </div>
+            </article>`;
+        }).join('');
 
-                <div class="course-card" style="width: 100%; box-sizing: border-box; background: var(--p-bg); border: 1px solid var(--p-border);">
-
-                    <img src="${resolveImg(video.imagePath) || 'imges/st.jpg'}" class="course-thumb" alt="${video.title}" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='imges/st.jpg'">
-
-                    <div class="course-body" style="padding: 15px;">
-
-                        <h3 class="course-title" style="font-size: 1rem; margin-bottom: 10px;">${video.title}</h3>
-
-                        <button class="edge-button edge-button--primary btn-join" onclick="watchVideo('${video._id}')" style="width: 100%; margin-top: 10px;">مشاهدة المحاضرة !</button>
-
-                    </div>
-
-                </div>`;
-
-        });
-
-        html += '</div>';
-
-        container.innerHTML = html;
-
+        const cards = courseCards + videoCards;
+        container.innerHTML = `${wallet}${cards
+            ? `<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:18px">${cards}</div>`
+            : '<div class="empty-state-royal"><i class="fas fa-graduation-cap"></i><p>لم تشترك في كورس أو محاضرة بعد.</p></div>'}`;
     } catch (err) {
-
-        console.error(err);
-
+        console.error('Failed to load student course library:', err);
+        renderEmpty('تعذر تحميل مكتبتك الآن. حدّث الصفحة وحاول مرة أخرى.');
     }
 
 }

@@ -687,7 +687,10 @@
                 
                 <div class="redeem-box">
                     <h4>🎁 كود بقيمة 100 جنيه</h4>
-                    <p style="margin:0; font-size:0.84rem; color:var(--ps-muted); font-weight:700;">صالح لتفعيل أي فيديو أو محاضرة من اختيارك على المنصة.</p>
+                    <p style="margin:0; font-size:0.84rem; color:var(--ps-muted); font-weight:700;">اختَر محاضرة مستقلة سعرها 100 جنيه أو أقل، وسيصدر الكود مربوطاً بها.</p>
+                    <select id="redeemVideoSelect" aria-label="اختر المحاضرة التي تريد فتحها" style="width:100%; margin-top:10px; padding:10px 12px; border:1px solid var(--ps-border); border-radius:10px; background:var(--ps-card); color:var(--ps-text); font:inherit;">
+                        <option value="">جاري تحميل المحاضرات المتاحة...</option>
+                    </select>
                     <div class="redeem-progress-bar">
                         <div class="redeem-progress-fill" id="redeemFill" style="width:0%;"></div>
                     </div>
@@ -695,7 +698,7 @@
                 </div>
 
                 <button class="btn-redeem" id="btnRedeem" onclick="redeemCoupon()" disabled>
-                    <i class="fas fa-exchange-alt"></i> استبدال 200 نقطة بكود 100 ج
+                    <i class="fas fa-exchange-alt"></i> استبدال 200 نقطة للمحاضرة المختارة
                 </button>
 
                 <!-- List of Redeemed Coupons -->
@@ -721,8 +724,8 @@
 </main>
 
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-<script src="script.js?v=20261205-v20" defer></script>
-<script src="disable-inspect.js?v=20261206-v1" defer></script>
+<script src="script.js?v=20261206-v2" defer></script>
+<script src="disable-inspect.js?v=20261206-v2" defer></script>
 <script>
 (() => {
     let currentUser = null;
@@ -839,7 +842,24 @@
                 document.getElementById('redeemText').textContent = `${d.points} / 200 نقطة`;
                 
                 const btnRedeem = document.getElementById('btnRedeem');
-                if (d.points >= 200) {
+                const redeemVideoSelect = document.getElementById('redeemVideoSelect');
+                const previousRedeemVideoId = redeemVideoSelect?.value;
+                if (redeemVideoSelect) {
+                    redeemVideoSelect.replaceChildren(new Option('اختر المحاضرة التي تريد فتحها', ''));
+                    (d.redeemableVideos || []).forEach(video => {
+                        redeemVideoSelect.add(new Option(video.title + ' — ' + video.price + ' جنيه', video.id));
+                    });
+                    if (previousRedeemVideoId && (d.redeemableVideos || []).some(video => video.id === previousRedeemVideoId)) {
+                        redeemVideoSelect.value = previousRedeemVideoId;
+                    }
+                    if (!(d.redeemableVideos || []).length) {
+                        redeemVideoSelect.replaceChildren(new Option('لا توجد محاضرات مستقلة مناسبة حالياً', ''));
+                    }
+                    redeemVideoSelect.onchange = () => {
+                        btnRedeem.disabled = d.points < 200 || !redeemVideoSelect.value;
+                    };
+                }
+                if (d.points >= 200 && redeemVideoSelect?.value) {
                     btnRedeem.disabled = false;
                     btnRedeem.style.background = '#10b981';
                 } else {
@@ -1211,11 +1231,16 @@
 
     window.redeemCoupon = async () => {
         const userId = getUserId();
+        const videoId = document.getElementById('redeemVideoSelect')?.value;
         if (!userId) return;
+        if (!videoId) {
+            Swal.fire({ icon: 'info', title: 'اختر محاضرة أولاً', text: 'كود الاستبدال مرتبط بمحاضرة محددة لضمان فتحها بشكل صحيح.' });
+            return;
+        }
 
         const confirm = await Swal.fire({
             title: 'استبدال 200 نقطة؟',
-            text: 'سيتم خصم 200 نقطة وتوليد كود خصم بقيمة 100 جنيه فوري تستخدمه في أي فيديو.',
+            text: 'سيتم خصم 200 نقطة وإصدار كود مرتبط بالمحاضرة التي اخترتها. الرصيد يكفي للمحاضرات التي سعرها 100 جنيه أو أقل.',
             icon: 'question',
             showCancelButton: true,
             confirmButtonText: 'نعم، استبدل الآن',
@@ -1228,7 +1253,8 @@
             const res = await fetch('/api/play-study/redeem', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ userId })
+                credentials: 'same-origin',
+                body: JSON.stringify({ videoId })
             });
             const data = await res.json();
             if (data.success) {
@@ -1240,7 +1266,7 @@
                         <div style="background:#f1f5f9; padding:12px 18px; border-radius:12px; font-family:monospace; font-size:1.3rem; font-weight:900; color:#1a6bdb; letter-spacing:1px; user-select:all;">
                             ${data.code}
                         </div>
-                        <p style="font-size:0.85rem; color:#64748b; margin-top:12px;">قيمة الكود: <b>100 جنيه</b>، يمكنك استخدامه مباشرة عند شحن أي فيديو من اختيارك.</p>
+                        <p style="font-size:0.85rem; color:#64748b; margin-top:12px;">الكود مرتبط بمحاضرة <b>${data.videoTitle || 'المحاضرة المختارة'}</b>، افتحها واستخدمه مرة واحدة.</p>
                     `
                 });
                 loadPlayStudyProfile();
@@ -1249,6 +1275,7 @@
             }
         } catch (err) {
             console.error('Redeem error:', err);
+            Swal.fire({ icon: 'error', title: 'تعذر الاتصال', text: 'لم نتمكن من إتمام الاستبدال. حاول مرة أخرى.' });
         }
     };
 

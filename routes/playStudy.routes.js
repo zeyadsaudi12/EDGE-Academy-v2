@@ -31,6 +31,7 @@ router.post('/find-edge-robot', authenticate, allowRoles('student'), playStudyCo
 router.get('/admin/players', authenticate, allowRoles('admin'), playStudyController.adminGetAllPlayers);
 router.post('/admin/toggle-ban', authenticate, allowRoles('admin'), playStudyController.adminToggleBan);
 router.post('/admin/adjust-points', authenticate, allowRoles('admin'), playStudyController.adminAdjustPoints);
+router.post('/admin/adjust-content-points', authenticate, allowRoles('admin'), playStudyController.adminAdjustContentPoints);
 router.post('/admin/reset-energy', authenticate, allowRoles('admin'), playStudyController.adminResetEnergy);
 router.get('/admin/videos/:videoId/questions', authenticate, allowRoles('admin'), playStudyController.getLectureQuizStatus);
 router.post('/admin/videos/:videoId/questions', authenticate, allowRoles('admin'), quizPdfUpload, playStudyController.uploadLectureQuiz);
