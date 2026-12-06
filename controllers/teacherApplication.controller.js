@@ -3,7 +3,10 @@ const Teacher = require('../models/teacher.model');
 const User = require('../models/user.model');
 const { cloudinary } = require('../middleware/upload');
 const crypto = require('crypto');
-const { sendTeacherCredentialsEmail } = require('../services/email.service');
+const {
+    sendTeacherCredentialsEmail,
+    sendTeacherApplicationNotificationEmail
+} = require('../services/email.service');
 
 const ALLOWED_SUBJECTS = new Set([
     'اللغة العربية', 'اللغة الإنجليزية', 'الرياضيات', 'العلوم', 'الفيزياء',
@@ -113,7 +116,7 @@ exports.createApplication = async (req, res, next) => {
             return res.status(409).json({ success: false, message: 'يوجد طلب انضمام قيد المراجعة بهذا الرقم بالفعل.' });
         }
 
-        await TeacherApplication.create({
+        const application = await TeacherApplication.create({
             fullName: validation.name,
             applicantType,
             title,
@@ -127,6 +130,15 @@ exports.createApplication = async (req, res, next) => {
             photoPath: req.file.path,
             photoPublicId: req.file.public_id || ''
         });
+
+        const notification = await sendTeacherApplicationNotificationEmail({
+            to: process.env.TEACHER_APPLICATION_NOTIFY_EMAIL || 'mzeyad4091@gmail.com',
+            application
+        });
+        if (!notification.sent) {
+            console.warn('Teacher application was saved but its admin email notification was not sent:', notification.reason);
+        }
+
         return res.status(201).json({ success: true, message: 'تم إرسال طلب الانضمام بنجاح. سنراجع بياناتك ونتواصل معك قريبًا.' });
     } catch (error) {
         next(error);

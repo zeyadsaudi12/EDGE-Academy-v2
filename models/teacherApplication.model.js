@@ -9,7 +9,7 @@ const teacherApplicationSchema = new mongoose.Schema({
     specialty: { type: String, default: '' },
     website: { type: String, default: '' },
     grades: [{ type: String, required: true }],
-    // Contact address used only for sending approval and account credentials.
+    // Contact address for admin notifications and approved account credentials.
     email: { type: String, trim: true, lowercase: true, default: '' },
     phone: { type: String, required: true, trim: true },
     whatsapp: { type: String, required: true, trim: true },

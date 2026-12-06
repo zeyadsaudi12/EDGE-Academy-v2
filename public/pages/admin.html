@@ -4856,7 +4856,8 @@
                 // Update topbar
                 const subTitles = {
                     'add-teacher': ['إضافة معلمين', 'أضف معلماً جديداً للمنصة'],
-                    'edit-teachers': ['تعديل المعلمين', 'تعديل وحذف المعلمين المضافين']
+                    'edit-teachers': ['تعديل المعلمين', 'تعديل وحذف المعلمين المضافين'],
+                    'teacher-applications': ['طلبات انضمام المدرسين', 'راجع الطلبات الجديدة واتخذ قرارك']
                 };
                 const [title, sub] = subTitles[subName] || ['المعلمون', ''];
                 document.getElementById('topbar-title').textContent = title;
@@ -5031,7 +5032,7 @@
                     const created = application.createdAt ? new Date(application.createdAt).toLocaleDateString('ar-EG', { dateStyle: 'medium' }) : '—';
                     const actionButtons = application.status === 'pending' ? `<div class="action-btns"><button class="action-btn" style="color:#10b981" onclick="reviewTeacherApplication('${application._id}', 'approve')" title="قبول"><i class="ti ti-check"></i></button><button class="action-btn danger" onclick="reviewTeacherApplication('${application._id}', 'reject')" title="رفض"><i class="ti ti-x"></i></button></div>` : '';
                     const photoAction = application.photoPath ? `<a class="action-btn" href="${escapeAdminHtml(application.photoPath)}" target="_blank" rel="noopener" title="عرض وتحميل الصورة الشخصية"><i class="ti ti-photo"></i></a>` : '';
-                    return `<div class="teacher-row" style="align-items:center"><div class="teacher-avatar-placeholder" style="background:linear-gradient(135deg,var(--accent),var(--teal));color:#fff"><i class="ti ti-user-plus"></i></div><div class="teacher-info"><div class="teacher-name-text">${escapeAdminHtml(application.fullName)}</div><div class="teacher-meta"><i class="ti ti-book"></i> ${escapeAdminHtml(application.subject)} · <i class="ti ti-calendar"></i> ${created}</div><div class="teacher-grades" style="margin-top:7px">${grades}</div><div class="teacher-meta" style="margin-top:8px"><i class="ti ti-mail"></i> ${escapeAdminHtml(application.email || 'لا يوجد بريد محفوظ')}<br><i class="ti ti-phone"></i> ${escapeAdminHtml(application.phone)} &nbsp; <i class="ti ti-brand-whatsapp"></i> ${escapeAdminHtml(application.whatsapp)}</div></div><div style="display:flex;flex-direction:column;gap:8px;align-items:center;min-width:120px"><span class="badge" style="background:${color}1a;color:${color}">${statusLabel}</span><div class="action-btns">${photoAction}${actionButtons}</div></div></div>`;
+                    return `<div class="teacher-row" data-teacher-application-id="${escapeAdminHtml(application._id)}" style="align-items:center"><div class="teacher-avatar-placeholder" style="background:linear-gradient(135deg,var(--accent),var(--teal));color:#fff"><i class="ti ti-user-plus"></i></div><div class="teacher-info"><div class="teacher-name-text">${escapeAdminHtml(application.fullName)}</div><div class="teacher-meta"><i class="ti ti-book"></i> ${escapeAdminHtml(application.subject)} · <i class="ti ti-calendar"></i> ${created}</div><div class="teacher-grades" style="margin-top:7px">${grades}</div><div class="teacher-meta" style="margin-top:8px"><i class="ti ti-mail"></i> ${escapeAdminHtml(application.email || 'لا يوجد بريد محفوظ')}<br><i class="ti ti-phone"></i> ${escapeAdminHtml(application.phone)} &nbsp; <i class="ti ti-brand-whatsapp"></i> ${escapeAdminHtml(application.whatsapp)}</div></div><div style="display:flex;flex-direction:column;gap:8px;align-items:center;min-width:120px"><span class="badge" style="background:${color}1a;color:${color}">${statusLabel}</span><div class="action-btns">${photoAction}${actionButtons}</div></div></div>`;
                 }).join('');
             }
 
@@ -7674,7 +7675,21 @@
                 applyAdminTheme(getAdminTheme());
                 updateOnlineBadge().then(sessionIsValid => {
                     if (!sessionIsValid) return;
-                    loadAll();
+                    loadAll().then(() => {
+                        const params = new URLSearchParams(window.location.search);
+                        if (params.get('section') !== 'teacher-applications') return;
+
+                        showTeacherSubSection('teacher-applications', document.getElementById('nav-sub-teacher-applications'));
+                        const targetId = params.get('id');
+                        if (!targetId) return;
+                        const target = Array.from(document.querySelectorAll('[data-teacher-application-id]'))
+                            .find(row => row.dataset.teacherApplicationId === targetId);
+                        if (target) {
+                            target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                            target.style.outline = '2px solid var(--accent)';
+                            target.style.outlineOffset = '3px';
+                        }
+                    });
                     setInterval(updateOnlineBadge, 30000);
                 });
             }, { once: true });
