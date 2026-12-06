@@ -3329,6 +3329,32 @@
                                 <label>رابط امتحان المحاضرة (اختياري)</label>
                                 <input type="text" id="edit-video-exam-link" placeholder="مثال: رابط Google Form أو Quiz">
                             </div>
+                            <div class="edit-section-title"><i class="ti ti-device-gamepad"></i> أسئلة تحدي Play &amp; Study</div>
+                            <div style="margin-bottom:16px; padding:14px; border:1px solid var(--border2); border-radius:12px; background:var(--bg3);">
+                                <p style="margin:0 0 12px; color:var(--txt2); font-size:12px; line-height:1.8;">
+                                    ارفع أسئلة مرتبطة بهذه المحاضرة. لازم يكون ملف PDF نصياً وفيه 5 أسئلة اختيار من متعدد على الأقل، مع سطر «الإجابة: ب» لكل سؤال، أو ارفع ملف إجابات منفصلاً بنفس ترتيب الأسئلة. مش هيتعرض للطلاب غير نص السؤال والاختيارات.
+                                </p>
+                                <details style="margin-bottom:12px; color:var(--txt3); font-size:11px;">
+                                    <summary style="cursor:pointer; font-weight:800;">شوف مثال تنسيق الأسئلة المدعوم</summary>
+                                    <pre style="white-space:pre-wrap; direction:rtl; font-family:inherit; background:var(--bg2); border:1px solid var(--border2); border-radius:8px; padding:10px; line-height:1.7;">1. ما الإجابة الصحيحة؟
+أ) الاختيار الأول
+ب) الاختيار الثاني
+ج) الاختيار الثالث
+د) الاختيار الرابع
+الإجابة: ب</pre>
+                                </details>
+                                <div class="edit-video-grid" style="margin-bottom:12px;">
+                                    <div class="form-field"><label>ملف أسئلة المحاضرة (PDF)</label><input type="file" id="edit-video-quiz-questions-pdf" accept="application/pdf,.pdf"></div>
+                                    <div class="form-field"><label>مفتاح الإجابات (اختياري PDF)</label><input type="file" id="edit-video-quiz-answers-pdf" accept="application/pdf,.pdf"></div>
+                                </div>
+                                <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;">
+                                    <small id="edit-video-quiz-status" style="color:var(--txt3);">جاري التحقق من بنك الأسئلة...</small>
+                                    <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                                        <button type="button" id="edit-video-quiz-delete" onclick="deletePlayStudyQuestions()" class="edge-button edge-button--secondary btn-ghost" style="display:none;">حذف بنك الأسئلة</button>
+                                        <button type="button" id="edit-video-quiz-upload" onclick="uploadPlayStudyQuestions()" class="edge-button edge-button--primary btn-primary"><i class="ti ti-upload"></i> رفع وربط الأسئلة</button>
+                                    </div>
+                                </div>
+                            </div>
                             <div class="edit-section-title"><i class="ti ti-calendar-event"></i> الإتاحة والامتحانات</div>
                             <div class="form-field" style="margin-bottom:15px;">
                                 <label style="color:var(--accent); font-weight:700;"><i class="ti ti-lock"></i> الامتحان القبلي المطلوب لفتح المحاضرة (50% كحد أدنى)</label>
@@ -5242,6 +5268,94 @@
                 });
             };
 
+            async function loadPlayStudyQuestionStatus(videoId) {
+                const status = document.getElementById('edit-video-quiz-status');
+                const deleteButton = document.getElementById('edit-video-quiz-delete');
+                if (!status || !deleteButton) return;
+                status.textContent = 'جاري التحقق من بنك الأسئلة...';
+                deleteButton.style.display = 'none';
+                try {
+                    const response = await fetch(`${API}/api/play-study/admin/videos/${encodeURIComponent(videoId)}/questions`);
+                    const result = await response.json().catch(() => ({}));
+                    if (!response.ok || !result.success) throw new Error(result.message || 'تعذر تحميل حالة الأسئلة');
+                    if (result.data) {
+                        status.textContent = `جاهز للطلاب: ${result.data.questionCount} سؤال — ${result.data.sourceFileName || 'ملف PDF'}`;
+                        status.style.color = 'var(--teal)';
+                        deleteButton.style.display = 'inline-flex';
+                    } else {
+                        status.textContent = 'لا يوجد بنك أسئلة لهذه المحاضرة بعد.';
+                        status.style.color = 'var(--txt3)';
+                    }
+                } catch (error) {
+                    status.textContent = error.message || 'تعذر التحقق من بنك الأسئلة.';
+                    status.style.color = '#ef4444';
+                }
+            }
+
+            window.uploadPlayStudyQuestions = async function () {
+                const videoId = document.getElementById('edit-video-id')?.value;
+                const questionFile = document.getElementById('edit-video-quiz-questions-pdf')?.files?.[0];
+                const answerFile = document.getElementById('edit-video-quiz-answers-pdf')?.files?.[0];
+                const button = document.getElementById('edit-video-quiz-upload');
+                if (!videoId || !questionFile) {
+                    toast('اختر ملف أسئلة PDF أولاً.', 'error');
+                    return;
+                }
+                if (questionFile.type && questionFile.type !== 'application/pdf') {
+                    toast('ملف الأسئلة لازم يكون PDF.', 'error');
+                    return;
+                }
+                if (answerFile && answerFile.type && answerFile.type !== 'application/pdf') {
+                    toast('مفتاح الإجابات لازم يكون PDF.', 'error');
+                    return;
+                }
+
+                const formData = new FormData();
+                formData.append('questionsPdf', questionFile);
+                if (answerFile) formData.append('answersPdf', answerFile);
+                if (button) button.disabled = true;
+                try {
+                    const response = await fetch(`${API}/api/play-study/admin/videos/${encodeURIComponent(videoId)}/questions`, {
+                        method: 'POST',
+                        body: formData
+                    });
+                    const result = await response.json().catch(() => ({}));
+                    if (!response.ok || !result.success) throw new Error(result.message || 'تعذر حفظ أسئلة المحاضرة.');
+                    toast(result.message || 'تم ربط الأسئلة بالمحاضرة.', 'success');
+                    document.getElementById('edit-video-quiz-questions-pdf').value = '';
+                    document.getElementById('edit-video-quiz-answers-pdf').value = '';
+                    await loadPlayStudyQuestionStatus(videoId);
+                } catch (error) {
+                    toast(error.message || 'تعذر رفع ملف الأسئلة.', 'error');
+                } finally {
+                    if (button) button.disabled = false;
+                }
+            };
+
+            window.deletePlayStudyQuestions = async function () {
+                const videoId = document.getElementById('edit-video-id')?.value;
+                if (!videoId) return;
+                const confirmation = await Swal.fire({
+                    title: 'حذف أسئلة التحدي؟',
+                    text: 'لن يظهر تحدي هذه المحاضرة للطلاب حتى ترفع ملف أسئلة جديداً.',
+                    icon: 'warning',
+                    showCancelButton: true,
+                    confirmButtonText: 'حذف الأسئلة',
+                    cancelButtonText: 'إلغاء'
+                });
+                if (!confirmation.isConfirmed) return;
+                try {
+                    const response = await fetch(`${API}/api/play-study/admin/videos/${encodeURIComponent(videoId)}/questions`, { method: 'DELETE' });
+                    const result = await response.json().catch(() => ({}));
+                    if (!response.ok || !result.success) throw new Error(result.message || 'تعذر حذف الأسئلة.');
+                    toast(result.message || 'تم حذف الأسئلة.', 'success');
+                    await loadPlayStudyQuestionStatus(videoId);
+                    if (typeof loadAdminPlayStudy === 'function') loadAdminPlayStudy();
+                } catch (error) {
+                    toast(error.message || 'تعذر حذف الأسئلة.', 'error');
+                }
+            };
+
             // فتح مودال التعديل وملء البيانات الحالية للمحاضرة
             window.openEditVideoModal = function (id) {
                 const video = _videos.find(v => v._id === id);
@@ -5280,7 +5394,10 @@
                 const hiddenInput = document.getElementById('edit-video-hidden');
                 hiddenInput.checked = !!video.hidden;
                 hiddenInput.closest('.grade-pill').classList.toggle('checked', hiddenInput.checked);
+                document.getElementById('edit-video-quiz-questions-pdf').value = '';
+                document.getElementById('edit-video-quiz-answers-pdf').value = '';
                 document.getElementById('editVideoModal').classList.add('open');
+                loadPlayStudyQuestionStatus(id);
             };
 
             window.closeEditModal = function () {

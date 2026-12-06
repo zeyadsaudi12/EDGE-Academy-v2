@@ -1,7 +1,22 @@
 const express = require('express');
 const router = express.Router();
+const multer = require('multer');
+const path = require('path');
 const playStudyController = require('../controllers/playStudy.controller');
 const { authenticate, allowRoles } = require('../middleware/auth');
+
+const quizPdfUpload = multer({
+    storage: multer.memoryStorage(),
+    limits: { fileSize: 10 * 1024 * 1024, files: 2 },
+    fileFilter: (_req, file, callback) => {
+        const isPdf = path.extname(file.originalname || '').toLowerCase() === '.pdf' &&
+            ['application/pdf', 'application/octet-stream'].includes(file.mimetype);
+        callback(isPdf ? null : new Error('ارفع ملف PDF فقط'), isPdf);
+    }
+}).fields([
+    { name: 'questionsPdf', maxCount: 1 },
+    { name: 'answersPdf', maxCount: 1 }
+]);
 
 // Student Play & Study routes. Identity always comes from the signed session;
 // the browser cannot choose another student's id.
@@ -17,5 +32,8 @@ router.get('/admin/players', authenticate, allowRoles('admin'), playStudyControl
 router.post('/admin/toggle-ban', authenticate, allowRoles('admin'), playStudyController.adminToggleBan);
 router.post('/admin/adjust-points', authenticate, allowRoles('admin'), playStudyController.adminAdjustPoints);
 router.post('/admin/reset-energy', authenticate, allowRoles('admin'), playStudyController.adminResetEnergy);
+router.get('/admin/videos/:videoId/questions', authenticate, allowRoles('admin'), playStudyController.getLectureQuizStatus);
+router.post('/admin/videos/:videoId/questions', authenticate, allowRoles('admin'), quizPdfUpload, playStudyController.uploadLectureQuiz);
+router.delete('/admin/videos/:videoId/questions', authenticate, allowRoles('admin'), playStudyController.deleteLectureQuiz);
 
 module.exports = router;

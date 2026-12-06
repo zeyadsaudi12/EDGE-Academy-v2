@@ -1,14 +1,15 @@
 const PlayStudy = require('../models/playStudy.model');
-const Exam = require('../models/exam.model');
 const Video = require('../models/video.model');
 const Course = require('../models/course.model');
-const Teacher = require('../models/teacher.model');
 const Code = require('../models/code.model');
 const User = require('../models/user.model');
 const QuizSession = require('../models/quizSession.model');
+const PlayStudyQuiz = require('../models/playStudyQuiz.model');
 const crypto = require('crypto');
 const mongoose = require('mongoose');
-const { matchesStudentAudience, matchesStudentVideo } = require('../utils/studentAudience');
+const { PDFParse } = require('pdf-parse');
+const { parseExamText, parseAnswersText, cleanAnswerValue } = require('./exam.controller');
+const { matchesStudentVideo } = require('../utils/studentAudience');
 
 const QUIZ_TOKEN_TTL_MS = 15 * 60 * 1000;
 const QUIZ_TOKEN_BYTES = 32;
@@ -43,50 +44,198 @@ function hasVideoPlayStudyAccess(user, video, target = video) {
     return hasVideoPass || isFreeStandalone;
 }
 
-// Fallback curated questions per subject
-const FALLBACK_QUESTIONS = {
-    'اللغة العربية': [
-        { text: 'ما إعراب كلمة "العلمُ" في جملة: "العلمُ نورٌ"؟', options: ['مبتدأ مرفوع وعلامة رفعه الضمة', 'خبر مرفوع وعلامة رفعه الضمة', 'فاعل مرفوع بالضمة', 'مفعول به منصوب'], correctAnswer: '0' },
-        { text: 'أي من الكلمات التالية تعتبر من الأسماء الخمسة؟', options: ['أبوك', 'أبي', 'آباء', 'أبوان'], correctAnswer: '0' },
-        { text: 'الفعل "يكتبون" مرفوع وعلامة رفعه:', options: ['ثبوت النون', 'الضمة الظاهرة', 'الواو', 'الفتحة'], correctAnswer: '0' },
-        { text: 'كان وأخواتها تدخل على الجملة الاسمية فـ:', options: ['ترفع المبتدأ وتنصب الخبر', 'تنصب المبتدأ وترفع الخبر', 'ترفع الاثنين', 'تنصب الاثنين'], correctAnswer: '0' },
-        { text: 'الجندي يزأر في الميدان كأنه الأسد. نوع الصورة البيانية:', options: ['تشبيه تام', 'استعارة مكنية', 'استعارة تصريحية', 'مجاز مرسل'], correctAnswer: '0' }
-    ],
-    'اللغة الإنجليزية': [
-        { text: 'Choose the correct answer: If he _____ hard, he will succeed.', options: ['studies', 'study', 'studied', 'will study'], correctAnswer: '0' },
-        { text: 'I have lived in Cairo _____ 2018.', options: ['since', 'for', 'ago', 'in'], correctAnswer: '0' },
-        { text: 'While I _____ dinner, the phone rang.', options: ['was having', 'had', 'have', 'am having'], correctAnswer: '0' },
-        { text: 'She is _____ intelligent than her classmate.', options: ['more', 'most', 'much', 'as'], correctAnswer: '0' },
-        { text: 'The synonym of the word "Essential" is:', options: ['Necessary', 'Optional', 'Minor', 'Unimportant'], correctAnswer: '0' }
-    ],
-    'الفيزياء': [
-        { text: 'وحدة قياس شدة التيار الكهربي في النظام الدولي هي:', options: ['الأمبير (A)', 'الفولت (V)', 'الأوم (Ω)', 'الكولوم (C)'], correctAnswer: '0' },
-        { text: 'قانون أوم يربط بين فرق الجهد وشدة التيار والمقاومة بالعلاقة:', options: ['V = I × R', 'V = I / R', 'I = V × R', 'R = V × I'], correctAnswer: '0' },
-        { text: 'وحدة قياس كثافة الفيض المغناطيسي هي:', options: ['التسلا (Tesla)', 'الويبر (Weber)', 'الهنري', 'الفاراد'], correctAnswer: '0' },
-        { text: 'قاعدة لينز تستخدم في تحديد اتجاه:', options: ['التيار المستحث', 'المجال المغناطيسي', 'حركة السلك', 'القوة الدافعة الكهربية'], correctAnswer: '0' },
-        { text: 'الجهاز المستخدم لقياس فرق الجهد في الدائرة الكهربية هو:', options: ['الفولتميتر', 'الأميتر', 'الأوميتر', 'المانومتر'], correctAnswer: '0' }
-    ],
-    'العلوم والكيمياء': [
-        { text: 'الرمز الكيميائي لعنصر الصوديوم هو:', options: ['Na', 'S', 'So', 'N'], correctAnswer: '0' },
-        { text: 'الرقم الهيدروجيني (pH) للمحلول الحمضي يكون:', options: ['أقل من 7', 'أكبر من 7', 'يساوي 7', 'يساوي 14'], correctAnswer: '0' },
-        { text: 'العدد الذري لعنصر الكربون يساوي:', options: ['6', '12', '8', '14'], correctAnswer: '0' },
-        { text: 'الرابطة في جزيء ملح الطعام (NaCl) هي رابطة:', options: ['أيونية', 'تساهمية نقية', 'فلزية', 'هيدروجينية'], correctAnswer: '0' },
-        { text: 'عملية فقدان الإلكترونات في التفاعل الكيميائي تسمى:', options: ['أكسدة', 'اختزال', 'تعادل', 'ترسيب'], correctAnswer: '0' }
-    ],
-    'الرياضيات': [
-        { text: 'إذا كانت س + 5 = 12، فإن قيمة س تساوي:', options: ['7', '6', '17', '5'], correctAnswer: '0' },
-        { text: 'مجموع قياسات زوايا المثلث الداخلة يساوي:', options: ['180°', '360°', '90°', '270°'], correctAnswer: '0' },
-        { text: 'مجموعة حل المعادلة س² - 9 = 0 في ح هي:', options: ['{3, -3}', '{3}', '{-3}', '{9, -9}'], correctAnswer: '0' },
-        { text: 'قيمة 2 أس 5 (2⁵) تساوي:', options: ['32', '10', '16', '64'], correctAnswer: '0' },
-        { text: 'في المثلث القائم الزاوية، جيب الزاوية (جا / Sin) يساوي:', options: ['المقابل / الوتر', 'المجاور / الوتر', 'المقابل / المجاور', 'الوتر / المقابل'], correctAnswer: '0' }
-    ],
-    'الأحياء': [
-        { text: 'ما هي عُضية الخلية المسؤولة عن إنتاج وتخزين الطاقة (ATP)؟', options: ['الميتوكوندريا', 'الريبوسومات', 'جهاز جولجي', 'النواة'], correctAnswer: '0' },
-        { text: 'المسؤول عن نقل الأكسجين في دم الإنسان هو بروتين:', options: ['الهيموجلوبين', 'الأنسولين', 'الكيراتين', 'الألبومين'], correctAnswer: '0' },
-        { text: 'القاعدة النيتروجينية التي توجد في RNA ولا توجد في DNA هي:', options: ['اليوراسيل (U)', 'الثايمين (T)', 'الأدينين (A)', 'الجوانين (G)'], correctAnswer: '0' },
-        { text: 'عدد الكروموسومات في الخلية الجسدية للإنسان السليم هو:', options: ['46 كروموسوم', '23 كروموسوم', '44 كروموسوم', '48 كروموسوم'], correctAnswer: '0' },
-        { text: 'الوحدة البنائية للبروتينات هي:', options: ['الأحماض الأمينية', 'الأحماض الدهنية', 'الجلوكوز', 'النيوكليوتيدات'], correctAnswer: '0' }
-    ]
+async function extractPdfText(buffer) {
+    const parser = new PDFParse({ data: buffer });
+    try {
+        const result = await parser.getText();
+        return result.text || '';
+    } finally {
+        await parser.destroy();
+    }
+}
+
+function normalizeAnswerValue(value) {
+    return String(value ?? '')
+        .replace(/[٠-٩]/g, digit => String('٠١٢٣٤٥٦٧٨٩'.indexOf(digit)))
+        .replace(/[\u064B-\u065F\u0670]/g, '')
+        .replace(/[إأآٱ]/g, 'ا')
+        .replace(/[ـ]/g, '')
+        .toLowerCase()
+        .replace(/\s+/g, ' ')
+        .trim();
+}
+
+function getCorrectOptionIndex(question) {
+    const options = (question.options || []).map(option => String(option).trim()).filter(Boolean);
+    const answer = cleanAnswerValue(question.correctAnswer || '');
+    if (options.length < 2 || !answer) return -1;
+
+    const normalizedAnswer = normalizeAnswerValue(answer);
+    const exactOptionIndex = options.findIndex(option => normalizeAnswerValue(option) === normalizedAnswer);
+    if (exactOptionIndex >= 0) return exactOptionIndex;
+
+    const numericAnswer = normalizedAnswer.match(/^(\d+)$/);
+    if (numericAnswer) {
+        const number = Number(numericAnswer[1]);
+        const index = number === 0 ? 0 : number - 1;
+        return index >= 0 && index < options.length ? index : -1;
+    }
+
+    const marker = normalizedAnswer.match(/^([a-d]|[ابجدد])(?:\s|[).:\-،]|$)/i);
+    if (marker) {
+        const answerLetters = { a: 0, ا: 0, ب: 1, b: 1, ج: 2, c: 2, د: 3, d: 3 };
+        const index = answerLetters[marker[1]];
+        if (Number.isInteger(index) && index < options.length) return index;
+    }
+
+    const truthy = ['صح', 'صحيح', 'صواب', 'true', 'yes', 'نعم'];
+    const falsy = ['خطا', 'خاطئ', 'غلط', 'false', 'no', 'لا'];
+    if (truthy.includes(normalizedAnswer) || falsy.includes(normalizedAnswer)) {
+        const expected = truthy.includes(normalizedAnswer) ? truthy : falsy;
+        const matchingIndex = options.findIndex(option => expected.includes(normalizeAnswerValue(option)));
+        if (matchingIndex >= 0) return matchingIndex;
+    }
+
+    return -1;
+}
+
+async function parseLectureQuizFiles(questionFile, answerFile) {
+    const questionText = await extractPdfText(questionFile.buffer);
+    if (questionText.length > 2_000_000) {
+        throw new Error('ملف الأسئلة كبير جداً أو يحتوي على نص غير معتاد. استخدم ملفاً أصغر.');
+    }
+
+    const questions = parseExamText(questionText);
+    if (!questions.length) {
+        throw new Error('لم أجد أسئلة مرقمة في الملف. استخدم أسئلة تبدأ بـ 1. ثم اكتب الاختيارات في أسطر منفصلة.');
+    }
+    if (questions.length > 100) {
+        throw new Error('الحد الأقصى 100 سؤال لكل محاضرة.');
+    }
+
+    if (answerFile) {
+        const answerText = await extractPdfText(answerFile.buffer);
+        const answers = parseAnswersText(answerText);
+        answers.forEach(answer => {
+            if (answer.index >= 0 && answer.index < questions.length) {
+                questions[answer.index].correctAnswer = answer.val;
+            }
+        });
+    }
+
+    const normalizedQuestions = questions.map(question => {
+        const text = String(question.text || '').trim();
+        const options = (question.options || []).map(option => String(option).trim()).filter(Boolean);
+        const correctAnswer = getCorrectOptionIndex({ ...question, options });
+        return { text, options, correctAnswer };
+    });
+
+    const incompleteCount = normalizedQuestions.filter(question =>
+        !question.text || question.text.length > 1200 ||
+        question.options.length < 2 || question.options.length > 6 ||
+        question.options.some(option => option.length > 400) || question.correctAnswer < 0
+    ).length;
+
+    if (incompleteCount) {
+        throw new Error(`تم العثور على ${questions.length} سؤالاً، لكن ${incompleteCount} منها ينقصها اختياران على الأقل وإجابة صحيحة. أضف سطر «الإجابة: ب» لكل سؤال أو ارفع ملف الإجابات المنفصل.`);
+    }
+    if (normalizedQuestions.length < 5) {
+        throw new Error('أضف خمسة أسئلة اختيار من متعدد على الأقل حتى يكون التحدي عادلاً ويُحتسب رصيد النقاط بشكل صحيح.');
+    }
+
+    return normalizedQuestions;
+}
+
+exports.getLectureQuizStatus = async (req, res) => {
+    try {
+        const { videoId } = req.params;
+        if (!mongoose.Types.ObjectId.isValid(videoId)) {
+            return res.status(400).json({ success: false, message: 'معرف المحاضرة غير صالح' });
+        }
+        const video = await Video.findById(videoId).select('_id').lean();
+        if (!video) return res.status(404).json({ success: false, message: 'المحاضرة غير موجودة' });
+
+        const quiz = await PlayStudyQuiz.findOne({ videoId }).select('questions sourceFileName answerFileName updatedAt').lean();
+        res.json({
+            success: true,
+            data: quiz ? {
+                questionCount: quiz.questions.length,
+                sourceFileName: quiz.sourceFileName,
+                answerFileName: quiz.answerFileName,
+                updatedAt: quiz.updatedAt
+            } : null
+        });
+    } catch (err) {
+        console.error('PlayStudy quiz status error:', err);
+        res.status(500).json({ success: false, message: 'تعذر تحميل حالة أسئلة المحاضرة' });
+    }
+};
+
+exports.uploadLectureQuiz = async (req, res) => {
+    try {
+        const { videoId } = req.params;
+        if (!mongoose.Types.ObjectId.isValid(videoId)) {
+            return res.status(400).json({ success: false, message: 'معرف المحاضرة غير صالح' });
+        }
+        const video = await Video.findById(videoId).select('_id').lean();
+        if (!video) return res.status(404).json({ success: false, message: 'المحاضرة غير موجودة' });
+
+        const questionFile = req.files?.questionsPdf?.[0];
+        const answerFile = req.files?.answersPdf?.[0] || null;
+        if (!questionFile) return res.status(400).json({ success: false, message: 'اختر ملف PDF للأسئلة أولاً' });
+        for (const file of [questionFile, answerFile].filter(Boolean)) {
+            if (file.buffer.length < 5 || file.buffer.subarray(0, 5).toString('ascii') !== '%PDF-') {
+                return res.status(400).json({ success: false, message: 'الملف المختار ليس ملف PDF صالحاً' });
+            }
+        }
+
+        const questions = await parseLectureQuizFiles(questionFile, answerFile);
+        await PlayStudyQuiz.findOneAndUpdate(
+            { videoId },
+            {
+                $set: {
+                    videoId,
+                    questions: questions.map(question => ({
+                        text: question.text,
+                        options: question.options,
+                        correctAnswer: String(question.correctAnswer)
+                    })),
+                    sourceFileName: String(questionFile.originalname || 'questions.pdf').slice(0, 180),
+                    answerFileName: String(answerFile?.originalname || '').slice(0, 180),
+                    uploadedBy: String(req.user._id)
+                }
+            },
+            { upsert: true, new: true, runValidators: true }
+        );
+
+        res.json({
+            success: true,
+            message: `تم حفظ ${questions.length} سؤالاً وربطها بالمحاضرة.`,
+            data: { questionCount: questions.length }
+        });
+    } catch (err) {
+        console.error('PlayStudy upload lecture quiz error:', err);
+        const clientError = err.message && /ملف|سؤال|الحد الأقصى|اختيار|إجابة/.test(err.message);
+        res.status(clientError ? 422 : 500).json({
+            success: false,
+            message: clientError ? err.message : 'تعذر قراءة ملف الأسئلة. تأكد أن الملف PDF نصي وواضح ثم حاول مرة أخرى.'
+        });
+    }
+};
+
+exports.deleteLectureQuiz = async (req, res) => {
+    try {
+        const { videoId } = req.params;
+        if (!mongoose.Types.ObjectId.isValid(videoId)) {
+            return res.status(400).json({ success: false, message: 'معرف المحاضرة غير صالح' });
+        }
+        const deleted = await PlayStudyQuiz.findOneAndDelete({ videoId });
+        if (!deleted) return res.status(404).json({ success: false, message: 'لا توجد أسئلة مرتبطة بهذه المحاضرة' });
+        res.json({ success: true, message: 'تم حذف أسئلة التحدي من المحاضرة' });
+    } catch (err) {
+        console.error('PlayStudy delete lecture quiz error:', err);
+        res.status(500).json({ success: false, message: 'تعذر حذف أسئلة المحاضرة' });
+    }
 };
 
 // Helper: get or create PlayStudy
@@ -222,7 +371,7 @@ exports.getProfile = async (req, res) => {
         }
 
         const videoIds = Array.from(watchedVideoIds);
-        const [rawVideos, leaderboard] = await Promise.all([
+        const [rawVideos, leaderboard, availableQuizRows] = await Promise.all([
             videoIds.length
                 ? Video.find({ _id: { $in: videoIds } })
                     .select('_id title imagePath teacherId playlistName grades courseId releaseAfterDays audienceType providerType university hidden price')
@@ -232,8 +381,12 @@ exports.getProfile = async (req, res) => {
                 .sort({ points: -1 })
                 .limit(10)
                 .populate('userId', 'firstName lastName grade')
-                .lean()
+                .lean(),
+            videoIds.length
+                ? PlayStudyQuiz.find({ videoId: { $in: videoIds } }).select('videoId').lean()
+                : Promise.resolve([])
         ]);
+        const videosWithQuizzes = new Set(availableQuizRows.map(row => String(row.videoId)));
 
         let eligibleLectures = [];
         if (rawVideos.length > 0) {
@@ -252,7 +405,8 @@ exports.getProfile = async (req, res) => {
                 id: v._id,
                 title: v.title,
                 imagePath: v.imagePath || 'imges/logo-light-mode.png',
-                playlistName: v.playlistName || 'محاضرة تعليمية'
+                playlistName: v.playlistName || 'محاضرة تعليمية',
+                hasQuiz: videosWithQuizzes.has(String(v._id))
                 }));
         }
 
@@ -354,39 +508,29 @@ exports.startQuiz = async (req, res) => {
             if (!hasVideoPlayStudyAccess(user, selectedLecture, audienceTarget)) {
                 return res.status(403).json({ success: false, message: 'اشترك في الكورس أولاً قبل بدء تحدي محاضراته.' });
             }
-            if (selectedLecture) {
-                // 1. Try finding questions attached to this video or exam
-                if (selectedLecture.examLink || selectedLecture.requiredExamId) {
-                    try {
-                        const targetExamId = selectedLecture.requiredExamId || selectedLecture.examLink;
-                        const exam = await Exam.findById(targetExamId).lean();
-                        let providerType = 'teacher';
-                        if (exam?.teacherId && mongoose.Types.ObjectId.isValid(String(exam.teacherId))) {
-                            const examTeacher = await Teacher.findById(exam.teacherId).select('providerType').lean();
-                            if (examTeacher?.providerType) providerType = examTeacher.providerType;
-                        }
-                        if (exam && matchesStudentAudience(user, { ...exam, providerType }) && Array.isArray(exam.questions)) {
-                            exam.questions.forEach(q => {
-                                if (q.options && q.options.length >= 2) {
-                                    pool.push({
-                                        text: q.text,
-                                        options: q.options,
-                                        correctAnswer: String(q.correctAnswer),
-                                        subject: selectedLecture.title
-                                    });
-                                }
-                            });
-                        }
-                    } catch (_) {}
-                }
+            const quizBank = await PlayStudyQuiz.findOne({ videoId: String(selectedLecture._id) })
+                .select('questions')
+                .lean();
+            if (!quizBank || !Array.isArray(quizBank.questions) || quizBank.questions.length === 0) {
+                return res.status(404).json({
+                    success: false,
+                    message: 'لم تُجهّز أسئلة لهذه المحاضرة بعد. اختر محاضرة عليها علامة «التحدي جاهز» أو انتظر رفع أسئلتها.'
+                });
+            }
+            pool = quizBank.questions
+                .filter(question => question.text && Array.isArray(question.options) && question.options.length >= 2)
+                .map(question => ({
+                    text: question.text,
+                    options: question.options,
+                    correctAnswer: String(question.correctAnswer)
+                }));
+            if (pool.length < 5) {
+                return res.status(422).json({ success: false, message: 'هذا التحدي يحتاج خمسة أسئلة صالحة على الأقل. راجع ملف الأسئلة من لوحة التحكم.' });
             }
         }
 
-        // If not enough questions from specific exam, pull from relevant subject fallback
-        if (pool.length < 5) {
-            const subKey = subject && FALLBACK_QUESTIONS[subject] ? subject : 'اللغة العربية';
-            const basePool = FALLBACK_QUESTIONS[subKey] || FALLBACK_QUESTIONS['اللغة العربية'];
-            pool = pool.concat(basePool);
+        if (pool.length === 0) {
+            return res.status(422).json({ success: false, message: 'لا توجد أسئلة صالحة لبدء هذا التحدي.' });
         }
 
         // Deduct one attempt atomically so two parallel requests cannot spend
@@ -403,8 +547,7 @@ exports.startQuiz = async (req, res) => {
             });
         }
 
-        pool.sort(() => 0.5 - Math.random());
-        const selectedQuestions = pool.slice(0, 5);
+        const selectedQuestions = pool.slice().sort(() => 0.5 - Math.random()).slice(0, 5);
 
         const clientQuestions = selectedQuestions.map((q, idx) => ({
             id: idx,

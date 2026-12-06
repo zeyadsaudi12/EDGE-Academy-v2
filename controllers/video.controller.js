@@ -3,6 +3,7 @@ const User = require('../models/user.model');
 const Teacher = require('../models/teacher.model');
 const Course = require('../models/course.model');
 const Code = require('../models/code.model');
+const PlayStudyQuiz = require('../models/playStudyQuiz.model');
 const { cloudinary } = require('../middleware/upload');
 const mongoose = require('mongoose');
 const { getAudienceType, matchesStudentAudience, matchesStudentVideo } = require('../utils/studentAudience');
@@ -149,6 +150,12 @@ exports.deleteVideo = async (req, res, next) => {
         } catch (error) {
             cleanupWarnings += 1;
             console.error(`[Video] unused code cleanup failed for ${video._id}:`, error.name);
+        }
+        try {
+            await PlayStudyQuiz.deleteOne({ videoId: String(video._id) });
+        } catch (error) {
+            cleanupWarnings += 1;
+            console.error(`[Video] Play & Study question cleanup failed for ${video._id}:`, error.name);
         }
 
         const urls = [

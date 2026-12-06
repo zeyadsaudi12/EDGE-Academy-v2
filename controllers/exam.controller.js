@@ -646,3 +646,9 @@ exports.getExamResults = async (req, res, next) => {
         next(err);
     }
 };
+
+// Shared with the Play & Study PDF importer so both features read the same
+// numbered-question and answer-key formats.
+exports.parseExamText = parseExamText;
+exports.parseAnswersText = parseAnswersText;
+exports.cleanAnswerValue = cleanAnswerValue;
