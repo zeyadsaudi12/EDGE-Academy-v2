@@ -5,12 +5,12 @@ const { authenticate, allowRoles } = require('../middleware/auth');
 
 // Student Play & Study routes. Identity always comes from the signed session;
 // the browser cannot choose another student's id.
-router.get('/profile', authenticate, playStudyController.getProfile);
-router.post('/mark-watched', authenticate, playStudyController.markVideoWatched);
-router.post('/start', authenticate, playStudyController.startQuiz);
-router.post('/submit', authenticate, playStudyController.submitQuiz);
-router.post('/redeem', authenticate, playStudyController.redeemPoints);
-router.post('/find-edge-robot', authenticate, playStudyController.findEdgeRobot);
+router.get('/profile', authenticate, allowRoles('student'), playStudyController.getProfile);
+router.post('/mark-watched', authenticate, allowRoles('student'), playStudyController.markVideoWatched);
+router.post('/start', authenticate, allowRoles('student'), playStudyController.startQuiz);
+router.post('/submit', authenticate, allowRoles('student'), playStudyController.submitQuiz);
+router.post('/redeem', authenticate, allowRoles('student'), playStudyController.redeemPoints);
+router.post('/find-edge-robot', authenticate, allowRoles('student'), playStudyController.findEdgeRobot);
 
 // Admin Management routes
 router.get('/admin/players', authenticate, allowRoles('admin'), playStudyController.adminGetAllPlayers);

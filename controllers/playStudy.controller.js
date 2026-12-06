@@ -16,11 +16,31 @@ const QUIZ_TOKEN_BYTES = 32;
 async function getVideoAudienceTarget(video) {
     if (video?.courseId) {
         const course = await Course.findById(video.courseId)
-            .select('audienceType providerType university grades')
+            .select('audienceType providerType university grades hidden')
             .lean();
         if (course) return course;
     }
     return video;
+}
+
+function hasVideoPlayStudyAccess(user, video, target = video) {
+    if (!user || user.role !== 'student' || !video || video.hidden || target?.hidden) return false;
+    if (video.courseId) {
+        const enrollment = user.subscribedCourses?.find(entry => String(entry.courseId) === String(video.courseId));
+        if (!enrollment) return false;
+        const purchasedAt = new Date(enrollment.purchasedAt || 0);
+        const releaseAfterDays = Math.max(0, Number(video.releaseAfterDays) || 0);
+        if (releaseAfterDays && Number.isFinite(purchasedAt.getTime())) {
+            purchasedAt.setDate(purchasedAt.getDate() + releaseAfterDays);
+            if (Date.now() < purchasedAt.getTime()) return false;
+        }
+        return true;
+    }
+
+    const hasVideoPass = Array.isArray(user.subscribedVideos) &&
+        user.subscribedVideos.some(id => String(id) === String(video._id));
+    const isFreeStandalone = video.price == null || Number(video.price) === 0;
+    return hasVideoPass || isFreeStandalone;
 }
 
 // Fallback curated questions per subject
@@ -112,14 +132,18 @@ exports.markVideoWatched = async (req, res) => {
 
         const [user, video] = await Promise.all([
             User.findById(userId),
-            Video.findById(videoId).select('_id hidden grades courseId audienceType providerType university').lean()
+            Video.findById(videoId).select('_id hidden price grades courseId releaseAfterDays audienceType providerType university').lean()
         ]);
         if (!user) return res.status(404).json({ success: false, message: 'المستخدم غير موجود' });
         if (!video || video.hidden) {
             return res.status(404).json({ success: false, message: 'المحاضرة غير موجودة' });
         }
-        if (!matchesStudentVideo(user, video, await getVideoAudienceTarget(video))) {
+        const audienceTarget = await getVideoAudienceTarget(video);
+        if (!matchesStudentVideo(user, video, audienceTarget)) {
             return res.status(403).json({ success: false, message: 'هذه المحاضرة غير متاحة لبيانات دراستك.' });
+        }
+        if (!hasVideoPlayStudyAccess(user, video, audienceTarget)) {
+            return res.status(403).json({ success: false, message: 'اشترك في الكورس أولاً قبل تسجيل مشاهدة محاضراته.' });
         }
 
         if (!Array.isArray(user.watchedVideos)) {
@@ -186,16 +210,19 @@ exports.getProfile = async (req, res) => {
         if (watchedVideoIds.size > 0) {
             const rawVideos = await Video.find({
                 _id: { $in: Array.from(watchedVideoIds) }
-            }).select('_id title imagePath teacherId playlistName grades courseId audienceType providerType university').lean();
+            }).select('_id title imagePath teacherId playlistName grades courseId releaseAfterDays audienceType providerType university hidden price').lean();
 
             const courseIds = [...new Set(rawVideos.map(video => String(video.courseId || '')).filter(id => mongoose.Types.ObjectId.isValid(id)))];
             const courses = courseIds.length
-                ? await Course.find({ _id: { $in: courseIds } }).select('audienceType providerType university grades').lean()
+                ? await Course.find({ _id: { $in: courseIds } }).select('audienceType providerType university grades hidden').lean()
                 : [];
             const coursesById = new Map(courses.map(course => [String(course._id), course]));
 
             eligibleLectures = rawVideos
-                .filter(video => matchesStudentVideo(user, video, coursesById.get(String(video.courseId || '')) || video))
+                .filter(video => {
+                    const target = coursesById.get(String(video.courseId || '')) || video;
+                    return matchesStudentVideo(user, video, target) && hasVideoPlayStudyAccess(user, video, target);
+                })
                 .map(v => ({
                 id: v._id,
                 title: v.title,
@@ -270,6 +297,9 @@ exports.startQuiz = async (req, res) => {
                 message: 'يجب تحديد محاضرة قمت بمشاهدتها أولاً لبدء التحدي!'
             });
         }
+        if (!mongoose.Types.ObjectId.isValid(String(videoId))) {
+            return res.status(400).json({ success: false, message: 'معرف المحاضرة غير صالح' });
+        }
 
         const user = await User.findById(userId).lean();
         const watchedSet = new Set();
@@ -297,10 +327,15 @@ exports.startQuiz = async (req, res) => {
         // Check if testing on a specific watched lecture
         if (videoId) {
             selectedLecture = await Video.findById(videoId).lean();
+            if (!selectedLecture) return res.status(404).json({ success: false, message: 'المحاضرة غير موجودة' });
+            const audienceTarget = await getVideoAudienceTarget(selectedLecture);
+            if (!matchesStudentVideo(user, selectedLecture, audienceTarget)) {
+                return res.status(403).json({ success: false, message: 'هذه المحاضرة غير متاحة لبيانات دراستك.' });
+            }
+            if (!hasVideoPlayStudyAccess(user, selectedLecture, audienceTarget)) {
+                return res.status(403).json({ success: false, message: 'اشترك في الكورس أولاً قبل بدء تحدي محاضراته.' });
+            }
             if (selectedLecture) {
-                if (selectedLecture.hidden || !matchesStudentVideo(user, selectedLecture, await getVideoAudienceTarget(selectedLecture))) {
-                    return res.status(403).json({ success: false, message: 'هذه المحاضرة غير متاحة لبيانات دراستك.' });
-                }
                 // 1. Try finding questions attached to this video or exam
                 if (selectedLecture.examLink || selectedLecture.requiredExamId) {
                     try {
@@ -448,20 +483,27 @@ exports.submitQuiz = async (req, res) => {
             pointsEarned = 5;
         }
 
-        const ps = await getOrCreatePlayStudy(userId);
-        ps.points += pointsEarned;
-        if (percentage >= 70) ps.totalWins += 1;
-        if (percentage === 100) ps.perfectWins += 1;
-
-        ps.history.push({
+        await getOrCreatePlayStudy(userId);
+        const historyEntry = {
             subject: session.lectureTitle || 'محاضرة تعليمية',
             score,
             percentage,
             pointsEarned,
             date: new Date()
-        });
-
-        await ps.save();
+        };
+        const ps = await PlayStudy.findOneAndUpdate(
+            { userId, isBanned: { $ne: true } },
+            {
+                $inc: {
+                    points: pointsEarned,
+                    ...(percentage >= 70 ? { totalWins: 1 } : {}),
+                    ...(percentage === 100 ? { perfectWins: 1 } : {})
+                },
+                $push: { history: historyEntry }
+            },
+            { new: true }
+        );
+        if (!ps) return res.status(403).json({ success: false, message: 'حساب Play & Study موقوف.' });
 
         res.json({
             success: true,
@@ -576,32 +618,34 @@ exports.findEdgeRobot = async (req, res) => {
 
 exports.adminGetAllPlayers = async (req, res) => {
     try {
-        const records = await PlayStudy.find()
-            .populate('userId', 'firstName lastName phone grade')
-            .sort({ points: -1 })
-            .lean();
+        const [students, records] = await Promise.all([
+            User.find({ role: 'student' }).select('_id firstName lastName phone grade').lean(),
+            PlayStudy.find().lean()
+        ]);
+        const recordsByUserId = new Map(records.map(record => [String(record.userId), record]));
 
-        const players = records.map(r => {
-            const u = r.userId;
+        const players = students.map(u => {
+            const r = recordsByUserId.get(String(u._id));
             const fullName = u ? `${u.firstName || ''} ${u.lastName || ''}`.trim() || 'طالب' : 'مستخدم محذوف';
             return {
-                id: String(r._id),
-                userId: u ? String(u._id) : null,
+                id: String(r?._id || u._id),
+                userId: String(u._id),
+                hasRecord: Boolean(r),
                 name: fullName,
-                phone: u && u.phone ? u.phone : '-',
-                grade: u && u.grade ? u.grade : '-',
-                points: Number(r.points) || 0,
-                dailyEnergy: r.dailyEnergy !== undefined ? Number(r.dailyEnergy) : 4,
-                totalAttempts: Number(r.totalAttempts) || 0,
-                totalWins: Number(r.totalWins) || 0,
-                perfectWins: Number(r.perfectWins) || 0,
-                isBanned: Boolean(r.isBanned),
-                banReason: r.banReason || '',
-                bannedAt: r.bannedAt,
-                edgeRobotFinds: r.edgeRobotFindsCount || 0,
-                couponsCount: (r.redeemedCoupons || []).length
+                phone: u.phone || '-',
+                grade: u.grade || '-',
+                points: Number(r?.points) || 0,
+                dailyEnergy: r?.dailyEnergy !== undefined ? Number(r.dailyEnergy) : 4,
+                totalAttempts: Number(r?.totalAttempts) || 0,
+                totalWins: Number(r?.totalWins) || 0,
+                perfectWins: Number(r?.perfectWins) || 0,
+                isBanned: Boolean(r?.isBanned),
+                banReason: r?.banReason || '',
+                bannedAt: r?.bannedAt,
+                edgeRobotFinds: r?.edgeRobotFindsCount || 0,
+                couponsCount: (r?.redeemedCoupons || []).length
             };
-        });
+        }).sort((a, b) => b.points - a.points || a.name.localeCompare(b.name, 'ar'));
 
         res.json({ success: true, players });
     } catch (err) {
@@ -642,21 +686,52 @@ exports.adminToggleBan = async (req, res) => {
 
 exports.adminAdjustPoints = async (req, res) => {
     try {
-        const { recordId, newPoints } = req.body;
-        const record = await PlayStudy.findById(recordId);
-        if (!record) {
-            return res.status(404).json({ success: false, message: 'سجل الطالب غير موجود' });
+        const { recordId, userId: requestedUserId, operation: requestedOperation, amount: requestedAmount, newPoints } = req.body || {};
+        let userId = requestedUserId;
+        if (!userId && recordId && mongoose.Types.ObjectId.isValid(String(recordId))) {
+            const existingRecord = await PlayStudy.findById(recordId).select('userId').lean();
+            userId = existingRecord?.userId;
+        }
+        if (!userId || !mongoose.Types.ObjectId.isValid(String(userId))) {
+            return res.status(400).json({ success: false, message: 'حدد حساب الطالب بشكل صحيح.' });
+        }
+        const student = await User.findOne({ _id: userId, role: 'student' }).select('_id').lean();
+        if (!student) return res.status(404).json({ success: false, message: 'حساب الطالب غير موجود.' });
+
+        const operation = requestedOperation || 'set';
+        const rawAmount = requestedAmount !== undefined ? requestedAmount : newPoints;
+        const amount = Number(rawAmount);
+        const allowZero = operation === 'set';
+        if (!['add', 'deduct', 'set'].includes(operation) || !Number.isSafeInteger(amount) ||
+            amount > 1000000 || amount < (allowZero ? 0 : 1)) {
+            return res.status(400).json({ success: false, message: 'أدخل عدد نقاط صحيحًا بين 1 و1,000,000. ويمكن ضبط الرصيد على صفر.' });
         }
 
-        if (newPoints !== undefined && newPoints !== null) {
-            record.points = Math.max(0, Number(newPoints));
+        let record;
+        const defaults = { dailyEnergy: 4, lastEnergyReset: new Date() };
+        if (operation === 'deduct') {
+            record = await PlayStudy.findOneAndUpdate(
+                { userId: student._id, points: { $gte: amount } },
+                { $inc: { points: -amount } },
+                { new: true }
+            );
+            if (!record) {
+                return res.status(400).json({ success: false, message: 'رصيد الطالب أقل من قيمة الخصم.' });
+            }
+        } else {
+            const update = operation === 'add'
+                ? { $inc: { points: amount }, $setOnInsert: defaults }
+                : { $set: { points: amount }, $setOnInsert: defaults };
+            record = await PlayStudy.findOneAndUpdate(
+                { userId: student._id },
+                update,
+                { new: true, upsert: true, setDefaultsOnInsert: true }
+            );
         }
-
-        await record.save();
 
         res.json({
             success: true,
-            message: 'تم تحديث رصيد النقاط بنجاح',
+            message: operation === 'add' ? 'تمت إضافة النقاط بنجاح' : operation === 'deduct' ? 'تم خصم النقاط بنجاح' : 'تم ضبط رصيد النقاط بنجاح',
             currentPoints: record.points
         });
     } catch (err) {

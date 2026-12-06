@@ -731,9 +731,13 @@
     <div class="cv-modal-dialog">
         <div style="font-size: 2.5rem; margin-bottom: 6px;">🔑</div>
         <h3>تفعيل واشتراك في الكورس</h3>
-        <p id="cvModalDesc">أدخل كود الشحن الخاص بالكورس لتفعيل كافة محاضراته فوراً:</p>
-        <input type="text" class="cv-code-input" id="cvModalCodeInput" placeholder="أدخل الكود هنا..." maxlength="40">
-        <button class="cv-submit-btn" id="cvModalSubmitBtn" onclick="handleCourseActivation()">✅ تفعيل الكورس الآن</button>
+        <p id="cvModalDesc">اختر طريقة الاشتراك لإتاحة محاضرات الكورس.</p>
+        <div id="cvCodePaymentGroup">
+            <input type="text" class="cv-code-input" id="cvModalCodeInput" placeholder="أدخل كود الاشتراك هنا..." maxlength="40">
+            <button class="cv-submit-btn" id="cvModalSubmitBtn" onclick="handleCourseActivation()">✅ الاشتراك بالكود</button>
+        </div>
+        <button class="cv-submit-btn" id="cvFreeEnrollBtn" style="display:none;margin-top:10px;" onclick="handleFreeCourseEnrollment()">اشترك مجانًا</button>
+        <button class="cv-submit-btn" id="cvPointsEnrollBtn" style="display:none;margin-top:10px;background:#1a6bdb;" onclick="handlePointsCourseEnrollment()">الاشتراك بالنقاط</button>
         <div id="cvModalFeedback" style="margin-top:8px;font-weight:700;font-size:0.9rem;"></div>
         <div class="cv-cancel-btn" onclick="closeActivationModal()">إلغاء</div>
     </div>
@@ -797,10 +801,11 @@
     function renderCourse(course, videos) {
         const user = currentUser();
         const isAdmin = user && user.role === 'admin';
-        const isOpen = course.isFreeOpen === true || course.price == null || (Number(course.price) === 0 && course.requiresCode !== true);
-        const hasAccess = isEnrolled || isOpen || isAdmin;
+        const isOpen = course.isFreeOpen === true || (course.isFreeOpen == null && course.requiresCode !== true && (course.price == null || Number(course.price) === 0));
+        const hasAccess = isEnrolled || isAdmin;
         const grades = Array.isArray(course.grades) ? course.grades : [];
-        const priceText = isOpen ? 'مجاني' : (Number(course.price) > 0 ? `${course.price} جنيه` : 'مجاني بكود');
+        const pointsCost = Number(course.pointsCost) || (Number(course.price) > 0 ? Math.max(1, Math.ceil(Number(course.price) * 2)) : 0);
+        const priceText = isOpen ? 'مجاني' : (Number(course.price) > 0 ? `${course.price} جنيه · ${pointsCost} نقطة` : 'مجاني بكود');
         const teacher = course.teacherName ? `
             <div class="cv-teacher-row">
                 <img class="cv-teacher-avatar" src="${escapeHtml(imageUrl(course.teacherImage))}" alt="${escapeHtml(course.teacherName)}" onerror="this.src='imges/st.jpg'">
@@ -810,7 +815,7 @@
         document.getElementById('cvBreadcrumbCurrent').textContent = course.title;
         document.getElementById('cvHeaderCard').innerHTML = `
             <h1 class="cv-course-title">${escapeHtml(course.title)}</h1>${teacher}
-            <div class="cv-tags-bar"><span class="cv-badge"><i class="fas fa-video"></i> ${videos.length} محاضرة</span>${grades.map(grade => `<span class="cv-badge"><i class="fas fa-graduation-cap"></i> ${escapeHtml(grade)}</span>`).join('')}${isOpen ? '<span class="cv-badge"><i class="fas fa-unlock"></i> مفتوح للجميع</span>' : (isEnrolled ? '<span class="cv-badge badge-enrolled"><i class="fas fa-check-circle"></i> مشترك في الكورس</span>' : '')}</div>
+            <div class="cv-tags-bar"><span class="cv-badge"><i class="fas fa-video"></i> ${videos.length} محاضرة</span>${grades.map(grade => `<span class="cv-badge"><i class="fas fa-graduation-cap"></i> ${escapeHtml(grade)}</span>`).join('')}${isOpen ? '<span class="cv-badge"><i class="fas fa-unlock"></i> مجاني بعد الاشتراك</span>' : (isEnrolled ? '<span class="cv-badge badge-enrolled"><i class="fas fa-check-circle"></i> مشترك في الكورس</span>' : '')}</div>
             ${course.description ? `<p class="cv-desc-box">${escapeHtml(course.description)}</p>` : ''}`;
         document.getElementById('cvLecturesCountBadge').textContent = `${videos.length} محاضرة`;
         document.getElementById('cvSidebarCol').innerHTML = `
@@ -818,7 +823,7 @@
                 <div class="cv-summary-thumb-box"><img class="cv-summary-thumb" src="${escapeHtml(imageUrl(course.imagePath))}" alt="${escapeHtml(course.title)}" onerror="this.src='imges/st.jpg'"><span class="cv-summary-price-badge">${priceText}</span></div>
                 <div class="cv-summary-body"><div class="cv-summary-price-text">${priceText}</div>
                     <ul class="cv-features-list"><li><i class="fas fa-check-circle"></i> ${videos.length} محاضرة داخل الكورس</li><li><i class="fas fa-check-circle"></i> متابعة المحتوى حسب موعد الإتاحة</li><li><i class="fas fa-check-circle"></i> مشاهدة من المنصة في أي وقت</li></ul>
-                    <div class="cv-summary-actions">${isOpen ? '<div class="cv-enrolled-banner"><i class="fas fa-unlock"></i> الكورس مفتوح ومتاح مجانًا</div>' : (isEnrolled ? '<div class="cv-enrolled-banner"><i class="fas fa-check-circle"></i> الكورس مفعّل بحسابك</div>' : (isAdmin ? '<div class="cv-enrolled-banner"><i class="fas fa-user-shield"></i> لديك صلاحية إدارة الكورس</div>' : '<button class="cv-btn-subscribe-main" onclick="openActivationModal()"><i class="fas fa-key"></i> تفعيل الكورس</button>'))}</div>
+                    <div class="cv-summary-actions">${isAdmin ? '<div class="cv-enrolled-banner"><i class="fas fa-user-shield"></i> لديك صلاحية إدارة الكورس</div>' : (isEnrolled ? '<div class="cv-enrolled-banner"><i class="fas fa-check-circle"></i> أنت مشترك في الكورس</div>' : `<button class="cv-btn-subscribe-main" onclick="openActivationModal()"><i class="fas ${isOpen ? 'fa-circle-check' : 'fa-key'}"></i> ${isOpen ? 'اشترك مجانًا' : 'خيارات الاشتراك'}</button>`)}</div>
                 </div>
             </aside>`;
 
@@ -869,32 +874,45 @@
     window.openActivationModal = function () {
         const user = currentUser();
         if (!user || !user._id) { window.location.href = 'login'; return; }
-        if (isEnrolled || courseData?.isFreeOpen) return;
+        if (isEnrolled || user.role === 'admin') return;
+        const isOpen = courseData?.isFreeOpen === true || (courseData?.isFreeOpen == null && courseData?.requiresCode !== true && (courseData?.price == null || Number(courseData?.price) === 0));
+        const pointsCost = Number(courseData?.pointsCost) || (Number(courseData?.price) > 0 ? Math.max(1, Math.ceil(Number(courseData.price) * 2)) : 0);
+        document.getElementById('cvCodePaymentGroup').style.display = isOpen ? 'none' : 'block';
+        document.getElementById('cvFreeEnrollBtn').style.display = isOpen ? 'block' : 'none';
+        document.getElementById('cvPointsEnrollBtn').style.display = !isOpen && Number(courseData?.price) > 0 ? 'block' : 'none';
+        document.getElementById('cvPointsEnrollBtn').textContent = `اشترك بالنقاط (${pointsCost} نقطة)`;
+        document.getElementById('cvModalDesc').textContent = isOpen
+            ? 'هذا الكورس مجاني؛ اشترك مرة واحدة لفتح محاضراته.'
+            : Number(courseData?.price) > 0
+                ? 'أدخل كود الاشتراك، أو استخدم نقاطك. كل جنيه يعادل نقطتين.'
+                : 'أدخل كود الاشتراك لتفعيل الكورس.';
         document.getElementById('cvModalFeedback').textContent = '';
         document.getElementById('cvBuyModal').classList.add('active');
-        setTimeout(() => document.getElementById('cvModalCodeInput').focus(), 100);
+        if (!isOpen) setTimeout(() => document.getElementById('cvModalCodeInput').focus(), 100);
     };
     window.closeActivationModal = function () { document.getElementById('cvBuyModal').classList.remove('active'); };
-    window.handleCourseActivation = async function () {
+    async function submitCourseEnrollment(paymentMethod, codeStr = '') {
         const user = currentUser();
-        const codeInput = document.getElementById('cvModalCodeInput');
         const feedback = document.getElementById('cvModalFeedback');
-        const codeStr = codeInput.value.trim();
-        if (!codeStr) { feedback.style.color = '#d63031'; feedback.textContent = 'من فضلك أدخل كود الاشتراك.'; return; }
-        const button = document.getElementById('cvModalSubmitBtn');
+        const button = paymentMethod === 'points' ? document.getElementById('cvPointsEnrollBtn')
+            : paymentMethod === 'free' ? document.getElementById('cvFreeEnrollBtn')
+                : document.getElementById('cvModalSubmitBtn');
+        if (!user || !user._id) { window.location.href = 'login'; return; }
         button.disabled = true;
         try {
-            const buyHeaders = { 'Content-Type': 'application/json' };
-            if (user && user._id) buyHeaders['x-user-id'] = user._id;
             const response = await fetch(`${apiUrl}/api/courses/${encodeURIComponent(courseId)}/buy`, {
                 method: 'POST',
                 credentials: 'same-origin',
-                headers: buyHeaders,
-                body: JSON.stringify({ codeStr, userId: user._id })
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ paymentMethod, codeStr })
             });
             const data = await response.json();
-            if (!response.ok || !data.success) throw new Error(data.message || 'تعذّر تفعيل الكورس.');
-            user.subscribedCourses = [...(user.subscribedCourses || []), { courseId, purchasedAt: new Date().toISOString(), codeUsed: codeStr }];
+            if (!response.ok || !data.success) throw new Error(data.message || 'تعذّر الاشتراك في الكورس.');
+            user.subscribedCourses = [...(user.subscribedCourses || []), {
+                courseId,
+                purchasedAt: new Date().toISOString(),
+                codeUsed: data.codeUsed || (paymentMethod === 'points' ? `POINTS:${data.pointsCost || ''}` : paymentMethod === 'free' ? 'FREE_OPEN' : codeStr)
+            }];
             localStorage.setItem('currentUser', JSON.stringify(user));
             isEnrolled = true;
             closeActivationModal();
@@ -903,6 +921,19 @@
             feedback.style.color = '#d63031';
             feedback.textContent = error.message;
         } finally { button.disabled = false; }
+    }
+    window.handleFreeCourseEnrollment = () => submitCourseEnrollment('free');
+    window.handlePointsCourseEnrollment = () => {
+        const cost = Number(courseData?.pointsCost) || Math.max(1, Math.ceil(Number(courseData?.price || 0) * 2));
+        if (!window.confirm(`سيتم خصم ${cost} نقطة من رصيدك للاشتراك في هذا الكورس. متابعة؟`)) return;
+        return submitCourseEnrollment('points');
+    };
+    window.handleCourseActivation = async function () {
+        const codeInput = document.getElementById('cvModalCodeInput');
+        const feedback = document.getElementById('cvModalFeedback');
+        const codeStr = codeInput.value.trim();
+        if (!codeStr) { feedback.style.color = '#d63031'; feedback.textContent = 'من فضلك أدخل كود الاشتراك.'; return; }
+        return submitCourseEnrollment('code', codeStr);
     };
     document.addEventListener('DOMContentLoaded', loadCourse);
 })();

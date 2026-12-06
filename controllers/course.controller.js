@@ -3,6 +3,7 @@ const Video = require('../models/video.model');
 const User = require('../models/user.model');
 const Teacher = require('../models/teacher.model');
 const Code = require('../models/code.model');
+const PlayStudy = require('../models/playStudy.model');
 const mongoose = require('mongoose');
 const { cloudinary } = require('../middleware/upload');
 const { getAudienceType, matchesStudentAudience, matchesStudentVideo } = require('../utils/studentAudience');
@@ -10,6 +11,7 @@ const { getAudienceType, matchesStudentAudience, matchesStudentVideo } = require
 const isTrue = value => value === true || value === 1 || value === '1' || value === 'true';
 const hasValidCourseId = id => mongoose.Types.ObjectId.isValid(id);
 const cleanText = value => String(value || '').trim();
+const POINTS_PER_EGP = 2; // Existing Play & Study conversion: 200 points = 100 EGP.
 
 function audienceMatchesStudent(user, content) {
     return matchesStudentAudience(user, content);
@@ -57,7 +59,10 @@ async function attachCourseAccessInfo(courses) {
         if (course.requiresCode == null) {
             course.requiresCode = Number(course.price) === 0 && codedCourseIdSet.has(String(course._id));
         }
-        course.isFreeOpen = course.price == null || (Number(course.price) === 0 && !course.requiresCode);
+        course.isFreeOpen = course.requiresCode !== true && (course.price == null || Number(course.price) === 0);
+        course.pointsCost = Number(course.price) > 0
+            ? Math.max(1, Math.ceil(Number(course.price) * POINTS_PER_EGP))
+            : 0;
     });
     return Array.isArray(courses) ? list : list[0];
 }
@@ -337,10 +342,10 @@ exports.getCourseVideosForStudent = async (req, res, next) => {
         }
 
         const now = new Date();
-        const isFreeOpen = course.isFreeOpen;
+        const isAdmin = req.user?.role === 'admin';
         const accessStartedAt = isEnrolled && purchasedAt
             ? purchasedAt
-            : (isFreeOpen ? new Date(course.createdAt || now) : null);
+            : (isAdmin ? new Date(course.createdAt || now) : null);
         const videosWithStatus = videos.map(v => {
             let isUnlocked = false;
             let unlocksAt = null;
@@ -369,7 +374,7 @@ exports.getCourseVideosForStudent = async (req, res, next) => {
             };
         });
 
-        res.json({ success: true, course, videos: videosWithStatus, isEnrolled, isOpen: isFreeOpen });
+        res.json({ success: true, course, videos: videosWithStatus, isEnrolled, isOpen: course.isFreeOpen });
     } catch (err) {
         next(err);
     }
@@ -377,81 +382,125 @@ exports.getCourseVideosForStudent = async (req, res, next) => {
 
 // POST /api/courses/:id/buy  → شراء الكورس بكود
 exports.subscribeToCourse = async (req, res, next) => {
+    let session;
     try {
-        const mongoose = require('mongoose');
-        const { codeStr } = req.body;
         const effectiveUserId = req.user?._id;
         const userId = effectiveUserId ? String(effectiveUserId) : null;
         const courseId = req.params.id;
+        const codeStr = String(req.body?.codeStr || '').trim();
+        const paymentMethod = req.body?.paymentMethod === 'points' ? 'points' : 'code';
 
         if (!mongoose.Types.ObjectId.isValid(userId)) {
             return res.status(400).json({ success: false, message: 'معرف مستخدم غير صالح' });
+        }
+        if (req.user?.role !== 'student') {
+            return res.status(403).json({ success: false, message: 'الاشتراك في الكورسات متاح لحسابات الطلاب فقط.' });
         }
         if (!hasValidCourseId(courseId)) {
             return res.status(400).json({ success: false, message: 'معرف الكورس غير صالح' });
         }
 
-        const course = await Course.findById(courseId);
-        if (!course || course.hidden) return res.status(404).json({ success: false, message: 'الكورس غير موجود' });
+        session = await mongoose.startSession();
+        let result;
+        await session.withTransaction(async () => {
+            const course = await Course.findOne({ _id: courseId, hidden: { $ne: true } }).session(session);
+            if (!course) throw Object.assign(new Error('الكورس غير موجود'), { statusCode: 404 });
 
-        const user = await User.findById(userId);
-        if (!user) return res.status(404).json({ success: false, message: 'المستخدم غير موجود' });
-        if (!audienceMatchesStudent(user, course)) {
-            return res.status(403).json({ success: false, message: 'هذا الكورس غير متاح لبيانات دراستك.' });
-        }
-        if (user.role === 'student' && getAudienceType(course) === 'school' && Array.isArray(course.grades) && course.grades.length && !course.grades.includes(user.grade)) {
-            return res.status(403).json({ success: false, message: 'هذا الكورس غير متاح لصفك الدراسي.' });
-        }
+            const user = await User.findOne({ _id: userId, role: 'student' }).session(session);
+            if (!user) throw Object.assign(new Error('المستخدم غير موجود'), { statusCode: 404 });
+            if (!audienceMatchesStudent(user, course)) {
+                throw Object.assign(new Error('هذا الكورس غير متاح لبيانات دراستك.'), { statusCode: 403 });
+            }
+            if (getAudienceType(course) === 'school' && Array.isArray(course.grades) && course.grades.length && !course.grades.includes(user.grade)) {
+                throw Object.assign(new Error('هذا الكورس غير متاح لصفك الدراسي.'), { statusCode: 403 });
+            }
+            if ((user.subscribedCourses || []).some(entry => String(entry.courseId) === courseId)) {
+                throw Object.assign(new Error('أنت مشترك في هذا الكورس بالفعل'), { statusCode: 409 });
+            }
 
-        const hasCourseCodes = course.requiresCode == null && Number(course.price) === 0
-            ? Boolean(await Code.exists({ videoId: courseId }))
-            : false;
-        const isFreeOpen = course.price == null || (Number(course.price) === 0 && course.requiresCode !== true && !hasCourseCodes);
-        if (isFreeOpen) {
-            return res.status(400).json({ success: false, message: 'هذا الكورس مفتوح ومتاح بدون اشتراك أو كود' });
-        }
+            const hasLegacyCourseCodes = course.requiresCode == null && Number(course.price) === 0
+                ? Boolean(await Code.exists({ videoId: courseId }).session(session))
+                : false;
+            const requiresCode = course.requiresCode === true || hasLegacyCourseCodes;
+            const isFreeOpen = !requiresCode && (course.price == null || Number(course.price) === 0);
+            let codeUsed = 'FREE_OPEN';
+            let pointsRemaining;
+            let pointsCost = 0;
 
-        // التحقق من الكود
-        const code = await Code.findOne({ code: codeStr, videoId: courseId });
-        if (!code) {
-            return res.status(404).json({ success: false, message: 'كود الاشتراك غير صحيح أو لا يخص هذا الكورس' });
-        }
-        if (code.views >= 1) {
-            return res.status(400).json({ success: false, message: 'هذا الكود مستخدم بالفعل' });
-        }
-        if (code.studentId && String(code.studentId) !== userId) {
-            return res.status(403).json({ success: false, message: 'هذا الكود مستخدم بالفعل بواسطة طالب آخر' });
-        }
+            if (!isFreeOpen && paymentMethod === 'points') {
+                const cashPrice = Number(course.price);
+                if (!Number.isFinite(cashPrice) || cashPrice <= 0) {
+                    throw Object.assign(new Error('هذا الكورس لا يدعم الاشتراك بالنقاط؛ استخدم كود التفعيل.'), { statusCode: 400 });
+                }
+                pointsCost = Math.max(1, Math.ceil(cashPrice * POINTS_PER_EGP));
+                const charged = await PlayStudy.findOneAndUpdate(
+                    { userId: user._id, points: { $gte: pointsCost } },
+                    { $inc: { points: -pointsCost } },
+                    { new: true, session }
+                );
+                if (!charged) {
+                    throw Object.assign(new Error(`رصيد نقاطك غير كافٍ. تحتاج إلى ${pointsCost} نقطة.`), { statusCode: 400 });
+                }
+                codeUsed = `POINTS:${pointsCost}`;
+                pointsRemaining = charged.points;
+            } else if (!isFreeOpen) {
+                if (!codeStr) {
+                    throw Object.assign(new Error('أدخل كود الاشتراك أو اختر الدفع بالنقاط.'), { statusCode: 400 });
+                }
+                const code = await Code.findOne({ code: codeStr, videoId: courseId }).session(session);
+                if (!code) throw Object.assign(new Error('كود الاشتراك غير صحيح أو لا يخص هذا الكورس'), { statusCode: 404 });
+                if (Number(code.views || 0) >= 1) throw Object.assign(new Error('هذا الكود مستخدم بالفعل'), { statusCode: 400 });
+                if (code.studentId && String(code.studentId) !== userId) {
+                    throw Object.assign(new Error('هذا الكود مستخدم بالفعل بواسطة طالب آخر'), { statusCode: 403 });
+                }
 
-        // التحقق إذا الطالب مشترك بالفعل
-        const alreadyEnrolled = user.subscribedCourses && user.subscribedCourses.some(e => e.courseId === courseId);
-        if (alreadyEnrolled) {
-            return res.status(400).json({ success: false, message: 'أنت مشترك في هذا الكورس بالفعل' });
-        }
+                const claimed = await Code.findOneAndUpdate(
+                    {
+                        _id: code._id,
+                        views: { $lt: 1 },
+                        $or: [{ studentId: { $exists: false } }, { studentId: null }, { studentId: userId }]
+                    },
+                    { $inc: { views: 1 }, $set: { used: true, studentId: userId } },
+                    { new: true, session }
+                );
+                if (!claimed) throw Object.assign(new Error('هذا الكود مستخدم بالفعل'), { statusCode: 400 });
+                codeUsed = codeStr;
+            }
 
-        // Claim the code atomically so two students cannot spend it at once.
-        const claimed = await Code.findOneAndUpdate(
-            {
-                _id: code._id,
-                views: { $lt: 1 },
-                $or: [{ studentId: { $exists: false } }, { studentId: null }, { studentId: userId }]
-            },
-            { $inc: { views: 1 }, $set: { used: true, studentId: userId } },
-            { new: true }
-        );
-        if (!claimed) {
-            return res.status(400).json({ success: false, message: 'هذا الكود مستخدم بالفعل' });
-        }
+            const enrollment = {
+                courseId,
+                purchasedAt: new Date(),
+                codeUsed
+            };
+            const enrolled = await User.updateOne(
+                { _id: user._id, role: 'student', 'subscribedCourses.courseId': { $ne: courseId } },
+                { $push: { subscribedCourses: enrollment } },
+                { session }
+            );
+            if (enrolled.modifiedCount !== 1) {
+                throw Object.assign(new Error('أنت مشترك في هذا الكورس بالفعل'), { statusCode: 409 });
+            }
 
-        // إضافة الاشتراك
-        if (!user.subscribedCourses) user.subscribedCourses = [];
-        user.subscribedCourses.push({ courseId, purchasedAt: new Date(), codeUsed: codeStr });
+            result = {
+                success: true,
+                message: isFreeOpen
+                    ? `تم الاشتراك المجاني في كورس "${course.title}". يمكنك الآن مشاهدة محاضراته.`
+                    : paymentMethod === 'points'
+                        ? `تم الاشتراك في كورس "${course.title}" وخصم النقاط بنجاح.`
+                        : `تم الاشتراك في كورس "${course.title}" بنجاح! 🎉`,
+                courseId,
+                codeUsed,
+                pointsCost,
+                pointsRemaining
+            };
+        });
 
-        await user.save();
-
-        res.json({ success: true, message: `تم الاشتراك في كورس "${course.title}" بنجاح! 🎉` });
+        res.json(result || { success: true });
     } catch (err) {
+        if (err.statusCode) return res.status(err.statusCode).json({ success: false, message: err.message });
         next(err);
+    } finally {
+        if (session) await session.endSession();
     }
 };
 

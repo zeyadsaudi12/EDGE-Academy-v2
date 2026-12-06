@@ -3170,7 +3170,7 @@ function renderVideos() {
         const itemId = String(item._id);
         const isStandaloneVideo = item._isStandaloneVideo === true;
         const isSubscribed = isStandaloneVideo ? enrolledVideoIds.includes(itemId) : enrolledCourseIds.includes(itemId);
-        const isFreeOpen = item.isFreeOpen === true || item.price === null || item.price === undefined || (Number(item.price) === 0 && item.requiresCode !== true);
+        const isFreeOpen = item.isFreeOpen === true || (item.isFreeOpen == null && item.requiresCode !== true && (item.price == null || Number(item.price) === 0));
         const destUrl = isStandaloneVideo ? `watch?videoId=${itemId}&code=ALREADY_SUBSCRIBED` : `course-view?id=${itemId}`;
         const subscribeUrl = isStandaloneVideo ? `javascript:watchVideo('${itemId}')` : (isSubscribed ? destUrl : `course-view?id=${itemId}&activate=1`);
 
@@ -3393,7 +3393,7 @@ function applyCoursesFilter() {
     grid.innerHTML = filtered.map(course => {
         const courseId = String(course._id);
         const isSubscribed = enrolledCourseIds.includes(courseId);
-        const isFreeOpen = course.isFreeOpen === true || course.price === null || course.price === undefined || (Number(course.price) === 0 && course.requiresCode !== true);
+        const isFreeOpen = course.isFreeOpen === true || (course.isFreeOpen == null && course.requiresCode !== true && (course.price == null || Number(course.price) === 0));
         const destUrl = `course-view?id=${courseId}`;
         const subscribeUrl = isSubscribed ? destUrl : `course-view?id=${courseId}&activate=1`;
 
@@ -3430,10 +3430,7 @@ function applyCoursesFilter() {
                     ${cardDate ? `<span class="course-date"><i class="far fa-calendar-alt"></i> ${cardDate}</span>` : ''}
                 </div>
                 <div class="course-price course-price-prominent">${priceLabelText}</div>
-                <div class="course-btns">
-                    <a href="${destUrl}" class="edge-button edge-button--secondary btn-enter" onclick="event.stopPropagation()">الدخول</a>
-                    ${actionBtn}
-                </div>
+                <div class="course-btns">${actionBtn}</div>
             </div>
         </div>`;
     }).join('');

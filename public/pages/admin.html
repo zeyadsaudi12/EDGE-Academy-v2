@@ -8983,17 +8983,19 @@ function renderAdminPlayStudyTable(players) {
                 <td style="padding:14px 18px; text-align:center;">
                     <div style="display:inline-flex; align-items:center; gap:8px;">
                         <!-- تعديل / خصم النقاط -->
-                        <button onclick="adminPromptAdjustPoints('${p.id}', '${escapeHtml(p.name)}', ${p.points})" class="edge-button edge-button--secondary btn-ghost" style="padding:6px 10px; font-size:12px;  border:1px solid var(--border2);" title="تعديل النقاط">
+                        <button onclick="adminPromptAdjustPoints('${p.userId}', '${escapeHtml(p.name)}', ${p.points})" class="edge-button edge-button--secondary btn-ghost" style="padding:6px 10px; font-size:12px; border:1px solid var(--border2);" title="إضافة أو خصم النقاط">
                             <i class="ti ti-coins" style="color:#f59e0b;"></i> تعديل
                         </button>
                         
                         <!-- استعادة الطاقة -->
-                        <button onclick="adminResetPlayerEnergy('${p.id}', '${escapeHtml(p.name)}')" class="edge-button edge-button--secondary btn-ghost" style="padding:6px 10px; font-size:12px;  border:1px solid var(--border2);" title="إعادة شحن المحاولات">
+                        <button ${p.hasRecord ? `onclick="adminResetPlayerEnergy('${p.id}', '${escapeHtml(p.name)}')"` : 'disabled title="يتاح بعد إنشاء سجل Play & Study للطالب"'} class="edge-button edge-button--secondary btn-ghost" style="padding:6px 10px; font-size:12px; border:1px solid var(--border2);" title="إعادة شحن المحاولات">
                             <i class="ti ti-bolt" style="color:#3b82f6;"></i> طاقة
                         </button>
 
                         <!-- حظر أو فك الحظر -->
-                        ${isBanned 
+                        ${!p.hasRecord
+                            ? '<button class="edge-button edge-button--secondary btn-ghost" disabled title="يتاح بعد إنشاء سجل Play & Study للطالب" style="padding:6px 12px; font-size:12px;">حظر</button>'
+                            : isBanned
                             ? `<button onclick="adminTogglePlayerBan('${p.id}', false, '${escapeHtml(p.name)}')" class="edge-button edge-button--primary btn-primary" style="background:#10b981; padding:6px 12px; font-size:12px;">فك الحظر</button>`
                             : `<button onclick="adminTogglePlayerBan('${p.id}', true, '${escapeHtml(p.name)}')" class="edge-button edge-button--primary btn-primary" style="background:#ef4444; padding:6px 12px; font-size:12px;"><i class="ti ti-ban"></i> حظر الغش</button>`
                         }
@@ -9064,18 +9066,30 @@ async function adminTogglePlayerBan(recordId, banState, playerName) {
     }
 }
 
-async function adminPromptAdjustPoints(recordId, playerName, currentPoints) {
+async function adminPromptAdjustPoints(userId, playerName, currentPoints) {
     const res = await Swal.fire({
         title: `تعديل نقاط ${playerName}`,
         html: `
             <p style="margin-bottom:12px;">الرصيد الحالي: <b style="color:#f59e0b; font-size:1.2rem;">${currentPoints} نقطة</b></p>
-            <p style="font-size:12px; color:var(--txt2);">أدخل الرصيد الجديد مباشرة أو اكتب قيمة الخصم/الإضافة:</p>
+            <select id="admin-points-operation" class="swal2-select" style="width:100%; margin:0 0 10px;">
+                <option value="add">إضافة نقاط</option>
+                <option value="deduct">خصم نقاط</option>
+                <option value="set">تحديد الرصيد</option>
+            </select>
+            <input id="admin-points-amount" class="swal2-input" type="number" min="0" max="1000000" step="1" value="100" placeholder="عدد النقاط" style="width:100%; margin:0;">
         `,
-        input: 'number',
-        inputValue: currentPoints,
         showCancelButton: true,
-        confirmButtonText: 'حفظ الرصيد الجديد',
-        cancelButtonText: 'إلغاء'
+        confirmButtonText: 'تنفيذ التعديل',
+        cancelButtonText: 'إلغاء',
+        preConfirm: () => {
+            const operation = document.getElementById('admin-points-operation')?.value;
+            const amount = Number(document.getElementById('admin-points-amount')?.value);
+            if (!Number.isSafeInteger(amount) || amount < (operation === 'set' ? 0 : 1) || amount > 1000000) {
+                Swal.showValidationMessage('أدخل عدد نقاط صحيحًا. الخصم والإضافة يبدأان من نقطة واحدة، ويمكن ضبط الرصيد على صفر.');
+                return false;
+            }
+            return { operation, amount };
+        }
     });
 
     if (!res.isConfirmed) return;
@@ -9085,7 +9099,7 @@ async function adminPromptAdjustPoints(recordId, playerName, currentPoints) {
         const resApi = await fetch(`${apiBase}/api/play-study/admin/adjust-points`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ recordId, newPoints: res.value })
+            body: JSON.stringify({ userId, operation: res.value.operation, amount: res.value.amount })
         });
         const data = await resApi.json();
         if (data.success) {

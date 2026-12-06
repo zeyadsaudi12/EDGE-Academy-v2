@@ -354,29 +354,31 @@ exports.getVideoById = async (req, res, next) => {
         const isPrivileged = ['admin', 'teacher', 'assistant'].includes(req.user.role);
         if (video.hidden && !isPrivileged) return res.status(404).json({ success: false, message: 'الفيديو غير موجود' });
         let target = video;
+        let course = null;
         if (video.courseId) {
-            const course = await Course.findById(video.courseId).lean();
+            course = await Course.findById(video.courseId).lean();
             if (course) target = course;
         }
+        if (course?.hidden && !isPrivileged) return res.status(404).json({ success: false, message: 'الفيديو غير موجود' });
         if (!matchesStudentVideo(req.user, video, target)) {
             return res.status(403).json({ success: false, message: 'هذه المحاضرة غير متاحة لبيانات دراستك.' });
         }
         const subscribed = (req.user.subscribedVideos || []).some(id => String(id) === String(video._id));
-        const courseSubscribed = video.courseId && (req.user.subscribedCourses || []).some(e => String(e.courseId) === String(video.courseId));
-        let hasCourseAccess = false;
-        if (!isPrivileged && video.courseId) {
-            const course = await Course.findById(video.courseId).select('price requiresCode').lean();
-            if (course) {
-                const hasLegacyCourseCodes = Number(course.price) === 0 && course.requiresCode == null
-                    ? Boolean(await Code.exists({ videoId: course._id }))
-                    : false;
-                const isOpenCourse = course.price == null || (Number(course.price) === 0 && course.requiresCode !== true && !hasLegacyCourseCodes);
-                hasCourseAccess = isOpenCourse || Boolean(courseSubscribed);
-            }
-        }
+        const courseEnrollment = video.courseId && (req.user.subscribedCourses || []).find(e => String(e.courseId) === String(video.courseId));
+        const courseSubscribed = Boolean(courseEnrollment);
+        // A free/open course is visible in the catalogue, but its lectures are
+        // only playable after the student explicitly enrolls in it.
+        const hasCourseAccess = Boolean(courseSubscribed);
         const isFreeStandaloneVideo = !video.courseId && Number(video.price || 0) === 0;
         if (!isPrivileged && !subscribed && !hasCourseAccess && !isFreeStandaloneVideo) {
             return res.status(403).json({ success: false, message: 'يلزم اشتراك صالح لمشاهدة هذه المحاضرة' });
+        }
+        if (!isPrivileged && courseSubscribed && !subscribed) {
+            const purchasedAt = new Date(courseEnrollment.purchasedAt || 0);
+            purchasedAt.setDate(purchasedAt.getDate() + Math.max(0, Number(video.releaseAfterDays) || 0));
+            if (Date.now() < purchasedAt.getTime()) {
+                return res.status(403).json({ success: false, message: 'هذه المحاضرة لم يحن موعد إتاحتها بعد.' });
+            }
         }
         if (video.teacherId && mongoose.Types.ObjectId.isValid(video.teacherId) && req.query.includeHidden !== 'true') {
             const teacher = await Teacher.findById(video.teacherId).select('hidden').lean();
