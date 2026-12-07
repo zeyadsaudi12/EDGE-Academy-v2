@@ -22,6 +22,7 @@ function receiveProof(req, res, next) {
 }
 
 router.get('/summary', authenticate, allowRoles('student'), walletController.summary);
+router.get('/invoices', authenticate, allowRoles('student'), walletController.listInvoices);
 router.get('/deposits', authenticate, allowRoles('student'), walletController.listMine);
 router.post('/deposits', authenticate, allowRoles('student'), receiveProof, walletController.createDeposit);
 router.get('/deposits/:id/proof', authenticate, walletController.getProof);

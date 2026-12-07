@@ -1592,7 +1592,7 @@
             <div class="table-responsive">
                 <table class="royal-table">
                     <thead><tr><th>التاريخ</th><th>البيان</th><th>المبلغ</th><th>الحالة</th></tr></thead>
-                    <tbody><tr><td colspan="4" style="text-align:center; padding:30px; opacity:0.5">لا يوجد سجلات</td></tr></tbody>
+                    <tbody id="student-invoices-list"><tr><td colspan="4" style="text-align:center; padding:30px">جاري تحميل الفواتير...</td></tr></tbody>
                 </table>
             </div>
         </div>
@@ -1600,7 +1600,9 @@
         <!-- 6. الاشتراكات -->
         <div id="tab-subs" class="profile-pane">
             <div class="glass-section-title"><h3>الاشتراكات النشطة</h3></div>
-            <div class="empty-state-royal"><i class="fas fa-calendar-alt"></i><p>لا يوجد اشتراكات شهرية حالياً.</p></div>
+            <div id="student-active-subscriptions">
+                <div class="empty-state-royal"><i class="fas fa-spinner fa-spin"></i><p>جاري تحميل الاشتراكات...</p></div>
+            </div>
         </div>
 
         <!-- 8. نتائج الامتحانات -->
@@ -1746,7 +1748,7 @@
 
 <!-- SweetAlert2 -->
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-<script src="script.js?v=20261208-wallet-v1" defer></script>
+<script src="script.js?v=20261207-profile-ledger-v1" defer></script>
 <script src="disable-inspect.js" defer></script>
 
     <!-- غطاء معتم للقائمة الجانبية للموبايل -->

@@ -4429,7 +4429,7 @@ async function loadFullProfile() {
 
     // Refresh private account data from the server before showing balances and library state.
     try {
-        const profileRes = await fetch(`${API_URL}/api/users/${encodeURIComponent(user._id)}`, { credentials: 'same-origin', cache: 'no-store' });
+        const profileRes = await fetch(`${API_URL}/api/users/${encodeURIComponent(user._id)}`, walletRequestOptions({ cache: 'no-store' }));
         const profileData = profileRes.ok ? await profileRes.json() : null;
         if (profileData?.success && profileData.user) {
             user = Object.assign({}, user, profileData.user);
@@ -4739,9 +4739,10 @@ window.switchTab = function (tabId, element) {
         setTimeout(() => target.classList.add('active'), 10);
         if (tabId === 'tab-user') runCircularProgress();
         if (tabId === 'tab-teachers') renderFollowedTeachers();
-        if (tabId === 'tab-my-courses') renderSubscribedVideos();
+        if (tabId === 'tab-my-courses' || tabId === 'tab-subs') renderSubscribedVideos();
         if (tabId === 'tab-results') loadStudentResults();
         if (tabId === 'tab-wallet') loadStudentWallet();
+        if (tabId === 'tab-invoices') loadStudentInvoices();
     }
 
     // Sync active classes on sidebar items
@@ -4823,6 +4824,34 @@ function walletEscapeHtml(value) {
 
 function formatWalletAmount(value) {
     return new Intl.NumberFormat('ar-EG', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(Number(value) || 0);
+}
+
+async function loadStudentInvoices() {
+    const invoicesList = document.getElementById('student-invoices-list');
+    if (!invoicesList) return;
+
+    invoicesList.innerHTML = '<tr><td colspan="4" style="text-align:center; padding:30px">جاري تحميل الفواتير...</td></tr>';
+    try {
+        const response = await fetch(`${API_URL}/api/wallet/invoices`, walletRequestOptions({ cache: 'no-store' }));
+        const data = await response.json();
+        if (!response.ok || !data.success) throw new Error(data.message || 'تعذر تحميل سجل الفواتير.');
+
+        const invoices = Array.isArray(data.invoices) ? data.invoices : [];
+        invoicesList.innerHTML = invoices.length ? invoices.map(invoice => {
+            const date = new Date(invoice.createdAt);
+            const dateLabel = Number.isFinite(date.getTime()) ? date.toLocaleDateString('ar-EG') : '—';
+            const invoiceNumber = String(invoice.id || '').slice(-8).toUpperCase();
+            return `<tr>
+                <td>${walletEscapeHtml(dateLabel)}</td>
+                <td>${walletEscapeHtml(invoice.description || 'شراء كورس')}${invoiceNumber ? `<small style="display:block;opacity:.7">رقم العملية: ${walletEscapeHtml(invoiceNumber)}</small>` : ''}</td>
+                <td>−${formatWalletAmount(invoice.amount)} ج.م</td>
+                <td><span class="wallet-status approved">مدفوعة</span></td>
+            </tr>`;
+        }).join('') : '<tr><td colspan="4" style="text-align:center; padding:30px">لا توجد فواتير شراء حتى الآن.</td></tr>';
+    } catch (error) {
+        console.error('Failed to load student invoices:', error);
+        invoicesList.innerHTML = '<tr><td colspan="4" style="text-align:center; padding:30px">تعذر تحميل الفواتير. حدّث الصفحة وحاول مرة أخرى.</td></tr>';
+    }
 }
 
 function setWalletMessage(message, type = '') {
@@ -5254,44 +5283,120 @@ async function renderFollowedTeachers() {
 
 }
 
+function renderActiveStudentSubscriptions(user, allCourses, allVideos) {
+    const container = document.getElementById('student-active-subscriptions');
+    if (!container) return;
+
+    const courseEntries = (user.subscribedCourses || [])
+        .map(entry => typeof entry === 'string' ? { courseId: entry } : entry)
+        .filter(entry => entry && (entry.courseId || entry._id));
+    const courseIds = new Set(courseEntries.map(entry => String(entry.courseId || entry._id)));
+    const courseById = new Map(allCourses.map(course => [String(course._id), course]));
+    const rows = courseEntries.map(entry => {
+        const courseId = String(entry.courseId || entry._id);
+        const course = courseById.get(courseId);
+        const title = course?.title || 'كورس مشترك به (غير متاح حالياً)';
+        const purchasedAt = new Date(entry.purchasedAt);
+        const dateLabel = Number.isFinite(purchasedAt.getTime()) ? purchasedAt.toLocaleDateString('ar-EG') : '—';
+        const status = entry.codeUsed === 'WALLET_BALANCE'
+            ? 'مدفوع من المحفظة'
+            : entry.codeUsed === 'FREE_OPEN' ? 'اشتراك مجاني' : 'اشتراك نشط';
+        const courseLink = course
+            ? `<a href="course-view?id=${encodeURIComponent(String(course._id))}">فتح الكورس</a>`
+            : '—';
+        return `<tr>
+            <td>كورس</td>
+            <td>${walletEscapeHtml(title)}</td>
+            <td>${walletEscapeHtml(dateLabel)}</td>
+            <td>${walletEscapeHtml(status)}</td>
+            <td>${courseLink}</td>
+        </tr>`;
+    });
+
+    const videoEntries = (user.subscribedVideos || [])
+        .map(entry => typeof entry === 'string' ? { videoId: entry } : entry)
+        .filter(entry => entry && (entry.videoId || entry._id));
+    videoEntries.forEach(entry => {
+        const videoId = String(entry.videoId?._id || entry.videoId || entry._id);
+        const video = allVideos.find(item => String(item._id) === videoId);
+        if (video?.courseId && courseIds.has(String(video.courseId))) return;
+        const dateValue = entry.purchasedAt || entry.activatedAt || entry.createdAt;
+        const activatedAt = dateValue ? new Date(dateValue) : null;
+        const dateLabel = activatedAt && Number.isFinite(activatedAt.getTime())
+            ? activatedAt.toLocaleDateString('ar-EG')
+            : '—';
+        const action = video
+            ? `<button type="button" class="edge-button edge-button--primary" onclick="watchVideo('${String(video._id)}')">فتح المحاضرة</button>`
+            : '—';
+        rows.push(`<tr>
+            <td>محاضرة</td>
+            <td>${walletEscapeHtml(video?.title || 'محاضرة مفعّلة (غير متاحة حالياً)')}</td>
+            <td>${walletEscapeHtml(dateLabel)}</td>
+            <td>اشتراك نشط</td>
+            <td>${action}</td>
+        </tr>`);
+    });
+
+    container.innerHTML = rows.length ? `
+        <div class="table-responsive">
+            <table class="royal-table">
+                <thead><tr><th>النوع</th><th>المحتوى</th><th>تاريخ التفعيل</th><th>الحالة</th><th>الإجراء</th></tr></thead>
+                <tbody>${rows.join('')}</tbody>
+            </table>
+        </div>` : '<div class="empty-state-royal"><i class="fas fa-calendar-alt"></i><p>لا توجد اشتراكات نشطة حالياً.</p></div>';
+}
+
 async function renderSubscribedVideos() {
 
     const pane = document.getElementById('tab-my-courses');
     const container = document.getElementById('student-learning-library') || pane;
     if (!container) return;
+    const subscriptionsContainer = document.getElementById('student-active-subscriptions');
 
     const renderEmpty = message => {
         container.innerHTML = `<div class="empty-state-royal"><i class="fas fa-graduation-cap"></i><p>${escapeCardHtml(message)}</p></div>`;
+    };
+    const renderSubscriptionsMessage = message => {
+        if (subscriptionsContainer) {
+            subscriptionsContainer.innerHTML = `<div class="empty-state-royal"><i class="fas fa-circle-info"></i><p>${escapeCardHtml(message)}</p></div>`;
+        }
     };
     let user;
     try { user = JSON.parse(localStorage.getItem('currentUser') || 'null'); } catch (_) { user = null; }
     if (!user?._id) {
         renderEmpty('سجّل الدخول لعرض مكتبتك التعليمية.');
+        renderSubscriptionsMessage('سجّل الدخول لعرض اشتراكاتك.');
         return;
     }
 
     renderEmpty('جاري تحميل الكورسات والمحاضرات...');
+    renderSubscriptionsMessage('جاري تحميل الاشتراكات...');
     try {
         const [profileRes, videosRes, coursesRes] = await Promise.all([
-            fetch(`${API_URL}/api/users/${encodeURIComponent(user._id)}`, { credentials: 'same-origin', cache: 'no-store' }),
-            fetch(`${API_URL}/api/videos`, { credentials: 'same-origin' }),
-            fetch(`${API_URL}/api/courses`, { credentials: 'same-origin' })
+            fetch(`${API_URL}/api/users/${encodeURIComponent(user._id)}`, walletRequestOptions({ cache: 'no-store' })),
+            fetch(`${API_URL}/api/videos`, walletRequestOptions({ cache: 'no-store' })),
+            fetch(`${API_URL}/api/courses`, walletRequestOptions({ cache: 'no-store' }))
         ]);
-        const [profileData, videosData, coursesData] = await Promise.all([
-            profileRes.ok ? profileRes.json() : null,
-            videosRes.ok ? videosRes.json() : [],
-            coursesRes.ok ? coursesRes.json() : []
-        ]);
-        if (profileData?.success && profileData.user) {
-            user = Object.assign({}, user, profileData.user);
-            localStorage.setItem('currentUser', JSON.stringify(user));
-            const pointsEl = document.getElementById('u-content-points');
-            if (pointsEl) pointsEl.textContent = `${Math.max(0, Number(user.contentPoints) || 0)} نقطة`;
+        if (!profileRes.ok || !videosRes.ok || !coursesRes.ok) {
+            throw new Error('تعذر جلب بيانات الاشتراكات من الخادم.');
         }
+        const [profileData, videosData, coursesData] = await Promise.all([
+            profileRes.json(),
+            videosRes.json(),
+            coursesRes.json()
+        ]);
+        if (!profileData?.success || !profileData.user) {
+            throw new Error(profileData?.message || 'تعذر تحميل بيانات حسابك.');
+        }
+        user = Object.assign({}, user, profileData.user);
+        localStorage.setItem('currentUser', JSON.stringify(user));
+        const pointsEl = document.getElementById('u-content-points');
+        if (pointsEl) pointsEl.textContent = `${Math.max(0, Number(user.contentPoints) || 0)} نقطة`;
 
-        const courseIds = new Set((user.subscribedCourses || []).map(entry => String(
-            typeof entry === 'string' ? entry : (entry.courseId || entry._id || '')
-        )).filter(Boolean));
+        const courseEntries = (user.subscribedCourses || [])
+            .map(entry => typeof entry === 'string' ? { courseId: entry } : entry)
+            .filter(entry => entry && (entry.courseId || entry._id));
+        const courseIds = new Set(courseEntries.map(entry => String(entry.courseId || entry._id)));
         const subscribedVideoIds = new Set((user.subscribedVideos || []).map(entry => String(
             typeof entry === 'string' ? entry : (entry.videoId?._id || entry.videoId || entry._id || '')
         )).filter(Boolean));
@@ -5304,6 +5409,7 @@ async function renderSubscribedVideos() {
         window._allVideos = allVideos;
         const myCourses = allCourses.filter(course => courseIds.has(String(course._id)));
         const myVideos = allVideos.filter(video => subscribedVideoIds.has(String(video._id)) || watchedVideoIds.has(String(video._id)));
+        renderActiveStudentSubscriptions(user, allCourses, allVideos);
         const wallet = `<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px 16px;margin-bottom:18px;border:1px solid var(--p-border);border-radius:14px;background:var(--p-bg);">
             <strong><i class="fas fa-wallet" aria-hidden="true"></i> رصيد فتح المحتوى: ${Math.max(0, Number(user.contentPoints) || 0)} نقطة</strong>
             <small style="opacity:.75">منفصل عن نقاط Play & Study</small>
@@ -5342,6 +5448,7 @@ async function renderSubscribedVideos() {
     } catch (err) {
         console.error('Failed to load student course library:', err);
         renderEmpty('تعذر تحميل مكتبتك الآن. حدّث الصفحة وحاول مرة أخرى.');
+        renderSubscriptionsMessage('تعذر تحميل الاشتراكات. حدّث الصفحة وحاول مرة أخرى.');
     }
 
 }

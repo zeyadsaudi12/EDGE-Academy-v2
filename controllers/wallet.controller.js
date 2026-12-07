@@ -46,6 +46,32 @@ exports.summary = async (req, res, next) => {
     }
 };
 
+exports.listInvoices = async (req, res, next) => {
+    try {
+        const invoices = await WalletTransaction.find({
+            userId: req.user._id,
+            type: 'course_purchase',
+            direction: 'debit'
+        })
+            .sort({ createdAt: -1 })
+            .limit(100)
+            .select('amount description referenceId createdAt')
+            .lean();
+        res.json({
+            success: true,
+            invoices: invoices.map(invoice => ({
+                id: String(invoice._id),
+                amount: invoice.amount,
+                description: invoice.description,
+                referenceId: invoice.referenceId,
+                createdAt: invoice.createdAt
+            }))
+        });
+    } catch (err) {
+        next(err);
+    }
+};
+
 exports.listMine = async (req, res, next) => {
     try {
         const deposits = await WalletDeposit.find({ userId: req.user._id })
