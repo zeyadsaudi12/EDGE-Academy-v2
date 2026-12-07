@@ -1012,125 +1012,87 @@
 
                     </button>
 
-                </div>`}else e.style.display="block",e.innerHTML=`<p style="color:red; padding:16px;">âŒ ${r.message||"كود غير صحيح"}</p>`}).catch(()=>{e.style.display="block",e.innerHTML='<p style="color:red; padding:16px;">âŒ خطأ في الاتصال بالسيرفر</p>'})}function showWelcomeNotification(t){if(!document.getElementById("welcomeToastStyles")){const n=document.createElement("style");n.id="welcomeToastStyles",n.textContent=`
-
-            @keyframes slideInLeft {
-
-                from { transform: translateX(-120%); opacity: 0; }
-
-                to { transform: translateX(0); opacity: 1; }
-
-            }
-
-            @keyframes fadeOutToast {
-
-                from { opacity: 1; transform: translateX(0); }
-
-                to { opacity: 0; transform: translateX(-40px); }
-
-            }
+                </div>`}else e.style.display="block",e.innerHTML=`<p style="color:red; padding:16px;">âŒ ${r.message||"كود غير صحيح"}</p>`}).catch(()=>{e.style.display="block",e.innerHTML='<p style="color:red; padding:16px;">âŒ خطأ في الاتصال بالسيرفر</p>'})}function showWelcomeNotification(t){if(!document.getElementById("welcomeToastStyles")){const a=document.createElement("style");a.id="welcomeToastStyles",a.textContent=`
 
             .welcome-notification-toast {
-
                 position: fixed;
-
-                bottom: 24px;
-
-                left: 24px;
-
-                background: #13201c;
-
-                border: 2px solid #dda852;
-
-                border-radius: 16px;
-
-                padding: 16px 22px;
-
-                color: #f7f3e8;
-
+                left: 50%;
+                bottom: 20px;
+                width: min(340px, calc(100vw - 40px));
+                box-sizing: border-box;
+                padding: 14px 18px;
                 display: flex;
-
                 align-items: center;
-
-                gap: 14px;
-
-                box-shadow: 0 10px 35px rgba(0,0,0,0.35);
-
-                z-index: 10001;
-
-                backdrop-filter: blur(10px);
-
-                animation: slideInLeft 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
-
+                color: #334155;
+                background: #eff6fd;
+                border: 1px solid #d6e5f5;
+                box-shadow: 0 6px 18px rgba(31, 70, 112, 0.12);
                 font-family: 'Cairo', sans-serif;
-
                 direction: rtl;
-
-                max-width: 360px;
-
+                z-index: 10001;
+                animation: welcomeToastEnter 0.28s ease-out both;
             }
 
             .welcome-notification-toast.fade-out {
-
-                animation: fadeOutToast 0.6s ease forwards;
-
-            }
-
-            .welcome-toast-icon {
-
-                font-size: 1.8rem;
-
-                animation: waveHand 1.5s ease infinite;
-
-                transform-origin: 70% 70%;
-
-            }
-
-            @keyframes waveHand {
-
-                0%, 100% { transform: rotate(0deg); }
-
-                50% { transform: rotate(15deg); }
-
+                animation: welcomeToastExit 0.25s ease-in both;
             }
 
             .welcome-toast-content h4 {
-
                 margin: 0 0 4px;
-
-                font-size: 1rem;
-
-                font-weight: 800;
-
-                color: #dda852;
-
+                color: #1558a6;
+                font-size: 0.95rem;
+                font-weight: 700;
             }
 
             .welcome-toast-content p {
-
                 margin: 0;
-
+                color: #4b5e73;
                 font-size: 0.82rem;
-
-                color: rgba(247, 243, 232, 0.8);
-
+                line-height: 1.6;
                 font-weight: 500;
-
             }
 
-        `,document.head.appendChild(n)}const e=document.createElement("div");e.className="welcome-notification-toast",e.innerHTML=`
+            @keyframes welcomeToastEnter {
+                from { opacity: 0; transform: translate(-50%, 10px); }
+                to { opacity: 1; transform: translate(-50%, 0); }
+            }
 
-        <div class="welcome-toast-icon">👋</div>
+            @keyframes welcomeToastExit {
+                to { opacity: 0; transform: translate(-50%, 6px); }
+            }
 
-        <div class="welcome-toast-content">
+            @media (max-width: 640px) {
+                .welcome-notification-toast {
+                    top: max(76px, calc(env(safe-area-inset-top) + 72px));
+                    right: max(12px, env(safe-area-inset-right));
+                    left: auto;
+                    bottom: auto;
+                    width: min(340px, calc(100vw - 24px));
+                    animation-name: welcomeToastEnterMobile;
+                }
 
-            <h4>أهلاً بك مجدداً، ${t}!</h4>
+                .welcome-notification-toast.fade-out {
+                    animation-name: welcomeToastExitMobile;
+                }
 
-            <p>جاهز لمتابعة مسيرة التفوّق اليوم؟ نتمنى لك دراسة ممتعة وموفقة.</p>
+                @keyframes welcomeToastEnterMobile {
+                    from { opacity: 0; transform: translateY(-8px); }
+                    to { opacity: 1; transform: translateY(0); }
+                }
 
-        </div>
+                @keyframes welcomeToastExitMobile {
+                    to { opacity: 0; transform: translateY(-5px); }
+                }
+            }
 
-    `,document.body.appendChild(e),setTimeout(()=>{e.classList.add("fade-out"),setTimeout(()=>{e.remove()},600)},5500)}function showMobileDeviceSuggestion(){if(window.innerWidth>768||sessionStorage.getItem("dismissedMobileSuggestion")==="true")return;const t=document.createElement("div");if(t.id="mobileSuggestionBanner",t.style.cssText=`
+            @media (prefers-reduced-motion: reduce) {
+                .welcome-notification-toast,
+                .welcome-notification-toast.fade-out {
+                    animation-duration: 0.01ms;
+                }
+            }
+
+        `,document.head.appendChild(a)}const e=document.createElement("div");e.className="welcome-notification-toast",e.setAttribute("role","status"),e.setAttribute("aria-live","polite");const n=document.createElement("div");n.className="welcome-toast-content";const o=document.createElement("h4");o.textContent=`أهلاً بك مجدداً، ${t}!`;const r=document.createElement("p");r.textContent="جاهز لمتابعة مسيرة التفوّق اليوم؟ نتمنى لك دراسة ممتعة وموفقة.",n.append(o,r),e.appendChild(n),document.body.appendChild(e),setTimeout(()=>{e.classList.add("fade-out"),setTimeout(()=>{e.remove()},600)},5500)}function showMobileDeviceSuggestion(){if(window.innerWidth>768||sessionStorage.getItem("dismissedMobileSuggestion")==="true")return;const t=document.createElement("div");if(t.id="mobileSuggestionBanner",t.style.cssText=`
 
         position: fixed;
 
