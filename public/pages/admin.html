@@ -9,7 +9,7 @@
     <link rel="apple-touch-icon" href="/imges/edge-square.jpg">
 
         <meta charset="UTF-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
         <script src="site-appearance.js?v=20261207-v6" defer data-edge-site-appearance="true"></script>
         <title>لوحة تحكم EDGE Academy</title>
         <script src="https://unpkg.com/html5-qrcode" defer></script>
@@ -1991,7 +1991,7 @@
                 position: relative;
             }
         </style>
-        <link rel="stylesheet" href="admin-modern.css?v=20261206-responsive-v1">
+        <link rel="stylesheet" href="admin-modern.css?v=20261207-responsive-v2">
         <link rel="stylesheet" href="edge-components.css?v=20261205-v1">
 </head>
 
@@ -3384,18 +3384,18 @@
     <!-- ===== EDIT TEACHER FULL-SCREEN PAGE ===== -->
     <div class="modal-bg" id="editTeacherModal">
         <div class="modal-box" style="text-align: right;">
-            <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:30px; border-bottom:1px solid var(--border2); padding-bottom:20px;">
-                <div style="display:flex; align-items:center; gap:16px;">
-                    <button type="button" onclick="closeEditTeacherModal()" style="background:var(--bg3); border:1px solid var(--border2); color:var(--txt); padding:10px 20px; border-radius:8px; cursor:pointer; display:flex; align-items:center; gap:8px; font-family:inherit; font-weight:700; transition: background 0.2s;">
+            <div class="edit-teacher-header" style="display:flex; align-items:center; justify-content:space-between; margin-bottom:30px; border-bottom:1px solid var(--border2); padding-bottom:20px;">
+                <div class="edit-teacher-header-content" style="display:flex; align-items:center; gap:16px;">
+                    <button class="edit-teacher-back" type="button" onclick="closeEditTeacherModal()" style="background:var(--bg3); border:1px solid var(--border2); color:var(--txt); padding:10px 20px; border-radius:8px; cursor:pointer; display:flex; align-items:center; gap:8px; font-family:inherit; font-weight:700; transition: background 0.2s;">
                         <i class="ti ti-arrow-right" style="font-size: 1.15rem;"></i> رجوع للوحة التحكم
                     </button>
-                    <h2 id="editTeacherModalTitle" style="margin:0; font-size:1.6rem; font-weight:800; color:var(--accent);">📝 تعديل ملف المدرس</h2>
+                    <h2 class="edit-teacher-heading" id="editTeacherModalTitle" style="margin:0; font-size:1.6rem; font-weight:800; color:var(--accent);">📝 تعديل ملف المدرس</h2>
                 </div>
             </div>
             <form onsubmit="handleSaveEditTeacher(event)">
                 <input type="hidden" id="edit-teacher-id">
                 
-                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-bottom: 24px;">
+                <div class="edit-teacher-grid" style="display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-bottom: 24px;">
                     <div class="form-field">
                         <label style="font-weight:700; color:var(--txt2); margin-bottom:8px; display:block;">اسم المعلم *</label>
                         <input type="text" id="edit-teacher-name" required style="width:100%; padding:12px; border-radius:8px; border:1px solid var(--border2); background:var(--bg3); color:var(--txt);">
@@ -3404,7 +3404,7 @@
                     <div class="form-field">
                         <label style="font-weight:700; color:var(--txt2); margin-bottom:8px; display:block;">المواد الدراسية *</label>
                         <div id="editTeacherSchoolSubjects">
-                        <div class="grades-grid" id="edit-teacher-subjects-pills" style="grid-template-columns:repeat(2, minmax(130px, 1fr));">
+                        <div class="grades-grid edit-teacher-subjects" id="edit-teacher-subjects-pills" style="grid-template-columns:repeat(2, minmax(130px, 1fr));">
                             <label class="grade-pill"><input type="checkbox" name="edit-teacher-subject-check" value="اللغة العربية"><span class="dot"></span> اللغة العربية</label><label class="grade-pill"><input type="checkbox" name="edit-teacher-subject-check" value="اللغة الإنجليزية"><span class="dot"></span> اللغة الإنجليزية</label><label class="grade-pill"><input type="checkbox" name="edit-teacher-subject-check" value="الرياضيات"><span class="dot"></span> الرياضيات</label><label class="grade-pill"><input type="checkbox" name="edit-teacher-subject-check" value="العلوم"><span class="dot"></span> العلوم</label><label class="grade-pill"><input type="checkbox" name="edit-teacher-subject-check" value="الفيزياء"><span class="dot"></span> الفيزياء</label><label class="grade-pill"><input type="checkbox" name="edit-teacher-subject-check" value="الكيمياء"><span class="dot"></span> الكيمياء</label><label class="grade-pill"><input type="checkbox" name="edit-teacher-subject-check" value="الأحياء"><span class="dot"></span> الأحياء</label><label class="grade-pill"><input type="checkbox" name="edit-teacher-subject-check" value="الجيولوجيا"><span class="dot"></span> الجيولوجيا</label><label class="grade-pill"><input type="checkbox" name="edit-teacher-subject-check" value="التاريخ"><span class="dot"></span> التاريخ</label><label class="grade-pill"><input type="checkbox" name="edit-teacher-subject-check" value="الجغرافيا"><span class="dot"></span> الجغرافيا</label><label class="grade-pill"><input type="checkbox" name="edit-teacher-subject-check" value="الفلسفة والمنطق"><span class="dot"></span> الفلسفة والمنطق</label><label class="grade-pill"><input type="checkbox" name="edit-teacher-subject-check" value="علم النفس والاجتماع"><span class="dot"></span> علم النفس والاجتماع</label><label class="grade-pill"><input type="checkbox" name="edit-teacher-subject-check" value="اللغة الفرنسية"><span class="dot"></span> اللغة الفرنسية</label><label class="grade-pill"><input type="checkbox" name="edit-teacher-subject-check" value="اللغة الألمانية"><span class="dot"></span> اللغة الألمانية</label><label class="grade-pill"><input type="checkbox" name="edit-teacher-subject-check" value="اللغة الإيطالية"><span class="dot"></span> اللغة الإيطالية</label><label class="grade-pill"><input type="checkbox" name="edit-teacher-subject-check" value="البرمجة"><span class="dot"></span> البرمجة</label>
                         </div>
                         </div>
@@ -3415,7 +3415,7 @@
                     </div>
                 </div>
                 
-                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-bottom: 24px;">
+                <div class="edit-teacher-grid" style="display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-bottom: 24px;">
                     <div class="form-field">
                         <label style="font-weight:700; color:var(--txt2); margin-bottom:8px; display:block;">نبذة تعريفية (اختياري)</label>
                         <input type="text" id="edit-teacher-bio" style="width:100%; padding:12px; border-radius:8px; border:1px solid var(--border2); background:var(--bg3); color:var(--txt);">
@@ -3431,7 +3431,7 @@
                 <div style="margin-bottom:24px; padding:18px; border:1px solid rgba(6,214,160,.35); border-radius:12px; background:rgba(6,214,160,.05);">
                     <div style="font-weight:800; color:var(--teal); margin-bottom:5px;"><i class="ti ti-user-shield"></i> حساب مقدم الخدمة على المنصة</div>
                     <div style="font-size:12px; color:var(--txt2); margin-bottom:14px;">حساب مستقل لمتابعة المحتوى والطلاب والامتحانات، منفصل عن حساب المساعد.</div>
-                    <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+                    <div class="edit-teacher-account-grid" style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
                         <div class="form-field"><label style="font-weight:700; color:var(--txt2); margin-bottom:8px; display:block;">رقم حساب المدرس</label><input type="tel" id="edit-teacher-account-phone" placeholder="01xxxxxxxxx" style="width:100%; padding:12px; border-radius:8px; border:1px solid var(--border2); background:var(--bg3); color:var(--txt);"></div>
                         <div class="form-field"><label style="font-weight:700; color:var(--txt2); margin-bottom:8px; display:block;">كلمة المرور</label><input type="password" id="edit-teacher-account-password" placeholder="اتركها فارغة للإبقاء عليها" style="width:100%; padding:12px; border-radius:8px; border:1px solid var(--border2); background:var(--bg3); color:var(--txt);"></div>
                     </div>
@@ -3439,7 +3439,7 @@
 
                 <!-- جدول بناء مواعيد السناتر والحصص ديناميكياً -->
                 <div id="editTeacherCenterSchedule" style="margin-bottom: 30px; border-top: 1px solid var(--border2); padding-top: 20px;">
-                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+                    <div class="edit-teacher-schedule-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
                         <label style="font-weight: 800; font-size: 14px; color: var(--accent);"><i class="ti ti-calendar"></i> 📅 مواعيد الحصص بالسناتر لهذا المعلم</label>
                         <button type="button" onclick="addScheduleRow()" class="topbar-btn" style="padding: 6px 14px; font-size: 12px; background: rgba(6, 214, 160, 0.15); color: var(--green); border: none; font-weight:700; border-radius:6px; cursor:pointer;">
                             ➕ إضافة ميعاد جديد بالسنتر
@@ -3464,7 +3464,7 @@
                     </div>
                 </div>
                 
-                <div style="display:flex; gap:12px; justify-content:flex-end; border-top: 1px solid var(--border2); padding-top: 20px;">
+                <div class="edit-teacher-actions" style="display:flex; gap:12px; justify-content:flex-end; border-top: 1px solid var(--border2); padding-top: 20px;">
                     <button type="submit" class="edge-button edge-button--primary btn-primary" style="padding:12px 30px; font-weight:700;  font-size:14px; cursor:pointer;">💾 حفظ كافة التغييرات</button>
                     <button type="button" class="edge-button edge-button--secondary btn-ghost" onclick="closeEditTeacherModal()" style="padding:12px 30px; font-weight:700;  font-size:14px; cursor:pointer;">إلغاء</button>
                 </div>
@@ -5764,15 +5764,15 @@
                     const isUsed = c.used || views > 0;
                     return `<div class="code-row">
                 <div class="code-mono">${c.code}</div>
-                <div style="flex:1">
+                <div class="code-details" style="flex:1">
                     <div style="font-size:12px;color:var(--txt2)">${c.videoTitle || '—'}</div>
                     <div style="font-size:11px;color:var(--txt3);margin-top:2px">${c.value || 0} جنيه</div>
                 </div>
-                <div style="display:flex;flex-direction:column;align-items:center;gap:4px">
+                <div class="code-usage" style="display:flex;flex-direction:column;align-items:center;gap:4px">
                     <div class="view-pips">${pips}</div>
                     <div style="font-size:10px;color:var(--txt3)">${views}/1 مشاهدة</div>
                 </div>
-                <span class="badge ${isUsed ? 'badge-green' : 'badge-gray'}">${isUsed ? 'مفعّل' : 'جديد'}</span>
+                <span class="badge code-status ${isUsed ? 'badge-green' : 'badge-gray'}">${isUsed ? 'مفعّل' : 'جديد'}</span>
                 <div class="action-btns">
                     <button class="action-btn" onclick="toggleCode('${c._id}')" title="${isUsed ? 'إلغاء التفعيل' : 'تفعيل'}">
                         <i class="ti ${isUsed ? 'ti-toggle-right' : 'ti-toggle-left'}"></i>
@@ -5828,6 +5828,7 @@
                 const rowId = 'sch-row-' + Date.now() + Math.random().toString(36).substr(2, 4);
                 const div = document.createElement('div');
                 div.id = rowId;
+                div.className = 'edit-teacher-schedule-row';
                 div.style.cssText = 'display: grid; grid-template-columns: 1.2fr 1fr 1.2fr 1fr auto; gap: 8px; align-items: center; background: var(--bg2); padding: 6px; border-radius: 6px; border: 1px solid var(--border);';
                 
                 div.innerHTML = `
@@ -6071,7 +6072,7 @@
                             <div class="teacher-grades" style="margin-top:6px">${grades}</div>
                             ${scheduleCount > 0 ? `<div style="font-size:11px; color:var(--teal); margin-top:4px;"><i class="ti ti-calendar"></i> ${scheduleCount} ميعاد بالسنتر</div>` : ''}
                         </div>
-                        <div style="display:flex; flex-direction:column; align-items:center; gap:4px; min-width:64px;">
+                        <div class="teacher-followers" style="display:flex; flex-direction:column; align-items:center; gap:4px; min-width:64px;">
                             <span style="font-size:22px; font-weight:700; color:var(--accent);">${followers}</span>
                             <span style="font-size:11px; color:var(--txt2);">متابع</span>
                         </div>

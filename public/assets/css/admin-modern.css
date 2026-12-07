@@ -1568,3 +1568,154 @@ body {
         padding-inline: 11px !important;
     }
 }
+
+@media (max-width: 900px) {
+    #section-teachers .teacher-row {
+        display: grid;
+        grid-template-columns: 42px minmax(0, 1fr) max-content;
+        grid-template-areas:
+            "avatar info followers"
+            "actions actions actions";
+        align-items: start;
+        gap: 10px;
+        padding: 14px 12px;
+    }
+
+    #section-teachers .teacher-avatar-placeholder { grid-area: avatar; }
+    #section-teachers .teacher-info {
+        grid-area: info;
+        min-width: 0;
+        overflow-wrap: anywhere;
+    }
+    #section-teachers .teacher-followers {
+        grid-area: followers;
+        min-width: 0 !important;
+        flex-direction: row !important;
+        align-items: center !important;
+        gap: 5px !important;
+    }
+    #section-teachers .teacher-followers span:first-child { font-size: 18px !important; }
+    #section-teachers .action-btns {
+        grid-area: actions;
+        flex-direction: row;
+        flex-wrap: wrap;
+        justify-content: flex-start;
+        gap: 8px;
+    }
+    #section-teachers .action-btns .action-btn {
+        width: 40px;
+        height: 40px;
+    }
+}
+
+@media (max-width: 700px) {
+    #section-codes .codes-panel { padding: 12px; }
+    #section-codes .codes-tabs {
+        gap: 4px;
+        padding-inline: 8px;
+        overflow-x: auto;
+        overscroll-behavior-inline: contain;
+        -webkit-overflow-scrolling: touch;
+    }
+    #section-codes .code-tab {
+        flex: 1 0 auto;
+        padding: 11px 9px;
+        white-space: nowrap;
+    }
+    #section-codes .code-row {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        grid-template-areas:
+            "code status"
+            "details usage"
+            "actions actions";
+        align-items: center;
+        gap: 9px 10px;
+        padding: 12px;
+    }
+    #section-codes .code-mono {
+        grid-area: code;
+        min-width: 0;
+        max-width: 100%;
+        justify-self: start;
+        overflow-wrap: anywhere;
+        word-break: break-word;
+        direction: ltr;
+        text-align: left;
+        font-size: clamp(11px, 3vw, 14px);
+    }
+    #section-codes .code-details {
+        grid-area: details;
+        min-width: 0;
+        overflow-wrap: anywhere;
+        line-height: 1.5;
+    }
+    #section-codes .code-usage {
+        grid-area: usage;
+        white-space: nowrap;
+    }
+    #section-codes .code-status {
+        grid-area: status;
+        justify-self: end;
+        white-space: nowrap;
+    }
+    #section-codes .action-btns {
+        grid-area: actions;
+        flex-wrap: wrap;
+        justify-content: flex-start;
+    }
+    #section-codes .action-btns .action-btn {
+        width: 40px;
+        height: 40px;
+    }
+
+    #editTeacherModal {
+        height: 100dvh !important;
+        padding: max(12px, env(safe-area-inset-top)) 10px max(16px, env(safe-area-inset-bottom)) !important;
+    }
+    #editTeacherModal .modal-box {
+        width: 100% !important;
+        max-width: 100% !important;
+        max-height: calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 28px);
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        padding: 16px !important;
+    }
+    #editTeacherModal .edit-teacher-header { margin-bottom: 18px !important; padding-bottom: 14px !important; }
+    #editTeacherModal .edit-teacher-header-content { flex-wrap: wrap; gap: 10px !important; }
+    #editTeacherModal .edit-teacher-back { padding: 9px 12px !important; }
+    #editTeacherModal .edit-teacher-heading { font-size: clamp(1.1rem, 4.5vw, 1.35rem) !important; }
+    #editTeacherModal .edit-teacher-grid,
+    #editTeacherModal .edit-teacher-account-grid {
+        grid-template-columns: minmax(0, 1fr) !important;
+        gap: 14px !important;
+        margin-bottom: 16px !important;
+    }
+    #editTeacherModal .edit-teacher-subjects,
+    #editTeacherModal #edit-teacher-grades-pills {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 8px;
+    }
+    #editTeacherModal .edit-teacher-subjects .grade-pill,
+    #editTeacherModal #edit-teacher-grades-pills .grade-pill {
+        min-width: 0;
+        padding: 9px 7px;
+        overflow-wrap: anywhere;
+        font-size: 11px;
+        line-height: 1.45;
+    }
+    #editTeacherModal .edit-teacher-schedule-header {
+        align-items: flex-start !important;
+        flex-direction: column;
+        gap: 8px;
+    }
+    #editTeacherModal .edit-teacher-schedule-row {
+        grid-template-columns: minmax(0, 1fr) !important;
+    }
+    #editTeacherModal .edit-teacher-actions { flex-wrap: wrap; }
+    #editTeacherModal .edit-teacher-actions > button {
+        flex: 1 1 130px;
+        min-height: 44px;
+        padding: 10px 12px !important;
+    }
+}

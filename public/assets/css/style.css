@@ -2430,6 +2430,7 @@ body:not(.auth-body) {
 /* الفوتر */
 .site-footer {
     position: relative;
+    margin-top: auto;
     background-color: var(--theme-footer-background, #102B4E);
     color: #ffffff;
     padding: 38px 5% 20px;
