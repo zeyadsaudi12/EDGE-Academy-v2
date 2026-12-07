@@ -270,6 +270,7 @@ app.use('/api/video-questions', lazyRouter(() => require('./routes/videoQuestion
 app.use('/api/attendance', lazyRouter(() => require('./routes/attendance.routes')));
 app.use('/api/teacher-applications', lazyRouter(() => require('./routes/teacherApplication.routes')));
 app.use('/api/play-study', lazyRouter(() => require('./routes/playStudy.routes')));
+app.use('/api/support', lazyRouter(() => require('./routes/support.routes')));
 
 // Smart Page Router: Supports Clean URLs, .html, and legacy .php requests
 const pagesDirectory = path.join(__dirname, 'public', 'pages');

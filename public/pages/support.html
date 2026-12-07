@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#1a6bdb">
+    <link rel="icon" type="image/png" sizes="512x512" href="/imges/edge-tab-light.png?v=20261205-v3">
+    <link rel="stylesheet" href="style.css?v=20261208-wallet-v1">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <title>الدعم الفني | EDGE Academy</title>
+    <style>
+        :root {
+            --support-primary: #1a6bdb;
+            --support-primary-soft: #e8f1fc;
+            --support-accent: #00a884;
+            --support-bg: var(--bg, #f3f6fb);
+            --support-surface: var(--surface, #fff);
+            --support-text: var(--text-dark, #1a2744);
+            --support-muted: var(--gray, #63718a);
+            --support-border: var(--border, #dce5f1);
+        }
+        body.support-page {
+            min-height: 100vh;
+            margin: 0;
+            padding: 0 0 calc(32px + env(safe-area-inset-bottom));
+            background: var(--support-bg);
+            color: var(--support-text);
+            font-family: 'Alexandria', 'Tajawal', sans-serif;
+        }
+        .support-topbar {
+            min-height: 72px;
+            padding: 12px clamp(16px, 4vw, 56px);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            background: var(--support-surface);
+            border-bottom: 1px solid var(--support-border);
+        }
+        .support-brand {
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            color: var(--support-text);
+            text-decoration: none;
+            font-weight: 900;
+        }
+        .support-brand img { width: 138px; height: auto; object-fit: contain; }
+        .support-brand .support-logo-dark { display: none; }
+        .dark-mode .support-brand .support-logo-light { display: none; }
+        .dark-mode .support-brand .support-logo-dark { display: block; }
+        .support-brand span { border-right: 1px solid var(--support-border); padding-right: 12px; }
+        .support-back {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            min-height: 42px;
+            padding: 9px 16px;
+            border: 1px solid var(--support-border);
+            border-radius: 12px;
+            background: var(--support-surface);
+            color: var(--support-text);
+            font: inherit;
+            font-weight: 800;
+            text-decoration: none;
+        }
+        .support-back:hover { color: var(--support-primary); border-color: var(--support-primary); }
+        .support-hero { padding: 38px 16px 70px; color: #fff; background: #164f9a; }
+        .support-hero-inner { width: min(1200px, 100%); margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+        .support-hero h1 { margin: 0 0 9px; color: #fff; font-size: clamp(1.55rem, 3.2vw, 2.25rem); font-weight: 900; }
+        .support-hero p { margin: 0; max-width: 70ch; color: rgba(255,255,255,.86); line-height: 1.8; }
+        .support-hero .support-button { flex: 0 0 auto; color: var(--support-primary); background: #fff; }
+        .support-hero .support-button:hover:not(:disabled) { color: #fff; background: #0e3f7e; }
+        .support-main { width: min(1200px, calc(100% - 32px)); margin: -34px auto 0; }
+        .support-status-tabs { width: max-content; max-width: 100%; margin: 0 auto 18px; padding: 6px; display: flex; gap: 4px; overflow-x: auto; border: 1px solid var(--support-border); border-radius: 14px; background: var(--support-surface); box-shadow: 0 8px 24px rgba(24, 55, 96, .08); }
+        .support-status-tab { min-height: 40px; padding: 8px 17px; border: 0; border-radius: 10px; background: transparent; color: var(--support-muted); font: inherit; font-size: .82rem; font-weight: 900; white-space: nowrap; cursor: pointer; }
+        .support-status-tab[aria-pressed="true"] { background: #142033; color: #fff; }
+        .support-layout { display: grid; grid-template-columns: minmax(270px, 340px) minmax(0, 1fr); align-items: stretch; overflow: hidden; border: 1px solid var(--support-border); border-radius: 20px; background: var(--support-surface); box-shadow: 0 12px 32px rgba(24, 55, 96, .07); }
+        .support-layout.no-tickets .support-inbox { display: none; }
+        .support-layout.no-tickets .support-thread { grid-column: 1 / -1; }
+        .support-panel {
+            min-width: 0;
+            min-height: 600px;
+        }
+        .support-inbox { display: flex; flex-direction: column; overflow: hidden; }
+        .support-inbox { border-left: 1px solid var(--support-border); }
+        .support-inbox-head { min-height: 62px; padding: 14px 18px; display: flex; align-items: center; justify-content: space-between; gap: 12px; border-bottom: 1px solid var(--support-border); }
+        .support-inbox-head h2 { margin: 0; font-size: 1rem; font-weight: 900; }
+        .support-button {
+            min-height: 42px;
+            padding: 9px 14px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            border: 1px solid transparent;
+            border-radius: 11px;
+            background: var(--support-primary);
+            color: #fff;
+            font: inherit;
+            font-weight: 800;
+            cursor: pointer;
+            transition: background .16s ease, transform .16s ease;
+        }
+        .support-button:hover:not(:disabled) { background: #1456b3; transform: translateY(-1px); }
+        .support-button:disabled { opacity: .58; cursor: not-allowed; }
+        .support-button:focus-visible, .support-back:focus-visible, .support-ticket:focus-visible {
+            outline: 3px solid rgba(26, 107, 219, .35);
+            outline-offset: 2px;
+        }
+        .support-button.secondary { color: var(--support-primary); background: var(--support-primary-soft); border-color: #cfe0f8; }
+        .support-field input, .support-field select, .support-field textarea, .support-reply textarea {
+            width: 100%;
+            border: 1px solid var(--support-border);
+            border-radius: 10px;
+            background: var(--support-surface);
+            color: var(--support-text);
+            padding: 10px 12px;
+            font: inherit;
+            font-size: .9rem;
+        }
+        .support-field textarea, .support-reply textarea { resize: vertical; min-height: 96px; line-height: 1.7; }
+        .support-field input:focus, .support-field select:focus, .support-field textarea:focus, .support-reply textarea:focus {
+            outline: 3px solid rgba(26, 107, 219, .18);
+            border-color: var(--support-primary);
+        }
+        .support-ticket-form { display: none; padding: 16px; border-bottom: 1px solid var(--support-border); background: var(--support-bg); }
+        .support-ticket-form.visible { display: grid; gap: 12px; }
+        .support-field { display: grid; gap: 6px; font-size: .82rem; font-weight: 800; }
+        .support-field textarea { min-height: 110px; }
+        .support-ticket-list { overflow-y: auto; flex: 1; }
+        .support-ticket {
+            width: 100%;
+            padding: 15px 17px;
+            display: block;
+            border: 0;
+            border-bottom: 1px solid var(--support-border);
+            background: transparent;
+            color: inherit;
+            text-align: right;
+            font: inherit;
+            cursor: pointer;
+        }
+        .support-ticket:hover, .support-ticket[aria-current="true"] { background: var(--support-primary-soft); }
+        .support-ticket-title { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; font-size: .9rem; font-weight: 900; }
+        .support-ticket-preview { margin-top: 7px; color: var(--support-muted); font-size: .79rem; line-height: 1.6; overflow-wrap: anywhere; }
+        .support-ticket-meta { margin-top: 9px; display: flex; justify-content: space-between; gap: 8px; color: var(--support-muted); font-size: .72rem; }
+        .support-status { display: inline-flex; align-items: center; white-space: nowrap; padding: 4px 8px; border-radius: 99px; background: #e7eef8; color: #40516b; font-size: .68rem; font-weight: 900; }
+        .support-status.open { color: #8a4d00; background: #fff2d6; }
+        .support-status.in_progress { color: #1456b3; background: #e2efff; }
+        .support-status.resolved { color: #087957; background: #dcf5eb; }
+        .support-empty { padding: 28px 20px; color: var(--support-muted); text-align: center; line-height: 1.8; }
+        .support-empty i { display: block; margin-bottom: 12px; color: var(--support-primary); font-size: 1.8rem; }
+        .support-thread { display: flex; flex-direction: column; overflow: hidden; }
+        .support-thread-empty { display: grid; place-content: center; flex: 1; min-height: 350px; padding: 28px; text-align: center; color: var(--support-muted); }
+        .support-thread-empty i { margin-bottom: 14px; color: var(--support-primary); font-size: 2rem; }
+        .support-thread-content { display: none; flex: 1; min-height: 0; flex-direction: column; }
+        .support-thread-content.visible { display: flex; }
+        .support-thread-head { padding: 17px 20px; display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; border-bottom: 1px solid var(--support-border); }
+        .support-thread-title { margin: 0 0 7px; font-size: 1.05rem; font-weight: 900; overflow-wrap: anywhere; }
+        .support-thread-subtitle { color: var(--support-muted); font-size: .8rem; line-height: 1.6; }
+        .support-thread-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+        .support-thread-actions select { min-height: 40px; padding: 8px 10px; border: 1px solid var(--support-border); border-radius: 10px; background: var(--support-surface); color: var(--support-text); font: inherit; }
+        .support-back-list { display: none; }
+        .support-messages { display: flex; flex: 1; flex-direction: column; gap: 12px; overflow-y: auto; padding: 20px; }
+        .support-message { max-width: min(78%, 680px); padding: 12px 14px; border: 1px solid var(--support-border); border-radius: 14px; background: var(--support-bg); }
+        .support-message.student { align-self: flex-start; border-bottom-right-radius: 4px; }
+        .support-message.admin { align-self: flex-end; color: #103c79; border-color: #cfe0f8; background: var(--support-primary-soft); border-bottom-left-radius: 4px; }
+        .support-message-meta { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 7px; font-size: .72rem; font-weight: 900; color: var(--support-muted); }
+        .support-message-body { white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.8; font-size: .9rem; }
+        .support-reply { padding: 14px 18px 18px; border-top: 1px solid var(--support-border); }
+        .support-reply-row { display: flex; align-items: flex-end; gap: 10px; }
+        .support-reply textarea { min-height: 54px; max-height: 150px; flex: 1; }
+        .support-reply .support-button { min-width: 112px; }
+        .support-alert { display: none; margin: 0 0 16px; padding: 11px 14px; border-radius: 10px; font-size: .88rem; font-weight: 800; }
+        .support-alert.visible { display: block; }
+        .support-alert.error { color: #9c2525; background: #fde8e8; }
+        .support-alert.success { color: #087957; background: #dcf5eb; }
+        .support-visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+        @media (max-width: 760px) {
+            .support-topbar { min-height: 62px; padding: 10px 14px; }
+            .support-brand img { width: 112px; }
+            .support-brand span { font-size: .82rem; padding-right: 9px; }
+            .support-back { min-height: 40px; padding: 8px 10px; font-size: .82rem; }
+            .support-hero { padding: 30px 16px 62px; }
+            .support-hero-inner { align-items: flex-start; flex-direction: column; gap: 16px; }
+            .support-hero .support-button { width: 100%; }
+            .support-main { width: min(100% - 20px, 620px); margin-top: -28px; }
+            .support-status-tabs { width: 100%; justify-content: flex-start; }
+            .support-status-tab { flex: 1 0 auto; padding: 8px 12px; }
+            .support-layout { display: block; }
+            .support-panel { min-height: 0; }
+            .support-layout { border-radius: 15px; }
+            .support-inbox { min-height: min(70vh, 640px); }
+            .support-inbox { border-left: 0; }
+            .support-inbox-head { border-top: 0; }
+            .support-thread { display: none; min-height: 72vh; }
+            .support-layout.no-tickets .support-thread { display: flex; }
+            body.ticket-open .support-inbox { display: none; }
+            body.ticket-open .support-thread { display: flex; }
+            .support-back-list { display: inline-flex; }
+            .support-thread-head { padding: 14px; }
+            .support-messages { padding: 14px; }
+            .support-message { max-width: 90%; }
+            .support-reply { padding: 12px; }
+            .support-reply-row { align-items: stretch; flex-direction: column; }
+            .support-reply .support-button { width: 100%; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .support-button { transition: none; }
+        }
+    </style>
+</head>
+<body class="support-page">
+    <header class="support-topbar">
+        <a class="support-brand" href="/" aria-label="EDGE Academy - الرئيسية">
+            <img class="support-logo-light" src="/imges/logo-light-mode.png" alt="EDGE Academy">
+            <img class="support-logo-dark" src="/imges/logo-dark-mode.png" alt="">
+            <span>الدعم الفني</span>
+        </a>
+        <a class="support-back" href="profile"><i class="fas fa-arrow-right" aria-hidden="true"></i> العودة إلى حسابي</a>
+    </header>
+
+    <section class="support-hero">
+        <div class="support-hero-inner">
+            <div>
+                <h1><i class="fas fa-headset" aria-hidden="true"></i> مركز المساعدة والدعم</h1>
+                <p id="supportIntroText">أنشئ تذكرة جديدة وتابع حالتها ورسائل فريق الدعم من مكان واحد.</p>
+            </div>
+            <button class="support-button" id="newTicketButton" type="button"><i class="fas fa-plus" aria-hidden="true"></i> فتح تذكرة جديدة</button>
+        </div>
+    </section>
+
+    <main class="support-main">
+        <div class="support-status-tabs" id="supportStatusTabs" role="group" aria-label="تصفية التذاكر حسب الحالة">
+            <button class="support-status-tab" type="button" data-status="all" aria-pressed="true">الكل</button>
+            <button class="support-status-tab" type="button" data-status="open" aria-pressed="false">مفتوحة</button>
+            <button class="support-status-tab" type="button" data-status="in_progress" aria-pressed="false">جاري العمل</button>
+            <button class="support-status-tab" type="button" data-status="resolved" aria-pressed="false">تم الحل</button>
+        </div>
+        <div class="support-alert" id="supportAlert" role="status" aria-live="polite"></div>
+        <div class="support-layout">
+            <aside class="support-panel support-inbox" aria-label="قائمة طلبات الدعم">
+                <div class="support-inbox-head">
+                    <h2 id="ticketListTitle">طلباتي</h2>
+                </div>
+                <form class="support-ticket-form" id="newTicketForm">
+                    <label class="support-field">عنوان الطلب
+                        <input name="subject" required minlength="3" maxlength="100" placeholder="مثال: مشكلة في مشاهدة المحاضرة">
+                    </label>
+                    <label class="support-field">نوع الطلب
+                        <select name="category" required>
+                            <option value="technical">مشكلة تقنية</option>
+                            <option value="course">الكورسات والمحاضرات</option>
+                            <option value="wallet">المحفظة والدفع</option>
+                            <option value="account">الحساب الشخصي</option>
+                            <option value="other">أخرى</option>
+                        </select>
+                    </label>
+                    <label class="support-field">اشرح المشكلة
+                        <textarea name="message" required minlength="5" maxlength="2000" rows="4" placeholder="اكتب تفاصيل تساعدنا على فهم طلبك"></textarea>
+                    </label>
+                    <button class="support-button" type="submit"><i class="fas fa-paper-plane" aria-hidden="true"></i> إرسال الطلب</button>
+                </form>
+                <div class="support-ticket-list" id="supportTicketList" aria-live="polite">
+                    <div class="support-empty"><i class="fas fa-circle-notch fa-spin" aria-hidden="true"></i>جاري تحميل الطلبات...</div>
+                </div>
+            </aside>
+
+            <section class="support-panel support-thread" aria-label="محادثة طلب الدعم">
+                <div class="support-thread-empty" id="supportThreadEmpty">
+                    <div>
+                        <i class="fas fa-comments" aria-hidden="true"></i>
+                        <strong id="supportEmptyTitle">اختر طلباً لعرض المحادثة</strong>
+                        <p id="supportEmptyCopy">ستظهر هنا رسائلك وردود فريق الدعم.</p>
+                        <button class="support-button" id="emptyNewTicketButton" type="button" hidden><i class="fas fa-plus" aria-hidden="true"></i> فتح تذكرة جديدة</button>
+                    </div>
+                </div>
+                <div class="support-thread-content" id="supportThreadContent">
+                    <header class="support-thread-head">
+                        <div>
+                            <button class="support-button secondary support-back-list" id="backToTickets" type="button"><i class="fas fa-arrow-right" aria-hidden="true"></i> الطلبات</button>
+                            <h2 class="support-thread-title" id="supportTicketSubject"></h2>
+                            <div class="support-thread-subtitle" id="supportTicketMeta"></div>
+                        </div>
+                        <div class="support-thread-actions" id="supportThreadActions"></div>
+                    </header>
+                    <div class="support-messages" id="supportMessages" aria-live="polite"></div>
+                    <form class="support-reply" id="supportReplyForm">
+                        <label class="support-visually-hidden" for="supportReplyMessage">اكتب ردك</label>
+                        <div class="support-reply-row">
+                            <textarea id="supportReplyMessage" name="message" required maxlength="2000" rows="2" placeholder="اكتب رسالتك هنا..."></textarea>
+                            <button class="support-button" type="submit"><i class="fas fa-paper-plane" aria-hidden="true"></i> إرسال الرد</button>
+                        </div>
+                    </form>
+                </div>
+            </section>
+        </div>
+    </main>
+    <script src="/js/support.js?v=20261209-v1"></script>
+</body>
+</html>

@@ -1,0 +1,316 @@
+(() => {
+    const state = {
+        user: null,
+        selectedTicketId: '',
+        tickets: [],
+        statusFilter: 'all'
+    };
+    const categoryLabels = {
+        technical: 'مشكلة تقنية',
+        account: 'الحساب الشخصي',
+        wallet: 'المحفظة والدفع',
+        course: 'الكورسات والمحاضرات',
+        other: 'أخرى'
+    };
+    const statusLabels = {
+        open: 'مفتوح',
+        in_progress: 'قيد المعالجة',
+        resolved: 'تم الحل'
+    };
+    const apiBase = window.location.pathname.startsWith('/masar/') ? '/masar/api/support' : '/api/support';
+
+    function escapeHtml(value) {
+        return String(value ?? '').replace(/[&<>"']/g, character => ({
+            '&': '&amp;',
+            '<': '&lt;',
+            '>': '&gt;',
+            '"': '&quot;',
+            "'": '&#39;'
+        })[character]);
+    }
+
+    function showAlert(message, type = 'error') {
+        const alert = document.getElementById('supportAlert');
+        alert.textContent = message;
+        alert.className = `support-alert visible ${type}`;
+    }
+
+    function hideAlert() {
+        const alert = document.getElementById('supportAlert');
+        alert.textContent = '';
+        alert.className = 'support-alert';
+    }
+
+    async function request(path, options = {}) {
+        const response = await fetch(`${apiBase}${path}`, {
+            credentials: 'same-origin',
+            ...options,
+            headers: {
+                ...(options.body ? { 'Content-Type': 'application/json' } : {}),
+                ...(options.headers || {})
+            }
+        });
+        const data = await response.json().catch(() => ({}));
+        if (response.status === 401) {
+            window.location.href = 'login';
+            throw new Error('سجّل الدخول للمتابعة.');
+        }
+        if (!response.ok || !data.success) throw new Error(data.message || 'تعذر تنفيذ الطلب.');
+        return data;
+    }
+
+    function formatDate(value) {
+        const date = new Date(value);
+        return Number.isNaN(date.getTime()) ? '' : date.toLocaleString('ar-EG', { dateStyle: 'medium', timeStyle: 'short' });
+    }
+
+    function setStudentMode() {
+        document.getElementById('ticketListTitle').textContent = 'طلباتي';
+        document.getElementById('newTicketButton').hidden = false;
+        document.getElementById('supportIntroText').textContent = 'أنشئ تذكرة جديدة وتابع حالتها ورسائل فريق الدعم من مكان واحد.';
+    }
+
+    function setAdminMode() {
+        document.getElementById('ticketListTitle').textContent = 'طلبات الطلاب';
+        document.getElementById('newTicketButton').hidden = true;
+        document.getElementById('supportIntroText').textContent = 'راجع طلبات الطلاب، ورد عليها، وحدّث حالة المعالجة.';
+    }
+
+    function renderTickets() {
+        const container = document.getElementById('supportTicketList');
+        const tickets = state.user.role === 'admin' || state.statusFilter === 'all'
+            ? state.tickets
+            : state.tickets.filter(ticket => ticket.status === state.statusFilter);
+        const formVisible = document.getElementById('newTicketForm').classList.contains('visible');
+        const noTickets = !tickets.length && state.statusFilter === 'all' && !formVisible;
+        document.querySelector('.support-layout').classList.toggle('no-tickets', noTickets);
+        document.getElementById('supportEmptyTitle').textContent = noTickets
+            ? 'لا توجد تذاكر حالياً'
+            : 'اختر طلباً لعرض المحادثة';
+        document.getElementById('supportEmptyCopy').textContent = noTickets
+            ? state.user.role === 'admin' ? 'ستظهر طلبات الطلاب الجديدة هنا.' : 'أنشئ تذكرة جديدة لتبدأ المحادثة مع فريق الدعم.'
+            : 'ستظهر هنا رسائلك وردود فريق الدعم.';
+        document.getElementById('emptyNewTicketButton').hidden = !noTickets || state.user.role !== 'student';
+        if (!tickets.length) {
+            const emptyMessage = state.tickets.length
+                ? 'لا توجد طلبات بهذه الحالة.'
+                : state.user.role === 'admin' ? 'لا توجد طلبات دعم حالياً.' : 'لا توجد طلبات دعم حتى الآن. أرسل طلبك الأول وسنتابع المحادثة هنا.';
+            container.innerHTML = `<div class="support-empty"><i class="fas fa-inbox" aria-hidden="true"></i>${emptyMessage}</div>`;
+            return;
+        }
+        container.innerHTML = tickets.map(ticket => `
+            <button type="button" class="support-ticket" data-ticket-id="${escapeHtml(ticket.id)}" aria-current="${ticket.id === state.selectedTicketId}">
+                <span class="support-ticket-title">
+                    <span>${escapeHtml(ticket.subject)}</span>
+                    <span class="support-status ${escapeHtml(ticket.status)}">${escapeHtml(statusLabels[ticket.status] || 'غير معروف')}</span>
+                </span>
+                ${state.user.role === 'admin' && ticket.student ? `<span class="support-ticket-preview">${escapeHtml(ticket.student.name || ticket.student.phone || 'طالب')}</span>` : ''}
+                <span class="support-ticket-preview">${escapeHtml(ticket.lastMessage || categoryLabels[ticket.category] || '')}</span>
+                <span class="support-ticket-meta"><span>${escapeHtml(categoryLabels[ticket.category] || 'أخرى')}</span><span>${escapeHtml(formatDate(ticket.lastActivityAt))}</span></span>
+            </button>
+        `).join('');
+    }
+
+    function renderThread(ticket) {
+        document.getElementById('supportThreadEmpty').hidden = true;
+        const content = document.getElementById('supportThreadContent');
+        content.classList.add('visible');
+        document.body.classList.add('ticket-open');
+        document.getElementById('supportTicketSubject').textContent = ticket.subject;
+        const studentInfo = state.user.role === 'admin' && ticket.student
+            ? `الطالب: ${ticket.student.name || 'بدون اسم'}${ticket.student.phone ? ` · ${ticket.student.phone}` : ''} · ` : '';
+        document.getElementById('supportTicketMeta').textContent =
+            `${studentInfo}${categoryLabels[ticket.category] || 'أخرى'} · ${formatDate(ticket.createdAt)}`;
+
+        const actions = document.getElementById('supportThreadActions');
+        if (state.user.role === 'admin') {
+            actions.innerHTML = `
+                <label class="support-visually-hidden" for="supportTicketStatus">حالة الطلب</label>
+                <select id="supportTicketStatus">
+                    ${Object.entries(statusLabels).map(([value, label]) => `<option value="${value}" ${ticket.status === value ? 'selected' : ''}>${label}</option>`).join('')}
+                </select>
+                <button class="support-button secondary" id="saveTicketStatus" type="button">حفظ الحالة</button>
+            `;
+            document.getElementById('saveTicketStatus').addEventListener('click', updateStatus);
+        } else {
+            actions.innerHTML = `<span class="support-status ${escapeHtml(ticket.status)}">${escapeHtml(statusLabels[ticket.status] || 'غير معروف')}</span>`;
+        }
+
+        const messages = document.getElementById('supportMessages');
+        messages.innerHTML = (ticket.messages || []).map(message => {
+            const isAdmin = message.senderRole === 'admin';
+            return `
+                <article class="support-message ${isAdmin ? 'admin' : 'student'}">
+                    <div class="support-message-meta"><span>${isAdmin ? 'فريق الدعم' : state.user.role === 'admin' ? 'الطالب' : 'أنت'}</span><time>${escapeHtml(formatDate(message.createdAt))}</time></div>
+                    <div class="support-message-body">${escapeHtml(message.message)}</div>
+                </article>
+            `;
+        }).join('');
+        messages.scrollTop = messages.scrollHeight;
+        document.getElementById('supportReplyForm').hidden = state.user.role === 'student' && ticket.status === 'resolved';
+    }
+
+    async function loadTickets(keepSelected = true) {
+        hideAlert();
+        const selectedId = keepSelected ? state.selectedTicketId : '';
+        const path = state.user.role === 'admin'
+            ? `/admin?status=${encodeURIComponent(state.statusFilter)}`
+            : '/mine';
+        try {
+            const data = await request(path);
+            state.tickets = data.tickets || [];
+            if (selectedId && state.tickets.some(ticket => ticket.id === selectedId)) {
+                const loaded = await loadTicket(selectedId);
+                renderTickets();
+                return loaded;
+            } else {
+                state.selectedTicketId = '';
+                document.body.classList.remove('ticket-open');
+                document.getElementById('supportThreadContent').classList.remove('visible');
+                document.getElementById('supportThreadEmpty').hidden = false;
+            }
+            renderTickets();
+            return true;
+        } catch (error) {
+            showAlert(error.message);
+            document.getElementById('supportTicketList').innerHTML = '<div class="support-empty">تعذر تحميل الطلبات.</div>';
+            return false;
+        }
+    }
+
+    async function loadTicket(ticketId) {
+        const path = state.user.role === 'admin' ? `/admin/${encodeURIComponent(ticketId)}` : `/mine/${encodeURIComponent(ticketId)}`;
+        try {
+            const data = await request(path);
+            state.selectedTicketId = data.ticket.id;
+            renderThread(data.ticket);
+            renderTickets();
+            return true;
+        } catch (error) {
+            showAlert(error.message);
+            return false;
+        }
+    }
+
+    async function createTicket(event) {
+        event.preventDefault();
+        hideAlert();
+        const form = event.currentTarget;
+        const button = form.querySelector('button[type="submit"]');
+        const body = Object.fromEntries(new FormData(form).entries());
+        button.disabled = true;
+        try {
+            const data = await request('/mine', { method: 'POST', body: JSON.stringify(body) });
+            form.reset();
+            form.classList.remove('visible');
+            state.selectedTicketId = data.ticket.id;
+            const loaded = await loadTickets();
+            showAlert(
+                loaded ? 'تم إرسال طلبك. يمكنك متابعة الردود من هذه الصفحة.' : 'تم إرسال الطلب، لكن تعذر تحديث القائمة. أعد تحميل الصفحة.',
+                loaded ? 'success' : 'error'
+            );
+        } catch (error) {
+            showAlert(error.message);
+        } finally {
+            button.disabled = false;
+        }
+    }
+
+    async function sendReply(event) {
+        event.preventDefault();
+        if (!state.selectedTicketId) return;
+        hideAlert();
+        const form = event.currentTarget;
+        const button = form.querySelector('button[type="submit"]');
+        const textarea = form.elements.namedItem('message');
+        const body = { message: textarea.value };
+        const path = state.user.role === 'admin'
+            ? `/admin/${encodeURIComponent(state.selectedTicketId)}/messages`
+            : `/mine/${encodeURIComponent(state.selectedTicketId)}/messages`;
+        button.disabled = true;
+        try {
+            await request(path, { method: 'POST', body: JSON.stringify(body) });
+            textarea.value = '';
+            const loaded = await loadTickets();
+            if (!loaded) showAlert('تم إرسال الرد، لكن تعذر تحديث المحادثة. أعد تحميل الصفحة.');
+        } catch (error) {
+            showAlert(error.message);
+        } finally {
+            button.disabled = false;
+        }
+    }
+
+    async function updateStatus() {
+        const select = document.getElementById('supportTicketStatus');
+        if (!state.selectedTicketId || !select) return;
+        hideAlert();
+        try {
+            await request(`/admin/${encodeURIComponent(state.selectedTicketId)}/status`, {
+                method: 'PATCH',
+                body: JSON.stringify({ status: select.value })
+            });
+            const loaded = await loadTickets();
+            if (loaded) showAlert('تم تحديث حالة الطلب.', 'success');
+        } catch (error) {
+            showAlert(error.message);
+        }
+    }
+
+    async function init() {
+        document.body.classList.toggle('dark-mode', localStorage.getItem('theme') === 'dark');
+        try {
+            state.user = JSON.parse(localStorage.getItem('currentUser') || 'null');
+        } catch (_) {
+            state.user = null;
+        }
+        if (!state.user?._id) {
+            window.location.href = 'login';
+            return;
+        }
+        if (state.user.role === 'admin') setAdminMode();
+        else if (state.user.role === 'student') setStudentMode();
+        else {
+            showAlert('مركز الدعم متاح للطلاب وفريق الإدارة فقط.');
+            document.getElementById('supportTicketList').innerHTML = '';
+            return;
+        }
+        if (state.user.role === 'admin') {
+            const backLink = document.querySelector('.support-back');
+            backLink.href = 'admin';
+            backLink.innerHTML = '<i class="fas fa-arrow-right" aria-hidden="true"></i> العودة إلى لوحة الإدارة';
+        }
+
+        document.getElementById('newTicketButton').addEventListener('click', () => {
+            document.body.classList.remove('ticket-open');
+            const form = document.getElementById('newTicketForm');
+            form.classList.toggle('visible');
+            renderTickets();
+            if (form.classList.contains('visible')) form.querySelector('input').focus();
+        });
+        document.getElementById('newTicketForm').addEventListener('submit', createTicket);
+        document.getElementById('supportReplyForm').addEventListener('submit', sendReply);
+        document.getElementById('supportTicketList').addEventListener('click', event => {
+            const button = event.target.closest('[data-ticket-id]');
+            if (button) loadTicket(button.dataset.ticketId);
+        });
+        document.getElementById('supportStatusTabs').addEventListener('click', event => {
+            const tab = event.target.closest('[data-status]');
+            if (!tab) return;
+            state.statusFilter = tab.dataset.status;
+            document.querySelectorAll('.support-status-tab').forEach(button => {
+                button.setAttribute('aria-pressed', String(button === tab));
+            });
+            state.selectedTicketId = '';
+            loadTickets(false);
+        });
+        document.getElementById('backToTickets').addEventListener('click', () => {
+            document.body.classList.remove('ticket-open');
+        });
+        document.getElementById('emptyNewTicketButton').addEventListener('click', () => {
+            document.getElementById('newTicketButton').click();
+        });
+        await loadTickets(false);
+    }
+
+    document.addEventListener('DOMContentLoaded', init);
+})();
