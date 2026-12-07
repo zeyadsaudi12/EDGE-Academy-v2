@@ -711,7 +711,7 @@ exports.redeemPoints = async (req, res) => {
             const pointsToConvert = Number(req.body.points);
             const amount = getWalletAmountForGamePoints(req.body.points);
             if (amount === null) {
-                return res.status(400).json({ success: false, message: 'أدخل عددًا صحيحًا زوجيًا من نقطتين إلى 200 نقطة للتحويل (بحد أقصى 100 جنيه لكل عملية).' });
+                return res.status(400).json({ success: false, message: 'أدخل عددًا صحيحًا زوجيًا من نقطتين إلى 1000 نقطة للتحويل (بحد أقصى 500 جنيه لكل عملية).' });
             }
 
             session = await mongoose.startSession();

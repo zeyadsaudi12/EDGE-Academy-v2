@@ -549,7 +549,7 @@
     <div class="ps-hero-banner">
         <div class="ps-title-wrap">
             <h1>🎮 Play & Study | العب، اتعلم واكسب</h1>
-            <p>اختبر فهمك بخمسة أسئلة مرتبطة بالمحاضرة بعد مشاهدتها، واجمع النقاط يومياً وحوّل كل نقطتين إلى جنيه في محفظتك، بحد أقصى 200 نقطة لكل عملية.</p>
+            <p>اختبر فهمك بخمسة أسئلة مرتبطة بالمحاضرة بعد مشاهدتها، واجمع النقاط يومياً وحوّل كل نقطتين إلى جنيه في محفظتك، بحد أقصى 1000 نقطة لكل عملية.</p>
         </div>
         
         <div class="ps-hud-cards">
@@ -687,13 +687,13 @@
                 
                 <div class="redeem-box">
                     <h4><i class="fas fa-wallet" style="color:#1a6bdb;"></i> حوّل نقاطك إلى رصيد المحفظة</h4>
-                    <p id="walletBalanceInfo" style="margin:0;font-size:0.84rem;color:var(--ps-muted);font-weight:700;">كل نقطتين = 1 جنيه. الحد الأقصى في العملية الواحدة 200 نقطة (100 جنيه).</p>
+                    <p id="walletBalanceInfo" style="margin:0;font-size:0.84rem;color:var(--ps-muted);font-weight:700;">كل نقطتين = 1 جنيه. الحد الأقصى في العملية الواحدة 1000 نقطة (500 جنيه).</p>
                     <label for="walletPointsInput" style="display:block;margin:12px 0 6px;font-size:.82rem;font-weight:800;">عدد النقاط المراد تحويلها</label>
-                    <input id="walletPointsInput" type="number" min="2" max="200" step="2" inputmode="numeric" aria-describedby="walletConversionPreview" placeholder="من 2 إلى 200 نقطة" style="width:100%;padding:10px 12px;border:1px solid var(--ps-border);border-radius:10px;background:var(--ps-card);color:var(--ps-text);font:inherit;">
+                    <input id="walletPointsInput" type="number" min="2" max="1000" step="2" inputmode="numeric" aria-describedby="walletConversionPreview" placeholder="من 2 إلى 1000 نقطة" style="width:100%;padding:10px 12px;border:1px solid var(--ps-border);border-radius:10px;background:var(--ps-card);color:var(--ps-text);font:inherit;">
                     <div class="redeem-progress-bar">
                         <div class="redeem-progress-fill" id="redeemFill" style="width:0%;"></div>
                     </div>
-                    <small style="font-weight:800;color:var(--ps-muted);font-size:0.78rem;" id="redeemText">حد التحويل: 200 نقطة = 100 جنيه</small>
+                    <small style="font-weight:800;color:var(--ps-muted);font-size:0.78rem;" id="redeemText">حد التحويل: 1000 نقطة = 500 جنيه</small>
                     <small id="walletConversionPreview" aria-live="polite" style="display:block;margin-top:8px;font-weight:800;color:var(--ps-muted);">كل نقطتين = 1 جنيه.</small>
                 </div>
 
@@ -732,7 +732,7 @@
     let selectedSubject = 'الكل';
     let selectedVideoId = null;
     let currentGamePoints = 0;
-    const MAX_WALLET_CONVERSION_POINTS = 200;
+    const MAX_WALLET_CONVERSION_POINTS = Number(document.getElementById('walletPointsInput')?.max) || 1000;
     let eligibleLecturesList = [];
     let currentQuiz = null;
     let currentQIndex = 0;
@@ -777,7 +777,7 @@
         const progressText = document.getElementById('redeemText');
         if (progress) progress.style.width = `${(selectedPoints / MAX_WALLET_CONVERSION_POINTS) * 100}%`;
         if (progressText) progressText.textContent = rawPoints === ''
-            ? 'حد التحويل: 200 نقطة = 100 جنيه'
+            ? `حد التحويل: ${MAX_WALLET_CONVERSION_POINTS} نقطة = ${MAX_WALLET_CONVERSION_POINTS / 2} جنيه`
             : `${selectedPoints} / ${MAX_WALLET_CONVERSION_POINTS} نقطة`;
         preview.textContent = rawPoints === ''
             ? maxAvailablePoints >= 2
@@ -786,10 +786,10 @@
             : isValid
                 ? `سيُضاف ${points / 2} جنيه إلى محفظتك.`
                 : points > MAX_WALLET_CONVERSION_POINTS
-                    ? 'الحد الأقصى في العملية الواحدة 200 نقطة (100 جنيه).'
+                    ? `الحد الأقصى في العملية الواحدة ${MAX_WALLET_CONVERSION_POINTS} نقطة (${MAX_WALLET_CONVERSION_POINTS / 2} جنيه).`
                     : points > currentGamePoints
                         ? `رصيدك الحالي ${currentGamePoints} نقطة فقط.`
-                        : 'أدخل عددًا صحيحًا زوجيًا من نقطتين إلى 200 نقطة.';
+                        : `أدخل عددًا صحيحًا زوجيًا من نقطتين إلى ${MAX_WALLET_CONVERSION_POINTS} نقطة.`;
         preview.style.color = isValid ? '#10b981' : 'var(--ps-muted)';
         button.disabled = !isValid;
         button.style.background = isValid ? '#1a6bdb' : '#94a3b8';
@@ -877,7 +877,7 @@
                 const walletBalanceInfo = document.getElementById('walletBalanceInfo');
                 if (walletBalanceInfo) {
                     const balance = Number(d.walletBalance ?? currentUser?.balance) || 0;
-                    walletBalanceInfo.textContent = `رصيد محفظتك: ${balance} جنيه · كل نقطتين = 1 جنيه · الحد الأقصى لكل تحويل 200 نقطة (100 جنيه).`;
+                    walletBalanceInfo.textContent = `رصيد محفظتك: ${balance} جنيه · كل نقطتين = 1 جنيه · الحد الأقصى لكل تحويل ${MAX_WALLET_CONVERSION_POINTS} نقطة (${MAX_WALLET_CONVERSION_POINTS / 2} جنيه).`;
                 }
                 updateWalletConversionPreview();
 
