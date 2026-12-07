@@ -549,7 +549,7 @@
     <div class="ps-hero-banner">
         <div class="ps-title-wrap">
             <h1>🎮 Play & Study | العب، اتعلم واكسب</h1>
-            <p>اختبر فهمك بخمسة أسئلة مرتبطة بالمحاضرة بعد مشاهدتها، واجمع النقاط يومياً واستبدل كل 200 نقطة بكود بقيمة 100 جنيه لأي محاضرة تختارها.</p>
+            <p>اختبر فهمك بخمسة أسئلة مرتبطة بالمحاضرة بعد مشاهدتها، واجمع النقاط يومياً وحوّل كل نقطتين إلى جنيه في محفظتك، بحد أقصى 200 نقطة لكل عملية.</p>
         </div>
         
         <div class="ps-hud-cards">
@@ -681,40 +681,29 @@
         <!-- Right Sidebar: Redeem Store & Leaderboard -->
         <aside class="ps-side-col">
             
-            <!-- 1. Redeem Store -->
+            <!-- 1. Wallet points conversion -->
             <div class="side-widget-card">
-                <h3 class="widget-title"><i class="fas fa-gift" style="color:#f59e0b;"></i> متجر استبدال الجوائز</h3>
+                <h3 class="widget-title"><i class="fas fa-wallet" style="color:#1a6bdb;"></i> تحويل نقاط اللعبة</h3>
                 
                 <div class="redeem-box">
-                    <h4>🎁 كود بقيمة 100 جنيه</h4>
-                    <p style="margin:0; font-size:0.84rem; color:var(--ps-muted); font-weight:700;">اختَر محاضرة مستقلة سعرها 100 جنيه أو أقل، وسيصدر الكود مربوطاً بها.</p>
-                    <select id="redeemVideoSelect" aria-label="اختر المحاضرة التي تريد فتحها" style="width:100%; margin-top:10px; padding:10px 12px; border:1px solid var(--ps-border); border-radius:10px; background:var(--ps-card); color:var(--ps-text); font:inherit;">
-                        <option value="">جاري تحميل المحاضرات المتاحة...</option>
-                    </select>
+                    <h4><i class="fas fa-wallet" style="color:#1a6bdb;"></i> حوّل نقاطك إلى رصيد المحفظة</h4>
+                    <p id="walletBalanceInfo" style="margin:0;font-size:0.84rem;color:var(--ps-muted);font-weight:700;">كل نقطتين = 1 جنيه. الحد الأقصى في العملية الواحدة 200 نقطة (100 جنيه).</p>
+                    <label for="walletPointsInput" style="display:block;margin:12px 0 6px;font-size:.82rem;font-weight:800;">عدد النقاط المراد تحويلها</label>
+                    <input id="walletPointsInput" type="number" min="2" max="200" step="2" inputmode="numeric" aria-describedby="walletConversionPreview" placeholder="من 2 إلى 200 نقطة" style="width:100%;padding:10px 12px;border:1px solid var(--ps-border);border-radius:10px;background:var(--ps-card);color:var(--ps-text);font:inherit;">
                     <div class="redeem-progress-bar">
                         <div class="redeem-progress-fill" id="redeemFill" style="width:0%;"></div>
                     </div>
-                    <small style="font-weight:800; color:var(--ps-muted); font-size:0.78rem;" id="redeemText">0 / 200 نقطة</small>
-                </div>
-
-                <button class="btn-redeem" id="btnRedeem" onclick="redeemCoupon()" disabled>
-                    <i class="fas fa-exchange-alt"></i> استبدال 200 نقطة للمحاضرة المختارة
-                </button>
-
-                <div class="redeem-box" style="margin-top:16px;">
-                    <h4><i class="fas fa-wallet" style="color:#1a6bdb;"></i> تحويل النقاط إلى المحفظة</h4>
-                    <p id="walletBalanceInfo" style="margin:0 0 8px;font-size:0.84rem;color:var(--ps-muted);font-weight:700;">كل نقطتين = 1 جنيه في محفظتك.</p>
-                    <label for="walletPointsInput" style="display:block;margin:10px 0 6px;font-size:.82rem;font-weight:800;">عدد النقاط المراد تحويلها</label>
-                    <input id="walletPointsInput" type="number" min="2" step="2" inputmode="numeric" aria-describedby="walletConversionPreview" placeholder="مثال: 200" style="width:100%;padding:10px 12px;border:1px solid var(--ps-border);border-radius:10px;background:var(--ps-card);color:var(--ps-text);font:inherit;">
+                    <small style="font-weight:800;color:var(--ps-muted);font-size:0.78rem;" id="redeemText">حد التحويل: 200 نقطة = 100 جنيه</small>
                     <small id="walletConversionPreview" aria-live="polite" style="display:block;margin-top:8px;font-weight:800;color:var(--ps-muted);">كل نقطتين = 1 جنيه.</small>
                 </div>
+
                 <button class="btn-redeem" id="btnConvertWallet" onclick="redeemPointsToWallet()" disabled>
                     <i class="fas fa-wallet"></i> تحويل النقاط إلى رصيد
                 </button>
 
-                <!-- List of Redeemed Coupons -->
+                <!-- Keep previously redeemed lecture codes visible. -->
                 <div id="myCouponsList" style="margin-top:16px; display:none;">
-                    <h5 style="margin:0 0 8px; font-size:0.85rem; font-weight:800; color:var(--ps-muted);">أكوادك المستبدلة:</h5>
+                    <h5 style="margin:0 0 8px; font-size:0.85rem; font-weight:800; color:var(--ps-muted);">أكواد المحاضرات السابقة:</h5>
                     <div id="couponsContainer" style="display:flex; flex-direction:column; gap:8px;"></div>
                 </div>
             </div>
@@ -743,6 +732,7 @@
     let selectedSubject = 'الكل';
     let selectedVideoId = null;
     let currentGamePoints = 0;
+    const MAX_WALLET_CONVERSION_POINTS = 200;
     let eligibleLecturesList = [];
     let currentQuiz = null;
     let currentQIndex = 0;
@@ -777,16 +767,29 @@
 
         const rawPoints = input.value.trim();
         const points = Number(rawPoints);
+        const maxAvailablePoints = Math.min(currentGamePoints, MAX_WALLET_CONVERSION_POINTS);
         const isValid = rawPoints !== '' && Number.isSafeInteger(points) &&
-            points >= 2 && points % 2 === 0 && points <= currentGamePoints;
-        input.max = String(currentGamePoints);
+            points >= 2 && points % 2 === 0 &&
+            points <= MAX_WALLET_CONVERSION_POINTS && points <= currentGamePoints;
+        input.max = String(maxAvailablePoints);
+        const selectedPoints = Number.isSafeInteger(points) ? Math.min(MAX_WALLET_CONVERSION_POINTS, Math.max(0, points)) : 0;
+        const progress = document.getElementById('redeemFill');
+        const progressText = document.getElementById('redeemText');
+        if (progress) progress.style.width = `${(selectedPoints / MAX_WALLET_CONVERSION_POINTS) * 100}%`;
+        if (progressText) progressText.textContent = rawPoints === ''
+            ? 'حد التحويل: 200 نقطة = 100 جنيه'
+            : `${selectedPoints} / ${MAX_WALLET_CONVERSION_POINTS} نقطة`;
         preview.textContent = rawPoints === ''
-            ? `كل نقطتين = 1 جنيه. لديك ${currentGamePoints} نقطة متاحة.`
+            ? maxAvailablePoints >= 2
+                ? `كل نقطتين = 1 جنيه. يمكنك تحويل حتى ${maxAvailablePoints} نقطة الآن.`
+                : 'كل نقطتين = 1 جنيه. تحتاج إلى نقطتين على الأقل للتحويل.'
             : isValid
-                ? `ستحصل على ${points / 2} جنيه.`
-                : points > currentGamePoints
-                    ? 'عدد النقاط أكبر من رصيدك الحالي.'
-                    : 'أدخل عددًا صحيحًا زوجيًا لا يقل عن نقطتين.';
+                ? `سيُضاف ${points / 2} جنيه إلى محفظتك.`
+                : points > MAX_WALLET_CONVERSION_POINTS
+                    ? 'الحد الأقصى في العملية الواحدة 200 نقطة (100 جنيه).'
+                    : points > currentGamePoints
+                        ? `رصيدك الحالي ${currentGamePoints} نقطة فقط.`
+                        : 'أدخل عددًا صحيحًا زوجيًا من نقطتين إلى 200 نقطة.';
         preview.style.color = isValid ? '#10b981' : 'var(--ps-muted)';
         button.disabled = !isValid;
         button.style.background = isValid ? '#1a6bdb' : '#94a3b8';
@@ -874,40 +877,9 @@
                 const walletBalanceInfo = document.getElementById('walletBalanceInfo');
                 if (walletBalanceInfo) {
                     const balance = Number(d.walletBalance ?? currentUser?.balance) || 0;
-                    walletBalanceInfo.textContent = `رصيد محفظتك: ${balance} جنيه · كل نقطتين = 1 جنيه.`;
+                    walletBalanceInfo.textContent = `رصيد محفظتك: ${balance} جنيه · كل نقطتين = 1 جنيه · الحد الأقصى لكل تحويل 200 نقطة (100 جنيه).`;
                 }
                 updateWalletConversionPreview();
-
-                // Update Redeem progress
-                const pct = Math.min(100, Math.round((d.points / 200) * 100));
-                document.getElementById('redeemFill').style.width = pct + '%';
-                document.getElementById('redeemText').textContent = `${d.points} / 200 نقطة`;
-                
-                const btnRedeem = document.getElementById('btnRedeem');
-                const redeemVideoSelect = document.getElementById('redeemVideoSelect');
-                const previousRedeemVideoId = redeemVideoSelect?.value;
-                if (redeemVideoSelect) {
-                    redeemVideoSelect.replaceChildren(new Option('اختر المحاضرة التي تريد فتحها', ''));
-                    (d.redeemableVideos || []).forEach(video => {
-                        redeemVideoSelect.add(new Option(video.title + ' — ' + video.price + ' جنيه', video.id));
-                    });
-                    if (previousRedeemVideoId && (d.redeemableVideos || []).some(video => video.id === previousRedeemVideoId)) {
-                        redeemVideoSelect.value = previousRedeemVideoId;
-                    }
-                    if (!(d.redeemableVideos || []).length) {
-                        redeemVideoSelect.replaceChildren(new Option('لا توجد محاضرات مستقلة مناسبة حالياً', ''));
-                    }
-                    redeemVideoSelect.onchange = () => {
-                        btnRedeem.disabled = d.points < 200 || !redeemVideoSelect.value;
-                    };
-                }
-                if (d.points >= 200 && redeemVideoSelect?.value) {
-                    btnRedeem.disabled = false;
-                    btnRedeem.style.background = '#10b981';
-                } else {
-                    btnRedeem.disabled = true;
-                    btnRedeem.style.background = '#94a3b8';
-                }
 
                 // Render redeemed coupons if any
                 if (Array.isArray(d.redeemedCoupons) && d.redeemedCoupons.length > 0) {
@@ -1271,61 +1243,12 @@
         document.getElementById('quizLobbyView').style.display = 'block';
     };
 
-    window.redeemCoupon = async () => {
-        const userId = getUserId();
-        const videoId = document.getElementById('redeemVideoSelect')?.value;
-        if (!userId) return;
-        if (!videoId) {
-            Swal.fire({ icon: 'info', title: 'اختر محاضرة أولاً', text: 'كود الاستبدال مرتبط بمحاضرة محددة لضمان فتحها بشكل صحيح.' });
-            return;
-        }
-
-        const confirm = await Swal.fire({
-            title: 'استبدال 200 نقطة؟',
-            text: 'سيتم خصم 200 نقطة وإصدار كود مرتبط بالمحاضرة التي اخترتها. الرصيد يكفي للمحاضرات التي سعرها 100 جنيه أو أقل.',
-            icon: 'question',
-            showCancelButton: true,
-            confirmButtonText: 'نعم، استبدل الآن',
-            cancelButtonText: 'إلغاء'
-        });
-
-        if (!confirm.isConfirmed) return;
-
-        try {
-            const res = await fetch('/api/play-study/redeem', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                credentials: 'same-origin',
-                body: JSON.stringify({ videoId })
-            });
-            const data = await res.json();
-            if (data.success) {
-                Swal.fire({
-                    icon: 'success',
-                    title: 'مبروك يا بطل! 🎉',
-                    html: `
-                        <p style="font-size:1rem; margin-bottom:12px;">كود الخصم الخاص بك هو:</p>
-                        <div style="background:#f1f5f9; padding:12px 18px; border-radius:12px; font-family:monospace; font-size:1.3rem; font-weight:900; color:#1a6bdb; letter-spacing:1px; user-select:all;">
-                            ${data.code}
-                        </div>
-                        <p style="font-size:0.85rem; color:#64748b; margin-top:12px;">الكود مرتبط بمحاضرة <b>${data.videoTitle || 'المحاضرة المختارة'}</b>، افتحها واستخدمه مرة واحدة.</p>
-                    `
-                });
-                loadPlayStudyProfile();
-            } else {
-                Swal.fire({ icon: 'error', title: 'تعذر الاستبدال', text: data.message });
-            }
-        } catch (err) {
-            console.error('Redeem error:', err);
-            Swal.fire({ icon: 'error', title: 'تعذر الاتصال', text: 'لم نتمكن من إتمام الاستبدال. حاول مرة أخرى.' });
-        }
-    };
-
     window.redeemPointsToWallet = async () => {
         const userId = getUserId();
         const input = document.getElementById('walletPointsInput');
         const points = Number(input?.value);
-        if (!userId || !Number.isSafeInteger(points) || points < 2 || points % 2 !== 0 || points > currentGamePoints) {
+        if (!userId || !Number.isSafeInteger(points) || points < 2 ||
+            points % 2 !== 0 || points > MAX_WALLET_CONVERSION_POINTS || points > currentGamePoints) {
             updateWalletConversionPreview();
             return;
         }
