@@ -1357,15 +1357,6 @@ function validateStep(step) {
     if (step === 1) {
         if (!validateArabicNameFields(form)) return false;
 
-        const governorateSelect = form.querySelector('select[name="governorate"]');
-        if (!governorateSelect?.value) {
-            alert('❌ الرجاء اختيار المحافظة');
-            document.getElementById('governorateTrigger')?.focus();
-            document.getElementById('governorateDropdown')?.removeAttribute('hidden');
-            document.getElementById('governorateTrigger')?.setAttribute('aria-expanded', 'true');
-            return false;
-        }
-
         const phone = form.querySelector('input[name="phone"]').value.trim();
         const parentPhone = (form.querySelector('input[name="parentPhone"]')?.value || '').trim();
         const phoneRegex = /^01[0125]\d{8}$/;
@@ -1393,6 +1384,15 @@ function validateStep(step) {
     }
 
     if (step === 2) {
+        const governorateSelect = form.querySelector('select[name="governorate"]');
+        if (!governorateSelect?.value) {
+            alert('❌ الرجاء اختيار المحافظة');
+            document.getElementById('governorateTrigger')?.focus();
+            document.getElementById('governorateDropdown')?.removeAttribute('hidden');
+            document.getElementById('governorateTrigger')?.setAttribute('aria-expanded', 'true');
+            return false;
+        }
+
         if (!isUniv) {
             const schoolStage = form.querySelector('select[name="schoolStage"]');
             if (!schoolStage?.value) {
