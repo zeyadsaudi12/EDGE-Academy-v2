@@ -5,11 +5,13 @@ const Code = require('../models/code.model');
 const User = require('../models/user.model');
 const QuizSession = require('../models/quizSession.model');
 const PlayStudyQuiz = require('../models/playStudyQuiz.model');
+const WalletTransaction = require('../models/walletTransaction.model');
 const crypto = require('crypto');
 const mongoose = require('mongoose');
 const { PDFParse } = require('pdf-parse');
 const { parseExamText, parseAnswersText, cleanAnswerValue } = require('./exam.controller');
 const { matchesStudentVideo } = require('../utils/studentAudience');
+const { getWalletAmountForGamePoints } = require('../utils/gamePointsConversion');
 
 const QUIZ_TOKEN_TTL_MS = 15 * 60 * 1000;
 const QUIZ_TOKEN_BYTES = 32;
@@ -429,6 +431,7 @@ exports.getProfile = async (req, res) => {
             success: true,
             data: {
                 points: ps.points,
+                walletBalance: Math.max(0, Number(req.user.balance) || 0),
                 dailyEnergy: ps.dailyEnergy,
                 totalAttempts: ps.totalAttempts,
                 totalWins: ps.totalWins,
@@ -692,7 +695,7 @@ exports.submitQuiz = async (req, res) => {
     }
 };
 
-// 5. Redeem 200 Points for a 100 EGP Voucher / Code on Video of Choice
+// 5. Redeem game points for a lecture voucher or wallet balance.
 exports.redeemPoints = async (req, res) => {
     let session;
     try {
@@ -700,6 +703,52 @@ exports.redeemPoints = async (req, res) => {
         const { videoId } = req.body;
         if (!userId) {
             return res.status(401).json({ success: false, message: 'يجب تسجيل الدخول' });
+        }
+
+        if (req.body?.target === 'wallet') {
+            const pointsToConvert = Number(req.body.points);
+            const amount = getWalletAmountForGamePoints(req.body.points);
+            if (amount === null) {
+                return res.status(400).json({ success: false, message: 'أدخل عددًا صحيحًا زوجيًا لا يقل عن نقطتين للتحويل.' });
+            }
+
+            session = await mongoose.startSession();
+            let result;
+            await session.withTransaction(async () => {
+                const playStudy = await PlayStudy.findOneAndUpdate(
+                    { userId, points: { $gte: pointsToConvert } },
+                    { $inc: { points: -pointsToConvert } },
+                    { new: true, session }
+                );
+                if (!playStudy) {
+                    throw Object.assign(new Error('رصيد نقاط اللعبة غير كافٍ للتحويل.'), { statusCode: 400 });
+                }
+
+                const user = await User.findOne({ _id: userId, role: 'student' }).session(session);
+                if (!user) throw Object.assign(new Error('المستخدم غير موجود'), { statusCode: 404 });
+                user.balance = Math.max(0, Number(user.balance) || 0) + amount;
+                await user.save({ session });
+
+                await WalletTransaction.create([{
+                    userId: user._id,
+                    type: 'game_points_conversion',
+                    direction: 'credit',
+                    amount,
+                    balanceAfter: user.balance,
+                    description: `تحويل ${pointsToConvert} نقطة لعب إلى المحفظة`,
+                    referenceId: String(playStudy._id)
+                }], { session });
+
+                result = {
+                    success: true,
+                    message: `تم تحويل ${pointsToConvert} نقطة إلى ${amount} جنيه في محفظتك.`,
+                    convertedPoints: pointsToConvert,
+                    amount,
+                    balance: user.balance,
+                    remainingPoints: playStudy.points
+                };
+            });
+            return res.json(result || { success: true });
         }
 
         if (!videoId || !mongoose.Types.ObjectId.isValid(String(videoId))) {

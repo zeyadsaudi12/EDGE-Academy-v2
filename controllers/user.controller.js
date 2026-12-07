@@ -7,7 +7,7 @@ const Teacher = require('../models/teacher.model');
 const WalletTransaction = require('../models/walletTransaction.model');
 const mongoose = require('mongoose');
 const { cloudinary } = require('../middleware/upload');
-const { matchesStudentAudience, matchesStudentVideo } = require('../utils/studentAudience');
+const { getAudienceType, matchesStudentAudience, matchesStudentVideo } = require('../utils/studentAudience');
 
 const SELF_UPDATE_FIELDS = new Set([
     'firstName', 'secondName', 'thirdName', 'lastName', 'parentPhone',
@@ -232,65 +232,7 @@ exports.subscribeFree = async (req, res, next) => {
     }
 };
 
-exports.subscribeCourse = async (req, res, next) => {
-    try {
-        const { codeStr, courseId } = req.body;
-        const studentId = req.params.id;
-
-        if (!mongoose.Types.ObjectId.isValid(studentId) || studentId === 'admin-master-id') {
-            return res.status(400).json({ success: false, message: 'معرف طالب غير صالح' });
-        }
-        if (!mongoose.Types.ObjectId.isValid(courseId)) {
-            return res.status(400).json({ success: false, message: 'معرف الكورس غير صالح' });
-        }
-
-        const course = await Course.findById(courseId).select('hidden grades audienceType providerType university').lean();
-        if (!course || course.hidden) return res.status(404).json({ success: false, message: 'الكورس غير موجود' });
-        const normalizedCode = String(codeStr || '').trim().toUpperCase();
-        const code = await Code.findOne({ code: normalizedCode, videoId: courseId });
-        if (!code) {
-            return res.status(404).json({ success: false, message: 'كود الاشتراك غير صحيح أو لا يخص هذا الكورس' });
-        }
-        if (code.used || code.views >= 1) {
-            return res.status(400).json({ success: false, message: 'هذا الكود مستخدم بالفعل' });
-        }
-
-        const user = await User.findById(studentId);
-        if (!user) return res.status(404).json({ success: false, message: 'الطالب غير موجود' });
-        if (!audienceMatchesStudent(user, course)) {
-            return res.status(403).json({ success: false, message: 'هذا الكورس متاح للطلاب الجامعيين فقط.' });
-        }
-        if (user.subscribedCourses && user.subscribedCourses.some(c => String(c.courseId) === String(courseId))) {
-            return res.status(400).json({ success: false, message: 'أنت مشترك بالفعل في هذا الكورس' });
-        }
-
-        // Claim the code atomically so two students cannot spend it at once.
-        const claimed = await Code.findOneAndUpdate(
-            {
-                _id: code._id,
-                used: { $ne: true },
-                views: { $lt: 1 },
-                $or: [{ studentId: { $exists: false } }, { studentId: null }, { studentId }]
-            },
-            { $inc: { views: 1 }, $set: { used: true, studentId } },
-            { new: true }
-        );
-        if (!claimed) {
-            return res.status(400).json({ success: false, message: 'هذا الكود مستخدم بالفعل' });
-        }
-
-        if (!user.subscribedCourses) user.subscribedCourses = [];
-        user.subscribedCourses.push({
-            courseId,
-            purchasedAt: new Date(),
-            codeUsed: normalizedCode
-        });
-        await user.save();
-        res.json({ success: true, message: 'تم الاشتراك في الكورس بنجاح 🎉', user });
-    } catch (err) {
-        next(err);
-    }
-};
+exports.subscribeCourse = (req, res, next) => exports.buyCourseBalance(req, res, next);
 
 exports.buyCourseBalance = async (req, res, next) => {
     try {
@@ -311,15 +253,15 @@ exports.buyCourseBalance = async (req, res, next) => {
             ? Boolean(await Code.exists({ videoId: courseId }))
             : false;
         const requiresCode = course.requiresCode === true || hasLegacyCourseCodes;
-        const isOpenCourse = course.price == null || (Number(course.price) === 0 && !requiresCode);
+        const isOpenCourse = !requiresCode && (course.price == null || Number(course.price) === 0);
         if (isOpenCourse) {
             return res.status(400).json({ success: false, message: 'هذا الكورس مفتوح ومتاح بدون شراء' });
         }
-        if (requiresCode) {
-            return res.status(400).json({ success: false, message: 'هذا الكورس يتطلب كود التفعيل الخاص به' });
+        const price = Number(course.price);
+        if (!Number.isFinite(price) || price <= 0) {
+            return res.status(400).json({ success: false, message: 'سعر هذا الكورس غير محدد؛ لا يمكن الاشتراك إلا بعد تحديد سعر للمحفظة.' });
         }
 
-        const price = course.price || 0;
         let session;
         try {
             session = await mongoose.startSession();
@@ -330,13 +272,16 @@ exports.buyCourseBalance = async (req, res, next) => {
                 if (!audienceMatchesStudent(user, course)) {
                     throw Object.assign(new Error('هذا الكورس متاح للطلاب الجامعيين فقط.'), { statusCode: 403 });
                 }
+                if (getAudienceType(course) === 'school' && Array.isArray(course.grades) && course.grades.length && !course.grades.includes(user.grade)) {
+                    throw Object.assign(new Error('هذا الكورس غير متاح لصفك الدراسي.'), { statusCode: 403 });
+                }
 
                 if (!user.subscribedCourses) user.subscribedCourses = [];
                 if (user.subscribedCourses.some(entry => String(entry.courseId) === String(courseId))) {
                     throw Object.assign(new Error('أنت مشترك بالفعل في هذا الكورس'), { statusCode: 400 });
                 }
                 if ((user.balance || 0) < price) {
-                    throw Object.assign(new Error('رصيد المحفظة غير كافٍ لشراء هذا الكورس'), { statusCode: 400 });
+                    throw Object.assign(new Error('رصيد المحفظة غير كافٍ لشراء هذا الكورس. اشحن المحفظة ثم حاول مرة أخرى.'), { statusCode: 400 });
                 }
 
                 user.balance = (Number(user.balance) || 0) - price;

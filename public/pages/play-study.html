@@ -701,6 +701,17 @@
                     <i class="fas fa-exchange-alt"></i> استبدال 200 نقطة للمحاضرة المختارة
                 </button>
 
+                <div class="redeem-box" style="margin-top:16px;">
+                    <h4><i class="fas fa-wallet" style="color:#1a6bdb;"></i> تحويل النقاط إلى المحفظة</h4>
+                    <p id="walletBalanceInfo" style="margin:0 0 8px;font-size:0.84rem;color:var(--ps-muted);font-weight:700;">كل نقطتين = 1 جنيه في محفظتك.</p>
+                    <label for="walletPointsInput" style="display:block;margin:10px 0 6px;font-size:.82rem;font-weight:800;">عدد النقاط المراد تحويلها</label>
+                    <input id="walletPointsInput" type="number" min="2" step="2" inputmode="numeric" aria-describedby="walletConversionPreview" placeholder="مثال: 200" style="width:100%;padding:10px 12px;border:1px solid var(--ps-border);border-radius:10px;background:var(--ps-card);color:var(--ps-text);font:inherit;">
+                    <small id="walletConversionPreview" aria-live="polite" style="display:block;margin-top:8px;font-weight:800;color:var(--ps-muted);">كل نقطتين = 1 جنيه.</small>
+                </div>
+                <button class="btn-redeem" id="btnConvertWallet" onclick="redeemPointsToWallet()" disabled>
+                    <i class="fas fa-wallet"></i> تحويل النقاط إلى رصيد
+                </button>
+
                 <!-- List of Redeemed Coupons -->
                 <div id="myCouponsList" style="margin-top:16px; display:none;">
                     <h5 style="margin:0 0 8px; font-size:0.85rem; font-weight:800; color:var(--ps-muted);">أكوادك المستبدلة:</h5>
@@ -731,6 +742,7 @@
     let currentUser = null;
     let selectedSubject = 'الكل';
     let selectedVideoId = null;
+    let currentGamePoints = 0;
     let eligibleLecturesList = [];
     let currentQuiz = null;
     let currentQIndex = 0;
@@ -755,6 +767,29 @@
             '"': '&quot;',
             "'": '&#39;'
         })[character]);
+    }
+
+    function updateWalletConversionPreview() {
+        const input = document.getElementById('walletPointsInput');
+        const preview = document.getElementById('walletConversionPreview');
+        const button = document.getElementById('btnConvertWallet');
+        if (!input || !preview || !button) return;
+
+        const rawPoints = input.value.trim();
+        const points = Number(rawPoints);
+        const isValid = rawPoints !== '' && Number.isSafeInteger(points) &&
+            points >= 2 && points % 2 === 0 && points <= currentGamePoints;
+        input.max = String(currentGamePoints);
+        preview.textContent = rawPoints === ''
+            ? `كل نقطتين = 1 جنيه. لديك ${currentGamePoints} نقطة متاحة.`
+            : isValid
+                ? `ستحصل على ${points / 2} جنيه.`
+                : points > currentGamePoints
+                    ? 'عدد النقاط أكبر من رصيدك الحالي.'
+                    : 'أدخل عددًا صحيحًا زوجيًا لا يقل عن نقطتين.';
+        preview.style.color = isValid ? '#10b981' : 'var(--ps-muted)';
+        button.disabled = !isValid;
+        button.style.background = isValid ? '#1a6bdb' : '#94a3b8';
     }
 
     function showPlayStudyLoadError(message, needsLogin = false) {
@@ -833,8 +868,15 @@
             }
 
             const d = json.data;
+                currentGamePoints = Number(d.points) || 0;
                 document.getElementById('hudPoints').textContent = d.points;
                 document.getElementById('hudEnergy').textContent = `${d.dailyEnergy} / 4`;
+                const walletBalanceInfo = document.getElementById('walletBalanceInfo');
+                if (walletBalanceInfo) {
+                    const balance = Number(d.walletBalance ?? currentUser?.balance) || 0;
+                    walletBalanceInfo.textContent = `رصيد محفظتك: ${balance} جنيه · كل نقطتين = 1 جنيه.`;
+                }
+                updateWalletConversionPreview();
 
                 // Update Redeem progress
                 const pct = Math.min(100, Math.round((d.points / 200) * 100));
@@ -1279,6 +1321,63 @@
         }
     };
 
+    window.redeemPointsToWallet = async () => {
+        const userId = getUserId();
+        const input = document.getElementById('walletPointsInput');
+        const points = Number(input?.value);
+        if (!userId || !Number.isSafeInteger(points) || points < 2 || points % 2 !== 0 || points > currentGamePoints) {
+            updateWalletConversionPreview();
+            return;
+        }
+
+        const amount = points / 2;
+        const confirmation = await Swal.fire({
+            title: 'تحويل نقاط اللعبة؟',
+            text: `سيتم خصم ${points} نقطة وإضافة ${amount} جنيه إلى محفظتك.`,
+            icon: 'question',
+            showCancelButton: true,
+            confirmButtonText: 'تحويل الآن',
+            cancelButtonText: 'إلغاء'
+        });
+        if (!confirmation.isConfirmed) return;
+
+        const button = document.getElementById('btnConvertWallet');
+        button.disabled = true;
+        try {
+            const response = await fetch('/api/play-study/redeem', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                credentials: 'same-origin',
+                body: JSON.stringify({ target: 'wallet', points })
+            });
+            const data = await response.json();
+            if (!response.ok || !data.success) throw new Error(data.message || 'تعذر تحويل النقاط.');
+
+            if (currentUser && Number.isFinite(Number(data.balance))) {
+                currentUser.balance = Number(data.balance);
+                localStorage.setItem('currentUser', JSON.stringify(currentUser));
+                const navbarBalance = document.getElementById('navbarWalletBalance');
+                if (navbarBalance) navbarBalance.textContent = currentUser.balance.toLocaleString('ar-EG');
+                const walletBalanceInfo = document.getElementById('walletBalanceInfo');
+                if (walletBalanceInfo) {
+                    walletBalanceInfo.textContent = `رصيد محفظتك: ${currentUser.balance} جنيه · كل نقطتين = 1 جنيه.`;
+                }
+            }
+            input.value = '';
+            await Swal.fire({
+                icon: 'success',
+                title: 'تم التحويل بنجاح',
+                text: data.message
+            });
+            await loadPlayStudyProfile();
+        } catch (error) {
+            Swal.fire({ icon: 'error', title: 'تعذر التحويل', text: error.message || 'حاول مرة أخرى.' });
+        } finally {
+            updateWalletConversionPreview();
+        }
+    };
+
+    document.getElementById('walletPointsInput')?.addEventListener('input', updateWalletConversionPreview);
     document.addEventListener('DOMContentLoaded', loadPlayStudyProfile);
 })();
 </script>

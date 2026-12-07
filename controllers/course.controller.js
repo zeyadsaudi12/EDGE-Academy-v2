@@ -10,7 +10,6 @@ const { getAudienceType, matchesStudentAudience, matchesStudentVideo } = require
 const isTrue = value => value === true || value === 1 || value === '1' || value === 'true';
 const hasValidCourseId = id => mongoose.Types.ObjectId.isValid(id);
 const cleanText = value => String(value || '').trim();
-const POINTS_PER_EGP = 2; // Existing Play & Study conversion: 200 points = 100 EGP.
 
 function audienceMatchesStudent(user, content) {
     return matchesStudentAudience(user, content);
@@ -59,9 +58,6 @@ async function attachCourseAccessInfo(courses) {
             course.requiresCode = Number(course.price) === 0 && codedCourseIdSet.has(String(course._id));
         }
         course.isFreeOpen = course.requiresCode !== true && (course.price == null || Number(course.price) === 0);
-        course.pointsCost = Number(course.price) > 0
-            ? Math.max(1, Math.ceil(Number(course.price) * POINTS_PER_EGP))
-            : 0;
     });
     return Array.isArray(courses) ? list : list[0];
 }
@@ -379,15 +375,14 @@ exports.getCourseVideosForStudent = async (req, res, next) => {
     }
 };
 
-// POST /api/courses/:id/buy  → شراء الكورس بكود
+// POST /api/courses/:id/buy  → التسجيل في كورس مجاني فقط
 exports.subscribeToCourse = async (req, res, next) => {
     let session;
     try {
         const effectiveUserId = req.user?._id;
         const userId = effectiveUserId ? String(effectiveUserId) : null;
         const courseId = req.params.id;
-        const codeStr = String(req.body?.codeStr || '').trim().toUpperCase();
-        const paymentMethod = req.body?.paymentMethod === 'points' ? 'points' : 'code';
+        const paymentMethod = String(req.body?.paymentMethod || '');
 
         if (!mongoose.Types.ObjectId.isValid(userId)) {
             return res.status(400).json({ success: false, message: 'معرف مستخدم غير صالح' });
@@ -422,55 +417,17 @@ exports.subscribeToCourse = async (req, res, next) => {
                 : false;
             const requiresCode = course.requiresCode === true || hasLegacyCourseCodes;
             const isFreeOpen = !requiresCode && (course.price == null || Number(course.price) === 0);
-            let codeUsed = 'FREE_OPEN';
-            let pointsRemaining;
-            let pointsCost = 0;
-
-            if (!isFreeOpen && paymentMethod === 'points') {
-                const cashPrice = Number(course.price);
-                if (!Number.isFinite(cashPrice) || cashPrice <= 0) {
-                    throw Object.assign(new Error('هذا الكورس لا يدعم الاشتراك بالنقاط؛ استخدم كود التفعيل.'), { statusCode: 400 });
-                }
-                pointsCost = Math.max(1, Math.ceil(cashPrice * POINTS_PER_EGP));
-                const charged = await User.findOneAndUpdate(
-                    { _id: user._id, role: 'student', contentPoints: { $gte: pointsCost } },
-                    { $inc: { contentPoints: -pointsCost } },
-                    { new: true, session }
-                );
-                if (!charged) {
-                    throw Object.assign(new Error(`رصيد نقاط فتح المحتوى غير كافٍ. تحتاج إلى ${pointsCost} نقطة.`), { statusCode: 400 });
-                }
-                codeUsed = `POINTS:${pointsCost}`;
-                pointsRemaining = charged.contentPoints;
-            } else if (!isFreeOpen) {
-                if (!codeStr) {
-                    throw Object.assign(new Error('أدخل كود الاشتراك أو اختر الدفع بالنقاط.'), { statusCode: 400 });
-                }
-                const code = await Code.findOne({ code: codeStr, videoId: courseId }).session(session);
-                if (!code) throw Object.assign(new Error('كود الاشتراك غير صحيح أو لا يخص هذا الكورس'), { statusCode: 404 });
-                if (code.used || Number(code.views || 0) >= 1) throw Object.assign(new Error('هذا الكود مستخدم بالفعل'), { statusCode: 400 });
-                if (code.studentId && String(code.studentId) !== userId) {
-                    throw Object.assign(new Error('هذا الكود مستخدم بالفعل بواسطة طالب آخر'), { statusCode: 403 });
-                }
-
-                const claimed = await Code.findOneAndUpdate(
-                    {
-                        _id: code._id,
-                        used: { $ne: true },
-                        views: { $lt: 1 },
-                        $or: [{ studentId: { $exists: false } }, { studentId: null }, { studentId: userId }]
-                    },
-                    { $inc: { views: 1 }, $set: { used: true, studentId: userId } },
-                    { new: true, session }
-                );
-                if (!claimed) throw Object.assign(new Error('هذا الكود مستخدم بالفعل'), { statusCode: 400 });
-                codeUsed = codeStr;
+            if (!isFreeOpen) {
+                throw Object.assign(new Error('الاشتراك في الكورسات المدفوعة متاح من رصيد المحفظة فقط.'), { statusCode: 400 });
+            }
+            if (paymentMethod !== 'free') {
+                throw Object.assign(new Error('هذا الكورس مجاني؛ اختر الاشتراك المجاني للمتابعة.'), { statusCode: 400 });
             }
 
             const enrollment = {
                 courseId,
                 purchasedAt: new Date(),
-                codeUsed
+                codeUsed: 'FREE_OPEN'
             };
             const enrolled = await User.updateOne(
                 { _id: user._id, role: 'student', 'subscribedCourses.courseId': { $ne: courseId } },
@@ -483,16 +440,9 @@ exports.subscribeToCourse = async (req, res, next) => {
 
             result = {
                 success: true,
-                message: isFreeOpen
-                    ? `تم الاشتراك المجاني في كورس "${course.title}". يمكنك الآن مشاهدة محاضراته.`
-                    : paymentMethod === 'points'
-                        ? `تم الاشتراك في كورس "${course.title}" وخصم النقاط بنجاح.`
-                        : `تم الاشتراك في كورس "${course.title}" بنجاح! 🎉`,
+                message: `تم الاشتراك المجاني في كورس "${course.title}". يمكنك الآن مشاهدة محاضراته.`,
                 courseId,
-                codeUsed,
-                pointsCost,
-                pointsRemaining,
-                contentPointsRemaining: pointsRemaining
+                codeUsed: 'FREE_OPEN'
             };
         });
 

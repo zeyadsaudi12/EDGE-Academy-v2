@@ -6,7 +6,7 @@
   "scripts": {
     "start": "node server.js",
     "dev": "node server.js",
-    "test": "node --test tests/authorization.test.js tests/wallet.validation.test.js",
+    "test": "node --test tests/authorization.test.js tests/wallet.validation.test.js tests/game-points-wallet.test.js",
     "build:assets": "node scripts/build-assets.js",
     "create-admin": "node scripts/admin/create-admin.js",
     "sync": "cmd /c push.bat",
