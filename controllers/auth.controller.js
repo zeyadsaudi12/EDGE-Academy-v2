@@ -22,7 +22,13 @@ const sessionCookie = () => ({
 exports.register = async (req, res, next) => {
     try {
         const educationType = req.body.educationType === 'university' ? 'university' : 'school';
-        const { username, firstName, secondName, thirdName, lastName, birthDate, phone, nationalId, governorate, password } = req.body;
+        const { username, birthDate, phone, nationalId, governorate, password } = req.body;
+        const submittedFullName = String(req.body.fullName || '').trim();
+        const legacyNameParts = [req.body.firstName, req.body.secondName, req.body.thirdName, req.body.lastName]
+            .map(name => String(name || '').trim())
+            .filter(Boolean);
+        const nameParts = (submittedFullName ? submittedFullName.split(/\s+/) : legacyNameParts)
+            .map(name => String(name).trim().replace(/\s+/g, ' '));
         let { university, otherUniversity } = req.body;
         let { parentPhone, grade, section, secondLanguage } = req.body;
 
@@ -59,15 +65,20 @@ exports.register = async (req, res, next) => {
             university = '';
         }
 
-        if (!username || !firstName || !secondName || !thirdName || !lastName || !birthDate || !phone || !nationalId || !governorate || !password) {
+        if (!username || !birthDate || !phone || !nationalId || !governorate || !password) {
             return res.status(400).json({ success: false, message: 'الرجاء ملء جميع الحقول المطلوبة' });
         }
 
         const arabicNamePattern = /^[\u0621-\u063A\u0641-\u064A\u0670\u0649\s]+$/;
-        const nameParts = [firstName, secondName, thirdName, lastName].map(name => String(name).trim().replace(/\s+/g, ' '));
-        if (nameParts.some(name => !arabicNamePattern.test(name))) {
-            return res.status(400).json({ success: false, message: 'الاسم الأول والثاني والثالث والأخير يجب كتابتهم باللغة العربية فقط' });
+        if ((nameParts.length !== 3 && nameParts.length !== 4)
+            || nameParts.some(name => name.length < 2 || !arabicNamePattern.test(name))) {
+            return res.status(400).json({ success: false, message: 'اكتب الاسم الكامل بالعربية من ثلاث أو أربع كلمات' });
         }
+
+        // Keep older pages and reports compatible with the existing name fields.
+        const storedNameParts = nameParts.length === 3
+            ? [nameParts[0], '', '', nameParts.slice(1).join(' ')]
+            : nameParts;
 
         // Usernames are displayed in admin tables and used in attendance
         // lookups, so keep them to a predictable, safe character set.
@@ -92,10 +103,10 @@ exports.register = async (req, res, next) => {
         const hashedPassword = await bcrypt.hash(String(password), 12);
         const newUser = new User({
             username: normalizedUsername,
-            firstName: nameParts[0],
-            secondName: nameParts[1],
-            thirdName: nameParts[2],
-            lastName: nameParts[3],
+            firstName: storedNameParts[0],
+            secondName: storedNameParts[1],
+            thirdName: storedNameParts[2],
+            lastName: storedNameParts[3],
             birthDate,
             phone,
             parentPhone: parentPhone || '',

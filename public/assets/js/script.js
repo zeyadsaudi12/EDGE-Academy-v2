@@ -292,6 +292,14 @@ document.addEventListener('DOMContentLoaded', () => {
 
         showStep(1);
 
+        initSearchableGovernorateSelect();
+
+        const schoolStageSelect = document.getElementById('schoolStageSelect');
+        if (schoolStageSelect) onSchoolStageChange(schoolStageSelect.value);
+
+        const selectedEducationType = registrationForm.querySelector('input[name="educationType"]:checked')?.value || 'school';
+        onEducationTypeChange(selectedEducationType);
+
         const gradeSelect = document.getElementById('gradeSelect');
 
         if (gradeSelect) {
@@ -1349,6 +1357,15 @@ function validateStep(step) {
     if (step === 1) {
         if (!validateArabicNameFields(form)) return false;
 
+        const governorateSelect = form.querySelector('select[name="governorate"]');
+        if (!governorateSelect?.value) {
+            alert('❌ الرجاء اختيار المحافظة');
+            document.getElementById('governorateTrigger')?.focus();
+            document.getElementById('governorateDropdown')?.removeAttribute('hidden');
+            document.getElementById('governorateTrigger')?.setAttribute('aria-expanded', 'true');
+            return false;
+        }
+
         const phone = form.querySelector('input[name="phone"]').value.trim();
         const parentPhone = (form.querySelector('input[name="parentPhone"]')?.value || '').trim();
         const phoneRegex = /^01[0125]\d{8}$/;
@@ -1377,6 +1394,12 @@ function validateStep(step) {
 
     if (step === 2) {
         if (!isUniv) {
+            const schoolStage = form.querySelector('select[name="schoolStage"]');
+            if (!schoolStage?.value) {
+                alert('❌ الرجاء اختيار المرحلة الدراسية');
+                schoolStage?.focus();
+                return false;
+            }
             const gradeSelect = form.querySelector('select[name="grade"]');
             if (!gradeSelect || !gradeSelect.value) {
                 alert('❌ الرجاء اختيار الصف الدراسي');
@@ -1434,11 +1457,14 @@ function validateArabicNameFields(form) {
     for (const field of fields) {
         const value = field.value.trim().replace(/\s+/g, ' ');
         field.value = value;
-        const isValid = Boolean(value) && arabicNamePattern.test(value);
+        const parts = value.split(' ').filter(Boolean);
+        const isValid = Boolean(value) && arabicNamePattern.test(value)
+            && (parts.length === 3 || parts.length === 4)
+            && parts.every(part => part.length >= 2);
         field.classList.toggle('input-language-error', !isValid && Boolean(value));
         field.setAttribute('aria-invalid', String(!isValid && Boolean(value)));
         if (!isValid) {
-            alert('❌ الاسم يُكتب باللغة العربية فقط، ولا يمكن استخدام الحروف الإنجليزية أو الأرقام.');
+            alert('❌ اكتب الاسم الكامل بالعربية من ثلاث أو أربع كلمات، بدون أرقام أو حروف إنجليزية.');
             field.focus();
             return false;
         }
@@ -1450,11 +1476,86 @@ function initArabicNameInputs() {
     document.querySelectorAll('[data-arabic-name]').forEach(field => {
         field.addEventListener('input', () => {
             const containsNonArabic = /[^\u0621-\u063A\u0641-\u064A\u0670\u0649\s]/.test(field.value);
-            field.classList.toggle('input-language-error', containsNonArabic);
-            field.setAttribute('aria-invalid', String(containsNonArabic));
-            field.title = containsNonArabic ? 'الاسم يُكتب باللغة العربية فقط' : '';
+            const tooManyParts = field.value.trim().split(/\s+/).filter(Boolean).length > 4;
+            const invalid = containsNonArabic || tooManyParts;
+            field.classList.toggle('input-language-error', invalid);
+            field.setAttribute('aria-invalid', String(invalid));
+            field.title = containsNonArabic ? 'اكتب الاسم باللغة العربية فقط' : tooManyParts ? 'اكتب الاسم الثلاثي أو الرباعي' : '';
         });
     });
+}
+
+function initSearchableGovernorateSelect() {
+    const picker = document.getElementById('governoratePicker');
+    const select = document.getElementById('governorateSelect');
+    const trigger = document.getElementById('governorateTrigger');
+    const label = document.getElementById('governorateSelectedLabel');
+    const dropdown = document.getElementById('governorateDropdown');
+    const search = document.getElementById('governorateSearch');
+    const optionsBox = document.getElementById('governorateOptions');
+    if (!picker || !select || !trigger || !label || !dropdown || !search || !optionsBox) return;
+
+    const normalize = value => String(value || '').normalize('NFD').replace(/[\u064B-\u065F\u0670\u0640]/g, '').toLocaleLowerCase('ar').trim();
+    const governorates = [...select.options].filter(option => option.value);
+
+    const render = query => {
+        const term = normalize(query);
+        const filtered = governorates.filter(option => normalize(option.textContent).includes(term));
+        optionsBox.replaceChildren();
+        if (!filtered.length) {
+            const empty = document.createElement('div');
+            empty.className = 'search-select-empty';
+            empty.textContent = 'لا توجد محافظة بهذا الاسم';
+            optionsBox.appendChild(empty);
+            return;
+        }
+        filtered.forEach(option => {
+            const item = document.createElement('button');
+            item.type = 'button';
+            item.className = 'search-select-option';
+            item.setAttribute('role', 'option');
+            item.setAttribute('aria-selected', String(select.value === option.value));
+            item.textContent = option.textContent;
+            item.addEventListener('click', () => {
+                select.value = option.value;
+                label.textContent = option.textContent;
+                trigger.setAttribute('aria-label', option.textContent);
+                select.dispatchEvent(new Event('change', { bubbles: true }));
+                close();
+            });
+            optionsBox.appendChild(item);
+        });
+    };
+    const close = () => {
+        dropdown.hidden = true;
+        trigger.setAttribute('aria-expanded', 'false');
+    };
+    trigger.addEventListener('click', () => {
+        const open = dropdown.hidden;
+        dropdown.hidden = !open;
+        trigger.setAttribute('aria-expanded', String(open));
+        if (open) {
+            search.value = '';
+            render('');
+        }
+    });
+    search.addEventListener('input', () => render(search.value));
+    search.addEventListener('keydown', event => {
+        if (event.key === 'Escape') {
+            close();
+            trigger.focus();
+        }
+        if (event.key === 'ArrowDown') optionsBox.querySelector('.search-select-option')?.focus();
+    });
+    select.addEventListener('change', () => {
+        const selected = governorates.find(option => option.value === select.value);
+        label.textContent = selected?.textContent || 'اختر محافظتك';
+        trigger.setAttribute('aria-label', selected?.textContent || 'اختر المحافظة');
+    });
+    document.addEventListener('click', event => {
+        if (!picker.contains(event.target)) close();
+    });
+    render('');
 }
 
 // ==========================================
@@ -1464,6 +1565,27 @@ function initArabicNameInputs() {
 // ==========================================
 // University & Partner Dynamic Handlers
 // ==========================================
+function onSchoolStageChange(stage) {
+    const gradeSelect = document.getElementById('gradeSelect');
+    const gradeRow = document.getElementById('schoolGradeRow');
+    const stageSelect = document.getElementById('schoolStageSelect');
+    if (!gradeSelect || !gradeRow || !stageSelect) return;
+
+    const gradesByStage = {
+        prep: ['الصف الأول الإعدادي', 'الصف الثاني الإعدادي', 'الصف الثالث الإعدادي'],
+        secondary: ['الصف الأول الثانوي', 'الصف الثاني الثانوي', 'الصف الثالث الثانوي']
+    };
+    const grades = gradesByStage[stage] || [];
+    gradeSelect.replaceChildren(new Option('اختر الصف الدراسي', ''));
+    grades.forEach(grade => gradeSelect.add(new Option(grade, grade)));
+    gradeSelect.value = '';
+    gradeSelect.disabled = !grades.length;
+    gradeSelect.required = Boolean(grades.length);
+    gradeRow.style.display = grades.length ? '' : 'none';
+    stageSelect.setAttribute('aria-invalid', 'false');
+    updateSectionVisibility();
+}
+
 function onEducationTypeChange(type) {
     const isUniv = type === 'university';
     const cardSchool = document.getElementById('eduCardSchool');
@@ -1471,6 +1593,7 @@ function onEducationTypeChange(type) {
     const schoolContainer = document.getElementById('schoolFieldsContainer');
     const univContainer = document.getElementById('universityFieldsContainer');
     const gradeSelect = document.getElementById('gradeSelect');
+    const schoolStageSelect = document.getElementById('schoolStageSelect');
     const sectionSelect = document.querySelector('#sectionGroup select[name="section"]');
     const secondLanguageSelect = document.querySelector('select[name="secondLanguage"]');
     const parentPhoneInput = document.getElementById('parentPhoneInput');
@@ -1485,7 +1608,11 @@ function onEducationTypeChange(type) {
         schoolContainer.style.display = isUniv ? 'none' : 'block';
         univContainer.style.display = isUniv ? 'block' : 'none';
     }
-    if (gradeSelect) gradeSelect.required = !isUniv;
+    if (schoolStageSelect) schoolStageSelect.required = !isUniv;
+    if (gradeSelect) {
+        gradeSelect.required = !isUniv && Boolean(schoolStageSelect?.value);
+        gradeSelect.disabled = isUniv || !schoolStageSelect?.value;
+    }
     if (sectionSelect) sectionSelect.required = !isUniv;
     if (secondLanguageSelect) secondLanguageSelect.required = !isUniv;
     const universitySelect = document.getElementById('universitySelect');
@@ -1749,10 +1876,11 @@ function handleRegister(event) {
 
     const username = form.querySelector('input[name="username"]').value;
     const password = form.querySelector('input[name="password"]').value;
-    const firstName = form.querySelector('input[name="firstName"]').value;
-    const secondName = form.querySelector('input[name="secondName"]').value;
-    const thirdName = form.querySelector('input[name="thirdName"]').value;
-    const lastName = form.querySelector('input[name="lastName"]').value;
+    const fullName = form.querySelector('input[name="fullName"]').value.trim().replace(/\s+/g, ' ');
+    const nameParts = fullName.split(' ').filter(Boolean);
+    const [firstName, secondName, thirdName, lastName] = nameParts.length === 3
+        ? [nameParts[0], '', '', nameParts.slice(1).join(' ')]
+        : nameParts;
     const birthDate = form.querySelector('input[name="birthDate"]').value;
     const phone = form.querySelector('input[name="phone"]').value;
     const parentPhone = form.querySelector('input[name="parentPhone"]')?.value || '';
@@ -1777,7 +1905,7 @@ function handleRegister(event) {
     }
 
     const payload = {
-        username, firstName, secondName, thirdName, lastName, birthDate, phone, parentPhone,
+        username, fullName, firstName, secondName, thirdName, lastName, birthDate, phone, parentPhone,
         nationalId, governorate, grade, section, secondLanguage, password,
         educationType, university
     };
@@ -1814,11 +1942,30 @@ function updateSectionVisibility() {
 
     if (!gradeSelect || !sectionGroup || !sectionSelect) return;
 
+    const secondLanguageSelect = document.querySelector('select[name="secondLanguage"]');
+    const secondLanguageGroup = document.getElementById('secondLanguageGroup');
+
     const isUniv = document.querySelector('input[name="educationType"]:checked')?.value === 'university';
     if (isUniv) {
         sectionSelect.required = false;
+        if (secondLanguageSelect) secondLanguageSelect.required = false;
         return;
     }
+
+    if (!gradeSelect.value) {
+        sectionGroup.style.display = 'none';
+        sectionSelect.required = false;
+        sectionSelect.value = '';
+        if (secondLanguageGroup) secondLanguageGroup.style.display = 'none';
+        if (secondLanguageSelect) {
+            secondLanguageSelect.required = false;
+            secondLanguageSelect.value = '';
+        }
+        return;
+    }
+
+    if (secondLanguageGroup) secondLanguageGroup.style.display = '';
+    if (secondLanguageSelect) secondLanguageSelect.required = true;
 
     // The scientific/literary track starts from second secondary; it is not
     // applicable to preparatory grades or first secondary.

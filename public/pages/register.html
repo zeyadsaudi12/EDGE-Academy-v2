@@ -10,7 +10,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
-    <link rel="stylesheet" href="style.css?v=20261207-mobile-nav-v1">
+    <link rel="stylesheet" href="style.css?v=20261207-register-hierarchy-v1">
     <title>حساب جديد | EDGE Academy</title>
 
     <style id="auth-layout-override">
@@ -445,6 +445,46 @@
             }
         }
     </style>
+    <style>
+        body.auth-body .form-group .search-select-native {
+            position: absolute !important; width: 1px !important; height: 1px !important;
+            padding: 0 !important; opacity: 0 !important; overflow: hidden !important;
+            clip-path: inset(50%) !important; pointer-events: none !important;
+        }
+        .search-select { position: relative; width: 100%; }
+        .search-select-trigger {
+            display: flex; align-items: center; gap: 10px; width: 100%; min-height: 48px;
+            padding: 10px 14px; border: 1px solid #dce4f0; border-radius: 15px;
+            background: #f8fafc; color: #273a5a; font: inherit; text-align: right; cursor: pointer;
+        }
+        .search-select-trigger > span { flex: 1; color: #536986; }
+        .search-select-trigger .ti-map-pin { color: #b20d2e; font-size: 18px; }
+        .search-select-trigger:focus-visible { outline: 3px solid rgba(23,105,210,.2); border-color: #1769d2; }
+        .search-select-dropdown {
+            position: absolute; z-index: 80; top: calc(100% + 8px); right: 0; left: 0;
+            padding: 9px; border: 1px solid #dce4f0; border-radius: 16px;
+            background: #fff; box-shadow: 0 16px 36px rgba(24,45,78,.18);
+        }
+        .search-select-dropdown[hidden] { display: none !important; }
+        .search-select-search {
+            width: 100%; min-height: 40px; margin-bottom: 7px; padding: 8px 12px;
+            border: 1px solid #dce4f0; border-radius: 12px; background: #fff; color: #1b2a44;
+            font: inherit; outline: none;
+        }
+        .search-select-options { display: grid; gap: 3px; max-height: 220px; overflow: auto; overscroll-behavior: contain; }
+        .search-select-option {
+            width: 100%; padding: 9px 11px; border: 0; border-radius: 10px; background: transparent;
+            color: #334767; font: inherit; text-align: right; cursor: pointer;
+        }
+        .search-select-option:hover, .search-select-option[aria-selected="true"] { background: #edf4ff; color: #1769d2; }
+        .search-select-empty { padding: 12px; color: #718096; text-align: center; font-size: .85rem; }
+        body.dark-mode .search-select-trigger { border-color: #34445e; background: #17243a; color: #edf4ff; }
+        body.dark-mode .search-select-trigger > span { color: #b6c5dc; }
+        body.dark-mode .search-select-dropdown { border-color: #34445e; background: #111d30; }
+        body.dark-mode .search-select-search { border-color: #34445e; background: #17243a; color: #edf4ff; }
+        body.dark-mode .search-select-option { color: #d7e2f3; }
+        body.dark-mode .search-select-option:hover, body.dark-mode .search-select-option[aria-selected="true"] { background: #203858; color: #a9ceff; }
+    </style>
     <link rel="stylesheet" href="edge-components.css?v=20261205-v1">
 </head>
 
@@ -773,29 +813,11 @@
                     <!-- الخطوة الأولى: البيانات الشخصية -->
                     <div class="form-step active" data-step="1">
                         <p class="form-note">أولاً: أكمل بياناتك الشخصية</p>
-                        <div class="form-row">
-                            <div class="form-group">
-                                <label>الاسم الأول*</label>
-                                <input type="text" name="firstName" placeholder="مثال: زياد" autocomplete="given-name"
-                                    lang="ar" data-arabic-name required>
-                            </div>
-                            <div class="form-group">
-                                <label>الاسم الثاني*</label>
-                                <input type="text" name="secondName" placeholder="مثال: محمد"
-                                    autocomplete="additional-name" lang="ar" data-arabic-name required>
-                            </div>
-                        </div>
-                        <div class="form-row">
-                            <div class="form-group">
-                                <label>الاسم الثالث*</label>
-                                <input type="text" name="thirdName" placeholder="مثال: أحمد"
-                                    autocomplete="additional-name" lang="ar" data-arabic-name required>
-                            </div>
-                            <div class="form-group">
-                                <label>الاسم الأخير*</label>
-                                <input type="text" name="lastName" placeholder="مثال: أشرف" autocomplete="family-name"
-                                    lang="ar" data-arabic-name required>
-                            </div>
+                        <div class="form-group">
+                            <label>الاسم الثلاثي أو الرباعي بالكامل*</label>
+                            <input type="text" name="fullName" placeholder="مثال: زياد محمد أحمد عبد الله"
+                                autocomplete="name" lang="ar" data-arabic-name required>
+                            <small>اكتب اسمك العربي من ثلاث أو أربع كلمات</small>
                         </div>
                         <div class="form-row">
                             <div class="form-group">
@@ -824,7 +846,21 @@
                         </div>
                         <div class="form-group">
                             <label>المحافظة*</label>
-                            <select name="governorate" required>
+                            <div class="search-select" id="governoratePicker">
+                                <button type="button" class="search-select-trigger" id="governorateTrigger"
+                                    role="combobox" aria-expanded="false" aria-haspopup="listbox"
+                                    aria-controls="governorateOptions" aria-label="اختر المحافظة">
+                                    <i class="ti ti-map-pin" aria-hidden="true"></i>
+                                    <span id="governorateSelectedLabel">اختر محافظتك</span>
+                                    <i class="ti ti-chevron-down" aria-hidden="true"></i>
+                                </button>
+                                <div class="search-select-dropdown" id="governorateDropdown" hidden>
+                                    <input type="search" class="search-select-search" id="governorateSearch"
+                                        placeholder="ابحث باسم المحافظة..." autocomplete="off" aria-label="ابحث باسم المحافظة">
+                                    <div class="search-select-options" id="governorateOptions" role="listbox"
+                                        aria-label="المحافظات"></div>
+                                </div>
+                            <select id="governorateSelect" name="governorate" class="search-select-native" required tabindex="-1" aria-hidden="true">
                                 <option value="">اختر محافظتك</option>
                                 <option value="القاهرة">القاهرة</option>
                                 <option value="الجيزة">الجيزة</option>
@@ -854,6 +890,7 @@
                                 <option value="الوادي الجديد">الوادي الجديد</option>
                                 <option value="مطروح">مطروح</option>
                             </select>
+                            </div>
                         </div>
                     </div>
 
@@ -895,23 +932,20 @@
 
                         <!-- حقول المدارس (إعدادي / ثانوي) -->
                         <div id="schoolFieldsContainer">
-                            <div class="form-row">
-                                <div class="form-group">
-                                    <label>الصف الدراسي*</label>
-                                    <select id="gradeSelect" name="grade" required>
-                                        <option value="">اختر الصف الدراسي</option>
-                                        <optgroup label="المرحلة الإعدادية">
-                                        <option value="الصف الأول الإعدادي">الصف الأول الإعدادي</option>
-                                        <option value="الصف الثاني الإعدادي">الصف الثاني الإعدادي</option>
-                                        <option value="الصف الثالث الإعدادي">الصف الثالث الإعدادي</option>
-                                        </optgroup>
-                                        <optgroup label="المرحلة الثانوية">
-                                        <option value="الصف الأول الثانوي">الصف الأول الثانوي</option>
-                                        <option value="الصف الثاني الثانوي">الصف الثاني الثانوي</option>
-                                        <option value="الصف الثالث الثانوي">الصف الثالث الثانوي</option>
-                                        </optgroup>
-                                    </select>
-                                </div>
+                            <div class="form-group">
+                                <label>المرحلة الدراسية*</label>
+                                <select id="schoolStageSelect" name="schoolStage" required
+                                    onchange="onSchoolStageChange(this.value)">
+                                    <option value="">اختر المرحلة الدراسية</option>
+                                    <option value="prep">المرحلة الإعدادية</option>
+                                    <option value="secondary">المرحلة الثانوية</option>
+                                </select>
+                            </div>
+                            <div class="form-group" id="schoolGradeRow" style="display:none;">
+                                <label>الصف الدراسي*</label>
+                                <select id="gradeSelect" name="grade" required disabled>
+                                    <option value="">اختر الصف الدراسي</option>
+                                </select>
                             </div>
                             <div class="form-row">
                                 <div class="form-group" id="sectionGroup">
@@ -923,7 +957,7 @@
                                         <option value="أدبي">أدبي</option>
                                     </select>
                                 </div>
-                                <div class="form-group">
+                                <div class="form-group" id="secondLanguageGroup">
                                     <label>اللغة الثانية*</label>
                                     <select name="secondLanguage" required>
                                         <option value="">اختر اللغة الثانية</option>
@@ -1058,7 +1092,7 @@
 
     <!-- SweetAlert2 -->
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-    <script src="script.js?v=20261207-mobile-nav-v1" defer></script>
+    <script src="script.js?v=20261207-register-hierarchy-v1" defer></script>
     <script src="disable-inspect.js" defer></script>
 </body>
 
