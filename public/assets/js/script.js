@@ -5966,6 +5966,9 @@ function initMobileBottomNav() {
     }).join('') + `<button class="mobile-bottom-link mobile-more-button" type="button" aria-expanded="false" aria-controls="mobileNavMenu">${icon.more}<span>المزيد</span></button>`;
 
     document.body.classList.add('mobile-bottom-nav-enabled');
+    if (document.querySelector('.site-footer')) {
+        document.body.classList.add('mobile-bottom-nav-has-footer');
+    }
     document.body.appendChild(nav);
     nav.querySelector('.mobile-more-button')?.addEventListener('click', () => window.toggleMobileMenu());
 }

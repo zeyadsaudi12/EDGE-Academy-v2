@@ -9484,8 +9484,16 @@ body.dark-mode .edu-radio-card:has(input:checked) .edu-card-check {
 .mobile-bottom-nav { display: none; }
 
 @media (max-width: 767px) {
-    body.mobile-bottom-nav-enabled {
+    body.mobile-bottom-nav-enabled:not(.mobile-bottom-nav-has-footer) {
         padding-bottom: calc(82px + env(safe-area-inset-bottom, 0px)) !important;
+    }
+
+    body.mobile-bottom-nav-enabled.mobile-bottom-nav-has-footer {
+        padding-bottom: 0 !important;
+    }
+
+    body.mobile-bottom-nav-enabled.mobile-bottom-nav-has-footer .site-footer {
+        padding-bottom: calc(82px + env(safe-area-inset-bottom, 0px));
     }
 
     body.mobile-bottom-nav-enabled .header-center,
@@ -9555,6 +9563,10 @@ body.dark-mode .edu-radio-card:has(input:checked) .edu-card-check {
     body.mobile-bottom-nav-enabled .mobile-bottom-link.active {
         background: #1769d2;
         color: #fff;
+    }
+
+    body.mobile-bottom-nav-enabled .masar-chatbot-btn {
+        bottom: calc(84px + env(safe-area-inset-bottom, 0px)) !important;
     }
 
     body.dark-mode.mobile-bottom-nav-enabled .mobile-bottom-link {
