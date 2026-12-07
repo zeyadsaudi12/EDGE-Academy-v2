@@ -10,7 +10,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>الامتحانات | EDGE Academy</title>
-    <link rel="stylesheet" href="style.css?v=20261207-mobile-nav-v3">
+    <link rel="stylesheet" href="style.css?v=20261207-mobile-nav-v4">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
     <style>
@@ -829,6 +829,16 @@
             .mcq-option-label { padding:13px 12px; font-size:.86rem; }
             .quiz-actions { flex-direction:column; align-items:stretch; }
             .quiz-actions .btn { width:100%; }
+        }
+
+        @media (max-width: 767px) {
+            body.mobile-bottom-nav-enabled .quiz-progress-dock {
+                bottom: calc(146px + env(safe-area-inset-bottom, 0px));
+            }
+
+            body.mobile-bottom-nav-enabled .quiz-workspace {
+                margin-bottom: 220px;
+            }
         }
 
         /* ===== RESULTS VIEW ===== */

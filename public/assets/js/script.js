@@ -4724,6 +4724,7 @@ window.switchTab = function (tabId, element) {
 window.toggleProfileSidebar = function (open) {
     const sidebar = document.getElementById('royalSidebar') || document.querySelector('.royal-sidebar');
     const backdrop = document.getElementById('sidebarBackdrop');
+    const toggle = document.getElementById('profileSidebarToggleBtn');
     if (!sidebar) return;
 
     // On wide screens the profile sidebar stays fixed. Only phones/tablets
@@ -4740,6 +4741,7 @@ window.toggleProfileSidebar = function (open) {
         backdrop?.classList.remove('show');
         document.body.style.overflow = '';
     }
+    toggle?.setAttribute('aria-expanded', String(shouldOpen));
 };
 
 document.addEventListener('DOMContentLoaded', () => {

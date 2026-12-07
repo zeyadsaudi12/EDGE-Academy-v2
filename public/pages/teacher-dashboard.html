@@ -15,7 +15,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Outfit:wght@600;700;800;900&display=swap" rel="stylesheet">
     <!-- Platform Base Stylesheet -->
-    <link rel="stylesheet" href="style.css?v=20261207-mobile-nav-v3">
+    <link rel="stylesheet" href="style.css?v=20261207-mobile-nav-v4">
     <!-- Icons -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -1538,8 +1538,9 @@
     <div class="dash-sidebar-backdrop" id="dashSidebarBackdrop" onclick="toggleSidebar(false)"></div>
 
     <!-- Mobile & Collapsed Sidebar Trigger -->
-    <button class="sidebar-mobile-toggle" onclick="toggleSidebar()" aria-label="إظهار أو إخفاء القائمة الجانبية">
+    <button class="sidebar-mobile-toggle" onclick="toggleSidebar()" aria-controls="dashSidebar" aria-expanded="false" aria-label="القائمة الجانبية">
         <i class="ti ti-layout-sidebar-right"></i>
+        <span>القائمة الجانبية</span>
     </button>
 
     <!-- ════ DASHBOARD MASTER LAYOUT ════ -->
@@ -2181,6 +2182,7 @@
         function toggleSidebar(open) {
             const sb = document.getElementById('dashSidebar');
             const bd = document.getElementById('dashSidebarBackdrop');
+            const toggle = document.querySelector('.sidebar-mobile-toggle');
             if (!sb) return;
             if (window.innerWidth > 992) {
                 const currentlyCollapsed = document.body.classList.contains('dash-sidebar-collapsed');
@@ -2188,11 +2190,13 @@
                 document.body.classList.toggle('dash-sidebar-collapsed', shouldCollapse);
                 sb.classList.remove('open');
                 bd?.classList.remove('show');
+                toggle?.setAttribute('aria-expanded', String(!shouldCollapse));
                 return;
             }
             const shouldOpen = (open !== undefined) ? open : !sb.classList.contains('open');
             sb.classList.toggle('open', shouldOpen);
             bd?.classList.toggle('show', shouldOpen);
+            toggle?.setAttribute('aria-expanded', String(shouldOpen));
         }
 
         // Safe helper to set text content without throwing

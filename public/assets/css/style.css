@@ -9481,6 +9481,26 @@ body.dark-mode .edu-radio-card:has(input:checked) .edu-card-check {
     .edu-radio-card { min-height: 76px; padding: 12px 14px; }
 }
 
+@media (max-width: 992px) {
+    .sidebar-mobile-toggle {
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        gap: 8px !important;
+        width: auto !important;
+        min-width: 52px !important;
+        height: 48px !important;
+        padding: 0 14px !important;
+        border-radius: 999px !important;
+        font-size: .9rem !important;
+        line-height: 1 !important;
+        white-space: nowrap;
+        bottom: max(16px, env(safe-area-inset-bottom, 0px)) !important;
+        left: max(12px, env(safe-area-inset-left, 0px)) !important;
+        touch-action: manipulation;
+    }
+}
+
 /* Mobile primary navigation: thumb-friendly dock with utility links above it. */
 .mobile-bottom-nav { display: none; }
 
@@ -9568,6 +9588,31 @@ body.dark-mode .edu-radio-card:has(input:checked) .edu-card-check {
 
     body.mobile-bottom-nav-enabled .masar-chatbot-btn {
         bottom: calc(84px + env(safe-area-inset-bottom, 0px)) !important;
+    }
+
+    body.mobile-bottom-nav-enabled .sidebar-mobile-toggle {
+        bottom: calc(84px + env(safe-area-inset-bottom, 0px)) !important;
+        z-index: 10030 !important;
+    }
+
+    body.mobile-bottom-nav-enabled .sidebar-backdrop.show,
+    body.mobile-bottom-nav-enabled .dash-sidebar-backdrop.show {
+        z-index: 10025 !important;
+    }
+
+    body.mobile-bottom-nav-enabled .royal-sidebar.open,
+    body.mobile-bottom-nav-enabled .dash-sidebar.open {
+        z-index: 10040 !important;
+    }
+
+    body.mobile-bottom-nav-enabled .toast-container,
+    body.mobile-bottom-nav-enabled #toast-container {
+        bottom: calc(146px + env(safe-area-inset-bottom, 0px)) !important;
+        z-index: 10030 !important;
+    }
+
+    body.mobile-bottom-nav-enabled #toast-container {
+        bottom: calc(202px + env(safe-area-inset-bottom, 0px)) !important;
     }
 
     body.dark-mode.mobile-bottom-nav-enabled .mobile-bottom-link {
