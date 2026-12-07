@@ -779,6 +779,18 @@ function updateNavbarAuth(currentUser) {
     const adminMenuLink = document.getElementById('adminMenuLink');
     const mobileAdminLink = document.getElementById('mobileAdminLink');
     const adminHeroBadge = document.getElementById('adminHeroBadge');
+    const headerLeft = document.querySelector('header .header-left');
+    let walletLink = document.getElementById('navbarWalletLink');
+    if (headerLeft && !walletLink) {
+        walletLink = document.createElement('a');
+        walletLink.id = 'navbarWalletLink';
+        walletLink.className = 'navbar-wallet-link';
+        walletLink.href = 'profile?tab=wallet';
+        walletLink.setAttribute('aria-label', 'رصيد المحفظة');
+        walletLink.innerHTML = '<i class="fas fa-wallet" aria-hidden="true"></i><span class="navbar-wallet-balance" id="navbarWalletBalance"></span>';
+        const dropdown = document.getElementById('userDropdownArea');
+        headerLeft.insertBefore(walletLink, dropdown || headerLeft.firstChild);
+    }
 
     const isAdmin = currentUser && (
         currentUser.role === 'admin' ||
@@ -786,6 +798,7 @@ function updateNavbarAuth(currentUser) {
         currentUser.phone === '01234567890' ||
         currentUser.isAdmin === true
     );
+    const isStudent = Boolean(currentUser && currentUser.role === 'student' && !currentUser.isTeacherAccount && !currentUser.teacherId);
 
     if (adminPortalNavBtn) adminPortalNavBtn.style.display = isAdmin ? 'inline-flex' : 'none';
     if (adminMenuLink) adminMenuLink.style.display = isAdmin ? 'flex' : 'none';
@@ -810,6 +823,18 @@ function updateNavbarAuth(currentUser) {
 
         }
 
+        if (walletLink) {
+            walletLink.style.display = isStudent ? 'inline-flex' : 'none';
+            walletLink.href = 'profile?tab=wallet';
+            const walletBalance = document.getElementById('navbarWalletBalance');
+            const balanceText = Number(currentUser.balance || 0).toLocaleString('ar-EG');
+            if (walletBalance) walletBalance.textContent = balanceText;
+            walletLink.setAttribute('aria-label', `رصيد المحفظة: ${balanceText} جنيه`);
+            document.querySelectorAll('#userMenu .balance-item').forEach(function(el) {
+                el.style.display = 'none';
+            });
+        }
+
         if (mobileUserPoints) {
 
             mobileUserPoints.textContent = currentUser.balance !== undefined ? currentUser.balance : 0;
@@ -831,7 +856,27 @@ function updateNavbarAuth(currentUser) {
             });
         }
 
+        const mobileWalletLink = document.querySelector('#mobileAuthUser .mobile-wallet-link');
+        if (isStudent) {
+            const mobileUserSection = document.getElementById('mobileAuthUser');
+            if (mobileUserSection && !mobileWalletLink) {
+                const link = document.createElement('a');
+                link.className = 'mobile-nav-link mobile-wallet-link';
+                link.href = 'profile?tab=wallet';
+                link.innerHTML = '<i class="fas fa-wallet" aria-hidden="true"></i> رصيد المحفظة';
+                const profileLink = mobileUserSection.querySelector('a[href="profile"], a[href="/profile"]');
+                mobileUserSection.insertBefore(link, profileLink || mobileUserSection.firstChild);
+            }
+        } else if (mobileWalletLink) {
+            mobileWalletLink.remove();
+        }
+
     } else {
+
+        if (walletLink) walletLink.style.display = 'none';
+        document.querySelectorAll('#mobileAuthUser .mobile-wallet-link').forEach(function(link) {
+            link.remove();
+        });
 
         if (authActions) authActions.style.display = 'flex';
 
@@ -4696,6 +4741,7 @@ window.switchTab = function (tabId, element) {
         if (tabId === 'tab-teachers') renderFollowedTeachers();
         if (tabId === 'tab-my-courses') renderSubscribedVideos();
         if (tabId === 'tab-results') loadStudentResults();
+        if (tabId === 'tab-wallet') loadStudentWallet();
     }
 
     // Sync active classes on sidebar items
@@ -4753,10 +4799,132 @@ document.addEventListener('DOMContentLoaded', () => {
 
         const activeSide = document.querySelector('.side-item.active');
 
-        if (activeSide) switchTab('tab-user', activeSide);
+        const requestedTab = new URLSearchParams(window.location.search).get('tab');
+        const tabId = requestedTab === 'wallet' && document.getElementById('tab-wallet') ? 'tab-wallet' : 'tab-user';
+        const targetSide = document.querySelector('.side-item[onclick*="' + tabId + '"]') || activeSide;
+        if (targetSide) switchTab(tabId, targetSide);
 
     }
 
+});
+
+function walletRequestOptions(options = {}) {
+    const token = localStorage.getItem('token') || sessionStorage.getItem('token') || '';
+    const headers = new Headers(options.headers || {});
+    if (token) headers.set('Authorization', `Bearer ${token}`);
+    return { ...options, credentials: 'same-origin', headers };
+}
+
+function walletEscapeHtml(value) {
+    const element = document.createElement('span');
+    element.textContent = String(value ?? '');
+    return element.innerHTML;
+}
+
+function formatWalletAmount(value) {
+    return new Intl.NumberFormat('ar-EG', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(Number(value) || 0);
+}
+
+function setWalletMessage(message, type = '') {
+    const element = document.getElementById('wallet-message');
+    if (!element) return;
+    element.textContent = message;
+    element.className = `wallet-message${type ? ` ${type}` : ''}`;
+}
+
+async function loadStudentWallet() {
+    const depositsList = document.getElementById('wallet-deposits-list');
+    if (!depositsList) return;
+    try {
+        const [summaryResponse, depositsResponse] = await Promise.all([
+            fetch(`${API_URL}/api/wallet/summary`, walletRequestOptions()),
+            fetch(`${API_URL}/api/wallet/deposits`, walletRequestOptions())
+        ]);
+        const [summary, depositsData] = await Promise.all([summaryResponse.json(), depositsResponse.json()]);
+        if (!summaryResponse.ok || !summary.success) throw new Error(summary.message || 'تعذر تحميل رصيد المحفظة.');
+        if (!depositsResponse.ok || !depositsData.success) throw new Error(depositsData.message || 'تعذر تحميل طلبات الشحن.');
+
+        const balance = Number(summary.balance) || 0;
+        const balanceElement = document.getElementById('wallet-balance');
+        const pendingElement = document.getElementById('wallet-pending-count');
+        if (balanceElement) balanceElement.textContent = formatWalletAmount(balance);
+        if (pendingElement) pendingElement.textContent = String(Number(summary.pendingRequests) || 0);
+        const navbarBalance = document.getElementById('navbarWalletBalance');
+        if (navbarBalance) navbarBalance.textContent = balance.toLocaleString('ar-EG');
+
+        const statusLabels = { pending: 'قيد المراجعة', approved: 'مقبول', rejected: 'مرفوض' };
+        const methodLabels = { wallet: 'محفظة إلكترونية', instapay: 'InstaPay' };
+        const deposits = depositsData.deposits || [];
+        depositsList.innerHTML = deposits.length ? deposits.map(deposit => `
+            <tr>
+                <td>${walletEscapeHtml(new Date(deposit.createdAt).toLocaleDateString('ar-EG'))}</td>
+                <td>${formatWalletAmount(deposit.amount)} ج.م</td>
+                <td>${methodLabels[deposit.method] || '—'}</td>
+                <td><span class="wallet-status ${walletEscapeHtml(deposit.status)}">${statusLabels[deposit.status] || 'غير معروف'}</span>
+                    ${deposit.adminNote ? `<div class="wallet-notice">${walletEscapeHtml(deposit.adminNote)}</div>` : ''}
+                </td>
+            </tr>`).join('') : '<tr><td colspan="4">لا توجد طلبات شحن حتى الآن.</td></tr>';
+
+        const transactionsList = document.getElementById('wallet-transactions-list');
+        const transactions = summary.transactions || [];
+        if (transactionsList) {
+            transactionsList.innerHTML = transactions.length ? transactions.map(transaction => `
+                <tr>
+                    <td>${walletEscapeHtml(new Date(transaction.createdAt).toLocaleDateString('ar-EG'))}</td>
+                    <td>${walletEscapeHtml(transaction.description)}</td>
+                    <td>${transaction.direction === 'debit' ? '−' : '+'}${formatWalletAmount(transaction.amount)} ج.م</td>
+                    <td>${formatWalletAmount(transaction.balanceAfter)} ج.م</td>
+                </tr>`).join('') : '<tr><td colspan="4">لا توجد حركات على المحفظة بعد.</td></tr>';
+        }
+    } catch (error) {
+        console.error('Failed to load student wallet:', error);
+        depositsList.innerHTML = '<tr><td colspan="4">تعذر تحميل البيانات. حدّث الصفحة وحاول مرة أخرى.</td></tr>';
+        const transactionsList = document.getElementById('wallet-transactions-list');
+        if (transactionsList) transactionsList.innerHTML = '<tr><td colspan="4">تعذر تحميل سجل الحركة.</td></tr>';
+        setWalletMessage(error.message || 'تعذر تحميل المحفظة.', 'error');
+    }
+}
+
+window.copyWalletValue = async function (value) {
+    try {
+        await navigator.clipboard.writeText(value);
+        setWalletMessage('تم نسخ بيانات التحويل.', 'success');
+    } catch (error) {
+        setWalletMessage('تعذر النسخ تلقائياً؛ يمكنك تحديد البيانات ونسخها يدوياً.', 'error');
+    }
+};
+
+document.addEventListener('DOMContentLoaded', () => {
+    const form = document.getElementById('wallet-deposit-form');
+    if (!form) return;
+    form.addEventListener('submit', async event => {
+        event.preventDefault();
+        const submitButton = form.querySelector('button[type="submit"]');
+        const fileInput = form.elements.namedItem('proof');
+        const file = fileInput?.files?.[0];
+        if (!file) return setWalletMessage('اختر صورة إيصال التحويل أولاً.', 'error');
+        if (file.size > 3 * 1024 * 1024) return setWalletMessage('حجم الصورة أكبر من 3 ميجابايت.', 'error');
+
+        const formData = new FormData(form);
+        if (submitButton) submitButton.disabled = true;
+        setWalletMessage('جارٍ إرسال طلب الشحن...');
+        try {
+            const response = await fetch(`${API_URL}/api/wallet/deposits`, walletRequestOptions({
+                method: 'POST',
+                body: formData
+            }));
+            const data = await response.json();
+            if (!response.ok || !data.success) throw new Error(data.message || 'تعذر إرسال الطلب.');
+            form.reset();
+            setWalletMessage(data.message || 'تم إرسال طلب الشحن للمراجعة.', 'success');
+            await loadStudentWallet();
+        } catch (error) {
+            console.error('Failed to submit wallet deposit:', error);
+            setWalletMessage(error.message || 'تعذر إرسال طلب الشحن. حاول مرة أخرى.', 'error');
+        } finally {
+            if (submitButton) submitButton.disabled = false;
+        }
+    });
 });
 
 // ==========================================

@@ -2089,6 +2089,11 @@
                     <i class="ti ti-wifi"></i> المتصلون الآن
                     <span class="nav-badge" id="nav-online-count" style="background: var(--green);">0</span>
                 </button>
+                <div class="nav-group-title">المالية</div>
+                <button class="nav-item" onclick="showSection('wallet-deposits', this)">
+                    <i class="ti ti-wallet"></i> طلبات شحن المحفظة
+                    <span class="nav-badge" id="nav-wallet-pending-count">0</span>
+                </button>
 
                 <div class="nav-group-title">المحتوى التعليمي</div>
                 <button class="nav-item nav-add-video" onclick="showSection('add-video', this)">
@@ -2342,6 +2347,47 @@
                                     <tr>
                                         <td colspan="6" style="text-align:center; padding: 40px; color: var(--txt3);">جاري التحميل...</td>
                                     </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="section-wallet-deposits" class="section">
+                    <div class="table-card">
+                        <div class="table-header">
+                            <div>
+                                <h3>طلبات شحن المحفظة</h3>
+                                <p>راجع بيانات التحويل والإيصال قبل اعتماد إضافة الرصيد.</p>
+                            </div>
+                            <button class="topbar-btn" type="button" onclick="loadWalletDeposits()">
+                                <i class="ti ti-refresh"></i> تحديث
+                            </button>
+                        </div>
+                        <div class="table-toolbar">
+                            <label for="wallet-deposit-status-filter">حالة الطلب</label>
+                            <select class="filter-select" id="wallet-deposit-status-filter" onchange="setWalletDepositStatus(this.value)">
+                                <option value="pending">قيد المراجعة</option>
+                                <option value="approved">مقبول</option>
+                                <option value="rejected">مرفوض</option>
+                                <option value="all">كل الطلبات</option>
+                            </select>
+                        </div>
+                        <div class="table-responsive admin-table-scroll">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>التاريخ</th>
+                                        <th>الطالب</th>
+                                        <th>طريقة التحويل</th>
+                                        <th>المبلغ</th>
+                                        <th>الإيصال</th>
+                                        <th>الحالة / السبب</th>
+                                        <th>الإجراء</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="wallet-deposits-table-body">
+                                    <tr><td colspan="7" style="text-align:center;padding:30px;color:var(--txt3)">افتح هذا القسم لعرض الطلبات.</td></tr>
                                 </tbody>
                             </table>
                         </div>
@@ -4634,7 +4680,7 @@
         <!-- ===== TOAST ===== -->
         <div id="toast-container"></div>
 
-        <script src="script.js?v=20261207-mobile-nav-v2" defer></script>
+        <script src="script.js?v=20261208-wallet-v1" defer></script>
         <script>
             // ===== SECURITY GUARD (الحاجز الأمني لحماية لوحة الإدارة) =====
             const currentUserGuard = JSON.parse(localStorage.getItem('currentUser'));
@@ -4820,6 +4866,7 @@
                 if (name === 'manage-exams' || name === 'exams') {
                     if (typeof loadExamsAdmin === 'function') loadExamsAdmin();
                 }
+                if (name === 'wallet-deposits') loadWalletDeposits();
                 if (name === 'add-course') {
                     // Populate teacher selects with already-loaded teachers
                     if (typeof populateCourseTeacherSelects === 'function' && _teachers.length > 0) {
@@ -4831,6 +4878,7 @@
                     violations: ['سجل الاختراقات والرقابة الأمنية', 'مراقبة محاولات تسجيل البث وتصوير المحاضرات'],
                     overview: ['نظرة عامة', 'إحصائيات المنصة الشاملة'],
                     users: ['الطلاب', 'قائمة الطلاب المسجلين'],
+                    'wallet-deposits': ['طلبات شحن المحفظة', 'مراجعة التحويلات وإضافة الرصيد بعد التحقق'],
                     codes: ['إدارة الأكواد', 'تتبع وإدارة أكواد الشحن'],
                     online: ['المتصلون الآن', 'الطلاب النشطون على المنصة'],
                     'add-video': ['إضافة فيديو', 'رفع محاضرة جديدة للمنصة'],
@@ -4850,6 +4898,134 @@
                 document.getElementById('topbar-title').textContent = title;
                 document.getElementById('topbar-sub').textContent = sub;
             }
+
+            let _walletDepositStatus = 'pending';
+
+            function walletAdminFetch(path, options = {}) {
+                const token = localStorage.getItem('token') || sessionStorage.getItem('token') || '';
+                const headers = new Headers(options.headers || {});
+                if (token) headers.set('Authorization', `Bearer ${token}`);
+                return fetch(`${API}/api/wallet${path}`, {
+                    ...options,
+                    credentials: 'include',
+                    cache: 'no-store',
+                    headers
+                });
+            }
+
+            window.loadWalletDeposits = async function () {
+                const body = document.getElementById('wallet-deposits-table-body');
+                if (!body) return;
+                body.innerHTML = '<tr><td colspan="7" style="text-align:center;padding:30px;color:var(--txt3)">جاري تحميل الطلبات...</td></tr>';
+                try {
+                    const response = await walletAdminFetch(`/admin/deposits?status=${encodeURIComponent(_walletDepositStatus)}`);
+                    const data = await response.json();
+                    if (!response.ok || !data.success) throw new Error(data.message || 'تعذر تحميل طلبات الشحن.');
+                    const deposits = data.deposits || [];
+                    const pendingCount = document.getElementById('nav-wallet-pending-count');
+                    if (pendingCount) {
+                        const pending = _walletDepositStatus === 'pending' ? deposits.length : deposits.filter(item => item.status === 'pending').length;
+                        pendingCount.textContent = String(pending);
+                    }
+                    if (!deposits.length) {
+                        body.innerHTML = '<tr><td colspan="7" style="text-align:center;padding:30px;color:var(--txt3)">لا توجد طلبات بهذه الحالة.</td></tr>';
+                        return;
+                    }
+                    const statusLabels = { pending: 'قيد المراجعة', approved: 'مقبول', rejected: 'مرفوض' };
+                    const methodLabels = { wallet: 'محفظة إلكترونية', instapay: 'InstaPay' };
+                    body.innerHTML = deposits.map(deposit => {
+                        const id = escapeHtml(deposit.id);
+                        const student = deposit.student || {};
+                        const actions = deposit.status === 'pending' ? `
+                            <div style="display:flex;gap:6px;flex-wrap:wrap">
+                                <button class="topbar-btn primary" type="button" onclick="reviewWalletDeposit('${id}','approve')">اعتماد</button>
+                                <button class="topbar-btn" type="button" onclick="reviewWalletDeposit('${id}','reject')">رفض</button>
+                            </div>` : `<span class="badge badge-blue">${statusLabels[deposit.status] || 'غير معروف'}</span>`;
+                        return `<tr>
+                            <td>${escapeHtml(new Date(deposit.createdAt).toLocaleString('ar-EG'))}</td>
+                            <td><strong>${escapeHtml(student.name || 'طالب')}</strong><div style="font-size:11px;color:var(--txt3)">${escapeHtml(student.phone || '—')}</div></td>
+                            <td>${methodLabels[deposit.method] || '—'}<div style="direction:ltr;text-align:right;font-size:12px">${escapeHtml(deposit.senderPhone)}</div></td>
+                            <td><strong>${Number(deposit.amount).toLocaleString('ar-EG')} ج.م</strong></td>
+                            <td><button class="topbar-btn" type="button" onclick="viewWalletProof('${id}')">عرض الإيصال</button></td>
+                            <td>${deposit.status === 'rejected' ? escapeHtml(deposit.adminNote || '—') : (statusLabels[deposit.status] || '—')}</td>
+                            <td>${actions}</td>
+                        </tr>`;
+                    }).join('');
+                } catch (error) {
+                    console.error('Failed to load wallet deposits:', error);
+                    body.innerHTML = `<tr><td colspan="7" style="text-align:center;padding:30px;color:var(--accent2)">${escapeHtml(error.message || 'تعذر تحميل الطلبات.')}</td></tr>`;
+                    toast(error.message || 'تعذر تحميل طلبات الشحن.', 'error');
+                }
+            };
+
+            window.setWalletDepositStatus = function (status) {
+                _walletDepositStatus = status;
+                loadWalletDeposits();
+            };
+
+            window.viewWalletProof = async function (id) {
+                try {
+                    const response = await walletAdminFetch(`/deposits/${encodeURIComponent(id)}/proof`);
+                    if (!response.ok) {
+                        const data = await response.json().catch(() => ({}));
+                        throw new Error(data.message || 'تعذر تحميل صورة الإيصال.');
+                    }
+                    const imageUrl = URL.createObjectURL(await response.blob());
+                    await Swal.fire({
+                        title: 'إيصال التحويل',
+                        imageUrl,
+                        imageAlt: 'صورة إيصال التحويل',
+                        showConfirmButton: false,
+                        showCloseButton: true,
+                        didClose: () => URL.revokeObjectURL(imageUrl)
+                    });
+                } catch (error) {
+                    toast(error.message || 'تعذر عرض الإيصال.', 'error');
+                }
+            };
+
+            window.reviewWalletDeposit = async function (id, decision) {
+                let note = '';
+                if (decision === 'approve') {
+                    const result = await Swal.fire({
+                        title: 'اعتماد طلب الشحن؟',
+                        text: 'سيُضاف المبلغ إلى رصيد الطالب.',
+                        icon: 'question',
+                        showCancelButton: true,
+                        confirmButtonText: 'اعتماد وإضافة الرصيد',
+                        cancelButtonText: 'إلغاء',
+                        confirmButtonColor: '#16845b'
+                    });
+                    if (!result.isConfirmed) return;
+                } else {
+                    const result = await Swal.fire({
+                        title: 'سبب رفض الطلب',
+                        input: 'textarea',
+                        inputPlaceholder: 'اكتب السبب الذي سيظهر للطالب',
+                        inputValidator: value => value?.trim() ? undefined : 'اكتب سبب الرفض.',
+                        showCancelButton: true,
+                        confirmButtonText: 'رفض الطلب',
+                        cancelButtonText: 'إلغاء',
+                        confirmButtonColor: '#c62828'
+                    });
+                    if (!result.isConfirmed) return;
+                    note = result.value.trim();
+                }
+
+                try {
+                    const response = await walletAdminFetch(`/admin/deposits/${encodeURIComponent(id)}/review`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ decision, note })
+                    });
+                    const data = await response.json();
+                    if (!response.ok || !data.success) throw new Error(data.message || 'تعذرت مراجعة الطلب.');
+                    toast(decision === 'approve' ? 'تم اعتماد التحويل وإضافة الرصيد.' : 'تم رفض الطلب.', 'success');
+                    await loadWalletDeposits();
+                } catch (error) {
+                    toast(error.message || 'تعذرت مراجعة الطلب.', 'error');
+                }
+            };
 
             // ===== TEACHER DROPDOWN =====
             function toggleTeachersDropdown() {

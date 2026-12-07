@@ -258,6 +258,7 @@ app.use('/api/site-appearance', lazyRouter(() => require('./routes/siteAppearanc
 // Route Definitions
 app.use('/api', lazyRouter(() => require('./routes/auth.routes')));
 app.use('/api/users', lazyRouter(() => require('./routes/user.routes')));
+app.use('/api/wallet', lazyRouter(() => require('./routes/wallet.routes')));
 app.use('/api/videos', lazyRouter(() => require('./routes/video.routes')));
 app.use('/api/codes', lazyRouter(() => require('./routes/code.routes')));
 app.use('/api/teachers', lazyRouter(() => require('./routes/teacher.routes')));

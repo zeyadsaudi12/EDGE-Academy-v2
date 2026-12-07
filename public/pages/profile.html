@@ -8,7 +8,7 @@
 
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" href="style.css?v=20261207-mobile-nav-v4">
+    <link rel="stylesheet" href="style.css?v=20261208-wallet-v1">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <title>الحساب الشخصي | EDGE Academy</title>
     <style>
@@ -922,6 +922,214 @@
             background: rgba(26, 107, 219, 0.2);
         }
 
+        .wallet-summary {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 18px;
+            padding: 22px;
+            margin-bottom: 20px;
+            border: 1px solid var(--profile-border);
+            border-radius: 18px;
+            background: var(--profile-card);
+            box-shadow: var(--profile-shadow);
+        }
+
+        .wallet-summary-label,
+        .wallet-pending-label {
+            color: var(--profile-muted);
+            font-size: 0.88rem;
+            font-weight: 700;
+        }
+
+        .wallet-summary-balance {
+            display: flex;
+            align-items: baseline;
+            gap: 8px;
+            margin-top: 6px;
+            color: var(--profile-text);
+            font-size: clamp(1.7rem, 5vw, 2.4rem);
+            font-weight: 900;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .wallet-summary-balance small {
+            color: var(--profile-muted);
+            font-size: 0.9rem;
+            font-weight: 700;
+        }
+
+        .wallet-pending {
+            padding: 10px 14px;
+            border: 1px solid var(--profile-border);
+            border-radius: 12px;
+            background: var(--profile-card-alt);
+            text-align: center;
+        }
+
+        .wallet-pending strong {
+            display: block;
+            color: var(--profile-primary);
+            font-size: 1.15rem;
+        }
+
+        .wallet-payment-section,
+        .wallet-history-section,
+        .wallet-deposit-form {
+            padding: 20px;
+            margin-bottom: 20px;
+            border: 1px solid var(--profile-border);
+            border-radius: 18px;
+            background: var(--profile-card);
+            box-shadow: var(--profile-shadow);
+        }
+
+        .wallet-section-title {
+            margin: 0 0 14px;
+            color: var(--profile-text);
+            font-size: 1.05rem;
+            font-weight: 900;
+        }
+
+        .wallet-payment-methods {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 12px;
+        }
+
+        .wallet-payment-method {
+            padding: 15px;
+            border: 1px solid var(--profile-border);
+            border-radius: 13px;
+            background: var(--profile-card-alt);
+        }
+
+        .wallet-payment-method strong,
+        .wallet-payment-method span {
+            display: block;
+        }
+
+        .wallet-payment-method strong { color: var(--profile-text); }
+        .wallet-payment-method span {
+            margin-top: 7px;
+            color: var(--profile-primary);
+            direction: ltr;
+            text-align: right;
+            font-size: 1rem;
+            font-weight: 800;
+            overflow-wrap: anywhere;
+        }
+
+        .wallet-payment-method button {
+            margin-top: 10px;
+            padding: 5px 0;
+            border: 0;
+            background: transparent;
+            color: var(--profile-muted);
+            font: inherit;
+            font-size: 0.78rem;
+            cursor: pointer;
+        }
+
+        .wallet-payment-method button:hover { color: var(--profile-primary); }
+
+        .wallet-deposit-form h4 {
+            margin: 0 0 15px;
+            color: var(--profile-text);
+            font-size: 1.05rem;
+        }
+
+        .wallet-form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 14px;
+        }
+
+        .wallet-field {
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+            color: var(--profile-text);
+            font-size: 0.88rem;
+            font-weight: 700;
+        }
+
+        .wallet-field input,
+        .wallet-field select {
+            width: 100%;
+            min-height: 44px;
+            padding: 9px 12px;
+            border: 1px solid var(--profile-border);
+            border-radius: 10px;
+            background: var(--profile-card-alt);
+            color: var(--profile-text);
+            font: inherit;
+        }
+
+        .wallet-field input:focus,
+        .wallet-field select:focus {
+            outline: 3px solid rgba(26, 107, 219, 0.2);
+            border-color: var(--profile-primary);
+        }
+
+        .wallet-field-full { grid-column: 1 / -1; }
+
+        .wallet-submit {
+            min-height: 46px;
+            margin-top: 16px;
+            padding: 10px 18px;
+            border: 0;
+            border-radius: 11px;
+            background: var(--profile-primary);
+            color: #fff;
+            font: inherit;
+            font-weight: 800;
+            cursor: pointer;
+        }
+
+        .wallet-submit:disabled { opacity: 0.6; cursor: wait; }
+        .wallet-message { min-height: 1.4em; margin: 10px 0 0; font-size: 0.87rem; }
+        .wallet-message.error { color: #c62828; }
+        .wallet-message.success { color: #147d52; }
+        .wallet-notice { margin: 10px 0 0; color: var(--profile-muted); font-size: 0.82rem; }
+
+        .wallet-history-table { width: 100%; border-collapse: collapse; }
+        .wallet-history-table th,
+        .wallet-history-table td {
+            padding: 11px 9px;
+            border-bottom: 1px solid var(--profile-border);
+            color: var(--profile-text);
+            text-align: right;
+            vertical-align: top;
+            font-size: 0.84rem;
+        }
+        .wallet-history-table th { color: var(--profile-muted); font-weight: 800; }
+        .wallet-status {
+            display: inline-flex;
+            padding: 4px 8px;
+            border-radius: 999px;
+            background: var(--profile-card-alt);
+            color: var(--profile-muted);
+            font-size: 0.76rem;
+            font-weight: 800;
+            white-space: nowrap;
+        }
+        .wallet-status.pending { color: #9a6700; background: rgba(255, 193, 7, 0.14); }
+        .wallet-status.approved { color: #147d52; background: rgba(0, 184, 148, 0.12); }
+        .wallet-status.rejected { color: #c62828; background: rgba(220, 38, 38, 0.1); }
+
+        @media (max-width: 600px) {
+            .wallet-summary { align-items: flex-start; flex-direction: column; padding: 17px; }
+            .wallet-payment-methods,
+            .wallet-form-grid { grid-template-columns: 1fr; }
+            .wallet-field-full { grid-column: auto; }
+            .wallet-payment-section,
+            .wallet-history-section,
+            .wallet-deposit-form { padding: 15px; }
+            .wallet-history-table th,
+            .wallet-history-table td { padding: 9px 6px; font-size: 0.76rem; }
+        }
+
         @media (max-width: 992px) {
             .royal-sidebar {
                 top: 0 !important;
@@ -1198,6 +1406,7 @@
             <div class="sidebar-category-header"><span>حسابي</span></div>
             <button class="side-item active" type="button" onclick="switchTab('tab-user', this)"><i class="fas fa-user-circle" aria-hidden="true"></i><span>ملف الطالب</span></button>
             <button class="side-item" type="button" onclick="switchTab('tab-qr-card', this)"><i class="fas fa-id-card" aria-hidden="true"></i><span>كارت الحضور</span></button>
+            <button class="side-item" type="button" onclick="switchTab('tab-wallet', this)"><i class="fas fa-wallet" aria-hidden="true"></i><span>رصيد المحفظة</span></button>
 
             <div class="sidebar-category-header"><span>التعلّم</span></div>
             <button class="side-item" type="button" onclick="switchTab('tab-my-courses', this)"><i class="fas fa-graduation-cap" aria-hidden="true"></i><span>كورساتي ومحاضراتي</span></button>
@@ -1244,6 +1453,82 @@
                 <div class="info-item"><span>المرحلة التعليمية:</span> <b id="u-grade">-</b></div>
                 <div class="info-item"><span>نقاط فتح المحتوى:</span> <b id="u-content-points">0 نقطة</b></div>
             </div>
+        </div>
+
+        <div id="tab-wallet" class="profile-pane">
+            <div class="glass-section-title"><h3><i class="fas fa-wallet" aria-hidden="true"></i> رصيد المحفظة</h3></div>
+            <section class="wallet-summary" aria-label="ملخص المحفظة">
+                <div>
+                    <span class="wallet-summary-label">الرصيد المتاح</span>
+                    <div class="wallet-summary-balance"><span id="wallet-balance">—</span><small>ج.م</small></div>
+                </div>
+                <div class="wallet-pending">
+                    <span class="wallet-pending-label">طلبات قيد المراجعة</span>
+                    <strong id="wallet-pending-count">—</strong>
+                </div>
+            </section>
+
+            <section class="wallet-payment-section" aria-labelledby="walletPaymentTitle">
+                <h4 class="wallet-section-title" id="walletPaymentTitle">بيانات التحويل</h4>
+                <div class="wallet-payment-methods">
+                    <div class="wallet-payment-method">
+                        <strong>محفظة إلكترونية</strong>
+                        <span id="wallet-phone-number">01556448880</span>
+                        <button type="button" onclick="copyWalletValue('01556448880')">نسخ الرقم</button>
+                    </div>
+                    <div class="wallet-payment-method">
+                        <strong>InstaPay</strong>
+                        <span id="wallet-instapay-account">zeyadmhmd1@instapay</span>
+                        <button type="button" onclick="copyWalletValue('zeyadmhmd1@instapay')">نسخ الحساب</button>
+                    </div>
+                </div>
+                <p class="wallet-notice">حوّل المبلغ إلى إحدى البيانات أعلاه، ثم أرسل صورة الإيصال. يُضاف الرصيد بعد مراجعة الإدارة فقط.</p>
+            </section>
+
+            <form class="wallet-deposit-form" id="wallet-deposit-form">
+                <h4>إرسال طلب شحن</h4>
+                <div class="wallet-form-grid">
+                    <label class="wallet-field">
+                        طريقة التحويل
+                        <select name="method" required>
+                            <option value="wallet">محفظة إلكترونية</option>
+                            <option value="instapay">InstaPay</option>
+                        </select>
+                    </label>
+                    <label class="wallet-field">
+                        المبلغ المحوّل (ج.م)
+                        <input name="amount" type="number" min="0.01" step="0.01" inputmode="decimal" required>
+                    </label>
+                    <label class="wallet-field">
+                        رقم الهاتف الذي تم التحويل منه
+                        <input name="senderPhone" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" required>
+                    </label>
+                    <label class="wallet-field">
+                        صورة إيصال التحويل
+                        <input name="proof" type="file" accept="image/jpeg,image/png,image/webp" required>
+                    </label>
+                </div>
+                <button class="wallet-submit" type="submit">إرسال للمراجعة</button>
+                <p class="wallet-message" id="wallet-message" role="status" aria-live="polite"></p>
+                <p class="wallet-notice">الصور المدعومة JPG وPNG وWEBP، بحد أقصى 3 ميجابايت.</p>
+            </form>
+
+            <section class="wallet-history-section" aria-labelledby="walletHistoryTitle">
+                <h4 class="wallet-section-title" id="walletHistoryTitle">طلبات الشحن السابقة</h4>
+                <div class="table-responsive">
+                    <table class="wallet-history-table">
+                        <thead><tr><th>التاريخ</th><th>المبلغ</th><th>الطريقة</th><th>الحالة</th></tr></thead>
+                        <tbody id="wallet-deposits-list"><tr><td colspan="4">جاري تحميل الطلبات...</td></tr></tbody>
+                    </table>
+                </div>
+                <h4 class="wallet-section-title" style="margin-top:24px">حركة المحفظة</h4>
+                <div class="table-responsive">
+                    <table class="wallet-history-table">
+                        <thead><tr><th>التاريخ</th><th>البيان</th><th>المبلغ</th><th>الرصيد بعد العملية</th></tr></thead>
+                        <tbody id="wallet-transactions-list"><tr><td colspan="4">جاري تحميل الحركة...</td></tr></tbody>
+                    </table>
+                </div>
+            </section>
         </div>
 
         <!-- 2. إحصائيات التعلّم -->
@@ -1460,7 +1745,7 @@
 
 <!-- SweetAlert2 -->
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-<script src="script.js?v=20261207-mobile-nav-v3" defer></script>
+<script src="script.js?v=20261208-wallet-v1" defer></script>
 <script src="disable-inspect.js" defer></script>
 
     <!-- غطاء معتم للقائمة الجانبية للموبايل -->

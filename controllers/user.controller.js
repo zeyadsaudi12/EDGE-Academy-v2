@@ -4,6 +4,7 @@ const Course = require('../models/course.model');
 const Video = require('../models/video.model');
 const Attendance = require('../models/attendance.model');
 const Teacher = require('../models/teacher.model');
+const WalletTransaction = require('../models/walletTransaction.model');
 const mongoose = require('mongoose');
 const { cloudinary } = require('../middleware/upload');
 const { matchesStudentAudience, matchesStudentVideo } = require('../utils/studentAudience');
@@ -306,12 +307,6 @@ exports.buyCourseBalance = async (req, res, next) => {
         const course = await Course.findById(courseId);
         if (!course || course.hidden) return res.status(404).json({ success: false, message: 'الكورس غير موجود' });
 
-        const user = await User.findById(studentId);
-        if (!user) return res.status(404).json({ success: false, message: 'الطالب غير موجود' });
-        if (!audienceMatchesStudent(user, course)) {
-            return res.status(403).json({ success: false, message: 'هذا الكورس متاح للطلاب الجامعيين فقط.' });
-        }
-
         const hasLegacyCourseCodes = Number(course.price) === 0 && course.requiresCode == null
             ? Boolean(await Code.exists({ videoId: courseId }))
             : false;
@@ -324,26 +319,60 @@ exports.buyCourseBalance = async (req, res, next) => {
             return res.status(400).json({ success: false, message: 'هذا الكورس يتطلب كود التفعيل الخاص به' });
         }
 
-        if (!user.subscribedCourses) user.subscribedCourses = [];
-        const alreadySubscribed = user.subscribedCourses.some(c => c.courseId === courseId);
-        if (alreadySubscribed) {
-            return res.status(400).json({ success: false, message: 'أنت مشترك بالفعل في هذا الكورس' });
-        }
-
         const price = course.price || 0;
-        if ((user.balance || 0) < price) {
-            return res.status(400).json({ success: false, message: 'رصيد المحفظة غير كافٍ لشراء هذا الكورس' });
+        let session;
+        try {
+            session = await mongoose.startSession();
+            let result;
+            await session.withTransaction(async () => {
+                const user = await User.findOne({ _id: studentId, role: 'student' }).session(session);
+                if (!user) throw Object.assign(new Error('الطالب غير موجود'), { statusCode: 404 });
+                if (!audienceMatchesStudent(user, course)) {
+                    throw Object.assign(new Error('هذا الكورس متاح للطلاب الجامعيين فقط.'), { statusCode: 403 });
+                }
+
+                if (!user.subscribedCourses) user.subscribedCourses = [];
+                if (user.subscribedCourses.some(entry => String(entry.courseId) === String(courseId))) {
+                    throw Object.assign(new Error('أنت مشترك بالفعل في هذا الكورس'), { statusCode: 400 });
+                }
+                if ((user.balance || 0) < price) {
+                    throw Object.assign(new Error('رصيد المحفظة غير كافٍ لشراء هذا الكورس'), { statusCode: 400 });
+                }
+
+                user.balance = (Number(user.balance) || 0) - price;
+                user.subscribedCourses.push({
+                    courseId,
+                    purchasedAt: new Date(),
+                    codeUsed: 'WALLET_BALANCE'
+                });
+                await user.save({ session });
+
+                if (price > 0) {
+                    await WalletTransaction.create([{
+                        userId: user._id,
+                        type: 'course_purchase',
+                        direction: 'debit',
+                        amount: price,
+                        balanceAfter: user.balance,
+                        description: `شراء كورس: ${course.title || 'كورس'}`.slice(0, 250),
+                        referenceId: String(course._id)
+                    }], { session });
+                }
+
+                result = {
+                    success: true,
+                    message: 'تم شراء الكورس بنجاح من رصيد المحفظة 🎉',
+                    balance: user.balance,
+                    user
+                };
+            });
+            res.json(result);
+        } catch (err) {
+            if (err.statusCode) return res.status(err.statusCode).json({ success: false, message: err.message });
+            next(err);
+        } finally {
+            if (session) await session.endSession();
         }
-
-        user.balance = (user.balance || 0) - price;
-        user.subscribedCourses.push({
-            courseId,
-            purchasedAt: new Date(),
-            codeUsed: 'WALLET_BALANCE'
-        });
-
-        await user.save();
-        res.json({ success: true, message: 'تم شراء الكورس بنجاح من رصيد المحفظة 🎉', balance: user.balance, user });
     } catch (err) {
         next(err);
     }
@@ -422,6 +451,43 @@ exports.updateUser = async (req, res, next) => {
         }
         if (!Object.keys(updateData).length) {
             return res.status(400).json({ success: false, message: 'لا توجد بيانات مسموح بتحديثها' });
+        }
+
+        if (Object.prototype.hasOwnProperty.call(updateData, 'balance')) {
+            let session;
+            try {
+                session = await mongoose.startSession();
+                let updated;
+                await session.withTransaction(async () => {
+                    const user = await User.findById(req.params.id).session(session);
+                    if (!user) throw Object.assign(new Error('المستخدم غير موجود'), { statusCode: 404 });
+
+                    const previousBalance = Math.max(0, Number(user.balance) || 0);
+                    user.set(updateData);
+                    await user.save({ session });
+
+                    const difference = Number(user.balance) - previousBalance;
+                    if (difference !== 0) {
+                        await WalletTransaction.create([{
+                            userId: user._id,
+                            type: 'admin_adjustment',
+                            direction: difference > 0 ? 'credit' : 'debit',
+                            amount: Math.abs(difference),
+                            balanceAfter: user.balance,
+                            description: 'تعديل إداري للرصيد',
+                            performedBy: req.user._id
+                        }], { session });
+                    }
+
+                    updated = await User.findById(user._id).select('-password').session(session);
+                });
+                return res.json({ success: true, user: updated });
+            } catch (err) {
+                if (err.statusCode) return res.status(err.statusCode).json({ success: false, message: err.message });
+                return next(err);
+            } finally {
+                if (session) await session.endSession();
+            }
         }
 
         const updated = await User.findByIdAndUpdate(req.params.id, updateData, { new: true, runValidators: true }).select('-password');
