@@ -22,8 +22,7 @@ const userSchema = new mongoose.Schema({
     secondLanguage: { type: String }, // Optional for prep school
     password: { type: String, required: true, select: false },
     balance: { type: Number, default: 0 },
-    // Points granted by the admin for unlocking paid courses and lectures.
-    // Kept separate from PlayStudy.points, which belongs only to the game.
+    // Legacy field retained for existing records; content purchases use the wallet.
     contentPoints: { type: Number, default: 0, min: 0 },
     role: { type: String, enum: ['student', 'admin', 'teacher', 'assistant'], default: 'student' },
     // True only for the private account created for the teacher himself.  It

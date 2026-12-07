@@ -1123,7 +1123,7 @@ function initRealtimeSync(currentUser) {
             const freshCourses = JSON.stringify(normalizeIds(fresh.subscribedCourses));
             const localCourses = JSON.stringify(normalizeIds(local.subscribedCourses));
             const libraryChanged = freshSubs !== localSubs || freshWatched !== localWatched || freshCourses !== localCourses;
-            if (libraryChanged || Number(fresh.contentPoints || 0) !== Number(local.contentPoints || 0)) changed = true;
+            if (libraryChanged) changed = true;
 
             if (fresh.balance !== local.balance) changed = true;
 
@@ -1154,10 +1154,6 @@ function initRealtimeSync(currentUser) {
                 const upPoints = document.getElementById('userPoints');
 
                 const upMobile = document.getElementById('mobileUserPoints');
-                const contentPointsEl = document.getElementById('u-content-points');
-
-                if (contentPointsEl) contentPointsEl.textContent = `${Math.max(0, Number(fresh.contentPoints) || 0)} نقطة`;
-
                 if (upPoints) upPoints.textContent = fresh.balance !== undefined ? fresh.balance : 0;
 
                 if (upMobile) upMobile.textContent = fresh.balance !== undefined ? fresh.balance : 0;
@@ -3809,16 +3805,11 @@ async function watchVideo(videoId) {
 
     }
 
-    const videoPointsCost = videoObj && !videoObj.courseId && Number(videoObj.price) > 0
-        ? Math.max(1, Math.ceil(Number(videoObj.price) * 2))
-        : 0;
     const activationChoice = await Swal.fire({
 
         title: 'تفعيل المحاضرة',
 
-        text: videoPointsCost
-            ? `أدخل كود الشحن أو افتح المحاضرة مقابل ${videoPointsCost} نقطة من محفظة المحتوى. رصيدك الحالي ${Number(currentUser.contentPoints) || 0} نقطة.`
-            : 'أدخل كود الشحن للاشتراك في هذه المحاضرة وتفعيلها دائماً في بروفايلك:',
+        text: 'أدخل كود التفعيل للاشتراك في هذه المحاضرة وتفعيلها في بروفايلك:',
 
         input: 'text',
 
@@ -3828,9 +3819,7 @@ async function watchVideo(videoId) {
 
         showCancelButton: true,
 
-        showDenyButton: videoPointsCost > 0,
         confirmButtonText: 'تفعيل الآن',
-        denyButtonText: videoPointsCost > 0 ? `فتح بالنقاط (${videoPointsCost})` : undefined,
 
         cancelButtonText: 'إلغاء',
 
@@ -3846,40 +3835,6 @@ async function watchVideo(videoId) {
 
     });
 
-    if (activationChoice.isDenied && videoPointsCost > 0) {
-        const confirmation = await Swal.fire({
-            title: 'فتح المحاضرة بالنقاط؟',
-            text: `سيتم خصم ${videoPointsCost} نقطة من محفظة المحتوى، ولن تتغير نقاط Play & Study.`,
-            icon: 'question',
-            showCancelButton: true,
-            confirmButtonText: 'تأكيد وفتح',
-            cancelButtonText: 'إلغاء'
-        });
-        if (!confirmation.isConfirmed) return;
-        try {
-            const res = await fetch(`${API_URL}/api/videos/${encodeURIComponent(videoId)}/buy-points`, {
-                method: 'POST',
-                credentials: 'include',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({})
-            });
-            const data = await res.json();
-            if (!res.ok || !data.success) {
-                await Swal.fire({ icon: 'error', title: 'تعذّر فتح المحاضرة', text: data.message || 'حاول مرة أخرى.' });
-                return;
-            }
-            currentUser.contentPoints = data.contentPoints;
-            currentUser.subscribedVideos = currentUser.subscribedVideos || [];
-            if (!currentUser.subscribedVideos.map(String).includes(String(videoId))) currentUser.subscribedVideos.push(String(videoId));
-            localStorage.setItem('currentUser', JSON.stringify(currentUser));
-            await Swal.fire({ icon: 'success', title: 'تم فتح المحاضرة', text: `رصيد نقاط المحتوى المتبقي: ${data.contentPoints} نقطة.` });
-            window.location.href = `watch?videoId=${encodeURIComponent(videoId)}&code=ALREADY_SUBSCRIBED`;
-        } catch (err) {
-            console.error('Video points purchase error:', err);
-            await Swal.fire({ icon: 'error', title: 'تعذر الاتصال', text: 'لم نتمكن من إتمام العملية. حاول مرة أخرى.' });
-        }
-        return;
-    }
     const code = activationChoice.value;
     if (!activationChoice.isConfirmed || !code) return;
 
@@ -4480,7 +4435,6 @@ async function loadFullProfile() {
     const uEmail = document.getElementById('u-email');
 
     const uGrade = document.getElementById('u-grade');
-    const uContentPoints = document.getElementById('u-content-points');
 
     if (sideUserName) sideUserName.textContent = user.firstName || '';
 
@@ -4500,7 +4454,6 @@ async function loadFullProfile() {
 
     if (uGrade) uGrade.textContent = academicLabel;
 
-    if (uContentPoints) uContentPoints.textContent = `${Math.max(0, Number(user.contentPoints) || 0)} نقطة`;
 
     if (user.profileImage) {
 
@@ -5390,9 +5343,6 @@ async function renderSubscribedVideos() {
         }
         user = Object.assign({}, user, profileData.user);
         localStorage.setItem('currentUser', JSON.stringify(user));
-        const pointsEl = document.getElementById('u-content-points');
-        if (pointsEl) pointsEl.textContent = `${Math.max(0, Number(user.contentPoints) || 0)} نقطة`;
-
         const courseEntries = (user.subscribedCourses || [])
             .map(entry => typeof entry === 'string' ? { courseId: entry } : entry)
             .filter(entry => entry && (entry.courseId || entry._id));
@@ -5410,11 +5360,6 @@ async function renderSubscribedVideos() {
         const myCourses = allCourses.filter(course => courseIds.has(String(course._id)));
         const myVideos = allVideos.filter(video => subscribedVideoIds.has(String(video._id)) || watchedVideoIds.has(String(video._id)));
         renderActiveStudentSubscriptions(user, allCourses, allVideos);
-        const wallet = `<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px 16px;margin-bottom:18px;border:1px solid var(--p-border);border-radius:14px;background:var(--p-bg);">
-            <strong><i class="fas fa-wallet" aria-hidden="true"></i> رصيد فتح المحتوى: ${Math.max(0, Number(user.contentPoints) || 0)} نقطة</strong>
-            <small style="opacity:.75">منفصل عن نقاط Play & Study</small>
-        </div>`;
-
         const courseCards = myCourses.map(course => {
             const image = resolveImg(course.imagePath) || 'imges/st.jpg';
             return `<article class="course-card" style="width:100%;box-sizing:border-box;background:var(--p-bg);border:1px solid var(--p-border);">
@@ -5442,7 +5387,7 @@ async function renderSubscribedVideos() {
         }).join('');
 
         const cards = courseCards + videoCards;
-        container.innerHTML = `${wallet}${cards
+        container.innerHTML = `${cards
             ? `<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:18px">${cards}</div>`
             : '<div class="empty-state-royal"><i class="fas fa-graduation-cap"></i><p>لم تشترك في كورس أو محاضرة بعد.</p></div>'}`;
     } catch (err) {

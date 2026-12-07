@@ -724,7 +724,7 @@
 </main>
 
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-<script src="script.js?v=20261208-wallet-v1" defer></script>
+<script src="script.js?v=20261207-content-points-removed-v1" defer></script>
 <script src="disable-inspect.js?v=20261206-v2" defer></script>
 <script>
 (() => {
@@ -898,7 +898,7 @@
                 const lb = d.leaderboard || [];
                 const lbContainer = document.getElementById('leaderboardList');
                 if (lb.length === 0) {
-                    lbContainer.innerHTML = '<div style="text-align:center; padding:15px; color:var(--ps-muted); font-size:0.85rem;">لا يوجد متصدرين بعد. كن الأول!</div>';
+                    lbContainer.innerHTML = '<div style="text-align:center; padding:15px; color:var(--ps-muted); font-size:0.85rem;">ستظهر هنا أسماء الطلاب بعد جمع نقاط التحدي.</div>';
                 } else {
                     lbContainer.innerHTML = lb.map((p, idx) => {
                         const rankClass = idx === 0 ? 'r1' : idx === 1 ? 'r2' : idx === 2 ? 'r3' : '';

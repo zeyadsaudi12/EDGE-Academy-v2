@@ -9,7 +9,6 @@ router.put('/:id/toggle-visibility', authenticate, allowRoles('admin'), videoCon
 router.put('/:id', authenticate, allowRoles('admin'), videoController.updateVideo);
 router.delete('/:id', authenticate, allowRoles('admin'), videoController.deleteVideo);
 router.post('/:id/like', authenticate, videoController.likeVideo);
-router.post('/:id/buy-points', authenticate, videoController.buyVideoWithPoints);
 router.get('/', optionalAuthenticate, videoController.getAllVideos);
 router.post('/', authenticate, allowRoles('admin'), upload.fields([
     { name: 'image', maxCount: 1 }, 

@@ -4409,7 +4409,6 @@
                                         <th style="padding:14px 18px;">الطالب</th>
                                         <th style="padding:14px 18px;">المرحلة الدراسية</th>
                                         <th style="padding:14px 18px;">رصيد النقاط</th>
-                                        <th style="padding:14px 18px;">نقاط فتح المحتوى</th>
                                         <th style="padding:14px 18px;">طاقة اليوم</th>
                                         <th style="padding:14px 18px;">الفوز الكامل</th>
                                         <th style="padding:14px 18px;">الحالة والتحكم</th>
@@ -4418,7 +4417,7 @@
                                 </thead>
                                 <tbody id="playstudy-players-tbody">
                                     <tr>
-                                        <td colspan="8" style="text-align:center; padding:35px; color:var(--txt3);">
+                                        <td colspan="7" style="text-align:center; padding:35px; color:var(--txt3);">
                                             <i class="ti ti-loader fa-spin"></i> جاري تحميل بيانات الطلاب...
                                         </td>
                                     </tr>
@@ -4683,7 +4682,7 @@
         <!-- ===== TOAST ===== -->
         <div id="toast-container"></div>
 
-        <script src="script.js?v=20261208-wallet-v1" defer></script>
+        <script src="script.js?v=20261207-content-points-removed-v1" defer></script>
         <script>
             // ===== SECURITY GUARD (الحاجز الأمني لحماية لوحة الإدارة) =====
             const currentUserGuard = JSON.parse(localStorage.getItem('currentUser'));
@@ -9248,7 +9247,7 @@ function renderAdminPlayStudyTable(players) {
     if (!tbody) return;
 
     if (!players || players.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="8" style="text-align:center; padding:40px; color:var(--txt3); font-weight:700;">لا توجد سجلات مطابقة للبحث</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; padding:40px; color:var(--txt3); font-weight:700;">لا توجد سجلات مطابقة للبحث</td></tr>';
         return;
     }
 
@@ -9279,10 +9278,6 @@ function renderAdminPlayStudyTable(players) {
                     <small style="color:var(--txt3); font-weight:700;"> نقطة</small>
                 </td>
                 <td style="padding:14px 18px;">
-                    <span style="font-size:1.05rem; font-weight:900; color:#2563eb;">${p.contentPoints || 0}</span>
-                    <small style="color:var(--txt3); font-weight:700;"> نقطة</small>
-                </td>
-                <td style="padding:14px 18px;">
                     <span style="font-weight:800; color:${p.dailyEnergy > 0 ? '#10b981' : '#ef4444'};">${p.dailyEnergy} / 4</span>
                 </td>
                 <td style="padding:14px 18px; font-weight:700; color:var(--txt2);">
@@ -9300,11 +9295,6 @@ function renderAdminPlayStudyTable(players) {
                         <button onclick='adminPromptAdjustPoints(${playerIdArg}, ${playerNameArg}, ${Number(p.points) || 0})' class="edge-button edge-button--secondary btn-ghost" style="padding:6px 10px; font-size:12px; border:1px solid var(--border2);" title="إضافة أو خصم نقاط Play & Study">
                             <i class="ti ti-device-gamepad" style="color:#f59e0b;"></i> نقاط اللعبة
                         </button>
-                        <!-- تعديل محفظة فتح المحتوى -->
-                        <button onclick='adminPromptAdjustContentPoints(${playerIdArg}, ${playerNameArg}, ${Number(p.contentPoints) || 0})' class="edge-button edge-button--secondary btn-ghost" style="padding:6px 10px; font-size:12px; border:1px solid var(--border2);" title="إضافة أو خصم نقاط فتح المحتوى">
-                            <i class="ti ti-books" style="color:#2563eb;"></i> نقاط المحتوى
-                        </button>
-                        
                         <!-- استعادة الطاقة -->
                         <button ${p.hasRecord ? `onclick='adminResetPlayerEnergy(${playerRecordArg}, ${playerNameArg})'` : 'disabled title="يتاح بعد إنشاء سجل Play & Study للطالب"'} class="edge-button edge-button--secondary btn-ghost" style="padding:6px 10px; font-size:12px; border:1px solid var(--border2);" title="إعادة شحن المحاولات">
                             <i class="ti ti-bolt" style="color:#3b82f6;"></i> طاقة
@@ -9429,55 +9419,6 @@ async function adminPromptAdjustPoints(userId, playerName, currentPoints) {
         }
     } catch (err) {
         console.error('Adjust points error:', err);
-    }
-}
-
-async function adminPromptAdjustContentPoints(userId, playerName, currentPoints) {
-    const safePlayerName = escapeCardHtml(playerName);
-    const res = await Swal.fire({
-        title: `نقاط فتح المحتوى — ${safePlayerName}`,
-        html: `
-            <p style="margin-bottom:12px;">الرصيد الحالي: <b style="color:#2563eb; font-size:1.2rem;">${Number(currentPoints) || 0} نقطة محتوى</b></p>
-            <p style="margin:0 0 12px; color:var(--txt3);">هذه المحفظة لفتح الكورسات والمحاضرات، ومنفصلة عن نقاط Play & Study.</p>
-            <select id="admin-content-points-operation" class="swal2-select" style="width:100%; margin:0 0 10px;">
-                <option value="add">إضافة نقاط محتوى</option>
-                <option value="deduct">خصم نقاط محتوى</option>
-                <option value="set">تحديد الرصيد</option>
-            </select>
-            <input id="admin-content-points-amount" class="swal2-input" type="number" min="0" max="1000000" step="1" value="100" placeholder="عدد النقاط" style="width:100%; margin:0;">
-        `,
-        showCancelButton: true,
-        confirmButtonText: 'تنفيذ التعديل',
-        cancelButtonText: 'إلغاء',
-        preConfirm: () => {
-            const operation = document.getElementById('admin-content-points-operation')?.value;
-            const amount = Number(document.getElementById('admin-content-points-amount')?.value);
-            if (!Number.isSafeInteger(amount) || amount < (operation === 'set' ? 0 : 1) || amount > 1000000) {
-                Swal.showValidationMessage('أدخل عدد نقاط صحيحًا. الخصم والإضافة يبدأان من نقطة واحدة، ويمكن ضبط الرصيد على صفر.');
-                return false;
-            }
-            return { operation, amount };
-        }
-    });
-
-    if (!res.isConfirmed) return;
-    try {
-        const apiBase = typeof API !== 'undefined' ? API : '';
-        const response = await fetch(`${apiBase}/api/play-study/admin/adjust-content-points`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ userId, operation: res.value.operation, amount: res.value.amount })
-        });
-        const data = await response.json();
-        if (!response.ok || !data.success) {
-            await Swal.fire({ icon: 'error', title: 'تعذر تعديل الرصيد', text: data.message || 'حاول مرة أخرى.' });
-            return;
-        }
-        await Swal.fire({ icon: 'success', title: data.message, text: `الرصيد الحالي: ${data.currentContentPoints} نقطة محتوى.`, timer: 2200 });
-        loadAdminPlayStudy();
-    } catch (err) {
-        console.error('Adjust content points error:', err);
-        Swal.fire({ icon: 'error', title: 'تعذر الاتصال', text: 'لم نتمكن من تعديل رصيد نقاط المحتوى.' });
     }
 }
 

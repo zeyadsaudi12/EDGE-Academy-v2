@@ -379,9 +379,9 @@ exports.getProfile = async (req, res) => {
                     .select('_id title imagePath teacherId playlistName grades courseId releaseAfterDays audienceType providerType university hidden price')
                     .lean()
                 : Promise.resolve([]),
-            PlayStudy.find()
+            PlayStudy.find({ points: { $gt: 0 } })
                 .sort({ points: -1 })
-                .limit(10)
+                .limit(4)
                 .populate('userId', 'firstName lastName grade')
                 .lean(),
             videoIds.length
@@ -420,10 +420,10 @@ exports.getProfile = async (req, res) => {
                 }));
         }
 
-        const formattedLeaderboard = leaderboard.map((item, idx) => ({
+        const formattedLeaderboard = leaderboard.filter(item => item.userId).map((item, idx) => ({
             rank: idx + 1,
-            name: item.userId ? `${item.userId.firstName} ${item.userId.lastName}` : 'طالب متفوق',
-            grade: item.userId ? item.userId.grade : '-',
+            name: `${item.userId.firstName} ${item.userId.lastName}`.trim(),
+            grade: item.userId.grade || '-',
             points: item.points
         }));
 
@@ -832,7 +832,7 @@ exports.findEdgeRobot = async (req, res) => {
 exports.adminGetAllPlayers = async (req, res) => {
     try {
         const [students, records] = await Promise.all([
-            User.find({ role: 'student' }).select('_id firstName lastName phone grade contentPoints').lean(),
+            User.find({ role: 'student' }).select('_id firstName lastName phone grade').lean(),
             PlayStudy.find().lean()
         ]);
         const recordsByUserId = new Map(records.map(record => [String(record.userId), record]));
@@ -847,7 +847,6 @@ exports.adminGetAllPlayers = async (req, res) => {
                 name: fullName,
                 phone: u.phone || '-',
                 grade: u.grade || '-',
-                contentPoints: Math.max(0, Number(u.contentPoints) || 0),
                 points: Number(r?.points) || 0,
                 dailyEnergy: r?.dailyEnergy !== undefined ? Number(r.dailyEnergy) : 4,
                 totalAttempts: Number(r?.totalAttempts) || 0,
@@ -865,45 +864,6 @@ exports.adminGetAllPlayers = async (req, res) => {
     } catch (err) {
         console.error('Admin getAllPlayers error:', err);
         res.status(500).json({ success: false, message: 'تعذر جلب سجلات الطلاب', error: err.message });
-    }
-};
-
-exports.adminAdjustContentPoints = async (req, res) => {
-    try {
-        const { userId, operation = 'add', amount: rawAmount } = req.body || {};
-        const amount = Number(rawAmount);
-        if (!userId || !mongoose.Types.ObjectId.isValid(String(userId))) {
-            return res.status(400).json({ success: false, message: 'حدد حساب الطالب بشكل صحيح.' });
-        }
-        if (!['add', 'deduct', 'set'].includes(operation) || !Number.isSafeInteger(amount) ||
-            amount < (operation === 'set' ? 0 : 1) || amount > 1000000) {
-            return res.status(400).json({ success: false, message: 'أدخل عدد نقاط صحيحًا بين 1 و1,000,000.' });
-        }
-
-        const student = await User.findOne({ _id: userId, role: 'student' }).select('_id').lean();
-        if (!student) return res.status(404).json({ success: false, message: 'حساب الطالب غير موجود.' });
-
-        const update = operation === 'add'
-            ? { $inc: { contentPoints: amount } }
-            : operation === 'deduct'
-                ? { $inc: { contentPoints: -amount } }
-                : { $set: { contentPoints: amount } };
-        const query = { _id: student._id, role: 'student' };
-        if (operation === 'deduct') query.contentPoints = { $gte: amount };
-
-        const updated = await User.findOneAndUpdate(query, update, { new: true, runValidators: true })
-            .select('_id contentPoints')
-            .lean();
-        if (!updated) return res.status(400).json({ success: false, message: 'رصيد نقاط المحتوى أقل من قيمة الخصم.' });
-
-        res.json({
-            success: true,
-            currentContentPoints: Math.max(0, Number(updated.contentPoints) || 0),
-            message: operation === 'add' ? 'تمت إضافة نقاط المحتوى.' : operation === 'deduct' ? 'تم خصم نقاط المحتوى.' : 'تم ضبط رصيد نقاط المحتوى.'
-        });
-    } catch (err) {
-        console.error('Admin adjust content points error:', err);
-        res.status(500).json({ success: false, message: 'تعذر تعديل نقاط فتح المحتوى.' });
     }
 };
 

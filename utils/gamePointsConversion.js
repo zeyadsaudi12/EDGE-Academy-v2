@@ -1,5 +1,5 @@
 const POINTS_PER_EGP = 2;
-const MAX_GAME_POINTS_PER_CONVERSION = 200;
+const MAX_GAME_POINTS_PER_CONVERSION = 1000;
 
 function getWalletAmountForGamePoints(points) {
     if (typeof points === 'string' && !/^\d+$/.test(points.trim())) return null;
