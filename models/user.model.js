@@ -56,6 +56,11 @@ const userSchema = new mongoose.Schema({
         watchCount: { type: Number, default: 1 }
     }],
     isBlocked: { type: Boolean, default: false },
+    contentAccessBlocks: [{
+        _id: false,
+        contentType: { type: String, enum: ['video', 'course'], required: true },
+        contentId: { type: String, required: true }
+    }],
     subscribedCourses: {
         type: [{
             courseId: { type: String, required: true },

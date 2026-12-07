@@ -5240,6 +5240,14 @@ function renderActiveStudentSubscriptions(user, allCourses, allVideos) {
     const container = document.getElementById('student-active-subscriptions');
     if (!container) return;
 
+    const accessBlocks = Array.isArray(user.contentAccessBlocks) ? user.contentAccessBlocks : [];
+    const isCourseBlocked = courseId => accessBlocks.some(block =>
+        block.contentType === 'course' && String(block.contentId) === String(courseId)
+    );
+    const isVideoBlocked = (videoId, courseId) => accessBlocks.some(block =>
+        (block.contentType === 'video' && String(block.contentId) === String(videoId)) ||
+        (block.contentType === 'course' && courseId && String(block.contentId) === String(courseId))
+    );
     const courseEntries = (user.subscribedCourses || [])
         .map(entry => typeof entry === 'string' ? { courseId: entry } : entry)
         .filter(entry => entry && (entry.courseId || entry._id));
@@ -5254,14 +5262,17 @@ function renderActiveStudentSubscriptions(user, allCourses, allVideos) {
         const status = entry.codeUsed === 'WALLET_BALANCE'
             ? 'مدفوع من المحفظة'
             : entry.codeUsed === 'FREE_OPEN' ? 'اشتراك مجاني' : 'اشتراك نشط';
+        const blocked = isCourseBlocked(courseId);
         const courseLink = course
-            ? `<a href="course-view?id=${encodeURIComponent(String(course._id))}">فتح الكورس</a>`
+            ? blocked
+                ? '<button type="button" class="subscription-action-btn" disabled>موقوف من الإدارة</button>'
+                : `<a class="subscription-action-btn" href="course-view?id=${encodeURIComponent(String(course._id))}"><i class="fas fa-arrow-up-right-from-square" aria-hidden="true"></i> عرض الكورس</a>`
             : '—';
         return `<tr>
             <td>كورس</td>
             <td>${walletEscapeHtml(title)}</td>
             <td>${walletEscapeHtml(dateLabel)}</td>
-            <td>${walletEscapeHtml(status)}</td>
+            <td>${blocked ? 'موقوف من الإدارة' : walletEscapeHtml(status)}</td>
             <td>${courseLink}</td>
         </tr>`;
     });
@@ -5278,14 +5289,17 @@ function renderActiveStudentSubscriptions(user, allCourses, allVideos) {
         const dateLabel = activatedAt && Number.isFinite(activatedAt.getTime())
             ? activatedAt.toLocaleDateString('ar-EG')
             : '—';
+        const blocked = video && isVideoBlocked(videoId, video.courseId);
         const action = video
-            ? `<button type="button" class="edge-button edge-button--primary" onclick="watchVideo('${String(video._id)}')">فتح المحاضرة</button>`
+            ? blocked
+                ? '<button type="button" class="subscription-action-btn" disabled>موقوف من الإدارة</button>'
+                : `<button type="button" class="subscription-action-btn" onclick="watchVideo('${String(video._id)}')"><i class="fas fa-play" aria-hidden="true"></i> مشاهدة المحاضرة</button>`
             : '—';
         rows.push(`<tr>
             <td>محاضرة</td>
             <td>${walletEscapeHtml(video?.title || 'محاضرة مفعّلة (غير متاحة حالياً)')}</td>
             <td>${walletEscapeHtml(dateLabel)}</td>
-            <td>اشتراك نشط</td>
+            <td>${blocked ? 'موقوف من الإدارة' : 'اشتراك نشط'}</td>
             <td>${action}</td>
         </tr>`);
     });
@@ -5360,15 +5374,21 @@ async function renderSubscribedVideos() {
         const myCourses = allCourses.filter(course => courseIds.has(String(course._id)));
         const myVideos = allVideos.filter(video => subscribedVideoIds.has(String(video._id)) || watchedVideoIds.has(String(video._id)));
         renderActiveStudentSubscriptions(user, allCourses, allVideos);
+        const accessBlocks = Array.isArray(user.contentAccessBlocks) ? user.contentAccessBlocks : [];
         const courseCards = myCourses.map(course => {
             const image = resolveImg(course.imagePath) || 'imges/st.jpg';
+            const blocked = accessBlocks.some(block =>
+                block.contentType === 'course' && String(block.contentId) === String(course._id)
+            );
             return `<article class="course-card" style="width:100%;box-sizing:border-box;background:var(--p-bg);border:1px solid var(--p-border);">
                 <img src="${escapeCardHtml(image)}" class="course-thumb" alt="${escapeCardHtml(course.title || 'كورس')}" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='imges/st.jpg'">
                 <div class="course-body" style="padding:15px;">
-                    <span style="font-size:.8rem;color:var(--primary-blue,#2563eb);font-weight:800">كورس مشترك فيه</span>
+                    <span style="font-size:.8rem;color:${blocked ? '#dc2626' : 'var(--primary-blue,#2563eb)'};font-weight:800">${blocked ? 'موقوف من الإدارة' : 'كورس مشترك فيه'}</span>
                     <h3 class="course-title" style="font-size:1rem;margin:8px 0">${escapeCardHtml(course.title || 'كورس')}</h3>
                     <p style="margin:0;opacity:.75">${escapeCardHtml(course.teacherName || (course.providerType === 'company' ? 'محتوى شركة' : 'كورس تعليمي'))}</p>
-                    <a class="edge-button edge-button--primary btn-join" href="course-view?id=${encodeURIComponent(course._id)}" style="display:flex;align-items:center;justify-content:center;width:100%;margin-top:12px;text-decoration:none">فتح الكورس</a>
+                    ${blocked
+                        ? '<button class="edge-button edge-button--primary btn-join" type="button" disabled style="width:100%;margin-top:12px;opacity:.6;cursor:not-allowed">موقوف مؤقتًا</button>'
+                        : `<a class="edge-button edge-button--primary btn-join" href="course-view?id=${encodeURIComponent(course._id)}" style="display:flex;align-items:center;justify-content:center;width:100%;margin-top:12px;text-decoration:none">فتح الكورس</a>`}
                 </div>
             </article>`;
         }).join('');
@@ -5376,12 +5396,16 @@ async function renderSubscribedVideos() {
         const videoCards = myVideos.map(video => {
             const image = resolveImg(video.imagePath) || 'imges/st.jpg';
             const watched = watchedVideoIds.has(String(video._id));
+            const blocked = accessBlocks.some(block =>
+                (block.contentType === 'video' && String(block.contentId) === String(video._id)) ||
+                (block.contentType === 'course' && video.courseId && String(block.contentId) === String(video.courseId))
+            );
             return `<article class="course-card" style="width:100%;box-sizing:border-box;background:var(--p-bg);border:1px solid var(--p-border);">
                 <img src="${escapeCardHtml(image)}" class="course-thumb" alt="${escapeCardHtml(video.title || 'محاضرة')}" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='imges/st.jpg'">
                 <div class="course-body" style="padding:15px;">
-                    <span style="font-size:.8rem;color:var(--primary-blue,#2563eb);font-weight:800">${watched ? 'تمت مشاهدتها' : 'مفعّلة في حسابك'}</span>
+                    <span style="font-size:.8rem;color:${blocked ? '#dc2626' : 'var(--primary-blue,#2563eb)'};font-weight:800">${blocked ? 'موقوف من الإدارة' : watched ? 'تمت مشاهدتها' : 'مفعّلة في حسابك'}</span>
                     <h3 class="course-title" style="font-size:1rem;margin:8px 0">${escapeCardHtml(video.title || 'محاضرة')}</h3>
-                    <button class="edge-button edge-button--primary btn-join" onclick="watchVideo('${escapeCardHtml(video._id)}')" style="width:100%;margin-top:12px">مشاهدة المحاضرة</button>
+                    <button class="edge-button edge-button--primary btn-join" onclick="watchVideo('${escapeCardHtml(video._id)}')" ${blocked ? 'disabled' : ''} style="width:100%;margin-top:12px;${blocked ? 'opacity:.6;cursor:not-allowed;' : ''}">${blocked ? 'موقوف مؤقتًا' : 'مشاهدة المحاضرة'}</button>
                 </div>
             </article>`;
         }).join('');

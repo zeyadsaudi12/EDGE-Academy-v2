@@ -8,6 +8,7 @@ const { cloudinary } = require('../middleware/upload');
 const mongoose = require('mongoose');
 const { getAudienceType, matchesStudentAudience, matchesStudentVideo } = require('../utils/studentAudience');
 const { isAdmin, ownsTeacherContent } = require('../utils/authorization');
+const { isContentAccessBlocked } = require('../utils/contentAccess');
 
 const isTrue = value => value === true || value === 1 || value === '1' || value === 'true';
 const cleanText = value => String(value || '').trim();
@@ -374,6 +375,9 @@ exports.getVideoById = async (req, res, next) => {
         const isPrivileged = adminAccess || staffAccess;
         if (video.hidden && !isPrivileged) return res.status(404).json({ success: false, message: 'الفيديو غير موجود' });
         if (course?.hidden && !isPrivileged) return res.status(404).json({ success: false, message: 'الفيديو غير موجود' });
+        if (isContentAccessBlocked(req.user, { videoId: video._id, courseId: video.courseId })) {
+            return res.status(403).json({ success: false, message: 'تم إيقاف الوصول إلى هذا المحتوى لهذا الطالب من الإدارة.' });
+        }
         if (!isPrivileged && !matchesStudentVideo(req.user, video, target)) {
             return res.status(403).json({ success: false, message: 'هذه المحاضرة غير متاحة لبيانات دراستك.' });
         }

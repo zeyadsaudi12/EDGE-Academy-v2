@@ -13,6 +13,7 @@ router.get('/', authenticate, allowRoles('admin'), userController.getAllUsers);
 router.get('/:id', authenticate, ownUserOr('admin'), userController.getUserById);
 router.delete('/:id', authenticate, allowRoles('admin'), userController.deleteUser);
 router.put('/:id', authenticate, ownUserOr('admin'), userController.updateUser);
+router.post('/:id/content-access', authenticate, allowRoles('admin'), userController.updateContentAccessBlock);
 
 router.post('/:id/follow', authenticate, ownUserOr('admin'), userController.follow);
 router.post('/:id/subscribe', authenticate, ownUserOr('admin'), userController.subscribe);

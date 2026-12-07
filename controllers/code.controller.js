@@ -6,6 +6,7 @@ const PlayStudy = require('../models/playStudy.model');
 const { isAdmin, ownsTeacherContent } = require('../utils/authorization');
 const mongoose = require('mongoose');
 const crypto = require('crypto');
+const { isContentAccessBlocked } = require('../utils/contentAccess');
 
 function audienceMatchesStudent(user, content) {
     const audienceType = content?.providerType === 'professor' ? 'university'
@@ -37,6 +38,9 @@ exports.verifyCode = async (req, res, next) => {
         }
 
         const course = video.courseId ? await Course.findById(video.courseId).select('audienceType providerType university grades price requiresCode').lean() : null;
+        if (isContentAccessBlocked(req.user, { videoId: video._id, courseId: video.courseId })) {
+            return res.status(403).json({ success: false, message: 'تم إيقاف الوصول إلى هذا المحتوى لهذا الطالب من الإدارة.' });
+        }
         const audienceTarget = course || video;
         if (!audienceMatchesStudent(req.user, audienceTarget)) {
             return res.status(403).json({ success: false, message: 'هذه المحاضرة متاحة للطلاب الجامعيين فقط.' });

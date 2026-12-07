@@ -6,6 +6,7 @@ const Code = require('../models/code.model');
 const mongoose = require('mongoose');
 const { cloudinary } = require('../middleware/upload');
 const { getAudienceType, matchesStudentAudience, matchesStudentVideo } = require('../utils/studentAudience');
+const { isContentAccessBlocked } = require('../utils/contentAccess');
 
 const isTrue = value => value === true || value === 1 || value === '1' || value === 'true';
 const hasValidCourseId = id => mongoose.Types.ObjectId.isValid(id);
@@ -142,6 +143,9 @@ exports.getCourseById = async (req, res, next) => {
         }
         const course = await Course.findById(req.params.id).lean();
         if (!course) return res.status(404).json({ success: false, message: 'الكورس غير موجود' });
+        if (isContentAccessBlocked(req.user, { courseId: course._id })) {
+            return res.status(403).json({ success: false, message: 'تم إيقاف الوصول إلى هذا الكورس لهذا الطالب من الإدارة.' });
+        }
         await attachCourseAccessInfo(course);
         const isAdminCatalogue = req.query.includeHidden === 'true' && req.user?.role === 'admin';
         if (course.hidden && !isAdminCatalogue) {
@@ -294,6 +298,9 @@ exports.getCourseVideosForStudent = async (req, res, next) => {
         }
         const course = await Course.findById(req.params.id).lean();
         if (!course) return res.status(404).json({ success: false, message: 'الكورس غير موجود' });
+        if (isContentAccessBlocked(req.user, { courseId: course._id })) {
+            return res.status(403).json({ success: false, message: 'تم إيقاف الوصول إلى هذا الكورس لهذا الطالب من الإدارة.' });
+        }
         await attachCourseAccessInfo(course);
         if (!audienceMatchesStudent(req.user, course)) {
             return res.status(403).json({ success: false, message: 'هذا الكورس متاح للطلاب الجامعيين فقط.' });
@@ -342,11 +349,12 @@ exports.getCourseVideosForStudent = async (req, res, next) => {
             ? purchasedAt
             : (isAdmin ? new Date(course.createdAt || now) : null);
         const videosWithStatus = videos.map(v => {
+            const accessBlocked = isContentAccessBlocked(req.user, { videoId: v._id, courseId: v.courseId });
             let isUnlocked = false;
             let unlocksAt = null;
             let daysRemaining = null;
 
-            if (accessStartedAt) {
+            if (accessStartedAt && !accessBlocked) {
                 const unlockDate = new Date(accessStartedAt);
                 unlockDate.setDate(unlockDate.getDate() + (v.releaseAfterDays || 0));
                 isUnlocked = now >= unlockDate;
@@ -362,6 +370,7 @@ exports.getCourseVideosForStudent = async (req, res, next) => {
                 imagePath: v.imagePath,
                 releaseAfterDays: v.releaseAfterDays || 0,
                 isUnlocked,
+                accessBlocked,
                 unlocksAt,
                 daysRemaining,
                 // البيانات التالية فقط للفيديوهات المفتوحة
@@ -402,6 +411,9 @@ exports.subscribeToCourse = async (req, res, next) => {
 
             const user = await User.findOne({ _id: userId, role: 'student' }).session(session);
             if (!user) throw Object.assign(new Error('المستخدم غير موجود'), { statusCode: 404 });
+            if (isContentAccessBlocked(user, { courseId: course._id })) {
+                throw Object.assign(new Error('تم إيقاف الوصول إلى هذا الكورس لهذا الطالب من الإدارة.'), { statusCode: 403 });
+            }
             if (!audienceMatchesStudent(user, course)) {
                 throw Object.assign(new Error('هذا الكورس غير متاح لبيانات دراستك.'), { statusCode: 403 });
             }

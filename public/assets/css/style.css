@@ -2936,6 +2936,14 @@ body:not(.auth-body) {
     color: var(--primary-green);
 }
 
+.user-dropdown-menu > hr {
+    display: none !important;
+}
+
+.user-dropdown-menu > .logout-btn {
+    margin-top: 4px;
+}
+
 .balance-item {
     display: flex;
     justify-content: space-between;
@@ -2952,6 +2960,43 @@ body:not(.auth-body) {
 
 .user-dropdown-menu .balance-item {
     display: none !important;
+}
+
+.subscription-action-btn {
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    min-height: 36px;
+    padding: 6px 12px;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    background: var(--surface-alt);
+    color: var(--text-dark);
+    font: inherit;
+    font-size: 0.82rem;
+    font-weight: 800;
+    line-height: 1.2;
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+}
+
+.subscription-action-btn:hover:not(:disabled) {
+    border-color: #1a6bdb;
+    background: #1a6bdb;
+    color: #fff;
+}
+
+.subscription-action-btn:focus-visible {
+    outline: 3px solid rgba(26, 107, 219, 0.35);
+    outline-offset: 2px;
+}
+
+.subscription-action-btn:disabled {
+    opacity: 0.62;
+    cursor: not-allowed;
 }
 
 .navbar-wallet-link {

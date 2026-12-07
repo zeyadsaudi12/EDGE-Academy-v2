@@ -8,6 +8,7 @@ const WalletTransaction = require('../models/walletTransaction.model');
 const mongoose = require('mongoose');
 const { cloudinary } = require('../middleware/upload');
 const { getAudienceType, matchesStudentAudience, matchesStudentVideo } = require('../utils/studentAudience');
+const { isContentAccessBlocked } = require('../utils/contentAccess');
 
 const SELF_UPDATE_FIELDS = new Set([
     'firstName', 'secondName', 'thirdName', 'lastName', 'parentPhone',
@@ -154,6 +155,9 @@ exports.subscribe = async (req, res, next) => {
         // 2. تحديث بيانات المستخدم (إضافة المحاضرة لكورسات الطالب)
         const user = await User.findById(req.params.id);
         if (!user) return res.status(404).json({ success: false, message: 'المستخدم غير موجود' });
+        if (isContentAccessBlocked(user, { videoId: video._id, courseId: video.courseId })) {
+            return res.status(403).json({ success: false, message: 'تم إيقاف الوصول إلى هذه المحاضرة لهذا الطالب من الإدارة.' });
+        }
         const target = await getAudienceTarget(video);
         if (!matchesStudentVideo(user, video, target)) {
             return res.status(403).json({ success: false, message: 'هذه المحاضرة غير متاحة لبيانات دراستك.' });
@@ -206,6 +210,9 @@ exports.subscribeFree = async (req, res, next) => {
         ]);
         if (!user) return res.status(404).json({ success: false, message: 'المستخدم غير موجود' });
         if (!video || video.hidden) return res.status(404).json({ success: false, message: 'المحاضرة غير موجودة' });
+        if (isContentAccessBlocked(user, { videoId: video._id, courseId: video.courseId })) {
+            return res.status(403).json({ success: false, message: 'تم إيقاف الوصول إلى هذه المحاضرة لهذا الطالب من الإدارة.' });
+        }
         if (video.closed) return res.status(403).json({ success: false, message: 'هذه المحاضرة مغلقة حالياً' });
         const target = await getAudienceTarget(video);
         if (!matchesStudentVideo(user, video, target)) {
@@ -269,6 +276,9 @@ exports.buyCourseBalance = async (req, res, next) => {
             await session.withTransaction(async () => {
                 const user = await User.findOne({ _id: studentId, role: 'student' }).session(session);
                 if (!user) throw Object.assign(new Error('الطالب غير موجود'), { statusCode: 404 });
+                if (isContentAccessBlocked(user, { courseId: course._id })) {
+                    throw Object.assign(new Error('تم إيقاف الوصول إلى هذا الكورس لهذا الطالب من الإدارة.'), { statusCode: 403 });
+                }
                 if (!audienceMatchesStudent(user, course)) {
                     throw Object.assign(new Error('هذا الكورس متاح للطلاب الجامعيين فقط.'), { statusCode: 403 });
                 }
@@ -354,6 +364,59 @@ exports.getUserById = async (req, res, next) => {
         const user = await User.findById(req.params.id).select('-password');
         if (!user) return res.status(404).json({ success: false, message: 'المستخدم غير موجود' });
         res.json({ success: true, user });
+    } catch (err) {
+        next(err);
+    }
+};
+
+exports.updateContentAccessBlock = async (req, res, next) => {
+    try {
+        const { contentType, contentId, blocked } = req.body || {};
+        if (!mongoose.Types.ObjectId.isValid(req.params.id) ||
+            !['video', 'course'].includes(contentType) ||
+            !mongoose.Types.ObjectId.isValid(String(contentId || '')) ||
+            typeof blocked !== 'boolean') {
+            return res.status(400).json({ success: false, message: 'بيانات إيقاف المحتوى غير صحيحة.' });
+        }
+
+        const ContentModel = contentType === 'video' ? Video : Course;
+        const [student, content] = await Promise.all([
+            User.findOne({ _id: req.params.id, role: 'student' }).select('_id contentAccessBlocks').lean(),
+            ContentModel.findById(contentId).select('_id').lean()
+        ]);
+        if (!student) return res.status(404).json({ success: false, message: 'الطالب غير موجود.' });
+        if (!content) return res.status(404).json({ success: false, message: 'المحتوى غير موجود.' });
+
+        const lock = { contentType, contentId: String(content._id) };
+        const alreadyBlocked = (student.contentAccessBlocks || []).some(item =>
+            item.contentType === contentType && String(item.contentId) === lock.contentId
+        );
+        const updated = blocked
+            ? alreadyBlocked
+                ? student
+                : await User.findOneAndUpdate(
+                    {
+                        _id: student._id,
+                        role: 'student',
+                        contentAccessBlocks: { $not: { $elemMatch: lock } }
+                    },
+                    { $push: { contentAccessBlocks: lock } },
+                    { new: true }
+                ).select('contentAccessBlocks').lean()
+            : await User.findOneAndUpdate(
+                { _id: student._id, role: 'student' },
+                { $pull: { contentAccessBlocks: lock } },
+                { new: true }
+            ).select('contentAccessBlocks').lean();
+
+        const latest = updated || await User.findById(student._id).select('contentAccessBlocks').lean();
+        if (!latest) return res.status(404).json({ success: false, message: 'الطالب غير موجود.' });
+        res.json({
+            success: true,
+            blocked,
+            contentAccessBlocks: latest.contentAccessBlocks || [],
+            message: blocked ? 'تم إيقاف وصول الطالب إلى المحتوى.' : 'تمت إعادة إتاحة المحتوى للطالب.'
+        });
     } catch (err) {
         next(err);
     }

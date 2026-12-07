@@ -8,7 +8,7 @@
 
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" href="style.css?v=20261208-wallet-v1">
+    <link rel="stylesheet" href="style.css?v=20261207-content-access-v1">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <title>تفاصيل ومحتوى الكورس | EDGE Academy</title>
     <style>
@@ -830,9 +830,14 @@
         }
         list.innerHTML = videos.map((video, index) => {
             const unlocked = Boolean(video.isUnlocked || isAdmin);
-            const meta = video.releaseAfterDays > 0 ? `<span><i class="fas fa-calendar"></i> بعد ${video.releaseAfterDays} يوم</span>` : '<span><i class="fas fa-clock"></i> متاح فور التفعيل</span>';
+            const blocked = Boolean(video.accessBlocked);
+            const meta = blocked
+                ? '<span><i class="fas fa-lock"></i> موقوف من الإدارة</span>'
+                : video.releaseAfterDays > 0 ? `<span><i class="fas fa-calendar"></i> بعد ${video.releaseAfterDays} يوم</span>` : '<span><i class="fas fa-clock"></i> متاح فور التفعيل</span>';
             const remaining = !unlocked && video.daysRemaining ? `<span><i class="fas fa-hourglass-half"></i> متاح بعد ${video.daysRemaining} يوم</span>` : '';
-            const action = unlocked
+            const action = blocked
+                ? '<button class="cv-lock-pill" disabled><i class="fas fa-lock"></i> موقوف</button>'
+                : unlocked
                 ? `<a class="cv-play-btn" href="watch?videoId=${encodeURIComponent(video._id)}&code=ALREADY_SUBSCRIBED"><i class="fas fa-play"></i> مشاهدة</a>`
                 : (hasAccess
                     ? '<button class="cv-lock-pill" disabled><i class="fas fa-clock"></i> غير متاح بعد</button>'

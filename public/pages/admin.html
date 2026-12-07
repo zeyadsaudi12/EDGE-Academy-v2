@@ -4644,6 +4644,12 @@
 
                     <!-- Tab 2: Videos & Courses -->
                     <div id="sp-videos" class="sp-tab-pane" style="display:none;">
+                        <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:16px;">
+                            <p style="margin:0;color:var(--txt2);">يمكنك إيقاف وصول هذا الطالب إلى كورس أو محاضرة بعينها.</p>
+                            <button type="button" class="topbar-btn" onclick="manageStudentContentAccess()">
+                                <i class="ti ti-lock-access"></i> إدارة إتاحة المحتوى
+                            </button>
+                        </div>
                         <div id="sp-videos-container">
                             <!-- Populated dynamically -->
                         </div>
@@ -9019,7 +9025,7 @@
             document.querySelector('.sp-tab-btn').classList.add('active');
 
             // --- Render Videos tab eagerly ---
-            renderStudentVideosTab(subVideos);
+            renderStudentVideosTab(subVideos, user.contentAccessBlocks || []);
 
             // --- Render Devices tab eagerly ---
             renderStudentDevicesTab(user);
@@ -9053,7 +9059,90 @@
             if (btn) btn.classList.add('active');
         };
 
-        function renderStudentVideosTab(subVideoIds) {
+        window.manageStudentContentAccess = async function() {
+            const student = _users.find(user => String(user._id) === String(_currentStudentId));
+            if (!student) {
+                toast('الطالب غير موجود في القائمة الحالية.', 'error');
+                return;
+            }
+
+            const courseOptions = (_courses || []).map(course =>
+                `<option value="course:${escapeHtml(String(course._id))}">${escapeHtml(course.title || 'كورس بدون اسم')}</option>`
+            ).join('');
+            const videoOptions = (_videos || []).map(video =>
+                `<option value="video:${escapeHtml(String(video._id))}">${escapeHtml(video.title || 'محاضرة بدون اسم')}</option>`
+            ).join('');
+            if (!courseOptions && !videoOptions) {
+                toast('لا يوجد كورس أو محاضرة متاحان للإدارة حالياً.', 'error');
+                return;
+            }
+
+            const blocks = Array.isArray(student.contentAccessBlocks) ? student.contentAccessBlocks : [];
+            const blockLabels = blocks.map(block => {
+                const list = block.contentType === 'course' ? _courses : _videos;
+                const content = (list || []).find(item => String(item._id) === String(block.contentId));
+                const typeLabel = block.contentType === 'course' ? 'كورس' : 'محاضرة';
+                return `<li>${typeLabel}: ${escapeHtml(content?.title || 'محتوى غير متاح')} <small>(${escapeHtml(String(block.contentId))})</small></li>`;
+            }).join('');
+            const result = await Swal.fire({
+                title: 'إدارة إتاحة المحتوى',
+                html: `
+                    <div style="text-align:right;font-family:inherit">
+                        <p style="margin:0 0 12px;color:var(--txt2)">اختر كورسًا أو محاضرة، ثم حدّد الإجراء.</p>
+                        <label for="student-access-content" style="display:block;margin:10px 0 5px;font-weight:700">المحتوى</label>
+                        <select id="student-access-content" class="swal2-select" style="width:100%;margin:0">
+                            <option value="">اختر المحتوى</option>
+                            ${courseOptions ? `<optgroup label="الكورسات">${courseOptions}</optgroup>` : ''}
+                            ${videoOptions ? `<optgroup label="المحاضرات">${videoOptions}</optgroup>` : ''}
+                        </select>
+                        <label for="student-access-action" style="display:block;margin:14px 0 5px;font-weight:700">الإجراء</label>
+                        <select id="student-access-action" class="swal2-select" style="width:100%;margin:0">
+                            <option value="block">إيقاف الوصول</option>
+                            <option value="unblock">إعادة إتاحة المحتوى</option>
+                        </select>
+                        <p style="margin:10px 0 0;color:var(--txt3);font-size:.85rem">إيقاف الوصول لا يحذف الاشتراك ولا يخصم أو يعيد أي مبلغ.</p>
+                        <div style="margin-top:16px;padding-top:12px;border-top:1px solid var(--border)">
+                            <strong>المحتوى الموقوف حاليًا</strong>
+                            ${blockLabels ? `<ul style="margin:8px 0 0;padding-right:20px">${blockLabels}</ul>` : '<p style="margin:7px 0 0;color:var(--txt3)">لا يوجد محتوى موقوف لهذا الطالب.</p>'}
+                        </div>
+                    </div>`,
+                showCancelButton: true,
+                confirmButtonText: 'تطبيق',
+                cancelButtonText: 'إلغاء',
+                preConfirm: () => {
+                    const selection = document.getElementById('student-access-content')?.value || '';
+                    const action = document.getElementById('student-access-action')?.value;
+                    const [contentType, contentId] = selection.split(':');
+                    if (!contentId || !['course', 'video'].includes(contentType)) {
+                        Swal.showValidationMessage('اختر كورسًا أو محاضرة أولاً.');
+                        return false;
+                    }
+                    return { contentType, contentId, blocked: action === 'block' };
+                }
+            });
+            if (!result.isConfirmed) return;
+
+            try {
+                const response = await fetch(`${API}/api/users/${encodeURIComponent(_currentStudentId)}/content-access`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(result.value)
+                });
+                const data = await response.json();
+                if (!response.ok || !data.success) {
+                    toast(data.message || 'تعذر تحديث إتاحة المحتوى.', 'error');
+                    return;
+                }
+                student.contentAccessBlocks = data.contentAccessBlocks || [];
+                renderStudentVideosTab(student.subscribedVideos || [], student.contentAccessBlocks);
+                toast(data.message, 'success');
+            } catch (err) {
+                console.error('Update student content access failed:', err);
+                toast('تعذر الاتصال بالخادم لتحديث إتاحة المحتوى.', 'error');
+            }
+        };
+
+        function renderStudentVideosTab(subVideoIds, contentAccessBlocks = []) {
             const container = document.getElementById('sp-videos-container');
             if (!subVideoIds || subVideoIds.length === 0) {
                 container.innerHTML = `<div style="text-align:center;padding:40px;color:var(--txt3)"><i class="ti ti-video-off" style="font-size:2rem;display:block;margin-bottom:10px"></i>لا توجد فيديوهات مشتركة بعد</div>`;
@@ -9064,6 +9153,10 @@
                 const idStr = typeof vid === 'object' ? (vid.$oid || vid._id || JSON.stringify(vid)) : String(vid);
                 return _videos.find(v => String(v._id) === idStr || String(v._id?.$oid) === idStr) || { _id: idStr, title: idStr, subject: '—' };
             });
+            const isAccessBlocked = video => contentAccessBlocks.some(block =>
+                (block.contentType === 'video' && String(block.contentId) === String(video._id)) ||
+                (block.contentType === 'course' && video.courseId && String(block.contentId) === String(video.courseId))
+            );
             container.innerHTML = `
                 <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px">
                     ${matched.map(v => `
@@ -9073,7 +9166,7 @@
                             </div>
                             <div style="min-width:0">
                                 <div style="font-size:13px;font-weight:700;color:var(--txt);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${v.title || 'فيديو غير معروف'}</div>
-                                <div style="font-size:11px;color:var(--txt3);margin-top:2px">${v.subject || v.grade || '—'}</div>
+                                <div style="font-size:11px;color:${isAccessBlocked(v) ? 'var(--danger,#dc2626)' : 'var(--txt3)'};margin-top:2px">${isAccessBlocked(v) ? 'موقوف من الإدارة' : (v.subject || v.grade || '—')}</div>
                             </div>
                         </div>
                     `).join('')}

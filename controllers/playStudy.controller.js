@@ -12,6 +12,7 @@ const { PDFParse } = require('pdf-parse');
 const { parseExamText, parseAnswersText, cleanAnswerValue } = require('./exam.controller');
 const { matchesStudentVideo } = require('../utils/studentAudience');
 const { getWalletAmountForGamePoints } = require('../utils/gamePointsConversion');
+const { isContentAccessBlocked } = require('../utils/contentAccess');
 
 const QUIZ_TOKEN_TTL_MS = 15 * 60 * 1000;
 const QUIZ_TOKEN_BYTES = 32;
@@ -28,6 +29,7 @@ async function getVideoAudienceTarget(video) {
 
 function hasVideoPlayStudyAccess(user, video, target = video) {
     if (!user || user.role !== 'student' || !video || video.hidden || target?.hidden) return false;
+    if (isContentAccessBlocked(user, { videoId: video._id, courseId: video.courseId })) return false;
     if (video.courseId) {
         const enrollment = user.subscribedCourses?.find(entry => String(entry.courseId) === String(video.courseId));
         if (!enrollment) return false;
