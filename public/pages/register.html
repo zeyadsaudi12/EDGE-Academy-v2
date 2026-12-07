@@ -77,6 +77,125 @@
             color: #60a5fa;
         }
 
+        /* ── Stage Cards & Grade Pills (Step 2) ── */
+        .stage-cards-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 12px;
+        }
+        .stage-option-card {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            width: 100%;
+            padding: 13px 15px;
+            border-radius: 16px;
+            border: 1.5px solid var(--border, rgba(26, 107, 219, 0.16));
+            background: var(--surface, #ffffff);
+            color: var(--text-dark, #1a2744);
+            font-family: inherit;
+            font-size: 0.94rem;
+            font-weight: 800;
+            text-align: right;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .stage-option-card[data-stage="university"] {
+            grid-column: 1 / -1;
+        }
+        .stage-option-card:hover {
+            border-color: var(--primary, #1a6bdb);
+            transform: translateY(-1px);
+        }
+        .stage-option-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 12px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            background: var(--surface-alt, #eef4ff);
+            color: var(--gray, #64748b);
+            font-size: 1.2rem;
+            transition: all 0.2s ease;
+        }
+        .stage-option-card.active {
+            border-color: var(--primary, #1a6bdb);
+            background: color-mix(in srgb, var(--primary, #1a6bdb) 8%, var(--surface, #ffffff));
+            color: var(--primary, #1a6bdb);
+            box-shadow: 0 6px 18px color-mix(in srgb, var(--primary, #1a6bdb) 14%, transparent);
+        }
+        .stage-option-card.active .stage-option-icon {
+            background: var(--primary, #1a6bdb);
+            color: #ffffff;
+        }
+        body.dark-mode .stage-option-card {
+            background: var(--surface, #152038);
+            border-color: rgba(61, 142, 240, 0.24);
+            color: var(--text-dark, #e8effe);
+        }
+        body.dark-mode .stage-option-icon {
+            background: #1c2e50;
+            color: #9bb3d8;
+        }
+        body.dark-mode .stage-option-card.active {
+            background: rgba(26, 107, 219, 0.16);
+            border-color: #3d8ef0;
+            color: #8fc0ff;
+        }
+        body.dark-mode .stage-option-card.active .stage-option-icon {
+            background: var(--primary, #1a6bdb);
+            color: #ffffff;
+        }
+        .grade-pills-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 10px;
+        }
+        .grade-pill-btn {
+            padding: 12px 10px;
+            border-radius: 14px;
+            border: 1.5px solid var(--border, rgba(26, 107, 219, 0.16));
+            background: var(--surface-alt, #f1f5fd);
+            color: var(--text-dark, #1a2744);
+            font-family: inherit;
+            font-size: 0.86rem;
+            font-weight: 700;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .grade-pill-btn:hover {
+            border-color: var(--primary, #1a6bdb);
+            color: var(--primary, #1a6bdb);
+        }
+        .grade-pill-btn.active {
+            border-color: var(--primary, #1a6bdb);
+            background: color-mix(in srgb, var(--primary, #1a6bdb) 12%, var(--surface, #ffffff));
+            color: var(--primary, #1a6bdb);
+            font-weight: 800;
+            box-shadow: 0 4px 12px color-mix(in srgb, var(--primary, #1a6bdb) 16%, transparent);
+        }
+        body.dark-mode .grade-pill-btn {
+            background: #1c2e50;
+            border-color: rgba(61, 142, 240, 0.22);
+            color: #e8effe;
+        }
+        body.dark-mode .grade-pill-btn.active {
+            background: rgba(26, 107, 219, 0.22);
+            border-color: #3d8ef0;
+            color: #8fc0ff;
+        }
+        @media (max-width: 520px) {
+            .stage-cards-grid {
+                grid-template-columns: 1fr;
+            }
+            .grade-pills-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
         body.auth-body .form-panel.auth-card *,
         body.auth-body .form-panel.auth-card *::before,
         body.auth-body .form-panel.auth-card *::after {
@@ -899,54 +1018,46 @@
                             </div>
                         </div>
 
-                        <!-- اختيار نوع التعليم: مدرسة أو جامعة -->
+                        <!-- اختيار المرحلة الدراسية ببطاقات عصرية -->
                         <div class="form-group" style="margin-bottom: 16px;">
-                            <label
-                                style="font-weight: 800; display: flex; align-items: center; gap: 6px; margin-bottom: 6px;">
-                                <i class="ti ti-school" style="color:#1268d9;"></i> المرحلة التعليمية *
+                            <label style="font-weight: 800; display: flex; align-items: center; gap: 6px; margin-bottom: 10px;">
+                                المرحلة الدراسية <span style="color: #ef4444;">*</span>
                             </label>
-                            <div class="education-type-selector" role="radiogroup" aria-label="المرحلة التعليمية">
-                                <label class="edu-radio-card active" id="eduCardSchool">
-                                    <input type="radio" name="educationType" value="school"
-                                        aria-label="تعليم ما قبل الجامعي" checked
-                                        onchange="onEducationTypeChange('school')">
-                                    <span class="edu-card-icon" aria-hidden="true"><i class="ti ti-school"></i></span>
-                                    <span class="edu-card-copy">
-                                        <strong>تعليم ما قبل الجامعي</strong>
-                                        <small>إعدادي أو ثانوي</small>
-                                    </span>
-                                    <span class="edu-card-check" aria-hidden="true"><i class="ti ti-check"></i></span>
-                                </label>
-                                <label class="edu-radio-card" id="eduCardUniversity">
-                                    <input type="radio" name="educationType" value="university" aria-label="تعليم جامعي"
-                                        onchange="onEducationTypeChange('university')">
-                                    <span class="edu-card-icon" aria-hidden="true"><i
-                                            class="ti ti-building-bank"></i></span>
-                                    <span class="edu-card-copy">
-                                        <strong>تعليم جامعي</strong>
-                                        <small>طالب أو خريج جامعي</small>
-                                    </span>
-                                    <span class="edu-card-check" aria-hidden="true"><i class="ti ti-check"></i></span>
-                                </label>
+                            <div style="display:none;" aria-hidden="true">
+                                <input type="radio" name="educationType" id="eduRadioSchool" value="school" checked onchange="onEducationTypeChange('school')">
+                                <input type="radio" name="educationType" id="eduRadioUniversity" value="university" onchange="onEducationTypeChange('university')">
+                            </div>
+                            <div class="stage-cards-grid" id="stageCardsGrid" role="radiogroup" aria-label="المرحلة الدراسية">
+                                <button type="button" class="stage-option-card" data-stage="secondary" onclick="selectRegisterStage('secondary')" aria-pressed="false">
+                                    <span class="stage-option-icon" aria-hidden="true"><i class="ti ti-school"></i></span>
+                                    <span class="stage-option-title">المرحلة الثانوية</span>
+                                </button>
+                                <button type="button" class="stage-option-card" data-stage="prep" onclick="selectRegisterStage('prep')" aria-pressed="false">
+                                    <span class="stage-option-icon" aria-hidden="true"><i class="ti ti-book"></i></span>
+                                    <span class="stage-option-title">المرحلة الإعدادية</span>
+                                </button>
+                                <button type="button" class="stage-option-card" data-stage="university" onclick="selectRegisterStage('university')" aria-pressed="false">
+                                    <span class="stage-option-icon" aria-hidden="true"><i class="ti ti-building"></i></span>
+                                    <span class="stage-option-title">المرحلة الجامعية</span>
+                                </button>
                             </div>
                         </div>
 
                         <!-- حقول المدارس (إعدادي / ثانوي) -->
                         <div id="schoolFieldsContainer">
-                            <div class="form-group">
-                                <label>المرحلة الدراسية*</label>
-                                <select id="schoolStageSelect" name="schoolStage" required
-                                    onchange="onSchoolStageChange(this.value)">
-                                    <option value="">اختر المرحلة الدراسية</option>
-                                    <option value="prep">المرحلة الإعدادية</option>
-                                    <option value="secondary">المرحلة الثانوية</option>
-                                </select>
-                            </div>
+                            <select id="schoolStageSelect" name="schoolStage" style="display:none;" onchange="onSchoolStageChange(this.value)">
+                                <option value="">اختر المرحلة الدراسية</option>
+                                <option value="prep">المرحلة الإعدادية</option>
+                                <option value="secondary">المرحلة الثانوية</option>
+                            </select>
                             <div class="form-group" id="schoolGradeRow" style="display:none;">
-                                <label>الصف الدراسي*</label>
-                                <select id="gradeSelect" name="grade" required disabled>
+                                <label style="font-weight: 800; display: flex; align-items: center; gap: 6px; margin-bottom: 10px;">
+                                    الصف الدراسي <span style="color: #ef4444;">*</span>
+                                </label>
+                                <select id="gradeSelect" name="grade" style="display:none;" disabled>
                                     <option value="">اختر الصف الدراسي</option>
                                 </select>
+                                <div class="grade-pills-grid" id="gradePillsGrid" role="radiogroup" aria-label="الصف الدراسي"></div>
                             </div>
                             <div class="form-row">
                                 <div class="form-group" id="sectionGroup">
@@ -1093,7 +1204,7 @@
 
     <!-- SweetAlert2 -->
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-    <script src="script.js?v=20261207-theme-fix-v1" defer></script>
+    <script src="script.js?v=20261207-register-stages-v1" defer></script>
     <script src="disable-inspect.js" defer></script>
 </body>
 

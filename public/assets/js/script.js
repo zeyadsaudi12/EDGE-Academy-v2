@@ -11,7 +11,7 @@
     if (document.querySelector('script[data-edge-site-appearance]')) return;
     const loader = document.createElement('script');
     const appBase = `${window.location.origin}${window.location.pathname.includes('/masar') ? '/masar' : ''}`;
-    loader.src = `${appBase}/site-appearance.js?v=20261205-v5`;
+    loader.src = `${appBase}/site-appearance.js?v=20261207-v6`;
     loader.async = true;
     loader.dataset.edgeSiteAppearance = 'true';
     (document.head || document.documentElement).appendChild(loader);
@@ -1565,10 +1565,49 @@ function initSearchableGovernorateSelect() {
 // ==========================================
 // University & Partner Dynamic Handlers
 // ==========================================
+function selectRegisterStage(stage) {
+    document.querySelectorAll('#stageCardsGrid .stage-option-card').forEach(btn => {
+        const isMatch = btn.dataset.stage === stage;
+        btn.classList.toggle('active', isMatch);
+        btn.setAttribute('aria-pressed', isMatch ? 'true' : 'false');
+    });
+
+    const radioSchool = document.getElementById('eduRadioSchool');
+    const radioUniv = document.getElementById('eduRadioUniversity');
+    const stageSelect = document.getElementById('schoolStageSelect');
+
+    if (stage === 'university') {
+        if (radioUniv) radioUniv.checked = true;
+        if (stageSelect) stageSelect.value = '';
+        onSchoolStageChange('');
+        onEducationTypeChange('university');
+        return;
+    }
+
+    if (radioSchool) radioSchool.checked = true;
+    onEducationTypeChange('school');
+    if (stageSelect) stageSelect.value = stage;
+    onSchoolStageChange(stage);
+}
+window.selectRegisterStage = selectRegisterStage;
+
+function selectRegisterGrade(grade) {
+    const gradeSelect = document.getElementById('gradeSelect');
+    if (gradeSelect) gradeSelect.value = grade;
+    document.querySelectorAll('#gradePillsGrid .grade-pill-btn').forEach(btn => {
+        const isMatch = btn.dataset.grade === grade;
+        btn.classList.toggle('active', isMatch);
+        btn.setAttribute('aria-pressed', isMatch ? 'true' : 'false');
+    });
+    updateSectionVisibility();
+}
+window.selectRegisterGrade = selectRegisterGrade;
+
 function onSchoolStageChange(stage) {
     const gradeSelect = document.getElementById('gradeSelect');
     const gradeRow = document.getElementById('schoolGradeRow');
     const stageSelect = document.getElementById('schoolStageSelect');
+    const pillsGrid = document.getElementById('gradePillsGrid');
     if (!gradeSelect || !gradeRow || !stageSelect) return;
 
     const gradesByStage = {
@@ -1580,8 +1619,13 @@ function onSchoolStageChange(stage) {
     grades.forEach(grade => gradeSelect.add(new Option(grade, grade)));
     gradeSelect.value = '';
     gradeSelect.disabled = !grades.length;
-    gradeSelect.required = Boolean(grades.length);
+    gradeSelect.required = false;
     gradeRow.style.display = grades.length ? '' : 'none';
+    if (pillsGrid) {
+        pillsGrid.innerHTML = grades.map(grade => `
+            <button type="button" class="grade-pill-btn" data-grade="${escapeCardHtml(grade)}" onclick="selectRegisterGrade('${escapeCardHtml(grade)}')" aria-pressed="false">${escapeCardHtml(grade)}</button>
+        `).join('');
+    }
     stageSelect.setAttribute('aria-invalid', 'false');
     updateSectionVisibility();
 }
@@ -1608,9 +1652,10 @@ function onEducationTypeChange(type) {
         schoolContainer.style.display = isUniv ? 'none' : 'block';
         univContainer.style.display = isUniv ? 'block' : 'none';
     }
-    if (schoolStageSelect) schoolStageSelect.required = !isUniv;
+    const hasStageCards = Boolean(document.getElementById('stageCardsGrid'));
+    if (schoolStageSelect) schoolStageSelect.required = !isUniv && !hasStageCards;
     if (gradeSelect) {
-        gradeSelect.required = !isUniv && Boolean(schoolStageSelect?.value);
+        gradeSelect.required = !isUniv && !hasStageCards && Boolean(schoolStageSelect?.value);
         gradeSelect.disabled = isUniv || !schoolStageSelect?.value;
     }
     if (sectionSelect) sectionSelect.required = !isUniv;

@@ -300,7 +300,32 @@
             html, body { font-family: var(--theme-font-family) !important; }
             html[data-site-appearance="active"] body :not(i):not(svg):not(svg *):not([class*="icon"]):not([class*="ti-"]):not([class~="fa"]):not([class~="fas"]):not([class~="far"]):not([class~="fab"]):not([class^="fa-"]):not([class*=" fa-"]){font-family:var(--theme-font-family)!important;}
             body { font-size: var(--theme-font-size) !important; color: var(--text-dark, var(--txt)) !important; background-color: var(--bg) !important; }
-            body.dark-mode { --theme-card-background:${config.cardBackgroundColorDark}; --theme-card-border:${config.cardBorderColorDark}; }
+            body.dark-mode {
+                --bg: #0d1526;
+                --bg2: #152038;
+                --bg3: #1c2e50;
+                --surface: #152038;
+                --surface-alt: #1c2e50;
+                --creamy-white: #152038;
+                --panel-white: #152038;
+                --text-dark: #e8effe;
+                --txt: #e8effe;
+                --txt1: #e8effe;
+                --txt2: #b4c3df;
+                --txt3: #8aa0c8;
+                --gray: #8aa0c8;
+                --border: rgba(61, 142, 240, 0.22);
+                --border2: rgba(61, 142, 240, 0.34);
+                --header-outer: #0d1526;
+                --header-inner: rgba(21, 32, 56, 0.88);
+                --header-text: #3d8ef0;
+                --button-outline-bg: #1c2e50;
+                --button-outline-text: #e8effe;
+                --input-bg: #1c2e50;
+                --input-border: #2a4070;
+                --theme-card-background: ${config.cardBackgroundColorDark};
+                --theme-card-border: ${config.cardBorderColorDark};
+            }
             html[data-site-appearance="active"] body:not(.dark-mode) header .header-inner { background:var(--theme-navbar-background)!important;color:var(--theme-navbar-text)!important;border-color:color-mix(in srgb,var(--primary) 16%,transparent)!important; }
             html[data-site-appearance="active"] body:not(.dark-mode) header .header-inner .nav-link-item:not(.active) { color:var(--theme-navbar-text)!important; }
             html[data-site-appearance="active"] body:not(.dark-mode) header .header-inner .header-brand,
