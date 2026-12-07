@@ -5710,9 +5710,9 @@ window.toggleMobileMenu = () => {
 
         const isOpen = mobileMenu.classList.contains('active');
 
-        const menuButton = document.querySelector('.hamburger-btn');
-
-        if (menuButton) menuButton.setAttribute('aria-expanded', String(isOpen));
+        document.querySelectorAll('.hamburger-btn, .mobile-more-button').forEach(menuButton => {
+            menuButton.setAttribute('aria-expanded', String(isOpen));
+        });
 
         const icon = document.querySelector('.hamburger-btn i');
 
@@ -5725,6 +5725,58 @@ window.toggleMobileMenu = () => {
     }
 
 };
+
+// On phones, keep the primary destinations within thumb reach and move the
+// less-used links into the existing mobile menu.
+function initMobileBottomNav() {
+    const header = document.querySelector('header');
+    const headerLinks = header?.querySelector('.header-center');
+    const mobileMenu = document.getElementById('mobileNavMenu');
+    if (!headerLinks || !mobileMenu || document.querySelector('.mobile-bottom-nav')) return;
+
+    const links = [...headerLinks.querySelectorAll('a[href]')];
+    const byHref = new Map(links.map(link => [link.getAttribute('href').replace(/^\/+|\/$/g, ''), link]));
+    const home = byHref.get('') || byHref.get('index');
+    const courses = byHref.get('courses');
+    const teachers = byHref.get('teachers');
+    const profile = document.querySelector('#mobileAuthUser a[href="profile"], #mobileAuthUser a[href="/profile"]')
+        || mobileMenu.querySelector('a[href="profile"], a[href="/profile"]');
+
+    // Don't replace dashboards that use a different navigation model.
+    if (!home || !courses || !teachers || !profile) return;
+
+    const path = window.location.pathname.replace(/\/$/, '');
+    const activeTopLink = headerLinks.querySelector('a.nav-link-item.active');
+    const activeHref = activeTopLink?.getAttribute('href')?.replace(/^\/+|\/$/g, '') || '';
+    const icon = {
+        home: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1V10Z"/></svg>',
+        courses: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4.5A2.5 2.5 0 0 1 7.5 2H21v17H7.5A2.5 2.5 0 0 0 5 21.5v-17Z"/><path d="M5 4.5v17M9 6h8M9 10h8"/></svg>',
+        teachers: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v2M9.5 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM17 11a4 4 0 0 0 0-8M21 21v-2a4 4 0 0 0-3-3.87"/></svg>',
+        profile: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>',
+        more: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></svg>'
+    };
+    const destinations = [
+        { key: 'home', link: home, label: 'الرئيسية' },
+        { key: 'courses', link: courses, label: 'الكورسات' },
+        { key: 'teachers', link: teachers, label: 'المعلمين' },
+        { key: 'profile', link: profile, label: 'حسابي' }
+    ];
+
+    const nav = document.createElement('nav');
+    nav.className = 'mobile-bottom-nav';
+    nav.setAttribute('aria-label', 'التنقل الرئيسي');
+    nav.innerHTML = destinations.map(item => {
+        const href = item.link.getAttribute('href');
+        const isActive = item.key === 'home'
+            ? (!activeHref && (path === '' || path === '/'))
+            : (activeHref === item.key || path.endsWith(`/${item.key}`) || path.endsWith(`/${item.key}.html`));
+        return `<a class="mobile-bottom-link${isActive ? ' active' : ''}" href="${href}"${isActive ? ' aria-current="page"' : ''}>${icon[item.key]}<span>${item.label}</span></a>`;
+    }).join('') + `<button class="mobile-bottom-link mobile-more-button" type="button" aria-expanded="false" aria-controls="mobileNavMenu">${icon.more}<span>المزيد</span></button>`;
+
+    document.body.classList.add('mobile-bottom-nav-enabled');
+    document.body.appendChild(nav);
+    nav.querySelector('.mobile-more-button')?.addEventListener('click', () => window.toggleMobileMenu());
+}
 
 // تحديث قائمة الموبايل بحسب حالة تسجيل الدخول
 
@@ -5768,6 +5820,7 @@ function updateMobileMenuAuth() {
 
 document.addEventListener('DOMContentLoaded', () => {
 
+    initMobileBottomNav();
     updateMobileMenuAuth();
 
     document.querySelectorAll('#mobileNavMenu a, #mobileNavMenu button').forEach(item => {
@@ -5779,7 +5832,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const icon = menuButton?.querySelector('i');
 
             if (mobileMenu) mobileMenu.classList.remove('active');
-            if (menuButton) menuButton.setAttribute('aria-expanded', 'false');
+            document.querySelectorAll('.hamburger-btn, .mobile-more-button').forEach(button => button.setAttribute('aria-expanded', 'false'));
             if (icon) icon.className = 'fas fa-bars';
 
         });
@@ -6253,7 +6306,7 @@ window.addEventListener('keydown', (e) => {
     const icon = menuButton?.querySelector('i');
 
     if (mobileMenu) mobileMenu.classList.remove('active');
-    if (menuButton) menuButton.setAttribute('aria-expanded', 'false');
+    document.querySelectorAll('.hamburger-btn, .mobile-more-button').forEach(button => button.setAttribute('aria-expanded', 'false'));
     if (icon) icon.className = 'fas fa-bars';
 
 });
@@ -6268,7 +6321,7 @@ window.addEventListener('click', (e) => {
 
     }
 
-    if (!e.target.closest('.hamburger-btn') && !e.target.closest('#mobileNavMenu')) {
+    if (!e.target.closest('.hamburger-btn') && !e.target.closest('.mobile-more-button') && !e.target.closest('#mobileNavMenu')) {
 
         const mobileMenu = document.getElementById('mobileNavMenu');
 
@@ -6278,7 +6331,7 @@ window.addEventListener('click', (e) => {
 
             const menuButton = document.querySelector('.hamburger-btn');
 
-            if (menuButton) menuButton.setAttribute('aria-expanded', 'false');
+            document.querySelectorAll('.hamburger-btn, .mobile-more-button').forEach(button => button.setAttribute('aria-expanded', 'false'));
 
             const icon = document.querySelector('.hamburger-btn i');
 
