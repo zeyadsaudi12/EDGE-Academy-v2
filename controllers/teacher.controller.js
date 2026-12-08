@@ -6,6 +6,7 @@ const VideoQuestion = require('../models/videoQuestion.model');
 const Attendance = require('../models/attendance.model');
 const Course = require('../models/course.model');
 const Code = require('../models/code.model');
+const WalletTransaction = require('../models/walletTransaction.model');
 const TeacherApplication = require('../models/teacherApplication.model');
 const mongoose = require('mongoose');
 const crypto = require('crypto');
@@ -203,29 +204,47 @@ exports.getTeacherDashboard = async (req, res, next) => {
         }).sort({ scannedAt: -1 }).lean();
 
         // Real students strictly associated with this teacher (followers, direct center students, video viewers, exam takers, attendees)
-        const [followerStudents, directStudents] = await Promise.all([
+        const teacherCourses = await Course.find({ teacherId: String(req.params.id) }).lean();
+        const teacherCourseIds = teacherCourses.map(course => String(course._id));
+        const [followerStudents, directStudents, courseSubscriberStudents, videoSubscriberStudents] = await Promise.all([
             User.find({ role: 'student', followedTeachers: String(req.params.id) }).select('_id').lean(),
-            User.find({ role: 'student', teacherId: String(req.params.id) }).select('_id').lean()
+            User.find({ role: 'student', teacherId: String(req.params.id) }).select('_id').lean(),
+            teacherCourseIds.length
+                ? User.find({ role: 'student', 'subscribedCourses.courseId': { $in: teacherCourseIds } }).select('_id').lean()
+                : [],
+            videoIds.length
+                ? User.find({ role: 'student', subscribedVideos: { $in: videoIds } }).select('_id').lean()
+                : []
         ]);
         const followerIds = followerStudents.map(s => String(s._id));
         const directStudentIds = directStudents.map(s => String(s._id));
+        const courseSubscriberIds = courseSubscriberStudents.map(s => String(s._id));
+        const videoSubscriberIds = videoSubscriberStudents.map(s => String(s._id));
 
         const allRealTeacherStudents = new Set([
             ...followerIds,
             ...directStudentIds,
+            ...courseSubscriberIds,
+            ...videoSubscriberIds,
             ...uniqueViewers,
             ...resultStudentIds,
             ...attendances.map(a => String(a.studentId)).filter(Boolean)
         ]);
 
         // ── Comprehensive Real Analytics for Teacher Dashboard ──
-        const [teacherCourses, teacherStudents, allUsedCodes] = await Promise.all([
-            Course.find({ teacherId: String(req.params.id) }).lean(),
+        const [teacherStudents, allUsedCodes, coursePurchaseTransactions] = await Promise.all([
             User.find({
                 role: 'student',
                 _id: { $in: [...allRealTeacherStudents].filter(id => mongoose.Types.ObjectId.isValid(id)) }
             }).select('_id firstName lastName username phone parentPhone grade educationType university governorate createdAt subscribedVideos subscribedCourses balance lastActive').sort({ createdAt: -1 }).lean(),
-            Code.find({ videoId: { $in: videoIds }, used: true }).sort({ updatedAt: -1 }).lean()
+            Code.find({ videoId: { $in: videoIds }, used: true }).sort({ updatedAt: -1 }).lean(),
+            teacherCourseIds.length
+                ? WalletTransaction.find({
+                    type: 'course_purchase',
+                    direction: 'debit',
+                    referenceId: { $in: teacherCourseIds }
+                }).lean()
+                : []
         ]);
 
         // 1. Demographics & Groups — only THIS teacher's students
@@ -369,6 +388,11 @@ exports.getTeacherDashboard = async (req, res, next) => {
                 return cd >= d && cd < nextD;
             });
             const lecturesAmount = codesInMonth.reduce((sum, c) => sum + (Number(c.value) || 0), 0);
+            const coursePurchasesInMonth = coursePurchaseTransactions.filter(transaction => {
+                const purchaseDate = new Date(transaction.createdAt);
+                return purchaseDate >= d && purchaseDate < nextD;
+            });
+            const coursesAmount = coursePurchasesInMonth.reduce((sum, transaction) => sum + (Number(transaction.amount) || 0), 0);
 
             const regsInMonth = teacherStudents.filter(s => {
                 const sd = new Date(s.createdAt);
@@ -377,8 +401,8 @@ exports.getTeacherDashboard = async (req, res, next) => {
 
             monthlySales.push({
                 month: monthKey,
-                total: lecturesAmount,
-                courses: 0,
+                total: lecturesAmount + coursesAmount,
+                courses: coursesAmount,
                 packages: 0,
                 lectures: lecturesAmount,
                 centers: 0,
@@ -387,6 +411,7 @@ exports.getTeacherDashboard = async (req, res, next) => {
         }
 
         const totalUsedCodesAmount = allUsedCodes.reduce((sum, c) => sum + (Number(c.value) || 0), 0);
+        const totalCoursePurchasesAmount = coursePurchaseTransactions.reduce((sum, transaction) => sum + (Number(transaction.amount) || 0), 0);
 
         const realStats = {
             videosCount: videoRows.length,
@@ -427,8 +452,8 @@ exports.getTeacherDashboard = async (req, res, next) => {
                 },
                 monthlySales,
                 salesSummary: {
-                    totalSales: totalUsedCodesAmount,
-                    courses: { amount: 0, count: 0 },
+                    totalSales: totalUsedCodesAmount + totalCoursePurchasesAmount,
+                    courses: { amount: totalCoursePurchasesAmount, count: coursePurchaseTransactions.length },
                     packages: { amount: 0, count: 0 },
                     lectures: { amount: totalUsedCodesAmount, count: allUsedCodes.length },
                     centers: { amount: 0, count: attendances.length }
@@ -758,7 +783,7 @@ exports.getTeacherStudentRecord = async (req, res, next) => {
         // students by phone, username, or database ID.
         const [teacher, courses, exams] = await Promise.all([
             Teacher.findById(teacherId).select('name subjectAr').lean(),
-            Course.find({ teacherId: String(teacherId) }).select('_id').lean(),
+            Course.find({ teacherId: String(teacherId) }).select('_id title price').lean(),
             Exam.find({ teacherId: String(teacherId) }).select('_id title totalMarks duration questions results').lean()
         ]);
 
@@ -771,6 +796,7 @@ exports.getTeacherStudentRecord = async (req, res, next) => {
         }).select('_id title price playlistName').lean();
         const videoIds = videos.map(v => String(v._id));
         const videoMap = Object.fromEntries(videos.map(v => [String(v._id), v]));
+        const courseMap = Object.fromEntries(courses.map(course => [String(course._id), course]));
 
         // 1. Attendance records for this student and this teacher (centers + online)
         const attendances = await Attendance.find({
@@ -814,7 +840,11 @@ exports.getTeacherStudentRecord = async (req, res, next) => {
 
         videoIds.forEach(vid => {
             const vObj = videoMap[vid];
-            const isSubscribed = Array.isArray(student.subscribedVideos) && student.subscribedVideos.map(String).includes(vid);
+            const isSubscribed = Array.isArray(student.subscribedVideos) && student.subscribedVideos.some(entry =>
+                String(typeof entry === 'object'
+                    ? (entry.videoId?._id || entry.videoId || entry._id || '')
+                    : entry) === vid
+            );
             const watchInfo = watchedMap[vid];
             if (isSubscribed || watchInfo) {
                 studentWatchedVideos.push({
@@ -822,12 +852,27 @@ exports.getTeacherStudentRecord = async (req, res, next) => {
                     title: vObj ? vObj.title : 'محاضرة',
                     playlistName: vObj ? vObj.playlistName : '',
                     price: vObj ? vObj.price : 0,
+                    isSubscribed,
                     isWatched: !!watchInfo,
                     watchCount: watchInfo ? (watchInfo.watchCount || 1) : 0,
                     watchedAt: watchInfo ? watchInfo.watchedAt : null
                 });
             }
         });
+
+        const purchasedCourses = (student.subscribedCourses || [])
+            .filter(entry => courseIds.includes(String(entry.courseId || entry._id || '')))
+            .map(entry => {
+                const courseId = String(entry.courseId || entry._id || '');
+                const course = courseMap.get(courseId);
+                return {
+                    courseId,
+                    title: course?.title || 'كورس',
+                    price: course?.price ?? 0,
+                    purchasedAt: entry.purchasedAt || null,
+                    codeUsed: entry.codeUsed || ''
+                };
+            });
 
         const fullName = `${student.firstName || ''} ${student.secondName || ''} ${student.lastName || ''}`.replace(/\s+/g, ' ').trim() || student.username;
         const studentResponse = {
@@ -863,6 +908,7 @@ exports.getTeacherStudentRecord = async (req, res, next) => {
             student: studentResponse,
             attendances,
             examResults: studentExamResults,
+            purchasedCourses,
             watchedVideos: studentWatchedVideos,
             stats: {
                 attendancesCount: attendances.length,

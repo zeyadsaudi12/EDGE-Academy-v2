@@ -3461,6 +3461,7 @@
                     <button type="button" class="td-m-btn active" onclick="switchTdModalTab('attendances', this)" style="background:var(--dash-primary); color:#fff; border:none; padding:8px 16px; border-radius:8px; font-weight:800; cursor:pointer;"><i class="ti ti-map-pin"></i> سجل حضور السناتر (<span id="tdModalBadgeAttend">0</span>)</button>
                     <button type="button" class="td-m-btn" onclick="switchTdModalTab('exams', this)" style="background:transparent; color:var(--dash-muted); border:none; padding:8px 16px; border-radius:8px; font-weight:800; cursor:pointer;"><i class="ti ti-checklist"></i> نتائج الامتحانات (<span id="tdModalBadgeExams">0</span>)</button>
                     <button type="button" class="td-m-btn" onclick="switchTdModalTab('videos', this)" style="background:transparent; color:var(--dash-muted); border:none; padding:8px 16px; border-radius:8px; font-weight:800; cursor:pointer;"><i class="ti ti-video"></i> المحاضرات والتفاعل (<span id="tdModalBadgeVideos">0</span>)</button>
+                    <button type="button" class="td-m-btn" onclick="switchTdModalTab('purchases', this)" style="background:transparent; color:var(--dash-muted); border:none; padding:8px 16px; border-radius:8px; font-weight:800; cursor:pointer;"><i class="ti ti-shopping-bag"></i> المشتريات (<span id="tdModalBadgePurchases">0</span>)</button>
                 </div>
 
                 <div id="tdPane-attendances" class="td-pane" style="display:block;">
@@ -3473,6 +3474,10 @@
 
                 <div id="tdPane-videos" class="td-pane" style="display:none;">
                     <div class="dash-table-wrap"><table class="dash-table"><thead><tr><th>#</th><th>المحاضرة</th><th>الكورس</th><th>المشاهدات</th><th>الحالة</th></tr></thead><tbody id="tdModalVideosTbody"></tbody></table></div>
+                </div>
+
+                <div id="tdPane-purchases" class="td-pane" style="display:none;">
+                    <div class="dash-table-wrap"><table class="dash-table"><thead><tr><th>#</th><th>النوع</th><th>المحتوى</th><th>السعر</th><th>تاريخ الشراء</th><th>طريقة التفعيل</th></tr></thead><tbody id="tdModalPurchasesTbody"></tbody></table></div>
                 </div>
             </div>
 
@@ -3497,6 +3502,7 @@
             document.getElementById('tdModalAttendTbody').innerHTML = '<tr><td colspan="7" style="text-align:center; padding:20px;">جاري التحميل...</td></tr>';
             document.getElementById('tdModalExamsTbody').innerHTML = '<tr><td colspan="6" style="text-align:center; padding:20px;">جاري التحميل...</td></tr>';
             document.getElementById('tdModalVideosTbody').innerHTML = '<tr><td colspan="5" style="text-align:center; padding:20px;">جاري التحميل...</td></tr>';
+            document.getElementById('tdModalPurchasesTbody').innerHTML = '<tr><td colspan="6" style="text-align:center; padding:20px;">جاري التحميل...</td></tr>';
 
             try {
                 const targetId = (dashData && dashData.teacher) ? dashData.teacher._id : currentUser.teacherId;
@@ -3509,6 +3515,7 @@
                 const attendances = data.attendances || [];
                 const exams = data.examResults || [];
                 const videos = data.watchedVideos || [];
+                const courses = data.purchasedCourses || [];
 
                 document.getElementById('tdModalAvatar').textContent = (st.fullName || st.firstName || 'ط').charAt(0);
                 document.getElementById('tdModalStudentName').textContent = st.fullName || `${st.firstName || ''} ${st.lastName || ''}`;
@@ -3526,6 +3533,7 @@
                 document.getElementById('tdModalBadgeAttend').textContent = attendances.length;
                 document.getElementById('tdModalBadgeExams').textContent = exams.length;
                 document.getElementById('tdModalBadgeVideos').textContent = videos.length;
+                document.getElementById('tdModalBadgePurchases').textContent = courses.length + videos.filter(v => v.isSubscribed).length;
 
                 // Attendances
                 const aTb = document.getElementById('tdModalAttendTbody');
@@ -3569,6 +3577,36 @@
                             <td>${escapeHtml(v.playlistName || 'عام')}</td>
                             <td style="font-family:'Outfit'; font-weight:800;">${v.watchCount} مرة</td>
                             <td style="font-weight:800; color:${v.isWatched ? '#059669' : 'var(--dash-muted)'};">${v.isWatched ? 'مشاهدة' : 'مشترك فقط'}</td>
+                        </tr>
+                    `).join('');
+
+                const purchases = [
+                    ...courses.map(course => ({
+                        type: 'كورس',
+                        title: course.title,
+                        price: course.price,
+                        date: course.purchasedAt,
+                        method: course.codeUsed === 'WALLET_BALANCE' ? 'محفظة' : course.codeUsed === 'FREE_OPEN' ? 'اشتراك مجاني' : (course.codeUsed || 'اشتراك')
+                    })),
+                    ...videos.filter(video => video.isSubscribed).map(video => ({
+                        type: 'محاضرة',
+                        title: video.title,
+                        price: video.price,
+                        date: null,
+                        method: 'اشتراك مفعل'
+                    }))
+                ];
+                const pTb = document.getElementById('tdModalPurchasesTbody');
+                pTb.innerHTML = !purchases.length
+                    ? '<tr><td colspan="6" style="text-align:center; padding:20px; color:var(--dash-muted);">لا توجد مشتريات مسجلة لهذا الطالب عند هذا المدرس.</td></tr>'
+                    : purchases.map((purchase, i) => `
+                        <tr>
+                            <td style="color:var(--dash-muted); font-family:\'Outfit\';">${i + 1}</td>
+                            <td style="font-weight:800; color:var(--dash-primary);">${escapeHtml(purchase.type)}</td>
+                            <td style="font-weight:800;">${escapeHtml(purchase.title)}</td>
+                            <td style="font-family:\'Outfit\'; font-weight:800;">${Number(purchase.price || 0)} ج</td>
+                            <td style="font-family:\'Outfit\'; font-size:0.84rem;">${purchase.date ? new Date(purchase.date).toLocaleDateString('ar-EG') : '—'}</td>
+                            <td style="font-weight:800;">${escapeHtml(purchase.method)}</td>
                         </tr>
                     `).join('');
 
