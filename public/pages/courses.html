@@ -226,10 +226,42 @@
     50% { opacity: 0.5; }
 }
 
-@media (max-width: 600px) {
+@media (max-width: 700px) {
     .courses-library-hero h1 { font-size: 1.5rem; }
-    .courses-filter-bar { top: 0; }
-    .courses-library-grid { grid-template-columns: 1fr; }
+    .courses-filter-bar {
+        position: static;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        align-items: stretch;
+        gap: 10px;
+        padding: 14px 16px;
+    }
+    .filter-label { min-height: 24px; }
+    .filter-chips {
+        width: 100%;
+        min-width: 0;
+        flex: none;
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        overscroll-behavior-x: contain;
+        gap: 8px;
+        padding: 2px 2px 8px;
+        scrollbar-width: none;
+    }
+    .filter-chips::-webkit-scrollbar { display: none; }
+    .filter-chip {
+        flex: 0 0 auto;
+        min-height: 44px;
+        padding: 8px 12px;
+    }
+    .filter-chip:hover { transform: none; }
+    .courses-search-wrap { width: 100%; min-width: 0; }
+    .courses-search-input { min-height: 44px; font-size: 16px; }
+    .courses-results-info { padding: 14px 16px 8px; }
+    .courses-library-grid {
+        grid-template-columns: minmax(0, 1fr);
+        padding-inline: 16px;
+    }
 }
 </style>
     <link rel="stylesheet" href="edge-components.css?v=20261205-v1">
@@ -342,7 +374,7 @@
 <!-- Filter Bar -->
 <div class="courses-filter-bar" id="coursesFilterBar">
     <span class="filter-label"><i class="fas fa-chalkboard-teacher" style="margin-left:5px;"></i>فلتر المدرس:</span>
-    <div class="filter-chips" id="teacherChips">
+    <div class="filter-chips" id="teacherChips" role="group" aria-label="فلتر المدرس">
         <button class="filter-chip active" data-teacher-id="all" onclick="filterByTeacher('all', this)">
             <i class="fas fa-border-all"></i> الكل
         </button>
@@ -351,7 +383,7 @@
     <div class="courses-search-wrap">
         <i class="fas fa-search"></i>
         <input type="text" id="coursesSearchInput" class="courses-search-input"
-               placeholder="ابحث عن كورس..." oninput="applyCoursesFilter()">
+               placeholder="ابحث عن كورس أو محاضرة..." oninput="applyCoursesFilter()">
     </div>
 </div>
 

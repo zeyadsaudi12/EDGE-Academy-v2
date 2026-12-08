@@ -638,6 +638,7 @@ async function loadDataFromDB() {
     const isAdminPage = /(?:^|\/)admin(?:\.html)?$/.test(path);
     const needsVideos = Boolean(
         document.getElementById('latest-videos')
+        || document.getElementById('coursesGrid')
         || document.getElementById('codes-list')
         || document.querySelector('#generate-codes select')
         || isAdminPage
@@ -645,6 +646,7 @@ async function loadDataFromDB() {
     const needsTeachers = Boolean(
         document.getElementById('teachersGrid')
         || document.getElementById('subjectsWrapper')
+        || document.getElementById('coursesGrid')
         || isAdminPage
     );
     const needsCourses = Boolean(
@@ -665,11 +667,13 @@ async function loadDataFromDB() {
             videos = asList({ status: 'fulfilled', value }, 'videos', storedArray('videos'));
             window._allVideos = videos;
             renderVideos();
+            renderCoursesLibrary();
             if (document.getElementById('codes-list')) populateVideoSelect();
         } else if (key === 'teachers') {
             teachers = asList({ status: 'fulfilled', value }, 'teachers', teachers);
             renderTeachers();
             renderSubjects();
+            renderCoursesLibrary();
         } else if (key === 'courses') {
             courses = asList({ status: 'fulfilled', value }, 'courses', courses);
             window._allCourses = courses;
@@ -3483,7 +3487,7 @@ window.scrollLatestCourses = function (direction) {
     const cards = Array.from(container.querySelectorAll('.course-card, .video-card'));
     if (!cards.length) return;
     const current = Number(container.dataset.activeCourseIndex || 0);
-    const next = Math.max(0, Math.min(cards.length - 1, current + Number(direction || 0)));
+    const next = Math.max(0, Math.min(cards.length - 1, current - Number(direction || 0)));
     scrollLatestCourseTo(next);
 };
 
@@ -3549,15 +3553,23 @@ function renderCoursesLibrary() {
     const currentUser = JSON.parse(localStorage.getItem('currentUser'));
     const studentGrade = getCatalogueGrade(currentUser);
 
-    // Filter visible courses by grade
-    _coursesLibraryData = (courses || []).filter(c => {
-        if (c.hidden) return false;
-        if (!isAudienceVisibleToUser(c, currentUser)) return false;
-        if (!['university', 'professional'].includes(c.audienceType) && studentGrade && c.grades && c.grades.length > 0) {
-            return c.grades.includes(studentGrade);
+    const visibleCourses = (courses || []).filter(course => {
+        if (course.hidden) return false;
+        if (!isAudienceVisibleToUser(course, currentUser)) return false;
+        if (!['university', 'professional'].includes(course.audienceType) && studentGrade && course.grades && course.grades.length > 0) {
+            return course.grades.includes(studentGrade);
         }
         return true;
-    });
+    }).map(course => ({ ...course, _isStandaloneVideo: false }));
+    const visibleStandaloneVideos = (videos || []).filter(video => {
+        if (video.courseId || video.hidden === true || video.hidden === 'true') return false;
+        if (!isAudienceVisibleToUser(video, currentUser)) return false;
+        if (!['university', 'professional'].includes(video.audienceType) && studentGrade && video.grades && video.grades.length > 0) {
+            return video.grades.includes(studentGrade);
+        }
+        return true;
+    }).map(video => ({ ...video, _isStandaloneVideo: true }));
+    _coursesLibraryData = [...visibleCourses, ...visibleStandaloneVideos];
 
     // Build teacher filter chips
     _buildTeacherChips();
@@ -3569,12 +3581,13 @@ function _buildTeacherChips() {
     if (!chipsContainer) return;
 
     const seenTeachers = new Map();
-    _coursesLibraryData.forEach(c => {
-        if (c.teacherId && !seenTeachers.has(c.teacherId)) {
-            seenTeachers.set(c.teacherId, {
-                id: c.teacherId,
-                name: c.teacherName || (teachers.find(t => t._id === c.teacherId)?.name) || 'معلم',
-                image: c.teacherImage || (teachers.find(t => t._id === c.teacherId)?.imagePath) || ''
+    _coursesLibraryData.forEach(item => {
+        const teacherId = String(item.teacherId || '');
+        if (teacherId && !seenTeachers.has(teacherId)) {
+            seenTeachers.set(teacherId, {
+                id: teacherId,
+                name: item.teacherName || (teachers.find(teacher => String(teacher._id) === teacherId)?.name) || 'معلم',
+                image: item.teacherImage || (teachers.find(teacher => String(teacher._id) === teacherId)?.imagePath) || ''
             });
         }
     });
@@ -3583,7 +3596,7 @@ function _buildTeacherChips() {
     const allChipHTML = `<button class="filter-chip active" data-teacher-id="all" onclick="filterByTeacher('all', this)"><i class="fas fa-border-all"></i> الكل</button>`;
     const teacherChipsHTML = [...seenTeachers.values()].map(t => {
         const img = t.image ? `<img src="${resolveImg(t.image)}" onerror="this.style.display='none'">` : '';
-        return `<button class="filter-chip" data-teacher-id="${t.id}" onclick="filterByTeacher('${t.id}', this)">${img} ${t.name}</button>`;
+        return `<button class="filter-chip" data-teacher-id="${escapeCardHtml(t.id)}" onclick="filterByTeacher('${escapeCardHtml(t.id)}', this)">${img} ${escapeCardHtml(t.name)}</button>`;
     }).join('');
 
     chipsContainer.innerHTML = allChipHTML + teacherChipsHTML;
@@ -3605,27 +3618,30 @@ function applyCoursesFilter() {
     const searchTerm = searchInput ? searchInput.value.trim().toLowerCase() : '';
     const currentUser = JSON.parse(localStorage.getItem('currentUser'));
     const enrolledCourseIds = currentUser ? (currentUser.subscribedCourses || []).map(e => String(e.courseId || e._id || '')).filter(Boolean) : [];
+    const enrolledVideoIds = currentUser ? (currentUser.subscribedVideos || []).map(entry => String(
+        typeof entry === 'string' ? entry : (entry.videoId?._id || entry.videoId || entry._id || '')
+    )).filter(Boolean) : [];
     const isAdmin = currentUser && (currentUser.role === 'admin' || currentUser.isAdmin === true);
 
     let filtered = _coursesLibraryData;
 
     // Filter by teacher
     if (_coursesLibraryTeacherFilter !== 'all') {
-        filtered = filtered.filter(c => c.teacherId === _coursesLibraryTeacherFilter);
+        filtered = filtered.filter(item => String(item.teacherId || '') === _coursesLibraryTeacherFilter);
     }
 
     // Filter by search
     if (searchTerm) {
-        filtered = filtered.filter(c =>
-            (c.title || '').toLowerCase().includes(searchTerm) ||
-            (c.teacherName || '').toLowerCase().includes(searchTerm) ||
-            (c.description || '').toLowerCase().includes(searchTerm)
+        filtered = filtered.filter(item =>
+            (item.title || '').toLowerCase().includes(searchTerm) ||
+            (item.teacherName || '').toLowerCase().includes(searchTerm) ||
+            (item.description || '').toLowerCase().includes(searchTerm)
         );
     }
 
     if (resultsInfo) {
         resultsInfo.innerHTML = filtered.length > 0
-            ? `عدد الكورسات: <span>${filtered.length}</span>`
+            ? `عدد الكورسات والمحاضرات: <span>${filtered.length}</span>`
             : '&nbsp;';
     }
 
@@ -3634,7 +3650,41 @@ function applyCoursesFilter() {
         return;
     }
 
-    grid.innerHTML = filtered.map(course => {
+    grid.innerHTML = filtered.map(item => {
+        if (item._isStandaloneVideo) {
+            const videoId = String(item._id);
+            const isSubscribed = enrolledVideoIds.includes(videoId);
+            const isFreeOpen = item.isFreeOpen === true || (item.isFreeOpen == null && item.requiresCode !== true && (item.price == null || Number(item.price) === 0));
+            const priceLabelText = isFreeOpen ? 'مجاني' : (item.price > 0 ? `${item.price} جنية` : 'مجاني بكود');
+            const priceBadgeClass = isFreeOpen ? 'course-price-badge-overlay free' : 'course-price-badge-overlay';
+            const teacherName = item.teacherName || (teachers.find(teacher => String(teacher._id) === String(item.teacherId))?.name) || '';
+            const teacherImage = item.teacherImage || (teachers.find(teacher => String(teacher._id) === String(item.teacherId))?.imagePath) || '';
+            const teacherBadge = teacherName ? `<div class="course-card-teacher">${teacherImage ? `<img src="${resolveImg(teacherImage)}" alt="" onerror="this.style.display='none'">` : '<i class="fas fa-chalkboard-teacher"></i>'}<span>${escapeCardHtml(teacherName)}</span></div>` : '';
+            const cardDate = formatCardDate(item.startDate || item.createdAt);
+            const details = String(item.description || '').trim();
+            const actionLabel = isSubscribed ? 'مشاهدة المحاضرة' : isFreeOpen ? 'الاشتراك مجاناً' : 'الاشتراك في المحاضرة';
+            return `
+            <div class="course-card course-card-featured" onclick="watchVideo('${videoId}')">
+                <div class="course-thumb-wrap">
+                    <span class="${priceBadgeClass}">${priceLabelText}</span>
+                    <img src="${resolveImg(item.imagePath || item.image) || 'imges/st.jpg'}" class="course-thumb" alt="${escapeCardHtml(item.title)}" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='imges/st.jpg'">
+                </div>
+                <div class="course-body">
+                    <div class="course-grade-row">${cardAudienceMarkup(item)}</div>
+                    <h3 class="course-title">${escapeCardHtml(item.title)}</h3>
+                    ${teacherBadge}
+                    ${details ? `<p class="course-description">${escapeCardHtml(details)}</p>` : ''}
+                    <div class="course-info-row">
+                        <span class="course-content-count"><i class="fas fa-play-circle"></i> محاضرة منفصلة</span>
+                        ${cardDate ? `<span class="course-date"><i class="far fa-calendar-alt"></i> ${cardDate}</span>` : ''}
+                    </div>
+                    <div class="course-price course-price-prominent">${priceLabelText}</div>
+                    <div class="course-btns"><a href="javascript:watchVideo('${videoId}')" class="edge-button edge-button--primary btn-join" onclick="event.stopPropagation()"><i class="fas fa-play"></i> ${actionLabel}</a></div>
+                </div>
+            </div>`;
+        }
+
+        const course = item;
         const courseId = String(course._id);
         const isSubscribed = enrolledCourseIds.includes(courseId);
         const isFreeOpen = course.isFreeOpen === true || (course.isFreeOpen == null && course.requiresCode !== true && (course.price == null || Number(course.price) === 0));
@@ -6302,11 +6352,11 @@ const platformTranslations = {
     'إحنا جاوبنا عليه': 'We have answers',
     'جمعنالك أهم الأسئلة عن EDGE Academy عشان تلاقي المعلومة بسهولة.': 'We gathered common questions about EDGE Academy so you can find answers easily.',
     'إزاي أقدر أشترك في الكورسات؟': 'How can I subscribe to courses?',
-    'افتح صفحة الكورس لمعرفة السعر والتفاصيل وطريقة الاشتراك والتفعيل المتاحة له.': 'Open the course page to see its price, details, and available subscription and activation options.',
+    'تقدر تشترك باستخدام كود التفعيل اللي بتستلمه من المدرس أو السنتر، أو باستخدام رصيد المحفظة.': 'You can subscribe using an activation code from your teacher or learning center, or by using your wallet balance.',
     'المنصة بتغطي مراحل دراسية إيه؟': 'Which grade levels does the platform cover?',
     'تضم المنصة محتوى للصفوف الثلاثة الإعدادية والصفوف الثلاثة الثانوية، حسب الكورسات المتاحة لكل صف.': 'The platform includes content for all three preparatory and secondary grades, depending on available courses.',
     'هل هلاقي امتحانات لكل مادة؟': 'Are there exams for every subject?',
-    'تظهر الامتحانات المتاحة في صفحة الامتحانات، وبتختلف حسب المرحلة والمادة الموجودة على المنصة.': 'Available exams appear on the exams page and vary by grade and subject.',
+    'فيه امتحانات مستمرة في جميع المواد وامتحانات شهرية. وبعد مشاهدة كل محاضرة، هتلاقي لعبة أسئلة خاصة بها وتكسب منها نقاط.': 'There are ongoing exams across all subjects, along with monthly exams. After watching each lesson, you can play a quiz game about it and earn points.',
     'ينفع أعيد الامتحان أو أراجع إجاباتي؟': 'Can I retake an exam or review my answers?',
     'عدد المحاولات وإمكانية مراجعة الإجابات بيتحددوا في إعدادات كل امتحان، وهتلاقي التفاصيل قبل ما تبدأ.': 'Attempts and answer review depend on each exam’s settings. You can check the details before starting.',
     'هل في شهادات بعد إنهاء الكورسات أو الامتحانات؟': 'Are certificates available after courses or exams?',
