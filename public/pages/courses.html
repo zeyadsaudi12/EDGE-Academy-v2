@@ -147,18 +147,26 @@
 .courses-library-grid .course-card {
     flex: unset !important;
     width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
     border-radius: 16px;
     overflow: hidden;
     background: var(--surface);
     border: 1px solid var(--border);
     box-shadow: 0 2px 12px rgba(0,0,0,0.06);
-    transition: transform 0.25s, box-shadow 0.25s;
+    transition: border-color 0.25s, box-shadow 0.25s;
     display: flex;
     flex-direction: column;
 }
 .courses-library-grid .course-card:hover {
-    transform: translateY(-5px);
+    transform: none;
     box-shadow: 0 12px 32px rgba(0,0,0,0.12);
+}
+.courses-library-grid .course-card:hover .course-thumb {
+    transform: none;
+}
+.courses-library-grid .course-thumb-wrap {
+    flex-shrink: 0;
 }
 
 .course-card-teacher-badge {
@@ -490,7 +498,7 @@
 
 <!-- SweetAlert2 -->
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-<script src="script.js?v=20261207-content-points-removed-v1" defer></script>
+<script src="script.js?v=20261208-navigation-fix-v1" defer></script>
 <script src="disable-inspect.js" defer></script>
 
 </body>

@@ -3486,35 +3486,51 @@ window.scrollLatestCourses = function (direction) {
     if (!container) return;
     const cards = Array.from(container.querySelectorAll('.course-card, .video-card'));
     if (!cards.length) return;
-    const current = Number(container.dataset.activeCourseIndex || 0);
-    const next = Math.max(0, Math.min(cards.length - 1, current - Number(direction || 0)));
-    scrollLatestCourseTo(next);
+    const step = Math.sign(Number(direction) || 0);
+    if (!step) return;
+    const current = Math.max(0, Math.min(
+        cards.length - 1,
+        Number(container.dataset.activeCourseIndex || findNearestLatestCourseIndex(container, cards))
+    ));
+    const currentCard = cards[current];
+    if (!currentCard) return;
+    const currentCenter = currentCard.getBoundingClientRect().left + (currentCard.offsetWidth / 2);
+    const candidates = cards.map((card, index) => ({
+        index,
+        center: card.getBoundingClientRect().left + (card.offsetWidth / 2)
+    })).filter(card => step > 0 ? card.center > currentCenter : card.center < currentCenter);
+    candidates.sort((a, b) => Math.abs(a.center - currentCenter) - Math.abs(b.center - currentCenter));
+    if (candidates.length) scrollLatestCourseTo(candidates[0].index);
 };
+
+function findNearestLatestCourseIndex(container, cards) {
+    const center = container.getBoundingClientRect().left + (container.clientWidth / 2);
+    let nearestIndex = 0;
+    let nearestDistance = Infinity;
+    cards.forEach((card, index) => {
+        const rect = card.getBoundingClientRect();
+        const distance = Math.abs((rect.left + rect.width / 2) - center);
+        if (distance < nearestDistance) {
+            nearestDistance = distance;
+            nearestIndex = index;
+        }
+    });
+    return nearestIndex;
+}
 
 function setupLatestCourseCarousel(container) {
     const dots = document.getElementById('latestVideosDots');
     const cards = Array.from(container.querySelectorAll('.course-card, .video-card'));
     if (!dots) return;
-    container.dataset.activeCourseIndex = '0';
-    dots.innerHTML = cards.map((_, index) => `<button type="button" class="course-carousel-dot ${index === 0 ? 'active' : ''}" aria-label="الكورس ${index + 1}" onclick="scrollLatestCourseTo(${index})"></button>`).join('');
+    dots.innerHTML = cards.map((_, index) => `<button type="button" class="course-carousel-dot" aria-label="الكورس ${index + 1}" onclick="scrollLatestCourseTo(${index})"></button>`).join('');
     let frame;
     container.onscroll = () => {
         cancelAnimationFrame(frame);
         frame = requestAnimationFrame(() => {
-            const center = container.getBoundingClientRect().left + (container.clientWidth / 2);
-            let closestIndex = 0;
-            let closestDistance = Infinity;
-            cards.forEach((card, index) => {
-                const rect = card.getBoundingClientRect();
-                const distance = Math.abs((rect.left + rect.width / 2) - center);
-                if (distance < closestDistance) {
-                    closestDistance = distance;
-                    closestIndex = index;
-                }
-            });
-            setLatestCourseDot(closestIndex);
+            setLatestCourseDot(findNearestLatestCourseIndex(container, cards));
         });
     };
+    setLatestCourseDot(findNearestLatestCourseIndex(container, cards));
 }
 
 function setLatestCourseDot(index) {
@@ -3535,8 +3551,10 @@ window.scrollLatestCourseTo = function (index) {
     const card = cards[target];
     if (!card) return;
     setLatestCourseDot(target);
-    const cardCenter = card.offsetLeft + (card.offsetWidth / 2);
-    const containerCenter = container.scrollLeft + (container.clientWidth / 2);
+    const cardRect = card.getBoundingClientRect();
+    const containerRect = container.getBoundingClientRect();
+    const cardCenter = cardRect.left + (cardRect.width / 2);
+    const containerCenter = containerRect.left + (container.clientWidth / 2);
     container.scrollBy({ left: cardCenter - containerCenter, behavior: 'smooth' });
 };
 
