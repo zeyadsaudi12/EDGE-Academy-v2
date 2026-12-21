@@ -101,6 +101,7 @@ body {
     display: flex;
     flex-direction: column;
     min-height: 100vh;
+    min-height: 100dvh;
     overflow-x: hidden;
     transition: background-color 0.3s ease, color 0.3s ease;
 }
@@ -9606,16 +9607,20 @@ body.dark-mode .edu-radio-card:has(input:checked) .edu-card-check {
 .mobile-bottom-nav { display: none; }
 
 @media (max-width: 767px) {
-    body.mobile-bottom-nav-enabled:not(.mobile-bottom-nav-has-footer) {
+    body.mobile-bottom-nav-enabled:not(.mobile-bottom-nav-has-footer):not(:has(.site-footer)) {
         padding-bottom: calc(82px + env(safe-area-inset-bottom, 0px)) !important;
     }
 
-    body.mobile-bottom-nav-enabled.mobile-bottom-nav-has-footer {
+    body.mobile-bottom-nav-enabled.mobile-bottom-nav-has-footer,
+    body.mobile-bottom-nav-enabled:has(.site-footer) {
         padding-bottom: 0 !important;
     }
 
-    body.mobile-bottom-nav-enabled.mobile-bottom-nav-has-footer .site-footer {
-        padding-bottom: calc(82px + env(safe-area-inset-bottom, 0px));
+    body.mobile-bottom-nav-enabled.mobile-bottom-nav-has-footer .site-footer,
+    body.mobile-bottom-nav-enabled:has(.site-footer) .site-footer {
+        margin-top: auto !important;
+        margin-bottom: 0 !important;
+        padding-bottom: calc(92px + env(safe-area-inset-bottom, 0px)) !important;
     }
 
     body.mobile-bottom-nav-enabled .header-center,
@@ -9688,7 +9693,14 @@ body.dark-mode .edu-radio-card:has(input:checked) .edu-card-check {
     }
 
     body.mobile-bottom-nav-enabled .masar-chatbot-btn {
-        bottom: calc(84px + env(safe-area-inset-bottom, 0px)) !important;
+        bottom: calc(88px + env(safe-area-inset-bottom, 0px)) !important;
+        z-index: 10035 !important;
+    }
+
+    body.mobile-bottom-nav-enabled .masar-chatbot-window {
+        bottom: calc(152px + env(safe-area-inset-bottom, 0px)) !important;
+        max-height: calc(100dvh - 176px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)) !important;
+        z-index: 10036 !important;
     }
 
     body.mobile-bottom-nav-enabled .sidebar-mobile-toggle {
