@@ -2158,8 +2158,10 @@ function initMasarChatbot(currentUser) {
     if (document.getElementById('masarChatbotBtn')) return;
 
     const path = window.location.pathname.toLowerCase();
-    // Exclude on admin dashboard and video watch room to keep focused experience
-    if (path.includes('/admin') || path.includes('/watch')) return;
+    // Show floating assistant chatbot only on the home page
+    const isHomePage = document.body.classList.contains('home-page')
+        || /^\/(?:index(?:\.html)?)?$/.test(path);
+    if (!isHomePage) return;
 
     if (!document.getElementById('masarChatbotStyles')) {
         const style = document.createElement('style');
@@ -2171,7 +2173,8 @@ function initMasarChatbot(currentUser) {
             .masar-chatbot-btn {
                 position: fixed;
                 bottom: 22px;
-                right: 24px;
+                left: 28px;
+                right: auto;
                 z-index: 10000;
                 cursor: pointer;
                 user-select: none;
@@ -2375,7 +2378,8 @@ function initMasarChatbot(currentUser) {
             .masar-chatbot-window {
                 position: fixed;
                 bottom: 110px;
-                right: 24px;
+                left: 28px;
+                right: auto;
                 width: 370px;
                 max-width: calc(100vw - 32px);
                 height: 520px;
@@ -2633,7 +2637,8 @@ function initMasarChatbot(currentUser) {
             @media (max-width: 600px) {
                 .masar-chatbot-btn {
                     bottom: 16px;
-                    right: 16px;
+                    left: 18px;
+                    right: auto;
                 }
                 .edge-robot-inner {
                     width: 64px;

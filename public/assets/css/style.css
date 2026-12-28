@@ -7337,7 +7337,8 @@ textarea {
     }
 
     .masar-chatbot-btn {
-        right: max(12px, env(safe-area-inset-right)) !important;
+        left: max(18px, env(safe-area-inset-left)) !important;
+        right: auto !important;
         bottom: max(12px, env(safe-area-inset-bottom)) !important;
         width: 54px !important;
         height: 54px !important;
