@@ -2094,8 +2094,9 @@
                     <i class="ti ti-wallet"></i> طلبات شحن المحفظة
                     <span class="nav-badge" id="nav-wallet-pending-count">0</span>
                 </button>
-                <button class="nav-item" type="button" onclick="window.location.href='support'">
+                <button class="nav-item" type="button" onclick="showSection('support', this)">
                     <i class="ti ti-headset"></i> مركز الدعم الفني
+                    <span class="nav-badge" id="nav-support-open-count">0</span>
                 </button>
 
                 <div class="nav-group-title">المحتوى التعليمي</div>
@@ -2353,6 +2354,26 @@
                                 </tbody>
                             </table>
                         </div>
+                    </div>
+                </div>
+
+                <div id="section-support" class="section">
+                    <div class="table-card" style="padding: 18px;">
+                        <div class="table-header" style="margin-bottom: 14px;">
+                            <div>
+                                <h3>مركز الدعم الفني وتذاكر الطلاب</h3>
+                                <p>تابع تذاكر الطلاب ورد عليها مباشرة مع إرسال إشعار فوري لبريد الطالب.</p>
+                            </div>
+                            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                                <button class="topbar-btn" type="button" onclick="reloadAdminSupportFrame()">
+                                    <i class="ti ti-refresh"></i> تحديث
+                                </button>
+                                <a class="topbar-btn" href="support" target="_blank" rel="noopener" style="text-decoration:none;">
+                                    <i class="ti ti-external-link"></i> فتح في نافذة مستقلة
+                                </a>
+                            </div>
+                        </div>
+                        <iframe id="adminSupportFrame" data-src="support?embed=1" title="مركز الدعم الفني" style="width:100%; height:min(76vh, 720px); min-height:580px; border:0; border-radius:18px; background:transparent;"></iframe>
                     </div>
                 </div>
 
@@ -4688,7 +4709,7 @@
         <!-- ===== TOAST ===== -->
         <div id="toast-container"></div>
 
-        <script src="script.js?v=20261207-content-points-removed-v1" defer></script>
+        <script src="script.js?v=20261229-support-v1" defer></script>
         <script>
             // ===== SECURITY GUARD (الحاجز الأمني لحماية لوحة الإدارة) =====
             const currentUserGuard = JSON.parse(localStorage.getItem('currentUser'));
@@ -4868,6 +4889,13 @@
                 if (name === 'banners') {
                     loadAdminBanners();
                 }
+                if (name === 'support') {
+                    const frame = document.getElementById('adminSupportFrame');
+                    if (frame && !frame.getAttribute('src')) {
+                        frame.src = frame.dataset.src;
+                    }
+                    refreshAdminSupportCount();
+                }
                 if (name === 'manage-courses') {
                     if (typeof loadAdminCourses === 'function') loadAdminCourses();
                 }
@@ -4887,6 +4915,7 @@
                     overview: ['نظرة عامة', 'إحصائيات المنصة الشاملة'],
                     users: ['الطلاب', 'قائمة الطلاب المسجلين'],
                     'wallet-deposits': ['طلبات شحن المحفظة', 'مراجعة التحويلات وإضافة الرصيد بعد التحقق'],
+                    support: ['مركز الدعم الفني', 'إدارة تذاكر الطلاب والرد عليها'],
                     codes: ['إدارة الأكواد', 'تتبع وإدارة أكواد الشحن'],
                     online: ['المتصلون الآن', 'الطلاب النشطون على المنصة'],
                     'add-video': ['إضافة فيديو', 'رفع محاضرة جديدة للمنصة'],
@@ -5152,8 +5181,27 @@
                 document.body.classList.remove('sidebar-open');
             }
 
+            async function refreshAdminSupportCount() {
+                try {
+                    const res = await fetch(`${API}/api/support/admin?status=open`, { credentials: 'same-origin' });
+                    const data = await res.json().catch(() => ({}));
+                    const badge = document.getElementById('nav-support-open-count');
+                    if (badge && data?.success) {
+                        badge.textContent = String((data.tickets || []).length);
+                    }
+                } catch (_) {}
+            }
+
+            function reloadAdminSupportFrame() {
+                const frame = document.getElementById('adminSupportFrame');
+                if (!frame) return;
+                frame.src = frame.dataset.src || 'support?embed=1';
+                refreshAdminSupportCount();
+            }
+
             // ===== LOAD DATA =====
         async function loadAll() {
+            refreshAdminSupportCount();
         try {
             const [uR, cR, vR, tR, fcR, crsR, violR, appR] = await Promise.all([
                 fetch(`${API}/api/users`), fetch(`${API}/api/codes`),

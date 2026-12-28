@@ -1417,6 +1417,9 @@
             <button class="side-item" type="button" onclick="switchTab('tab-recharge', this)"><i class="fas fa-money-bill-wave" aria-hidden="true"></i><span>شحن كود السنتر</span></button>
             <button class="side-item" type="button" onclick="switchTab('tab-subs', this)"><i class="fas fa-calendar-check" aria-hidden="true"></i><span>الاشتراكات النشطة</span></button>
             <button class="side-item" type="button" onclick="switchTab('tab-invoices', this)"><i class="fas fa-file-invoice-dollar" aria-hidden="true"></i><span>سجل الفواتير</span></button>
+
+            <div class="sidebar-category-header"><span>المساعدة</span></div>
+            <button class="side-item" type="button" onclick="switchTab('tab-support', this)"><i class="fas fa-headset" aria-hidden="true"></i><span>الدعم الفني والتذاكر</span></button>
         </nav>
     </aside>
 
@@ -1594,6 +1597,17 @@
             </div>
         </div>
 
+        <!-- 5b. الدعم الفني والتذاكر -->
+        <div id="tab-support" class="profile-pane">
+            <div class="glass-section-title" style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px;">
+                <h3><i class="fas fa-headset"></i> الدعم الفني والتذاكر</h3>
+                <a href="support" target="_blank" rel="noopener" class="edge-button edge-button--secondary" style="font-size:0.84rem; padding:7px 14px; text-decoration:none;">
+                    <i class="fas fa-up-right-from-square" aria-hidden="true"></i> فتح في صفحة مستقلة
+                </a>
+            </div>
+            <iframe id="profileSupportFrame" data-src="support?embed=1" title="الدعم الفني والتذاكر" style="width:100%; height:min(78vh, 720px); min-height:600px; border:0; border-radius:20px; background:transparent;"></iframe>
+        </div>
+
         <!-- 6. الاشتراكات -->
         <div id="tab-subs" class="profile-pane">
             <div class="glass-section-title"><h3>الاشتراكات النشطة</h3></div>
@@ -1745,7 +1759,7 @@
 
 <!-- SweetAlert2 -->
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-<script src="script.js?v=20261207-welcome-toast-v1" defer></script>
+<script src="script.js?v=20261229-support-v1" defer></script>
 <script src="disable-inspect.js" defer></script>
 
     <!-- غطاء معتم للقائمة الجانبية للموبايل -->

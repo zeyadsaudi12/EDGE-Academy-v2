@@ -67,12 +67,16 @@
     function setStudentMode() {
         document.getElementById('ticketListTitle').textContent = 'طلباتي';
         document.getElementById('newTicketButton').hidden = false;
-        document.getElementById('supportIntroText').textContent = 'أنشئ تذكرة جديدة وتابع حالتها ورسائل فريق الدعم من مكان واحد.';
+        const inboxNewBtn = document.getElementById('inboxNewTicketBtn');
+        if (inboxNewBtn) inboxNewBtn.hidden = false;
+        document.getElementById('supportIntroText').textContent = 'أنشئ تذكرة جديدة وتابع حالتها ورسائل فريق الدعم مباشرة، وسيصلك إشعار على بريدك عند الرد.';
     }
 
     function setAdminMode() {
         document.getElementById('ticketListTitle').textContent = 'طلبات الطلاب';
         document.getElementById('newTicketButton').hidden = true;
+        const inboxNewBtn = document.getElementById('inboxNewTicketBtn');
+        if (inboxNewBtn) inboxNewBtn.hidden = true;
         document.getElementById('supportIntroText').textContent = 'راجع طلبات الطلاب، ورد عليها، وحدّث حالة المعالجة.';
     }
 
@@ -118,13 +122,16 @@
         document.body.classList.add('ticket-open');
         document.getElementById('supportTicketSubject').textContent = ticket.subject;
         const studentInfo = state.user.role === 'admin' && ticket.student
-            ? `الطالب: ${ticket.student.name || 'بدون اسم'}${ticket.student.phone ? ` · ${ticket.student.phone}` : ''} · ` : '';
+            ? `الطالب: ${ticket.student.name || 'بدون اسم'}${ticket.student.phone ? ` · ${ticket.student.phone}` : ''}${ticket.contactEmail ? ` · ${ticket.contactEmail}` : ''} · `
+            : (ticket.contactEmail ? `البريد: ${ticket.contactEmail} · ` : '');
         document.getElementById('supportTicketMeta').textContent =
             `${studentInfo}${categoryLabels[ticket.category] || 'أخرى'} · ${formatDate(ticket.createdAt)}`;
 
         const actions = document.getElementById('supportThreadActions');
+        const liveBadge = '<span class="support-live-badge" title="تحديث مباشر للرسائل"><span class="support-live-dot" aria-hidden="true"></span> مباشر</span>';
         if (state.user.role === 'admin') {
             actions.innerHTML = `
+                ${liveBadge}
                 <label class="support-visually-hidden" for="supportTicketStatus">حالة الطلب</label>
                 <select id="supportTicketStatus">
                     ${Object.entries(statusLabels).map(([value, label]) => `<option value="${value}" ${ticket.status === value ? 'selected' : ''}>${label}</option>`).join('')}
@@ -133,11 +140,14 @@
             `;
             document.getElementById('saveTicketStatus').addEventListener('click', updateStatus);
         } else {
-            actions.innerHTML = `<span class="support-status ${escapeHtml(ticket.status)}">${escapeHtml(statusLabels[ticket.status] || 'غير معروف')}</span>`;
+            actions.innerHTML = `${liveBadge}<span class="support-status ${escapeHtml(ticket.status)}">${escapeHtml(statusLabels[ticket.status] || 'غير معروف')}</span>`;
         }
 
         const messages = document.getElementById('supportMessages');
-        messages.innerHTML = (ticket.messages || []).map(message => {
+        const prevCount = Number(messages.dataset.msgCount || 0);
+        const nextList = ticket.messages || [];
+        messages.dataset.msgCount = String(nextList.length);
+        messages.innerHTML = nextList.map(message => {
             const isAdmin = message.senderRole === 'admin';
             return `
                 <article class="support-message ${isAdmin ? 'admin' : 'student'}">
@@ -146,7 +156,9 @@
                 </article>
             `;
         }).join('');
-        messages.scrollTop = messages.scrollHeight;
+        if (nextList.length !== prevCount) {
+            messages.scrollTop = messages.scrollHeight;
+        }
         document.getElementById('supportReplyForm').hidden = state.user.role === 'student' && ticket.status === 'resolved';
     }
 
@@ -229,10 +241,19 @@
             : `/mine/${encodeURIComponent(state.selectedTicketId)}/messages`;
         button.disabled = true;
         try {
-            await request(path, { method: 'POST', body: JSON.stringify(body) });
+            const data = await request(path, { method: 'POST', body: JSON.stringify(body) });
             textarea.value = '';
             const loaded = await loadTickets();
-            if (!loaded) showAlert('تم إرسال الرد، لكن تعذر تحديث المحادثة. أعد تحميل الصفحة.');
+            if (!loaded) {
+                showAlert('تم إرسال الرد، لكن تعذر تحديث المحادثة. أعد تحميل الصفحة.');
+            } else if (state.user.role === 'admin') {
+                showAlert(
+                    data.emailNotified
+                        ? 'تم إرسال الرد وإشعار الطالب عبر البريد الإلكتروني.'
+                        : 'تم إرسال الرد بنجاح.',
+                    'success'
+                );
+            }
         } catch (error) {
             showAlert(error.message);
         } finally {
@@ -257,7 +278,16 @@
     }
 
     async function init() {
+        const params = new URLSearchParams(window.location.search);
+        if (params.get('embed') === '1') {
+            document.body.classList.add('support-embed');
+        }
         document.body.classList.toggle('dark-mode', localStorage.getItem('theme') === 'dark');
+        window.addEventListener('storage', event => {
+            if (event.key === 'theme') {
+                document.body.classList.toggle('dark-mode', event.newValue === 'dark');
+            }
+        });
         try {
             state.user = JSON.parse(localStorage.getItem('currentUser') || 'null');
         } catch (_) {
@@ -274,19 +304,26 @@
             document.getElementById('supportTicketList').innerHTML = '';
             return;
         }
+        const emailField = document.querySelector('#newTicketForm input[name="contactEmail"]');
+        if (emailField && state.user.email && !emailField.value) {
+            emailField.value = state.user.email;
+        }
         if (state.user.role === 'admin') {
             const backLink = document.querySelector('.support-back');
             backLink.href = 'admin';
             backLink.innerHTML = '<i class="fas fa-arrow-right" aria-hidden="true"></i> العودة إلى لوحة الإدارة';
         }
 
-        document.getElementById('newTicketButton').addEventListener('click', () => {
+        const toggleNewTicketForm = () => {
             document.body.classList.remove('ticket-open');
             const form = document.getElementById('newTicketForm');
             form.classList.toggle('visible');
             renderTickets();
             if (form.classList.contains('visible')) form.querySelector('input').focus();
-        });
+        };
+        document.getElementById('newTicketButton').addEventListener('click', toggleNewTicketForm);
+        const inboxNewBtn = document.getElementById('inboxNewTicketBtn');
+        if (inboxNewBtn) inboxNewBtn.addEventListener('click', toggleNewTicketForm);
         document.getElementById('newTicketForm').addEventListener('submit', createTicket);
         document.getElementById('supportReplyForm').addEventListener('submit', sendReply);
         document.getElementById('supportTicketList').addEventListener('click', event => {
@@ -309,7 +346,20 @@
         document.getElementById('emptyNewTicketButton').addEventListener('click', () => {
             document.getElementById('newTicketButton').click();
         });
-        await loadTickets(false);
+
+        const initialTicketId = params.get('ticketId');
+        if (initialTicketId) state.selectedTicketId = initialTicketId;
+        await loadTickets(Boolean(initialTicketId));
+
+        // Live-chat polling while tab is visible.
+        setInterval(() => {
+            if (document.visibilityState !== 'visible') return;
+            if (state.selectedTicketId) {
+                loadTicket(state.selectedTicketId);
+            } else {
+                loadTickets(false);
+            }
+        }, 6000);
     }
 
     document.addEventListener('DOMContentLoaded', init);

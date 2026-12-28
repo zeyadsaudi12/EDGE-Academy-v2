@@ -8,7 +8,7 @@ const student = [authenticate, allowRoles('student')];
 const admin = [authenticate, allowRoles('admin')];
 const replyLimiter = rateLimit({
     windowMs: 15 * 60 * 1000,
-    limit: 20,
+    limit: 60,
     standardHeaders: true,
     legacyHeaders: false,
     message: { success: false, message: 'أرسلت رسائل كثيرة، انتظر قليلاً ثم حاول مرة أخرى.' }

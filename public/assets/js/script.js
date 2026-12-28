@@ -4764,6 +4764,12 @@ window.switchTab = function (tabId, element) {
         if (tabId === 'tab-results') loadStudentResults();
         if (tabId === 'tab-wallet') loadStudentWallet();
         if (tabId === 'tab-invoices') loadStudentInvoices();
+        if (tabId === 'tab-support') {
+            const frame = document.getElementById('profileSupportFrame');
+            if (frame && !frame.getAttribute('src')) {
+                frame.src = frame.dataset.src;
+            }
+        }
     }
 
     // Sync active classes on sidebar items

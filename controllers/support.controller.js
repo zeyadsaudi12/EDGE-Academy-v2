@@ -1,6 +1,7 @@
 const mongoose = require('mongoose');
 const SupportTicket = require('../models/supportTicket.model');
 const { validateTicketCreation, validateSupportMessage } = require('../utils/supportValidation');
+const { sendSupportReplyEmail } = require('../services/email.service');
 
 const TICKET_STATUSES = new Set(['open', 'in_progress', 'resolved']);
 
@@ -16,6 +17,7 @@ function serializeTicket(ticket, includeMessages = false) {
         id: String(ticket._id),
         subject: ticket.subject,
         category: ticket.category,
+        contactEmail: ticket.contactEmail || student?.email || '',
         status: ticket.status,
         createdAt: ticket.createdAt,
         lastActivityAt: ticket.lastActivityAt,
@@ -68,9 +70,10 @@ exports.createMine = async (req, res, next) => {
         const validation = validateTicketCreation(req.body);
         if (!validation.valid) return res.status(400).json({ success: false, message: validation.message });
 
-        const { subject, category, message } = validation.data;
+        const { subject, category, message, contactEmail } = validation.data;
         const ticket = new SupportTicket({
             studentId: req.user._id,
+            contactEmail: contactEmail || String(req.user.email || '').trim().toLowerCase(),
             subject,
             category,
             status: 'open',
@@ -128,8 +131,8 @@ exports.listAdmin = async (req, res, next) => {
         const tickets = await SupportTicket.find(filter)
             .sort({ lastActivityAt: -1 })
             .limit(200)
-            .select('studentId subject category status createdAt lastActivityAt lastMessage')
-            .populate('studentId', 'firstName lastName phone username')
+            .select('studentId contactEmail subject category status createdAt lastActivityAt lastMessage')
+            .populate('studentId', 'firstName lastName phone username email')
             .lean();
         res.json({ success: true, tickets: tickets.map(ticket => serializeTicket(ticket)) });
     } catch (err) {
@@ -141,7 +144,7 @@ exports.getAdmin = async (req, res, next) => {
     try {
         if (!validTicketId(req.params.id)) return res.status(400).json({ success: false, message: 'رقم الطلب غير صحيح.' });
         const ticket = await SupportTicket.findById(req.params.id)
-            .populate('studentId', 'firstName lastName phone username')
+            .populate('studentId', 'firstName lastName phone username email')
             .lean();
         if (!ticket) return res.status(404).json({ success: false, message: 'طلب الدعم غير موجود.' });
         res.json({ success: true, ticket: serializeTicket(ticket, true) });
@@ -156,13 +159,33 @@ exports.replyAdmin = async (req, res, next) => {
         const validation = validateSupportMessage(req.body?.message);
         if (!validation.valid) return res.status(400).json({ success: false, message: validation.message });
 
-        const ticket = await SupportTicket.findById(req.params.id);
+        const ticket = await SupportTicket.findById(req.params.id).populate('studentId', 'firstName lastName phone username email');
         if (!ticket) return res.status(404).json({ success: false, message: 'طلب الدعم غير موجود.' });
 
         appendMessage(ticket, req.user, validation.data.message);
         ticket.status = 'in_progress';
         await ticket.save();
-        res.json({ success: true, ticket: serializeTicket(ticket, true) });
+
+        const recipientEmail = ticket.contactEmail || ticket.studentId?.email || '';
+        const studentName = ticket.studentId
+            ? `${ticket.studentId.firstName || ''} ${ticket.studentId.lastName || ''}`.trim()
+            : '';
+        const emailResult = recipientEmail
+            ? await sendSupportReplyEmail({
+                to: recipientEmail,
+                studentName,
+                ticketSubject: ticket.subject,
+                replyMessage: validation.data.message,
+                ticketId: String(ticket._id)
+            })
+            : { sent: false, reason: 'missing_email' };
+
+        res.json({
+            success: true,
+            ticket: serializeTicket(ticket, true),
+            emailNotified: Boolean(emailResult?.sent),
+            emailReason: emailResult?.reason || ''
+        });
     } catch (err) {
         next(err);
     }

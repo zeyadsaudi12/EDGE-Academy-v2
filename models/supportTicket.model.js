@@ -9,6 +9,7 @@ const supportMessageSchema = new mongoose.Schema({
 
 const supportTicketSchema = new mongoose.Schema({
     studentId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
+    contactEmail: { type: String, trim: true, lowercase: true, default: '' },
     subject: { type: String, required: true, trim: true, minlength: 3, maxlength: 100 },
     category: { type: String, enum: ['technical', 'account', 'wallet', 'course', 'other'], required: true },
     status: { type: String, enum: ['open', 'in_progress', 'resolved'], default: 'open', required: true },

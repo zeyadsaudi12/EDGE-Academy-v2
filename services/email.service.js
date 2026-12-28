@@ -221,4 +221,45 @@ async function sendTeacherApplicationNotificationEmail({ to, application }) {
     });
 }
 
-module.exports = { sendTeacherCredentialsEmail, sendTeacherApplicationNotificationEmail };
+async function sendSupportReplyEmail({ to, studentName, ticketSubject, replyMessage, ticketId }) {
+    const recipient = String(to || '').trim().toLowerCase();
+    if (!recipient) return { sent: false, reason: 'missing_email' };
+    const appUrl = getPublicAppUrl();
+    const ticketUrl = appUrl ? `${appUrl}/support${ticketId ? `?ticketId=${encodeURIComponent(ticketId)}` : ''}` : '';
+    const safeName = escapeHtml(studentName || 'طالبنا العزيز');
+    const safeSubject = escapeHtml(ticketSubject || 'تذكرة الدعم الفني');
+    const safeReply = escapeHtml(replyMessage || '').replace(/\n/g, '<br>');
+    const subject = `رد جديد من الدعم الفني: ${ticketSubject || 'طلبك في EDGE Academy'}`;
+    const text = [
+        `مرحباً ${studentName || 'طالبنا العزيز'}،`,
+        `تم الرد على تذكرتك في مركز الدعم الفني لـ EDGE Academy: "${ticketSubject || ''}"`,
+        '',
+        'الرد:',
+        replyMessage || '',
+        ticketUrl ? `\nلمتابعة المحادثة والرد مباشرة: ${ticketUrl}` : ''
+    ].filter(Boolean).join('\n');
+
+    const html = `<!doctype html>
+<html lang="ar" dir="rtl">
+<head><meta charset="utf-8"></head>
+<body style="margin:0;padding:20px;background:#f1f5fb;color:#17253f;font-family:Arial,Tahoma,sans-serif;direction:rtl">
+  <main style="max-width:620px;margin:12px auto;padding:26px;background:#fff;border:1px solid #dce6f5;border-radius:18px">
+    <div style="color:#1267d6;font-size:13px;font-weight:bold;letter-spacing:1px">EDGE ACADEMY · الدعم الفني</div>
+    <h1 style="font-size:21px;margin:16px 0 8px">مرحباً ${safeName}</h1>
+    <p style="margin:0 0 14px;color:#52627b;line-height:1.8">تم الرد على تذكرتك: <strong>${safeSubject}</strong></p>
+    <div style="padding:16px;margin:14px 0;background:#f5f8ff;border:1px solid #dce6f5;border-right:4px solid #1a6bdb;border-radius:12px;line-height:1.85;color:#17253f">${safeReply}</div>
+    ${ticketUrl ? `<p style="margin:22px 0 0;text-align:center"><a href="${escapeHtml(ticketUrl)}" style="display:inline-block;padding:12px 22px;border-radius:10px;background:#1a6bdb;color:#fff;text-decoration:none;font-weight:bold">فتح المحادثة ومتابعة الرد</a></p>` : ''}
+  </main>
+</body>
+</html>`;
+
+    return deliverEmail({
+        to: recipient,
+        subject,
+        text,
+        html,
+        logContext: 'Support reply notification'
+    });
+}
+
+module.exports = { sendTeacherCredentialsEmail, sendTeacherApplicationNotificationEmail, sendSupportReplyEmail };
