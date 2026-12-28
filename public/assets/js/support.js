@@ -336,10 +336,27 @@
         let isDark = localStorage.getItem('theme') === 'dark';
         try {
             if (window.parent && window.parent !== window && window.parent.document?.body) {
-                isDark = window.parent.document.body.classList.contains('dark-mode');
+                const parentDoc = window.parent.document;
+                const isAdminHost = Boolean(
+                    parentDoc.getElementById('adminSupportFrame')
+                    || typeof window.parent.toggleAdminTheme === 'function'
+                    || window.parent.location?.pathname?.includes('admin')
+                );
+                if (isAdminHost) {
+                    // admin.html uses dark mode by default and toggles .light-mode.
+                    isDark = !parentDoc.body.classList.contains('light-mode');
+                } else {
+                    isDark = parentDoc.body.classList.contains('dark-mode');
+                }
+            } else if (state.user?.role === 'admin') {
+                const adminTheme = localStorage.getItem('adminTheme');
+                if (adminTheme === 'dark' || adminTheme === 'light') {
+                    isDark = adminTheme === 'dark';
+                }
             }
         } catch (_) {}
         document.body.classList.toggle('dark-mode', isDark);
+        document.documentElement.classList.toggle('dark-mode', isDark);
     }
 
     async function init() {
@@ -347,9 +364,14 @@
         if (params.get('embed') === '1') {
             document.body.classList.add('support-embed');
         }
+        try {
+            state.user = JSON.parse(localStorage.getItem('currentUser') || 'null');
+        } catch (_) {
+            state.user = null;
+        }
         syncThemeFromEnvironment();
         window.addEventListener('storage', event => {
-            if (event.key === 'theme') syncThemeFromEnvironment();
+            if (event.key === 'theme' || event.key === 'adminTheme') syncThemeFromEnvironment();
         });
         try {
             if (window.parent && window.parent !== window && window.parent.document?.body) {
@@ -357,11 +379,6 @@
                 observer.observe(window.parent.document.body, { attributes: true, attributeFilter: ['class'] });
             }
         } catch (_) {}
-        try {
-            state.user = JSON.parse(localStorage.getItem('currentUser') || 'null');
-        } catch (_) {
-            state.user = null;
-        }
         if (!state.user?._id) {
             window.location.href = 'login';
             return;
