@@ -89,15 +89,15 @@
         .support-hero .support-button { flex: 0 0 auto; color: var(--support-primary); background: #fff; }
         .support-hero .support-button:hover:not(:disabled) { color: #fff; background: #0e3f7e; }
         .support-main { width: min(1200px, calc(100% - 32px)); margin: -34px auto 0; }
-        .support-status-tabs { width: max-content; max-width: 100%; margin: 0 auto 18px; padding: 6px; display: flex; gap: 4px; overflow-x: auto; border: 1px solid var(--support-border); border-radius: 14px; background: var(--support-surface); box-shadow: 0 8px 24px rgba(24, 55, 96, .08); }
+        .support-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin: 0 0 18px; }
+        .support-status-tabs { width: max-content; max-width: 100%; margin: 0; padding: 6px; display: flex; gap: 4px; overflow-x: auto; border: 1px solid var(--support-border); border-radius: 14px; background: var(--support-surface); box-shadow: 0 8px 24px rgba(24, 55, 96, .08); }
         .support-status-tab { min-height: 40px; padding: 8px 17px; border: 0; border-radius: 10px; background: transparent; color: var(--support-muted); font: inherit; font-size: .82rem; font-weight: 900; white-space: nowrap; cursor: pointer; }
         .support-status-tab[aria-pressed="true"] { background: #142033; color: #fff; }
         .support-layout { display: grid; grid-template-columns: minmax(270px, 340px) minmax(0, 1fr); align-items: stretch; overflow: hidden; border: 1px solid var(--support-border); border-radius: 20px; background: var(--support-surface); box-shadow: 0 12px 32px rgba(24, 55, 96, .07); }
-        .support-layout.no-tickets .support-inbox { display: none; }
-        .support-layout.no-tickets .support-thread { grid-column: 1 / -1; }
         .support-panel {
             min-width: 0;
-            min-height: 600px;
+            height: min(68vh, 640px);
+            min-height: 500px;
         }
         .support-inbox { display: flex; flex-direction: column; overflow: hidden; }
         .support-inbox { border-left: 1px solid var(--support-border); }
@@ -213,32 +213,34 @@
         body.support-embed { padding-bottom: 0 !important; background: transparent !important; }
         body.support-embed .support-topbar, body.support-embed .support-hero { display: none !important; }
         body.support-embed .support-main { width: 100%; margin: 0; }
-        body.support-embed .support-status-tabs { margin: 0 0 14px; }
-        body.support-embed .support-panel { min-height: 540px; }
+        body.support-embed .support-toolbar { margin: 0 0 14px; }
+        body.support-embed .support-panel { height: min(74vh, 620px); min-height: 480px; }
         .support-visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+        @media (max-width: 960px) {
+            .support-layout { grid-template-columns: minmax(230px, 270px) minmax(0, 1fr); }
+        }
         @media (max-width: 760px) {
             .support-topbar { min-height: 62px; padding: 10px 14px; }
             .support-brand img { width: 112px; }
             .support-brand span { font-size: .82rem; padding-right: 9px; }
             .support-back { min-height: 40px; padding: 8px 10px; font-size: .82rem; }
-            .support-hero { padding: 30px 16px 62px; }
-            .support-hero-inner { align-items: flex-start; flex-direction: column; gap: 16px; }
-            .support-hero .support-button { width: 100%; }
-            .support-main { width: min(100% - 20px, 620px); margin-top: -28px; }
+            .support-hero { padding: 26px 16px 54px; }
+            .support-hero-inner { align-items: flex-start; flex-direction: column; gap: 12px; }
+            .support-main { width: min(100% - 16px, 680px); margin-top: -26px; }
+            body.support-embed .support-main { width: 100%; margin-top: 0; }
+            .support-toolbar { flex-direction: column; align-items: stretch; gap: 10px; }
+            .support-toolbar .support-button { width: 100%; }
             .support-status-tabs { width: 100%; justify-content: flex-start; }
             .support-status-tab { flex: 1 0 auto; padding: 8px 12px; }
-            .support-layout { display: block; }
-            .support-panel { min-height: 0; }
-            .support-layout { border-radius: 15px; }
-            .support-inbox { min-height: min(70vh, 640px); }
-            .support-inbox { border-left: 0; }
+            .support-layout { display: block; border-radius: 15px; }
+            .support-panel { height: auto; min-height: 0; }
+            .support-inbox { min-height: min(64dvh, 540px); border-left: 0; }
             .support-inbox-head { border-top: 0; }
-            .support-thread { display: none; min-height: 72vh; }
-            .support-layout.no-tickets .support-thread { display: flex; }
+            .support-thread { display: none; min-height: min(72dvh, 580px); height: min(72dvh, 580px); }
             body.ticket-open .support-inbox { display: none; }
             body.ticket-open .support-thread { display: flex; }
             .support-back-list { display: inline-flex; }
-            .support-thread-head { padding: 14px; }
+            .support-thread-head { padding: 14px; flex-wrap: wrap; }
             .support-messages { padding: 14px; }
             .support-message { max-width: 90%; }
             .support-reply { padding: 12px; }
@@ -264,25 +266,26 @@
         <div class="support-hero-inner">
             <div>
                 <h1><i class="fas fa-headset" aria-hidden="true"></i> مركز المساعدة والدعم</h1>
-                <p id="supportIntroText">أنشئ تذكرة جديدة وتابع حالتها ورسائل فريق الدعم من مكان واحد.</p>
+                <p id="supportIntroText">افتح تذكرة دعم وتابع المحادثة مباشرة هنا، وسيصلك إشعار على بريدك الإلكتروني عند أول رد من فريق الدعم.</p>
             </div>
-            <button class="support-button" id="newTicketButton" type="button"><i class="fas fa-plus" aria-hidden="true"></i> فتح تذكرة جديدة</button>
         </div>
     </section>
 
     <main class="support-main">
-        <div class="support-status-tabs" id="supportStatusTabs" role="group" aria-label="تصفية التذاكر حسب الحالة">
-            <button class="support-status-tab" type="button" data-status="all" aria-pressed="true">الكل</button>
-            <button class="support-status-tab" type="button" data-status="open" aria-pressed="false">مفتوحة</button>
-            <button class="support-status-tab" type="button" data-status="in_progress" aria-pressed="false">جاري العمل</button>
-            <button class="support-status-tab" type="button" data-status="resolved" aria-pressed="false">تم الحل</button>
+        <div class="support-toolbar">
+            <div class="support-status-tabs" id="supportStatusTabs" role="group" aria-label="تصفية التذاكر حسب الحالة">
+                <button class="support-status-tab" type="button" data-status="all" aria-pressed="true">الكل</button>
+                <button class="support-status-tab" type="button" data-status="open" aria-pressed="false">مفتوحة</button>
+                <button class="support-status-tab" type="button" data-status="in_progress" aria-pressed="false">جاري العمل</button>
+                <button class="support-status-tab" type="button" data-status="resolved" aria-pressed="false">تم الحل</button>
+            </div>
+            <button class="support-button" id="newTicketButton" type="button" hidden><i class="fas fa-plus" aria-hidden="true"></i> فتح تذكرة جديدة</button>
         </div>
         <div class="support-alert" id="supportAlert" role="status" aria-live="polite"></div>
         <div class="support-layout">
             <aside class="support-panel support-inbox" aria-label="قائمة طلبات الدعم">
                 <div class="support-inbox-head">
-                    <h2 id="ticketListTitle">طلباتي</h2>
-                    <button class="support-button secondary" id="inboxNewTicketBtn" type="button" hidden style="min-height:36px;padding:6px 12px;font-size:.8rem;"><i class="fas fa-plus" aria-hidden="true"></i> تذكرة جديدة</button>
+                    <h2 id="ticketListTitle">تذاكري</h2>
                 </div>
                 <form class="support-ticket-form" id="newTicketForm">
                     <label class="support-field">عنوان الطلب
@@ -314,9 +317,8 @@
                 <div class="support-thread-empty" id="supportThreadEmpty">
                     <div>
                         <i class="fas fa-comments" aria-hidden="true"></i>
-                        <strong id="supportEmptyTitle">اختر طلباً لعرض المحادثة</strong>
-                        <p id="supportEmptyCopy">ستظهر هنا رسائلك وردود فريق الدعم.</p>
-                        <button class="support-button" id="emptyNewTicketButton" type="button" hidden><i class="fas fa-plus" aria-hidden="true"></i> فتح تذكرة جديدة</button>
+                        <strong id="supportEmptyTitle">اختر تذكرة لعرض المحادثة</strong>
+                        <p id="supportEmptyCopy">ستظهر هنا رسائلك وردود فريق الدعم مباشرة.</p>
                     </div>
                 </div>
                 <div class="support-thread-content" id="supportThreadContent">
@@ -340,6 +342,6 @@
             </section>
         </div>
     </main>
-    <script src="support.js?v=20261229-v3"></script>
+    <script src="support.js?v=20261229-v4"></script>
 </body>
 </html>

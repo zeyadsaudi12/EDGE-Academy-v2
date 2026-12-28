@@ -67,16 +67,12 @@
     function setStudentMode() {
         document.getElementById('ticketListTitle').textContent = 'تذاكري';
         document.getElementById('newTicketButton').hidden = false;
-        const inboxNewBtn = document.getElementById('inboxNewTicketBtn');
-        if (inboxNewBtn) inboxNewBtn.hidden = false;
         document.getElementById('supportIntroText').textContent = 'افتح تذكرة دعم وتابع المحادثة مباشرة هنا، وسيصلك إشعار على بريدك الإلكتروني عند أول رد من فريق الدعم.';
     }
 
     function setAdminMode() {
         document.getElementById('ticketListTitle').textContent = 'تذاكر الطلاب';
         document.getElementById('newTicketButton').hidden = true;
-        const inboxNewBtn = document.getElementById('inboxNewTicketBtn');
-        if (inboxNewBtn) inboxNewBtn.hidden = true;
         document.getElementById('supportIntroText').textContent = 'راجع تذاكر الطلاب، وتابع المحادثة معهم مباشرة، وحدّث حالة كل طلب.';
     }
 
@@ -85,16 +81,12 @@
         const tickets = state.user.role === 'admin' || state.statusFilter === 'all'
             ? state.tickets
             : state.tickets.filter(ticket => ticket.status === state.statusFilter);
-        const formVisible = document.getElementById('newTicketForm').classList.contains('visible');
-        const noTickets = !tickets.length && state.statusFilter === 'all' && !formVisible;
-        document.querySelector('.support-layout').classList.toggle('no-tickets', noTickets);
-        document.getElementById('supportEmptyTitle').textContent = noTickets
-            ? 'لا توجد تذاكر حالياً'
-            : 'اختر طلباً لعرض المحادثة';
-        document.getElementById('supportEmptyCopy').textContent = noTickets
-            ? state.user.role === 'admin' ? 'ستظهر طلبات الطلاب الجديدة هنا.' : 'أنشئ تذكرة جديدة لتبدأ المحادثة مع فريق الدعم.'
-            : 'ستظهر هنا رسائلك وردود فريق الدعم.';
-        document.getElementById('emptyNewTicketButton').hidden = !noTickets || state.user.role !== 'student';
+        document.getElementById('supportEmptyTitle').textContent = tickets.length
+            ? 'اختر تذكرة لعرض المحادثة'
+            : (state.user.role === 'admin' ? 'لا توجد تذاكر حالياً' : 'لا توجد تذاكر حالياً');
+        document.getElementById('supportEmptyCopy').textContent = tickets.length
+            ? 'ستظهر هنا رسائلك وردود فريق الدعم مباشرة.'
+            : (state.user.role === 'admin' ? 'ستظهر تذاكر الطلاب الجديدة هنا.' : 'اضغط على "فتح تذكرة جديدة" بالأعلى لبدء محادثة مع فريق الدعم.');
         if (!tickets.length) {
             const emptyMessage = state.tickets.length
                 ? 'لا توجد طلبات بهذه الحالة.'
@@ -336,8 +328,6 @@
             if (form.classList.contains('visible')) form.querySelector('input').focus();
         };
         document.getElementById('newTicketButton').addEventListener('click', toggleNewTicketForm);
-        const inboxNewBtn = document.getElementById('inboxNewTicketBtn');
-        if (inboxNewBtn) inboxNewBtn.addEventListener('click', toggleNewTicketForm);
         document.getElementById('newTicketForm').addEventListener('submit', createTicket);
         document.getElementById('supportReplyForm').addEventListener('submit', sendReply);
         document.getElementById('supportTicketList').addEventListener('click', event => {
@@ -356,9 +346,6 @@
         });
         document.getElementById('backToTickets').addEventListener('click', () => {
             document.body.classList.remove('ticket-open');
-        });
-        document.getElementById('emptyNewTicketButton').addEventListener('click', () => {
-            document.getElementById('newTicketButton').click();
         });
 
         const initialTicketId = params.get('ticketId');
