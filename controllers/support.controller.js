@@ -203,7 +203,7 @@ exports.updateStatus = async (req, res, next) => {
             req.params.id,
             { $set: { status, lastActivityAt: new Date() } },
             { new: true, runValidators: true }
-        ).populate('studentId', 'firstName lastName phone username');
+        ).populate('studentId', 'firstName lastName phone username email');
         if (!ticket) return res.status(404).json({ success: false, message: 'طلب الدعم غير موجود.' });
         res.json({ success: true, ticket: serializeTicket(ticket, true) });
     } catch (err) {

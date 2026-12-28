@@ -123,29 +123,27 @@
         const actions = document.getElementById('supportThreadActions');
         const liveBadge = '<span class="support-live-badge" title="تحديث مباشر للرسائل"><span class="support-live-dot" aria-hidden="true"></span> مباشر</span>';
         if (state.user.role === 'admin') {
-            const existingSelect = document.getElementById('supportTicketStatus');
-            const sameTicket = actions.dataset.ticketId === ticket.id && existingSelect;
-            if (!sameTicket) {
-                actions.dataset.ticketId = ticket.id;
-                actions.dataset.status = ticket.status;
+            actions.dataset.ticketId = ticket.id;
+            actions.dataset.status = ticket.status;
+            const existingPicker = actions.querySelector('.support-status-picker');
+            if (!existingPicker) {
                 actions.innerHTML = `
                     ${liveBadge}
-                    <label class="support-visually-hidden" for="supportTicketStatus">حالة الطلب</label>
-                    <select id="supportTicketStatus">
-                        ${Object.entries(statusLabels).map(([value, label]) => `<option value="${value}" ${ticket.status === value ? 'selected' : ''}>${label}</option>`).join('')}
-                    </select>
-                    <button class="support-button secondary" id="saveTicketStatus" type="button">حفظ الحالة</button>
+                    <div class="support-status-picker" role="group" aria-label="تغيير حالة الطلب">
+                        ${Object.entries(statusLabels).map(([value, label]) => `<button type="button" class="support-status-choice ${value} ${ticket.status === value ? 'active' : ''}" data-set-status="${value}" aria-pressed="${ticket.status === value}">${label}</button>`).join('')}
+                    </div>
+                    <span class="support-status-feedback" id="supportStatusFeedback" aria-live="polite"></span>
                 `;
-                const statusSelect = document.getElementById('supportTicketStatus');
-                statusSelect.addEventListener('change', () => {
-                    statusSelect.dataset.dirty = statusSelect.value !== actions.dataset.status ? 'true' : 'false';
+                actions.querySelector('.support-status-picker').addEventListener('click', event => {
+                    const btn = event.target.closest('[data-set-status]');
+                    if (btn) updateStatus(btn.dataset.setStatus);
                 });
-                document.getElementById('saveTicketStatus').addEventListener('click', updateStatus);
-            } else {
-                actions.dataset.status = ticket.status;
-                if (!state.isUpdatingStatus && existingSelect.dataset.dirty !== 'true' && document.activeElement !== existingSelect) {
-                    existingSelect.value = ticket.status;
-                }
+            } else if (!state.isUpdatingStatus) {
+                existingPicker.querySelectorAll('[data-set-status]').forEach(btn => {
+                    const isActive = btn.dataset.setStatus === ticket.status;
+                    btn.classList.toggle('active', isActive);
+                    btn.setAttribute('aria-pressed', String(isActive));
+                });
             }
         } else {
             actions.dataset.ticketId = ticket.id;
@@ -271,37 +269,66 @@
         }
     }
 
-    async function updateStatus() {
-        const select = document.getElementById('supportTicketStatus');
-        const button = document.getElementById('saveTicketStatus');
+    async function updateStatus(nextStatus) {
         const actions = document.getElementById('supportThreadActions');
-        if (!state.selectedTicketId || !select || state.isUpdatingStatus) return;
-        const nextStatus = select.value;
+        const feedback = document.getElementById('supportStatusFeedback');
+        const buttons = actions ? Array.from(actions.querySelectorAll('[data-set-status]')) : [];
+        if (!state.selectedTicketId || !nextStatus || state.isUpdatingStatus) return;
+        if (actions?.dataset.status === nextStatus) return;
         hideAlert();
         state.isUpdatingStatus = true;
-        select.disabled = true;
-        if (button) button.disabled = true;
+        buttons.forEach(btn => { btn.disabled = true; });
+        if (feedback) {
+            feedback.className = 'support-status-feedback';
+            feedback.textContent = 'جاري الحفظ...';
+        }
         try {
-            await request(`/admin/${encodeURIComponent(state.selectedTicketId)}/status`, {
+            const data = await request(`/admin/${encodeURIComponent(state.selectedTicketId)}/status`, {
                 method: 'PATCH',
                 body: JSON.stringify({ status: nextStatus })
             });
-            select.dataset.dirty = 'false';
             if (actions) actions.dataset.status = nextStatus;
-            state.isUpdatingStatus = false;
-            const loaded = await loadTickets();
-            if (loaded) showAlert('تم تحديث حالة الطلب.', 'success');
+            buttons.forEach(btn => {
+                const isActive = btn.dataset.setStatus === nextStatus;
+                btn.classList.toggle('active', isActive);
+                btn.setAttribute('aria-pressed', String(isActive));
+            });
+            const localTicket = state.tickets.find(item => item.id === state.selectedTicketId);
+            if (localTicket) localTicket.status = nextStatus;
+            if (data.ticket) {
+                state.isUpdatingStatus = false;
+                renderThread(data.ticket);
+            }
+            renderTickets();
+            if (feedback) {
+                feedback.className = 'support-status-feedback success';
+                feedback.textContent = `تم: ${statusLabels[nextStatus] || nextStatus}`;
+                setTimeout(() => {
+                    const currentFeedback = document.getElementById('supportStatusFeedback');
+                    if (currentFeedback && currentFeedback.classList.contains('success')) {
+                        currentFeedback.textContent = '';
+                    }
+                }, 2500);
+            }
+            showAlert(`تم تحديث حالة الطلب إلى «${statusLabels[nextStatus] || nextStatus}».`, 'success');
+            if (state.statusFilter !== 'all' && state.statusFilter !== nextStatus) {
+                await loadTickets();
+                showAlert(`تم تحديث حالة الطلب إلى «${statusLabels[nextStatus] || nextStatus}».`, 'success');
+            }
             try {
                 if (window.parent && window.parent !== window && typeof window.parent.refreshAdminSupportCount === 'function') {
                     window.parent.refreshAdminSupportCount();
                 }
             } catch (_) {}
         } catch (error) {
-            showAlert(error.message);
+            if (feedback) {
+                feedback.className = 'support-status-feedback error';
+                feedback.textContent = error.message || 'تعذر حفظ الحالة';
+            }
+            showAlert(error.message || 'تعذر تحديث حالة الطلب.');
         } finally {
             state.isUpdatingStatus = false;
-            if (select) select.disabled = false;
-            if (button) button.disabled = false;
+            buttons.forEach(btn => { btn.disabled = false; });
         }
     }
 

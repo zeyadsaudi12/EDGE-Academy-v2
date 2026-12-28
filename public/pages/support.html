@@ -217,7 +217,33 @@
         .support-thread-head { flex-shrink: 0; padding: 17px 20px; display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; border-bottom: 1px solid var(--support-border); }
         .support-thread-title { margin: 0 0 7px; font-size: 1.05rem; font-weight: 900; overflow-wrap: anywhere; }
         .support-thread-subtitle { color: var(--support-muted); font-size: .8rem; line-height: 1.6; }
-        .support-thread-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+        .support-thread-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+        .support-status-picker { display: inline-flex; align-items: center; gap: 4px; padding: 4px; border: 1px solid var(--support-border); border-radius: 12px; background: var(--support-surface-alt); }
+        .support-status-choice {
+            min-height: 34px;
+            padding: 6px 12px;
+            border: 0;
+            border-radius: 8px;
+            background: transparent;
+            color: var(--support-muted);
+            font: inherit;
+            font-size: .78rem;
+            font-weight: 800;
+            white-space: nowrap;
+            cursor: pointer;
+            transition: background .15s ease, color .15s ease, opacity .15s ease;
+        }
+        .support-status-choice:hover:not(:disabled) { color: var(--support-text); background: rgba(26, 107, 219, .1); }
+        .support-status-choice:disabled { opacity: .6; cursor: wait; }
+        .support-status-choice.active.open { color: #8a4d00; background: #fff2d6; }
+        .support-status-choice.active.in_progress { color: #1456b3; background: #e2efff; }
+        .support-status-choice.active.resolved { color: #087957; background: #dcf5eb; }
+        .dark-mode .support-status-choice.active.open { background: rgba(245, 158, 11, .22); color: #fbbf24; }
+        .dark-mode .support-status-choice.active.in_progress { background: rgba(59, 130, 246, .26); color: #93c5fd; }
+        .dark-mode .support-status-choice.active.resolved { background: rgba(16, 185, 129, .24); color: #6ee7b7; }
+        .support-status-feedback { font-size: .75rem; font-weight: 800; color: var(--support-muted); }
+        .support-status-feedback.error { color: #ef4444; }
+        .support-status-feedback.success { color: #10b981; }
         .support-thread-actions select { min-height: 40px; padding: 8px 10px; border: 1px solid var(--support-input-border); border-radius: 10px; background: var(--support-input-bg); color: var(--support-text); font: inherit; }
         .support-back-list { display: none; }
         .support-messages { display: flex; flex: 1; min-height: 0; flex-direction: column; gap: 12px; overflow-y: auto; padding: 20px; background: var(--support-bg); }
@@ -384,6 +410,6 @@
             </section>
         </div>
     </main>
-    <script src="support.js?v=20261229-v5"></script>
+    <script src="support.js?v=20261229-v6"></script>
 </body>
 </html>
