@@ -65,19 +65,19 @@
     }
 
     function setStudentMode() {
-        document.getElementById('ticketListTitle').textContent = 'طلباتي';
+        document.getElementById('ticketListTitle').textContent = 'تذاكري';
         document.getElementById('newTicketButton').hidden = false;
         const inboxNewBtn = document.getElementById('inboxNewTicketBtn');
         if (inboxNewBtn) inboxNewBtn.hidden = false;
-        document.getElementById('supportIntroText').textContent = 'أنشئ تذكرة جديدة وتابع حالتها ورسائل فريق الدعم مباشرة، وسيصلك إشعار على بريدك عند الرد.';
+        document.getElementById('supportIntroText').textContent = 'افتح تذكرة دعم وتابع المحادثة مباشرة هنا، وسيصلك إشعار على بريدك الإلكتروني عند أول رد من فريق الدعم.';
     }
 
     function setAdminMode() {
-        document.getElementById('ticketListTitle').textContent = 'طلبات الطلاب';
+        document.getElementById('ticketListTitle').textContent = 'تذاكر الطلاب';
         document.getElementById('newTicketButton').hidden = true;
         const inboxNewBtn = document.getElementById('inboxNewTicketBtn');
         if (inboxNewBtn) inboxNewBtn.hidden = true;
-        document.getElementById('supportIntroText').textContent = 'راجع طلبات الطلاب، ورد عليها، وحدّث حالة المعالجة.';
+        document.getElementById('supportIntroText').textContent = 'راجع تذاكر الطلاب، وتابع المحادثة معهم مباشرة، وحدّث حالة كل طلب.';
     }
 
     function renderTickets() {
@@ -218,7 +218,7 @@
             state.selectedTicketId = data.ticket.id;
             const loaded = await loadTickets();
             showAlert(
-                loaded ? 'تم إرسال طلبك. يمكنك متابعة الردود من هذه الصفحة.' : 'تم إرسال الطلب، لكن تعذر تحديث القائمة. أعد تحميل الصفحة.',
+                loaded ? 'تم فتح التذكرة بنجاح. يمكنك متابعة الردود مباشرة من هنا، وسيصلك إشعار على بريدك عند أول رد.' : 'تم إرسال الطلب، لكن تعذر تحديث القائمة. أعد تحميل الصفحة.',
                 loaded ? 'success' : 'error'
             );
         } catch (error) {
@@ -249,8 +249,8 @@
             } else if (state.user.role === 'admin') {
                 showAlert(
                     data.emailNotified
-                        ? 'تم إرسال الرد وإشعار الطالب عبر البريد الإلكتروني.'
-                        : 'تم إرسال الرد بنجاح.',
+                        ? 'تم إرسال الرد وإشعار الطالب عبر البريد الإلكتروني (أول رد على التذكرة).'
+                        : 'تم إرسال الرد في المحادثة المباشرة.',
                     'success'
                 );
             }
@@ -277,17 +277,31 @@
         }
     }
 
+    function syncThemeFromEnvironment() {
+        let isDark = localStorage.getItem('theme') === 'dark';
+        try {
+            if (window.parent && window.parent !== window && window.parent.document?.body) {
+                isDark = window.parent.document.body.classList.contains('dark-mode');
+            }
+        } catch (_) {}
+        document.body.classList.toggle('dark-mode', isDark);
+    }
+
     async function init() {
         const params = new URLSearchParams(window.location.search);
         if (params.get('embed') === '1') {
             document.body.classList.add('support-embed');
         }
-        document.body.classList.toggle('dark-mode', localStorage.getItem('theme') === 'dark');
+        syncThemeFromEnvironment();
         window.addEventListener('storage', event => {
-            if (event.key === 'theme') {
-                document.body.classList.toggle('dark-mode', event.newValue === 'dark');
-            }
+            if (event.key === 'theme') syncThemeFromEnvironment();
         });
+        try {
+            if (window.parent && window.parent !== window && window.parent.document?.body) {
+                const observer = new MutationObserver(syncThemeFromEnvironment);
+                observer.observe(window.parent.document.body, { attributes: true, attributeFilter: ['class'] });
+            }
+        } catch (_) {}
         try {
             state.user = JSON.parse(localStorage.getItem('currentUser') || 'null');
         } catch (_) {

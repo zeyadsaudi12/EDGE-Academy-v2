@@ -162,6 +162,7 @@ exports.replyAdmin = async (req, res, next) => {
         const ticket = await SupportTicket.findById(req.params.id).populate('studentId', 'firstName lastName phone username email');
         if (!ticket) return res.status(404).json({ success: false, message: 'طلب الدعم غير موجود.' });
 
+        const isFirstAdminReply = !(ticket.messages || []).some(item => item.senderRole === 'admin');
         appendMessage(ticket, req.user, validation.data.message);
         ticket.status = 'in_progress';
         await ticket.save();
@@ -170,7 +171,7 @@ exports.replyAdmin = async (req, res, next) => {
         const studentName = ticket.studentId
             ? `${ticket.studentId.firstName || ''} ${ticket.studentId.lastName || ''}`.trim()
             : '';
-        const emailResult = recipientEmail
+        const emailResult = isFirstAdminReply && recipientEmail
             ? await sendSupportReplyEmail({
                 to: recipientEmail,
                 studentName,
@@ -178,7 +179,7 @@ exports.replyAdmin = async (req, res, next) => {
                 replyMessage: validation.data.message,
                 ticketId: String(ticket._id)
             })
-            : { sent: false, reason: 'missing_email' };
+            : { sent: false, reason: isFirstAdminReply ? 'missing_email' : 'already_notified' };
 
         res.json({
             success: true,
