@@ -56,7 +56,7 @@
             window.location.href = 'login';
             throw new Error('سجّل الدخول للمتابعة.');
         }
-        if (!response.ok || !data.success) throw new Error(data.message || 'تعذر تنفيذ الطلب.');
+        if (!response.ok || !data.success) throw new Error(data.message || `تعذر تنفيذ الطلب (HTTP ${response.status}).`);
         return data;
     }
 

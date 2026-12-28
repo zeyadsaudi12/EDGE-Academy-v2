@@ -77,14 +77,16 @@
         body.support-page {
             min-height: 100vh;
             margin: 0;
-            padding: 0 0 calc(32px + env(safe-area-inset-bottom));
+            padding: 0 0 calc(16px + env(safe-area-inset-bottom));
             background: var(--support-bg) !important;
             color: var(--support-text) !important;
             font-family: 'Alexandria', 'Tajawal', sans-serif;
+            display: flex;
+            flex-direction: column;
         }
         .support-topbar {
-            min-height: 72px;
-            padding: 12px clamp(16px, 4vw, 56px);
+            min-height: 62px;
+            padding: 10px clamp(16px, 3vw, 40px);
             display: flex;
             align-items: center;
             justify-content: space-between;
@@ -121,21 +123,21 @@
             text-decoration: none;
         }
         .support-back:hover { color: var(--support-primary); border-color: var(--support-primary); }
-        .support-hero { padding: 38px 16px 70px; color: #fff; background: #164f9a; }
-        .support-hero-inner { width: min(1200px, 100%); margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
-        .support-hero h1 { margin: 0 0 9px; color: #fff; font-size: clamp(1.55rem, 3.2vw, 2.25rem); font-weight: 900; }
-        .support-hero p { margin: 0; max-width: 70ch; color: rgba(255,255,255,.86); line-height: 1.8; }
+        .support-hero { padding: 18px clamp(16px, 3vw, 40px) 44px; color: #fff; background: #164f9a; }
+        .support-hero-inner { width: min(1560px, 100%); margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+        .support-hero h1 { margin: 0 0 4px; color: #fff; font-size: clamp(1.3rem, 2.2vw, 1.75rem); font-weight: 900; }
+        .support-hero p { margin: 0; max-width: 75ch; color: rgba(255,255,255,.86); font-size: .9rem; line-height: 1.65; }
         .support-hero .support-button { flex: 0 0 auto; color: var(--support-primary); background: #fff; }
         .support-hero .support-button:hover:not(:disabled) { color: #fff; background: #0e3f7e; }
-        .support-main { width: min(1200px, calc(100% - 32px)); margin: -34px auto 0; }
-        .support-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin: 0 0 18px; }
-        .support-status-tabs { width: max-content; max-width: 100%; margin: 0; padding: 6px; display: flex; gap: 4px; overflow-x: auto; border: 1px solid var(--support-border); border-radius: 14px; background: var(--support-surface); box-shadow: 0 8px 24px rgba(24, 55, 96, .08); }
-        .support-status-tab { min-height: 40px; padding: 8px 17px; border: 0; border-radius: 10px; background: transparent; color: var(--support-muted); font: inherit; font-size: .82rem; font-weight: 900; white-space: nowrap; cursor: pointer; }
+        .support-main { width: min(1560px, calc(100% - clamp(20px, 4vw, 64px))); margin: -28px auto 0; flex: 1; display: flex; flex-direction: column; min-height: 0; }
+        .support-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin: 0 0 12px; }
+        .support-status-tabs { width: max-content; max-width: 100%; margin: 0; padding: 5px; display: flex; gap: 4px; overflow-x: auto; border: 1px solid var(--support-border); border-radius: 13px; background: var(--support-surface); box-shadow: 0 8px 24px rgba(24, 55, 96, .08); }
+        .support-status-tab { min-height: 36px; padding: 7px 16px; border: 0; border-radius: 9px; background: transparent; color: var(--support-muted); font: inherit; font-size: .82rem; font-weight: 900; white-space: nowrap; cursor: pointer; }
         .support-status-tab[aria-pressed="true"] { background: #142033; color: #fff; }
-        .support-layout { display: grid; grid-template-columns: minmax(270px, 340px) minmax(0, 1fr); align-items: stretch; overflow: hidden; border: 1px solid var(--support-border); border-radius: 20px; background: var(--support-surface); box-shadow: 0 12px 32px rgba(24, 55, 96, .07); }
+        .support-layout { display: grid; grid-template-columns: minmax(300px, 370px) minmax(0, 1fr); align-items: stretch; overflow: hidden; border: 1px solid var(--support-border); border-radius: 18px; background: var(--support-surface); box-shadow: 0 12px 32px rgba(24, 55, 96, .07); flex: 1; min-height: 0; }
         .support-panel {
             min-width: 0;
-            height: min(68vh, 640px);
+            height: max(540px, calc(100dvh - 220px));
             min-height: 500px;
         }
         .support-inbox { display: flex; flex-direction: column; overflow: hidden; }
@@ -214,12 +216,14 @@
         .support-thread-empty i { margin-bottom: 14px; color: var(--support-primary); font-size: 2rem; }
         .support-thread-content { display: none; flex: 1; min-height: 0; flex-direction: column; overflow: hidden; }
         .support-thread-content.visible { display: flex; }
-        .support-thread-head { flex-shrink: 0; padding: 17px 20px; display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; border-bottom: 1px solid var(--support-border); }
-        .support-thread-title { margin: 0 0 7px; font-size: 1.05rem; font-weight: 900; overflow-wrap: anywhere; }
-        .support-thread-subtitle { color: var(--support-muted); font-size: .8rem; line-height: 1.6; }
-        .support-thread-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+        .support-thread-head { flex-shrink: 0; padding: 14px 20px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; border-bottom: 1px solid var(--support-border); }
+        .support-thread-title { margin: 0 0 4px; font-size: 1.05rem; font-weight: 900; overflow-wrap: anywhere; }
+        .support-thread-subtitle { color: var(--support-muted); font-size: .8rem; line-height: 1.5; }
+        .support-thread-actions { position: relative; z-index: 2; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
         .support-status-picker { display: inline-flex; align-items: center; gap: 4px; padding: 4px; border: 1px solid var(--support-border); border-radius: 12px; background: var(--support-surface-alt); }
         .support-status-choice {
+            position: relative;
+            z-index: 2;
             min-height: 34px;
             padding: 6px 12px;
             border: 0;
@@ -410,6 +414,6 @@
             </section>
         </div>
     </main>
-    <script src="support.js?v=20261229-v6"></script>
+    <script src="support.js?v=20261229-v7"></script>
 </body>
 </html>
