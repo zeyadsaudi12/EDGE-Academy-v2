@@ -18,6 +18,11 @@
         in_progress: 'قيد المعالجة',
         resolved: 'تم الحل'
     };
+    const statusIcons = {
+        open: 'fa-circle-dot',
+        in_progress: 'fa-clock',
+        resolved: 'fa-circle-check'
+    };
     const apiBase = window.location.pathname.startsWith('/masar/') ? '/masar/api/support' : '/api/support';
 
     function escapeHtml(value) {
@@ -121,23 +126,17 @@
             `${studentInfo}${categoryLabels[ticket.category] || 'أخرى'} · ${formatDate(ticket.createdAt)}`;
 
         const actions = document.getElementById('supportThreadActions');
-        const liveBadge = '<span class="support-live-badge" title="تحديث مباشر للرسائل"><span class="support-live-dot" aria-hidden="true"></span> مباشر</span>';
         if (state.user.role === 'admin') {
             actions.dataset.ticketId = ticket.id;
             actions.dataset.status = ticket.status;
             const existingPicker = actions.querySelector('.support-status-picker');
             if (!existingPicker) {
                 actions.innerHTML = `
-                    ${liveBadge}
                     <div class="support-status-picker" role="group" aria-label="تغيير حالة الطلب">
-                        ${Object.entries(statusLabels).map(([value, label]) => `<button type="button" class="support-status-choice ${value} ${ticket.status === value ? 'active' : ''}" data-set-status="${value}" aria-pressed="${ticket.status === value}">${label}</button>`).join('')}
+                        ${Object.entries(statusLabels).map(([value, label]) => `<button type="button" class="support-status-choice ${value} ${ticket.status === value ? 'active' : ''}" data-set-status="${value}" aria-pressed="${ticket.status === value}"><i class="fas ${statusIcons[value] || 'fa-circle'}" aria-hidden="true"></i> ${label}</button>`).join('')}
                     </div>
                     <span class="support-status-feedback" id="supportStatusFeedback" aria-live="polite"></span>
                 `;
-                actions.querySelector('.support-status-picker').addEventListener('click', event => {
-                    const btn = event.target.closest('[data-set-status]');
-                    if (btn) updateStatus(btn.dataset.setStatus);
-                });
             } else if (!state.isUpdatingStatus) {
                 existingPicker.querySelectorAll('[data-set-status]').forEach(btn => {
                     const isActive = btn.dataset.setStatus === ticket.status;
@@ -148,7 +147,7 @@
         } else {
             actions.dataset.ticketId = ticket.id;
             actions.dataset.status = ticket.status;
-            actions.innerHTML = `${liveBadge}<span class="support-status ${escapeHtml(ticket.status)}">${escapeHtml(statusLabels[ticket.status] || 'غير معروف')}</span>`;
+            actions.innerHTML = `<span class="support-status ${escapeHtml(ticket.status)}">${escapeHtml(statusLabels[ticket.status] || 'غير معروف')}</span>`;
         }
 
         const messages = document.getElementById('supportMessages');
@@ -413,6 +412,10 @@
         document.getElementById('supportTicketList').addEventListener('click', event => {
             const button = event.target.closest('[data-ticket-id]');
             if (button) loadTicket(button.dataset.ticketId);
+        });
+        document.getElementById('supportThreadActions').addEventListener('click', event => {
+            const button = event.target.closest('[data-set-status]');
+            if (button) updateStatus(button.dataset.setStatus);
         });
         document.getElementById('supportStatusTabs').addEventListener('click', event => {
             const tab = event.target.closest('[data-status]');

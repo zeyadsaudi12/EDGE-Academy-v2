@@ -222,36 +222,56 @@
         .support-thread-empty i { margin-bottom: 14px; color: var(--support-primary); font-size: 2rem; }
         .support-thread-content { display: none; flex: 1; min-height: 0; flex-direction: column; overflow: hidden; }
         .support-thread-content.visible { display: flex; }
-        .support-thread-head { flex-shrink: 0; padding: 14px 20px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; border-bottom: 1px solid var(--support-border); }
-        .support-thread-title { margin: 0 0 4px; font-size: 1.05rem; font-weight: 900; overflow-wrap: anywhere; }
+        .support-thread-head { flex-shrink: 0; padding: 14px 20px; display: flex; justify-content: space-between; align-items: center; gap: 16px; border-bottom: 1px solid var(--support-border); }
+        .support-thread-info { min-width: 0; flex: 1; }
+        .support-thread-title-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 4px; }
+        .support-thread-title { margin: 0; font-size: 1.05rem; font-weight: 900; overflow-wrap: anywhere; }
         .support-thread-subtitle { color: var(--support-muted); font-size: .8rem; line-height: 1.5; }
-        .support-thread-actions { position: relative; z-index: 2; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
-        .support-status-picker { display: inline-flex; align-items: center; gap: 4px; padding: 4px; border: 1px solid var(--support-border); border-radius: 12px; background: var(--support-surface-alt); }
+        .support-thread-actions { position: relative; z-index: 5; flex-shrink: 0; display: flex; flex-direction: column; align-items: flex-end; gap: 5px; }
+        .support-status-picker {
+            display: inline-grid;
+            grid-auto-flow: column;
+            grid-auto-columns: minmax(96px, auto);
+            align-items: center;
+            gap: 4px;
+            padding: 4px;
+            border: 1px solid var(--support-border);
+            border-radius: 12px;
+            background: var(--support-surface-alt);
+        }
         .support-status-choice {
             position: relative;
-            z-index: 2;
-            min-height: 34px;
-            padding: 6px 12px;
-            border: 0;
+            z-index: 5;
+            min-height: 36px;
+            padding: 7px 14px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            border: 1px solid transparent;
             border-radius: 8px;
             background: transparent;
             color: var(--support-muted);
             font: inherit;
-            font-size: .78rem;
+            font-size: .8rem;
             font-weight: 800;
             white-space: nowrap;
             cursor: pointer;
-            transition: background .15s ease, color .15s ease, opacity .15s ease;
+            pointer-events: auto;
+            transition: background .15s ease, color .15s ease, border-color .15s ease, opacity .15s ease;
         }
         .support-status-choice:hover:not(:disabled) { color: var(--support-text); background: rgba(26, 107, 219, .1); }
         .support-status-choice:disabled { opacity: .6; cursor: wait; }
-        .support-status-choice.active.open { color: #8a4d00; background: #fff2d6; }
-        .support-status-choice.active.in_progress { color: #1456b3; background: #e2efff; }
-        .support-status-choice.active.resolved { color: #087957; background: #dcf5eb; }
-        .dark-mode .support-status-choice.active.open { background: rgba(245, 158, 11, .22); color: #fbbf24; }
-        .dark-mode .support-status-choice.active.in_progress { background: rgba(59, 130, 246, .26); color: #93c5fd; }
-        .dark-mode .support-status-choice.active.resolved { background: rgba(16, 185, 129, .24); color: #6ee7b7; }
-        .support-status-feedback { font-size: .75rem; font-weight: 800; color: var(--support-muted); }
+        .support-status-choice.active.open { color: #8a4d00; background: #fff2d6; border-color: rgba(245, 158, 11, .4); }
+        .support-status-choice.active.in_progress { color: #1456b3; background: #e2efff; border-color: rgba(59, 130, 246, .4); }
+        .support-status-choice.active.resolved { color: #087957; background: #dcf5eb; border-color: rgba(16, 185, 129, .4); }
+        .dark-mode .support-status-choice { color: #9bb0d3; }
+        .dark-mode .support-status-choice:hover:not(:disabled) { color: #eef5ff; background: rgba(148, 163, 184, .14); }
+        .dark-mode .support-status-choice.active.open { background: rgba(245, 158, 11, .2); color: #fcd34d; border-color: rgba(245, 158, 11, .45); }
+        .dark-mode .support-status-choice.active.in_progress { background: rgba(59, 130, 246, .24); color: #93c5fd; border-color: rgba(59, 130, 246, .5); }
+        .dark-mode .support-status-choice.active.resolved { background: rgba(16, 185, 129, .22); color: #6ee7b7; border-color: rgba(16, 185, 129, .48); }
+        .support-status-feedback { min-height: 16px; font-size: .74rem; font-weight: 800; color: var(--support-muted); }
+        .support-status-feedback:empty { display: none; }
         .support-status-feedback.error { color: #ef4444; }
         .support-status-feedback.success { color: #10b981; }
         .support-thread-actions select { min-height: 40px; padding: 8px 10px; border: 1px solid var(--support-input-border); border-radius: 10px; background: var(--support-input-bg); color: var(--support-text); font: inherit; }
@@ -369,10 +389,10 @@
             .support-thread-head { padding: 10px 12px; flex-direction: column; align-items: stretch; gap: 8px; }
             .support-thread-title { font-size: .96rem; margin-bottom: 2px; }
             .support-thread-subtitle { font-size: .74rem; line-height: 1.45; word-break: break-word; }
-            .support-thread-actions { width: 100%; justify-content: flex-start; gap: 6px; }
-            .support-status-picker { width: 100%; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; padding: 3px; }
-            .support-status-choice { width: 100%; min-height: 34px; padding: 6px 4px; font-size: .74rem; text-align: center; }
-            .support-status-feedback { width: 100%; font-size: .72rem; }
+            .support-thread-actions { width: 100%; align-items: stretch; gap: 6px; }
+            .support-status-picker { width: 100%; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-flow: initial; gap: 4px; padding: 3px; }
+            .support-status-choice { width: 100%; min-height: 36px; padding: 6px 6px; font-size: .74rem; gap: 4px; text-align: center; }
+            .support-status-feedback { width: 100%; font-size: .72rem; text-align: right; }
             .support-messages { padding: 12px; gap: 10px; }
             .support-message { max-width: 90%; padding: 10px 12px; border-radius: 14px; }
             .support-message-body { font-size: .86rem; line-height: 1.6; }
@@ -457,9 +477,12 @@
                 </div>
                 <div class="support-thread-content" id="supportThreadContent">
                     <header class="support-thread-head">
-                        <div>
+                        <div class="support-thread-info">
                             <button class="support-button secondary support-back-list" id="backToTickets" type="button"><i class="fas fa-arrow-right" aria-hidden="true"></i> الطلبات</button>
-                            <h2 class="support-thread-title" id="supportTicketSubject"></h2>
+                            <div class="support-thread-title-row">
+                                <h2 class="support-thread-title" id="supportTicketSubject"></h2>
+                                <span class="support-live-badge" title="تحديث مباشر للرسائل"><span class="support-live-dot" aria-hidden="true"></span> مباشر</span>
+                            </div>
                             <div class="support-thread-subtitle" id="supportTicketMeta"></div>
                         </div>
                         <div class="support-thread-actions" id="supportThreadActions"></div>
@@ -476,6 +499,6 @@
             </section>
         </div>
     </main>
-    <script src="support.js?v=20261229-v8"></script>
+    <script src="support.js?v=20261229-v9"></script>
 </body>
 </html>
