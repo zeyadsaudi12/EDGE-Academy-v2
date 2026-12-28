@@ -3,7 +3,8 @@
         user: null,
         selectedTicketId: '',
         tickets: [],
-        statusFilter: 'all'
+        statusFilter: 'all',
+        isUpdatingStatus: false
     };
     const categoryLabels = {
         technical: 'مشكلة تقنية',
@@ -122,16 +123,33 @@
         const actions = document.getElementById('supportThreadActions');
         const liveBadge = '<span class="support-live-badge" title="تحديث مباشر للرسائل"><span class="support-live-dot" aria-hidden="true"></span> مباشر</span>';
         if (state.user.role === 'admin') {
-            actions.innerHTML = `
-                ${liveBadge}
-                <label class="support-visually-hidden" for="supportTicketStatus">حالة الطلب</label>
-                <select id="supportTicketStatus">
-                    ${Object.entries(statusLabels).map(([value, label]) => `<option value="${value}" ${ticket.status === value ? 'selected' : ''}>${label}</option>`).join('')}
-                </select>
-                <button class="support-button secondary" id="saveTicketStatus" type="button">حفظ الحالة</button>
-            `;
-            document.getElementById('saveTicketStatus').addEventListener('click', updateStatus);
+            const existingSelect = document.getElementById('supportTicketStatus');
+            const sameTicket = actions.dataset.ticketId === ticket.id && existingSelect;
+            if (!sameTicket) {
+                actions.dataset.ticketId = ticket.id;
+                actions.dataset.status = ticket.status;
+                actions.innerHTML = `
+                    ${liveBadge}
+                    <label class="support-visually-hidden" for="supportTicketStatus">حالة الطلب</label>
+                    <select id="supportTicketStatus">
+                        ${Object.entries(statusLabels).map(([value, label]) => `<option value="${value}" ${ticket.status === value ? 'selected' : ''}>${label}</option>`).join('')}
+                    </select>
+                    <button class="support-button secondary" id="saveTicketStatus" type="button">حفظ الحالة</button>
+                `;
+                const statusSelect = document.getElementById('supportTicketStatus');
+                statusSelect.addEventListener('change', () => {
+                    statusSelect.dataset.dirty = statusSelect.value !== actions.dataset.status ? 'true' : 'false';
+                });
+                document.getElementById('saveTicketStatus').addEventListener('click', updateStatus);
+            } else {
+                actions.dataset.status = ticket.status;
+                if (!state.isUpdatingStatus && existingSelect.dataset.dirty !== 'true' && document.activeElement !== existingSelect) {
+                    existingSelect.value = ticket.status;
+                }
+            }
         } else {
+            actions.dataset.ticketId = ticket.id;
+            actions.dataset.status = ticket.status;
             actions.innerHTML = `${liveBadge}<span class="support-status ${escapeHtml(ticket.status)}">${escapeHtml(statusLabels[ticket.status] || 'غير معروف')}</span>`;
         }
 
@@ -255,17 +273,35 @@
 
     async function updateStatus() {
         const select = document.getElementById('supportTicketStatus');
-        if (!state.selectedTicketId || !select) return;
+        const button = document.getElementById('saveTicketStatus');
+        const actions = document.getElementById('supportThreadActions');
+        if (!state.selectedTicketId || !select || state.isUpdatingStatus) return;
+        const nextStatus = select.value;
         hideAlert();
+        state.isUpdatingStatus = true;
+        select.disabled = true;
+        if (button) button.disabled = true;
         try {
             await request(`/admin/${encodeURIComponent(state.selectedTicketId)}/status`, {
                 method: 'PATCH',
-                body: JSON.stringify({ status: select.value })
+                body: JSON.stringify({ status: nextStatus })
             });
+            select.dataset.dirty = 'false';
+            if (actions) actions.dataset.status = nextStatus;
+            state.isUpdatingStatus = false;
             const loaded = await loadTickets();
             if (loaded) showAlert('تم تحديث حالة الطلب.', 'success');
+            try {
+                if (window.parent && window.parent !== window && typeof window.parent.refreshAdminSupportCount === 'function') {
+                    window.parent.refreshAdminSupportCount();
+                }
+            } catch (_) {}
         } catch (error) {
             showAlert(error.message);
+        } finally {
+            state.isUpdatingStatus = false;
+            if (select) select.disabled = false;
+            if (button) button.disabled = false;
         }
     }
 

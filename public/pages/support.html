@@ -35,6 +35,45 @@
             --support-input-border: #2a4070;
             --support-primary-soft: rgba(26, 107, 219, 0.16);
         }
+        /* Custom slim scrollbar */
+        * {
+            scrollbar-width: thin;
+            scrollbar-color: rgba(26, 107, 219, 0.35) transparent;
+        }
+        body.dark-mode,
+        body.dark-mode * {
+            scrollbar-color: rgba(147, 167, 203, 0.35) transparent;
+        }
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(26, 107, 219, 0.32);
+            border-radius: 999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(26, 107, 219, 0.55);
+        }
+        body.dark-mode ::-webkit-scrollbar-thumb,
+        body.dark-mode::-webkit-scrollbar-thumb {
+            background: rgba(147, 167, 203, 0.32);
+        }
+        body.dark-mode ::-webkit-scrollbar-thumb:hover,
+        body.dark-mode::-webkit-scrollbar-thumb:hover {
+            background: rgba(61, 142, 240, 0.65);
+        }
+        ::-webkit-scrollbar-button {
+            display: none;
+            width: 0;
+            height: 0;
+        }
+        ::-webkit-scrollbar-corner {
+            background: transparent;
+        }
         body.support-page {
             min-height: 100vh;
             margin: 0;
@@ -345,6 +384,6 @@
             </section>
         </div>
     </main>
-    <script src="support.js?v=20261229-v4"></script>
+    <script src="support.js?v=20261229-v5"></script>
 </body>
 </html>
