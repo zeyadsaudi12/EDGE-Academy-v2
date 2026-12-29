@@ -33,8 +33,9 @@ async function main() {
         const port = server.address().port;
         browser = await chromium.launch({ executablePath: process.env.CHROME_PATH || undefined, headless: true });
         const results = [];
-        for (const width of [320, 390, 768, 1440]) {
-            const names = Object.keys(registry);
+        const supportPreview = process.env.SUPPORT_PREVIEW === '1';
+        for (const width of (supportPreview ? [390, 1024] : [320, 390, 768, 1440])) {
+            const names = supportPreview ? ['support', 'profile'] : Object.keys(registry);
             for (let i = 0; i < names.length; i += 4) {
                 await Promise.all(names.slice(i, i + 4).map(async name => {
                     const role = name === 'admin' ? 'admin' : name === 'teacher-dashboard' ? 'teacher'
@@ -51,6 +52,10 @@ async function main() {
                     await context.route('**/*', route => {
                         const url = new URL(route.request().url());
                         if (url.hostname !== '127.0.0.1') return route.abort();
+                        if (['support', 'profile'].includes(name)) {
+                            const response = previewResponse(url.pathname);
+                            if (response) return route.fulfill({ json: response });
+                        }
                         if (['attendance', 'teacher-dashboard', 'watch'].includes(name)) {
                             const response = previewResponse(url.pathname);
                             if (response) return route.fulfill({ json: response });
@@ -71,8 +76,32 @@ async function main() {
                         const query = name === 'watch' ? '?videoId=' + video._id : '';
                         await page.goto('http://127.0.0.1:' + port + '/' + name + query, { waitUntil: 'domcontentloaded', timeout: 15000 });
                         await page.waitForTimeout(250);
+                        const supportLayout = supportPreview && name === 'support' ? await page.evaluate(() => {
+                            const top = document.querySelector('.support-topbar').getBoundingClientRect();
+                            const intro = document.querySelector('.support-intro-card').getBoundingClientRect();
+                            return { topbarBottom: top.bottom, introTop: intro.top };
+                        }) : null;
                         let formOpened = null;
+                        if (supportPreview && name === 'profile') {
+                            const sidebarToggle = page.locator('#profileSidebarToggleBtn');
+                            if (await sidebarToggle.isVisible()) await sidebarToggle.click();
+                            await page.locator('button[onclick*="tab-support"]').click();
+                            const frame = page.frameLocator('#profileSupportFrame');
+                            await frame.locator('#newTicketButton').waitFor({ state: 'visible' });
+                            await frame.locator('#newTicketButton').click();
+                            formOpened = await frame.locator('#newTicketForm').isVisible();
+                            await page.locator('#profileSupportFrame').scrollIntoViewIfNeeded();
+                            await page.screenshot({ path: path.join(root, 'reports', 'support-profile-' + width + '.png') });
+                        }
                         if (name === 'support') {
+                            if (supportPreview) {
+                                await page.locator('.support-ticket').first().waitFor({ state: 'visible' });
+                                await page.screenshot({ path: path.join(root, 'reports', 'support-list-' + width + '.png') });
+                                await page.locator('.support-ticket').first().click();
+                                await page.locator('.support-message').first().waitFor({ state: 'visible' });
+                                await page.screenshot({ path: path.join(root, 'reports', 'support-thread-' + width + '.png') });
+                                if (width <= 760) await page.locator('#backToTickets').click();
+                            }
                             await page.locator('#newTicketButton').click({ timeout: 4000 });
                             formOpened = await page.locator('#newTicketForm').isVisible();
                         }
@@ -98,6 +127,7 @@ async function main() {
                             viewport: innerWidth,
                             documentWidth: document.documentElement.scrollWidth
                         }));
+                        if (supportLayout) dimensions.supportLayout = supportLayout;
                         const actual = new URL(page.url()).pathname;
                         results.push({ name, width, actual, redirected: actual !== '/' + name, ...dimensions, formOpened, fixtureRendered, errors });
                     } catch (error) {
@@ -108,7 +138,7 @@ async function main() {
                 }));
             }
         }
-        const output = path.join(root, 'reports/layout-preview.json');
+        const output = path.join(root, supportPreview ? 'reports/support-preview.json' : 'reports/layout-preview.json');
         fs.mkdirSync(path.dirname(output), { recursive: true });
         fs.writeFileSync(output, JSON.stringify(results.sort((a, b) => a.name.localeCompare(b.name) || a.width - b.width), null, 2) + '\n');
         const issues = results.filter(r => r.error || r.errors.length || r.documentWidth > r.width + 2 || r.formOpened === false);

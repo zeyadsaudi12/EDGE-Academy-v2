@@ -1,0 +1,54 @@
+[
+  {
+    "name": "profile",
+    "width": 390,
+    "actual": "/profile",
+    "redirected": false,
+    "viewport": 390,
+    "documentWidth": 390,
+    "formOpened": true,
+    "fixtureRendered": null,
+    "errors": []
+  },
+  {
+    "name": "profile",
+    "width": 1024,
+    "actual": "/profile",
+    "redirected": false,
+    "viewport": 1024,
+    "documentWidth": 1024,
+    "formOpened": true,
+    "fixtureRendered": null,
+    "errors": []
+  },
+  {
+    "name": "support",
+    "width": 390,
+    "actual": "/support",
+    "redirected": false,
+    "viewport": 390,
+    "documentWidth": 390,
+    "supportLayout": {
+      "topbarBottom": 54.125,
+      "introTop": 66.125
+    },
+    "formOpened": true,
+    "fixtureRendered": null,
+    "errors": []
+  },
+  {
+    "name": "support",
+    "width": 1024,
+    "actual": "/support",
+    "redirected": false,
+    "viewport": 1024,
+    "documentWidth": 1024,
+    "supportLayout": {
+      "topbarBottom": 74.359375,
+      "introTop": 94.359375
+    },
+    "formOpened": true,
+    "fixtureRendered": null,
+    "errors": []
+  }
+]

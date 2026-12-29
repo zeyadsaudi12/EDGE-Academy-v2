@@ -438,6 +438,11 @@
             document.body.classList.remove('ticket-open');
             const form = document.getElementById('newTicketForm');
             form.classList.toggle('visible');
+            if (form.classList.contains('visible')) {
+                state.selectedTicketId = '';
+                document.getElementById('supportThreadContent').classList.remove('visible');
+                document.getElementById('supportThreadEmpty').hidden = false;
+            }
             syncNewTicketButton();
             renderTickets();
             if (form.classList.contains('visible')) form.querySelector('input').focus();
