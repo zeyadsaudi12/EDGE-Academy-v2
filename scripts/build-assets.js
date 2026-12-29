@@ -32,15 +32,30 @@ async function minifyDirectory(srcDir, distDir, ext, loader) {
         const outPath = path.join(distDir, relativePath);
         fs.mkdirSync(path.dirname(outPath), { recursive: true });
         const source = fs.readFileSync(srcPath, 'utf8');
-        const result = await esbuild.transform(source, {
-            loader,
-            minify: true,
-            charset: 'utf8',
-            legalComments: 'none'
-        });
-        fs.writeFileSync(outPath, result.code, 'utf8');
+        let code;
+        if (loader === 'css' && relativePath === 'style.css' && /@import\s/.test(source)) {
+            await esbuild.build({
+                entryPoints: [srcPath],
+                bundle: true,
+                minify: true,
+                charset: 'utf8',
+                legalComments: 'none',
+                outfile: outPath,
+                external: ['/imges/*', '/fonts/*', '/uploads/*', 'http://*', 'https://*']
+            });
+            code = fs.readFileSync(outPath, 'utf8');
+        } else {
+            const result = await esbuild.transform(source, {
+                loader,
+                minify: true,
+                charset: 'utf8',
+                legalComments: 'none'
+            });
+            code = result.code;
+            fs.writeFileSync(outPath, code, 'utf8');
+        }
         const inSize = Buffer.byteLength(source, 'utf8');
-        const outSize = Buffer.byteLength(result.code, 'utf8');
+        const outSize = Buffer.byteLength(code, 'utf8');
         totalIn += inSize;
         totalOut += outSize;
         const pct = ((1 - outSize / inSize) * 100).toFixed(1);

@@ -3,13 +3,7 @@ const mongoose = require('mongoose');
 const crypto = require('crypto');
 const bcrypt = require('bcryptjs');
 const { COOKIE_NAME, signSession } = require('../middleware/auth');
-
-const SCHOOL_GRADES = new Set([
-    'الصف الأول الإعدادي', 'الصف الثاني الإعدادي', 'الصف الثالث الإعدادي',
-    'الصف الأول الثانوي', 'الصف الثاني الثانوي', 'الصف الثالث الثانوي'
-]);
-const SCHOOL_SECTIONS = new Set(['علمي علوم', 'علمي رياضة', 'أدبي']);
-const SECOND_LANGUAGES = new Set(['فرنسي', 'إيطالي', 'ألماني']);
+const { validateRegisterPayload, validateLoginPayload } = require('../validators/auth.validator');
 
 const sessionCookie = () => ({
     httpOnly: true,
@@ -21,106 +15,41 @@ const sessionCookie = () => ({
 
 exports.register = async (req, res, next) => {
     try {
-        const educationType = req.body.educationType === 'university' ? 'university' : 'school';
-        const { username, birthDate, phone, nationalId, governorate, password } = req.body;
-        const submittedFullName = String(req.body.fullName || '').trim();
-        const legacyNameParts = [req.body.firstName, req.body.secondName, req.body.thirdName, req.body.lastName]
-            .map(name => String(name || '').trim())
-            .filter(Boolean);
-        const nameParts = (submittedFullName ? submittedFullName.split(/\s+/) : legacyNameParts)
-            .map(name => String(name).trim().replace(/\s+/g, ' '));
-        let { university, otherUniversity } = req.body;
-        let { parentPhone, grade, section, secondLanguage } = req.body;
-
-        if (educationType === 'university') {
-            university = String(university || '').trim();
-            if (university === 'أخرى') university = String(otherUniversity || '').trim();
-            if (!university || university.length > 120) {
-                return res.status(400).json({ success: false, message: 'الرجاء اختيار الجامعة للطالب الجامعي' });
-            }
-            grade = 'طالب جامعي';
-            section = '';
-            secondLanguage = '';
-            parentPhone = parentPhone ? String(parentPhone).trim() : '';
-        } else {
-            if (!parentPhone) {
-                return res.status(400).json({ success: false, message: 'رقم هاتف ولي الأمر مطلوب لطلاب المدارس' });
-            }
-            if (!grade) {
-                return res.status(400).json({ success: false, message: 'الرجاء اختيار الصف الدراسي' });
-            }
-            grade = String(grade).trim();
-            if (!SCHOOL_GRADES.has(grade)) {
-                return res.status(400).json({ success: false, message: 'الصف الدراسي المختار غير صحيح' });
-            }
-            const requiresSection = ['الصف الثاني الثانوي', 'الصف الثالث الثانوي'].includes(grade);
-            section = requiresSection ? String(section || '').trim() : '';
-            if (requiresSection && !SCHOOL_SECTIONS.has(section)) {
-                return res.status(400).json({ success: false, message: 'اختر الشعبة المناسبة للصف الدراسي' });
-            }
-            secondLanguage = String(secondLanguage || '').trim();
-            if (!SECOND_LANGUAGES.has(secondLanguage)) {
-                return res.status(400).json({ success: false, message: 'اختر اللغة الثانية' });
-            }
-            university = '';
+        const validation = validateRegisterPayload(req.body);
+        if (!validation.valid) {
+            return res.status(400).json({ success: false, message: validation.message });
         }
-
-        const normalizedPhone = typeof phone === 'string' ? phone.trim() : '';
-        const normalizedNationalId = typeof nationalId === 'string' ? nationalId.trim() : '';
-        const normalizedGovernorate = typeof governorate === 'string' ? governorate.trim() : '';
-        const normalizedParentPhone = typeof parentPhone === 'string' ? parentPhone.trim() : '';
-
-        if (!username || !birthDate || !normalizedPhone || !normalizedNationalId || !normalizedGovernorate || !password) {
-            return res.status(400).json({ success: false, message: 'الرجاء ملء جميع الحقول المطلوبة' });
-        }
-
-        const parsedBirthDate = new Date(birthDate);
-        if (Number.isNaN(parsedBirthDate.getTime()) || parsedBirthDate > new Date()) {
-            return res.status(400).json({ success: false, message: 'تاريخ الميلاد غير صحيح' });
-        }
-
-        if (!/^\d{14}$/.test(normalizedNationalId)) {
-            return res.status(400).json({ success: false, message: 'الرقم القومي يجب أن يتكون من 14 رقماً' });
-        }
-
-        const arabicNamePattern = /^[\u0621-\u063A\u0641-\u064A\u0670\u0649\s]+$/;
-        if ((nameParts.length !== 3 && nameParts.length !== 4)
-            || nameParts.some(name => name.length < 2 || !arabicNamePattern.test(name))) {
-            return res.status(400).json({ success: false, message: 'اكتب الاسم الكامل بالعربية من ثلاث أو أربع كلمات' });
-        }
-
-        // Keep older pages and reports compatible with the existing name fields.
-        const storedNameParts = nameParts.length === 3
-            ? [nameParts[0], '', '', nameParts.slice(1).join(' ')]
-            : nameParts;
-
-        // Usernames are displayed in admin tables and used in attendance
-        // lookups, so keep them to a predictable, safe character set.
-        const normalizedUsername = String(username).trim();
-        if (!/^[A-Za-z0-9._-]{3,40}$/.test(normalizedUsername)) {
-            return res.status(400).json({ success: false, message: 'اسم المستخدم يجب أن يكون من 3 إلى 40 حرفاً إنجليزياً أو رقماً (._- مسموحة)' });
-        }
-
-        const phoneRegex = /^01[0125]\d{8}$/;
-        if (!phoneRegex.test(normalizedPhone) || (normalizedParentPhone && !phoneRegex.test(normalizedParentPhone))) {
-            return res.status(400).json({ success: false, message: 'رقم الهاتف غير صحيح' });
-        }
+        const {
+            username: normalizedUsername,
+            firstName,
+            secondName,
+            thirdName,
+            lastName,
+            birthDate: parsedBirthDate,
+            phone: normalizedPhone,
+            parentPhone: normalizedParentPhone,
+            nationalId: normalizedNationalId,
+            governorate: normalizedGovernorate,
+            grade,
+            educationType,
+            university,
+            section,
+            secondLanguage,
+            password
+        } = validation.data;
 
         const existingUser = await User.findOne({ $or: [{ phone: normalizedPhone }, { nationalId: normalizedNationalId }, { username: normalizedUsername }] });
         if (existingUser) {
             return res.status(400).json({ success: false, message: 'رقم الهاتف، الرقم القومي أو اسم المستخدم مسجل مسبقاً' });
         }
 
-        if (String(password).length < 8) {
-            return res.status(400).json({ success: false, message: 'كلمة المرور يجب ألا تقل عن 8 أحرف' });
-        }
-        const hashedPassword = await bcrypt.hash(String(password), 12);
+        const hashedPassword = await bcrypt.hash(password, 12);
         const newUser = new User({
             username: normalizedUsername,
-            firstName: storedNameParts[0],
-            secondName: storedNameParts[1],
-            thirdName: storedNameParts[2],
-            lastName: storedNameParts[3],
+            firstName,
+            secondName,
+            thirdName,
+            lastName,
             birthDate: parsedBirthDate,
             phone: normalizedPhone,
             parentPhone: normalizedParentPhone || '',
@@ -149,13 +78,12 @@ exports.register = async (req, res, next) => {
 
 exports.login = async (req, res, next) => {
     try {
-        const { phone, password, deviceName } = req.body;
-        let { deviceId } = req.body;
-
-        const normalizedPhone = typeof phone === 'string' ? phone.trim() : '';
-        if (!normalizedPhone || typeof password !== 'string' || !password) {
-            return res.status(400).json({ success: false, message: 'رقم الهاتف وكلمة المرور مطلوبان' });
+        const validation = validateLoginPayload(req.body);
+        if (!validation.valid) {
+            return res.status(400).json({ success: false, message: validation.message });
         }
+        const { phone: normalizedPhone, password, deviceName } = validation.data;
+        let { deviceId } = validation.data;
         const user = await User.findOne({ phone: normalizedPhone }).select('+password');
         if (!user) {
             return res.status(401).json({ success: false, message: 'رقم الهاتف أو كلمة المرور غير صحيحة' });

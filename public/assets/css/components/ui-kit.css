@@ -1,0 +1,106 @@
+/* =========================================================
+ * EDGE Academy — Shared Reusable UI Components
+ * ========================================================= */
+.edge-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 40px;
+    padding: 9px 16px;
+    border-radius: var(--edge-radius-md, 12px);
+    border: 1px solid transparent;
+    font: inherit;
+    font-size: 0.9rem;
+    font-weight: 800;
+    line-height: 1.2;
+    cursor: pointer;
+    text-decoration: none;
+    transition: background var(--edge-transition, 0.18s ease), border-color var(--edge-transition, 0.18s ease), transform var(--edge-transition, 0.18s ease), opacity var(--edge-transition, 0.18s ease);
+}
+
+.edge-btn:hover:not(:disabled) {
+    transform: translateY(-1px);
+}
+
+.edge-btn:disabled,
+.edge-btn.is-loading {
+    opacity: 0.65;
+    cursor: not-allowed;
+    transform: none;
+}
+
+.edge-btn--primary {
+    background: var(--edge-primary, #1a6bdb);
+    color: #ffffff;
+}
+
+.edge-btn--primary:hover:not(:disabled) {
+    background: var(--edge-primary-hover, #1456b3);
+}
+
+.edge-btn--secondary {
+    background: var(--edge-surface-alt, #f6f9ff);
+    border-color: var(--edge-border, #dce5f1);
+    color: var(--edge-text, #1a2744);
+}
+
+.edge-btn--secondary:hover:not(:disabled) {
+    border-color: var(--edge-primary, #1a6bdb);
+    color: var(--edge-primary, #1a6bdb);
+}
+
+.edge-btn--danger {
+    background: rgba(239, 68, 68, 0.1);
+    border-color: rgba(239, 68, 68, 0.25);
+    color: #dc2626;
+}
+
+body.dark-mode .edge-btn--danger {
+    background: rgba(239, 68, 68, 0.18);
+    color: #fca5a5;
+}
+
+.edge-empty-state,
+.edge-error-state {
+    display: grid;
+    justify-items: center;
+    gap: 8px;
+    padding: 36px 20px;
+    text-align: center;
+    border-radius: var(--edge-radius-lg, 18px);
+    background: var(--edge-surface-alt, #f6f9ff);
+    border: 1px dashed var(--edge-border, #dce5f1);
+    color: var(--edge-muted, #63718a);
+}
+
+.edge-empty-state i,
+.edge-error-state i {
+    font-size: 2rem;
+    color: var(--edge-primary, #1a6bdb);
+}
+
+.edge-error-state {
+    border-color: rgba(239, 68, 68, 0.35);
+    background: rgba(239, 68, 68, 0.06);
+}
+
+.edge-error-state i {
+    color: var(--edge-danger, #ef4444);
+}
+
+.edge-empty-state h3,
+.edge-error-state h3 {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 800;
+    color: var(--edge-text, #1a2744);
+}
+
+.edge-empty-state p,
+.edge-error-state p {
+    margin: 0;
+    max-width: 48ch;
+    font-size: 0.88rem;
+    line-height: 1.65;
+}

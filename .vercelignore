@@ -1,10 +1,19 @@
-# Development-only helpers and local automation must never be uploaded.
+# Development-only helpers, tests, docs, and local automation must never be uploaded.
 scripts/
+tests/
+docs/
+templates/
+.impeccable/
+coverage/
 *.bat
 *.ps1
 *.cmd
+*.log
 .env
 .env.*
+.gitignore
+README.md
+security-reports.json
 scratch/
 .git/
 node_modules/

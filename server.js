@@ -147,7 +147,7 @@ app.use((req, res, next) => {
 });
 
 // Keep existing browser URLs stable while grouping public assets on disk.
-const privatePaths = /^\/(?:controllers|models|routes|middleware|config|node_modules|scratch|scripts|public|\.git)(?:\/|$)|^\/(?:server\.js|package(?:-lock)?\.json|\.env[^/]*|vercel\.json|README\.md|push\.bat|auto-sync\.ps1|start-auto-sync\.bat|security-reports\.json)$|\.(?:bat|ps1|cmd)$/i;
+const privatePaths = /^\/(?:controllers|models|routes|middleware|config|services|utils|validators|prompts|tests|docs|templates|node_modules|scratch|scripts|public|\.git|\.impeccable)(?:\/|$)|^\/(?:server\.js|package(?:-lock)?\.json|\.env[^/]*|\.vercelignore|\.assetsignore|\.gitignore|vercel\.json|README\.md|push\.bat|auto-sync\.ps1|start-auto-sync\.bat|security-reports\.json)$|\.(?:bat|ps1|cmd)$/i;
 app.use((req, res, next) => {
     if (privatePaths.test(req.path)) return res.status(404).end();
     next();
