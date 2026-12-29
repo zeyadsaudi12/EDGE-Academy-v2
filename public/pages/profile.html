@@ -1264,6 +1264,135 @@
                 margin-right: 0;
             }
         }
+        .profile-stats-shell {
+            margin-top: 22px;
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+        }
+        .profile-stats-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .profile-stats-header h4 {
+            margin: 0;
+            font-size: 1.05rem;
+            font-weight: 800;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--text-dark, #1a2744);
+        }
+        .dark-mode .profile-stats-header h4 { color: #eef5ff; }
+        .profile-stats-badge {
+            padding: 5px 12px;
+            border-radius: 999px;
+            background: rgba(26, 107, 219, 0.12);
+            color: #1a6bdb;
+            font-size: 0.78rem;
+            font-weight: 800;
+        }
+        .dark-mode .profile-stats-badge {
+            background: rgba(59, 130, 246, 0.22);
+            color: #93c5fd;
+        }
+        .profile-kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 14px;
+        }
+        .profile-kpi-card {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 16px;
+            border-radius: 16px;
+            background: var(--surface, #ffffff);
+            border: 1px solid var(--border, #dce5f1);
+            box-shadow: 0 6px 18px rgba(15, 23, 42, 0.05);
+            min-width: 0;
+        }
+        .dark-mode .profile-kpi-card {
+            background: rgba(21, 32, 56, 0.9);
+            border-color: rgba(61, 142, 240, 0.22);
+        }
+        .profile-kpi-icon {
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            display: grid;
+            place-items: center;
+            font-size: 1.2rem;
+            flex-shrink: 0;
+        }
+        .profile-kpi-card--blue .profile-kpi-icon { background: rgba(26, 107, 219, 0.14); color: #1a6bdb; }
+        .profile-kpi-card--pink .profile-kpi-icon { background: rgba(236, 72, 153, 0.14); color: #db2777; }
+        .profile-kpi-card--gold .profile-kpi-icon { background: rgba(245, 158, 11, 0.16); color: #d97706; }
+        .profile-kpi-card--teal .profile-kpi-icon { background: rgba(0, 184, 148, 0.16); color: #059669; }
+        .profile-kpi-body { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+        .profile-kpi-label { font-size: 0.78rem; color: var(--gray, #63718a); font-weight: 700; }
+        .dark-mode .profile-kpi-label { color: #93a7cb; }
+        .profile-kpi-value { font-size: 1.35rem; font-weight: 900; color: var(--text-dark, #1a2744); line-height: 1.2; }
+        .dark-mode .profile-kpi-value { color: #eef5ff; }
+        .profile-rings-row {
+            margin: 0;
+            padding: 18px;
+            border-radius: 18px;
+            background: var(--surface, #ffffff);
+            border: 1px solid var(--border, #dce5f1);
+        }
+        .dark-mode .profile-rings-row {
+            background: rgba(21, 32, 56, 0.75);
+            border-color: rgba(61, 142, 240, 0.2);
+        }
+        .profile-bars-card {
+            display: grid;
+            gap: 14px;
+            padding: 18px 20px;
+            border-radius: 18px;
+            background: var(--surface, #ffffff);
+            border: 1px solid var(--border, #dce5f1);
+        }
+        .dark-mode .profile-bars-card {
+            background: rgba(21, 32, 56, 0.85);
+            border-color: rgba(61, 142, 240, 0.22);
+        }
+        .profile-bar-item { display: grid; gap: 7px; }
+        .profile-bar-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            font-size: 0.84rem;
+            font-weight: 700;
+            color: var(--text-dark, #1a2744);
+        }
+        .dark-mode .profile-bar-head { color: #dbeafe; }
+        .profile-bar-track {
+            width: 100%;
+            height: 9px;
+            border-radius: 999px;
+            background: rgba(148, 163, 184, 0.22);
+            overflow: hidden;
+        }
+        .profile-bar-fill {
+            height: 100%;
+            border-radius: 999px;
+            transition: width 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .profile-bar-fill--gold { background: linear-gradient(90deg, #f59e0b, #fbbf24); }
+        .profile-bar-fill--blue { background: linear-gradient(90deg, #1a6bdb, #38bdf8); }
+        .profile-bar-fill--teal { background: linear-gradient(90deg, #00b894, #34d399); }
+        @media (max-width: 992px) {
+            .profile-kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        }
+        @media (max-width: 480px) {
+            .profile-kpi-grid { grid-template-columns: 1fr; }
+            .profile-kpi-card { padding: 14px; }
+        }
     </style>
     <link rel="stylesheet" href="edge-components.css?v=20261205-v1">
     <link rel="stylesheet" href="/css/base/tokens.css?v=20261229-arch-v1">
@@ -1418,7 +1547,6 @@
             <button class="side-item" type="button" onclick="switchTab('tab-wallet', this)"><i class="fas fa-wallet" aria-hidden="true"></i><span>رصيد المحفظة</span></button>
             <div class="sidebar-category-header"><span>التعلّم</span></div>
             <button class="side-item" type="button" onclick="switchTab('tab-my-courses', this)"><i class="fas fa-graduation-cap" aria-hidden="true"></i><span>كورساتي ومحاضراتي</span></button>
-            <button class="side-item" type="button" onclick="switchTab('tab-stats', this)"><i class="fas fa-chart-pie" aria-hidden="true"></i><span>إحصائيات التعلّم</span></button>
             <button class="side-item" type="button" onclick="switchTab('tab-results', this)"><i class="fas fa-poll" aria-hidden="true"></i><span>نتائج الامتحانات</span></button>
             <button class="side-item" type="button" onclick="switchTab('tab-teachers', this)"><i class="fas fa-chalkboard-teacher" aria-hidden="true"></i><span>المعلمون المتابعون</span></button>
 
@@ -1427,8 +1555,8 @@
             <button class="side-item" type="button" onclick="switchTab('tab-subs', this)"><i class="fas fa-calendar-check" aria-hidden="true"></i><span>الاشتراكات النشطة</span></button>
             <button class="side-item" type="button" onclick="switchTab('tab-invoices', this)"><i class="fas fa-file-invoice-dollar" aria-hidden="true"></i><span>سجل الفواتير</span></button>
 
-            <div class="sidebar-category-header"><span>المساعدة</span></div>
-            <button class="side-item" type="button" onclick="switchTab('tab-support', this)"><i class="fas fa-headset" aria-hidden="true"></i><span>الدعم الفني والتذاكر</span></button>
+            <div class="sidebar-category-header" hidden style="display:none;"><span>المساعدة</span></div>
+            <button class="side-item" type="button" onclick="switchTab('tab-support', this)" hidden style="display:none;"><i class="fas fa-headset" aria-hidden="true"></i><span>الدعم الفني والتذاكر</span></button>
         </nav>
     </aside>
 
@@ -1454,14 +1582,91 @@
             </div>
         </div>
         
-        <!-- 1. البيانات الأساسية -->
+        <!-- 1. البيانات الأساسية وإحصائيات التعلّم -->
         <div id="tab-user" class="profile-pane active">
-            <div class="glass-section-title"><h3><i class="fas fa-id-card"></i> المعلومات الشخصية</h3></div>
+            <div class="glass-section-title"><h3><i class="fas fa-id-card"></i> ملف الطالب وإحصائيات التعلّم</h3></div>
             <div class="user-info-display">
                 <div class="info-item"><span>الاسم:</span> <b id="u-name">-</b></div>
                 <div class="info-item"><span>الهاتف:</span> <b id="u-phone">-</b></div>
                 <div class="info-item"><span>البريد:</span> <b id="u-email">-</b></div>
                 <div class="info-item"><span>المرحلة التعليمية:</span> <b id="u-grade">-</b></div>
+            </div>
+
+            <div class="profile-stats-shell">
+                <div class="profile-stats-header">
+                    <h4><i class="fas fa-chart-line" aria-hidden="true"></i> ملخص الأداء والإحصائيات</h4>
+                    <span class="profile-stats-badge" id="stat-level-badge">مستوى التقدّم</span>
+                </div>
+
+                <div class="profile-kpi-grid">
+                    <div class="profile-kpi-card profile-kpi-card--blue">
+                        <div class="profile-kpi-icon"><i class="fas fa-play-circle" aria-hidden="true"></i></div>
+                        <div class="profile-kpi-body">
+                            <span class="profile-kpi-label">فيديوهات تمت مشاهدتها</span>
+                            <strong class="profile-kpi-value" id="stat-kpi-videos">0</strong>
+                        </div>
+                    </div>
+                    <div class="profile-kpi-card profile-kpi-card--pink">
+                        <div class="profile-kpi-icon"><i class="fas fa-file-signature" aria-hidden="true"></i></div>
+                        <div class="profile-kpi-body">
+                            <span class="profile-kpi-label">امتحانات مكتملة</span>
+                            <strong class="profile-kpi-value" id="stat-kpi-exams">0</strong>
+                        </div>
+                    </div>
+                    <div class="profile-kpi-card profile-kpi-card--gold">
+                        <div class="profile-kpi-icon"><i class="fas fa-trophy" aria-hidden="true"></i></div>
+                        <div class="profile-kpi-body">
+                            <span class="profile-kpi-label">متوسط النتائج</span>
+                            <strong class="profile-kpi-value"><span id="stat-kpi-avg">0</span>%</strong>
+                        </div>
+                    </div>
+                    <div class="profile-kpi-card profile-kpi-card--teal">
+                        <div class="profile-kpi-icon"><i class="fas fa-graduation-cap" aria-hidden="true"></i></div>
+                        <div class="profile-kpi-body">
+                            <span class="profile-kpi-label">الكورسات والاشتراكات</span>
+                            <strong class="profile-kpi-value" id="stat-kpi-courses">0</strong>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="dynamic-stats-row profile-rings-row">
+                    <div class="stat-progress-item">
+                        <div class="circular-progress blue">
+                            <svg><circle class="bg" cx="50" cy="50" r="45"></circle><circle class="progress" cx="50" cy="50" r="45"></circle></svg>
+                            <div class="content"><h2 class="counter" id="v-count" data-target="0">0</h2></div>
+                        </div>
+                        <p>فيديو تمت مشاهدته</p>
+                    </div>
+                    <div class="stat-progress-item">
+                        <div class="circular-progress pink">
+                            <svg><circle class="bg" cx="50" cy="50" r="45"></circle><circle class="progress" cx="50" cy="50" r="45"></circle></svg>
+                            <div class="content"><h2 class="counter" id="e-count" data-target="0">0</h2></div>
+                        </div>
+                        <p>امتحان مكتمل</p>
+                    </div>
+                    <div class="stat-progress-item">
+                        <div class="circular-progress gold">
+                            <svg><circle class="bg" cx="50" cy="50" r="45"></circle><circle class="progress" cx="50" cy="50" r="45"></circle></svg>
+                            <div class="content"><h2 class="counter" id="g-count" data-target="0">0</h2><span>%</span></div>
+                        </div>
+                        <p>متوسط النتائج</p>
+                    </div>
+                </div>
+
+                <div class="profile-bars-card">
+                    <div class="profile-bar-item">
+                        <div class="profile-bar-head"><span>معدل الإنجاز في الامتحانات</span><b id="stat-bar-avg-label">0%</b></div>
+                        <div class="profile-bar-track"><div class="profile-bar-fill profile-bar-fill--gold" id="stat-bar-avg" style="width:0%"></div></div>
+                    </div>
+                    <div class="profile-bar-item">
+                        <div class="profile-bar-head"><span>تفاعل المشاهدات</span><b id="stat-bar-videos-label">0 فيديو</b></div>
+                        <div class="profile-bar-track"><div class="profile-bar-fill profile-bar-fill--blue" id="stat-bar-videos" style="width:0%"></div></div>
+                    </div>
+                    <div class="profile-bar-item">
+                        <div class="profile-bar-head"><span>الاشتراكات النشطة والمدرسون المتابعون</span><b id="stat-bar-courses-label">0 اشتراك · 0 مدرس</b></div>
+                        <div class="profile-bar-track"><div class="profile-bar-fill profile-bar-fill--teal" id="stat-bar-courses" style="width:0%"></div></div>
+                    </div>
+                </div>
             </div>
         </div>
 
@@ -1541,33 +1746,7 @@
             </section>
         </div>
 
-        <!-- 2. إحصائيات التعلّم -->
-        <div id="tab-stats" class="profile-pane">
-            <div class="glass-section-title"><h3><i class="fas fa-chart-pie"></i> إحصائيات التعلم</h3></div>
-            <div class="dynamic-stats-row">
-                <div class="stat-progress-item">
-                    <div class="circular-progress blue">
-                        <svg><circle class="bg" cx="50" cy="50" r="45"></circle><circle class="progress" cx="50" cy="50" r="45"></circle></svg>
-                        <div class="content"><h2 class="counter" id="v-count" data-target="0">0</h2></div>
-                    </div>
-                    <p>فيديو تمت مشاهدته</p>
-                </div>
-                <div class="stat-progress-item">
-                    <div class="circular-progress pink">
-                        <svg><circle class="bg" cx="50" cy="50" r="45"></circle><circle class="progress" cx="50" cy="50" r="45"></circle></svg>
-                        <div class="content"><h2 class="counter" id="e-count" data-target="0">0</h2></div>
-                    </div>
-                    <p>امتحان مكتمل</p>
-                </div>
-                <div class="stat-progress-item">
-                    <div class="circular-progress gold">
-                        <svg><circle class="bg" cx="50" cy="50" r="45"></circle><circle class="progress" cx="50" cy="50" r="45"></circle></svg>
-                        <div class="content"><h2 class="counter" id="g-count" data-target="0">0</h2><span>%</span></div>
-                    </div>
-                    <p>متوسط النتائج</p>
-                </div>
-            </div>
-        </div>
+        <!-- (تم دمج إحصائيات التعلّم داخل قسم ملف الطالب #tab-user) -->
 
         <!-- 3. المدرسين -->
         <div id="tab-teachers" class="profile-pane">
@@ -1607,7 +1786,7 @@
         </div>
 
         <!-- 5b. الدعم الفني والتذاكر -->
-        <div id="tab-support" class="profile-pane">
+        <div id="tab-support" class="profile-pane" hidden style="display:none;">
             <div class="glass-section-title">
                 <h3><i class="fas fa-headset"></i> الدعم الفني والتذاكر</h3>
             </div>

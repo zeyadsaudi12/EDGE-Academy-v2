@@ -188,6 +188,33 @@ async function loadFullProfile() {
 
     if (gCountEl) gCountEl.setAttribute('data-target', avgGrade);
 
+    // Enriched KPI cards & progress bars inside merged #tab-user
+    const subCoursesCount = Array.isArray(user?.subscribedCourses) ? user.subscribedCourses.length : 0;
+    const subVideosCount = Array.isArray(user?.subscribedVideos) ? user.subscribedVideos.length : 0;
+    const totalSubsCount = subCoursesCount + subVideosCount;
+    const followedCount = Array.isArray(user?.followedTeachers) ? user.followedTeachers.length : 0;
+    const setText = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+    setText('stat-kpi-videos', String(watchedVideosCount));
+    setText('stat-kpi-exams', String(examsCount));
+    setText('stat-kpi-avg', String(avgGrade));
+    setText('stat-kpi-courses', String(totalSubsCount));
+    setText('stat-bar-avg-label', `${avgGrade}%`);
+    setText('stat-bar-videos-label', `${watchedVideosCount} فيديو`);
+    setText('stat-bar-courses-label', `${totalSubsCount} اشتراك · ${followedCount} مدرس`);
+    const avgBar = document.getElementById('stat-bar-avg');
+    if (avgBar) avgBar.style.width = `${Math.max(0, Math.min(100, Number(avgGrade) || 0))}%`;
+    const vidBar = document.getElementById('stat-bar-videos');
+    if (vidBar) vidBar.style.width = `${Math.max(0, Math.min(100, Math.round((watchedVideosCount / Math.max(10, subVideosCount || 10)) * 100)))}%`;
+    const crsBar = document.getElementById('stat-bar-courses');
+    if (crsBar) crsBar.style.width = `${Math.max(0, Math.min(100, (totalSubsCount + followedCount) * 15))}%`;
+    const badge = document.getElementById('stat-level-badge');
+    if (badge) {
+        if (avgGrade >= 85) badge.textContent = 'أداء ممتاز ⭐';
+        else if (avgGrade >= 65) badge.textContent = 'تقدّم جيد جداً 👍';
+        else if (examsCount > 0 || watchedVideosCount > 0) badge.textContent = 'في الطريق نحو التفوق 🚀';
+        else badge.textContent = 'ابدأ رحلتك الآن ✨';
+    }
+
     runCircularProgress();
 
 }
