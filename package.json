@@ -10,6 +10,7 @@
     "build:assets": "node scripts/build-assets.js",
     "test:layout": "node scripts/tests/preview-layout.cjs",
     "test:pages": "node --test tests/page-layout.test.js",
+    "test:integration": "node --test tests/support.integration.test.js tests/catalogue.integration.test.js tests/email.integration.test.js",
     "create-admin": "node scripts/admin/create-admin.js"
   },
   "keywords": [],

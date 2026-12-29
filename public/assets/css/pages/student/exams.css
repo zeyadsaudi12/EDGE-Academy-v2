@@ -509,49 +509,6 @@
             color: var(--txt);
         }
 
-        .btn {
-            background: #1A6BDB;
-            color: #ffffff !important;
-            border: none;
-            padding: 10px 22px;
-            border-radius: 12px;
-            font-weight: 800;
-            font-family: inherit;
-            font-size: 0.92rem;
-            cursor: pointer;
-            transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
-            text-decoration: none;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 8px;
-            box-shadow: 0 4px 14px rgba(26, 107, 219, 0.30);
-        }
-
-        .btn:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 6px 20px rgba(26, 107, 219, 0.45);
-            background: #1355B5;
-            color: #ffffff !important;
-        }
-
-        body.dark-mode .btn,
-        .dark-mode .btn {
-            background: #1A6BDB;
-            color: #ffffff !important;
-            box-shadow: 0 4px 16px rgba(37, 99, 235, 0.45);
-        }
-
-        .btn.secondary {
-            background: var(--surface);
-            color: var(--txt);
-            border: 1px solid var(--border2);
-        }
-
-        .btn.secondary:hover {
-            background: var(--bg3);
-        }
-
         /* ===== SYSTEM FULLSCREEN QUIZ OVERLAY ===== */
         .quiz-overlay {
             position: fixed;

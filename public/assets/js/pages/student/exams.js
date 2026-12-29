@@ -150,7 +150,7 @@ const API = window.location.origin + (window.location.pathname.includes('/masar'
                         <i class="ti ti-clipboard-x" style="font-size:3rem; color:var(--accent); display:block; margin-bottom:12px;"></i>
                         <h3 style="color:var(--txt); margin-bottom:8px; font-weight:700;">${gradeMsg}</h3>
                         <p style="font-size:14px; margin-bottom:16px;">يمكنك اختيار "كل الصفوف الدراسية" لتصفح كافة الامتحانات المتاحة على المنصة.</p>
-                        <button class="btn secondary" onclick="document.getElementById('gradeFilter').value=''; document.getElementById('searchExamInput').value=''; document.getElementById('teacherFilter').value=''; filterExams();" style="display:inline-flex; align-items:center; gap:6px;">
+                        <button class="btn secondary edge-button edge-button--secondary" onclick="document.getElementById('gradeFilter').value=''; document.getElementById('searchExamInput').value=''; document.getElementById('teacherFilter').value=''; filterExams();" style="display:inline-flex; align-items:center; gap:6px;">
                             <i class="ti ti-refresh"></i> عرض جميع الامتحانات
                         </button>
                     </div>
