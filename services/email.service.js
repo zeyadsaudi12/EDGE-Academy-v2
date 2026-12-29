@@ -262,4 +262,50 @@ async function sendSupportReplyEmail({ to, studentName, ticketSubject, replyMess
     });
 }
 
-module.exports = { sendTeacherCredentialsEmail, sendTeacherApplicationNotificationEmail, sendSupportReplyEmail };
+async function sendPasswordResetCodeEmail({ to, studentName, code, expiresMinutes = 15 }) {
+    const recipient = String(to || '').trim().toLowerCase();
+    if (!recipient) return { sent: false, reason: 'missing_email' };
+    const safeName = escapeHtml(studentName || 'طالبنا العزيز');
+    const safeCode = escapeHtml(code);
+    const subject = 'كود إعادة تعيين كلمة المرور — EDGE Academy';
+    const text = [
+        `مرحباً ${studentName || 'طالبنا العزيز'}،`,
+        'تلقينا طلباً لإعادة تعيين كلمة المرور الخاصة بحسابك على منصة EDGE Academy.',
+        '',
+        `كود التحقق: ${code}`,
+        '',
+        `الكود صالح لمدة ${expiresMinutes} دقيقة فقط ولا يُستخدم أكثر من مرة.`,
+        'إذا لم تطلب إعادة تعيين كلمة المرور يمكنك تجاهل هذه الرسالة.'
+    ].join('\n');
+
+    const html = `<!doctype html>
+<html lang="ar" dir="rtl">
+<head><meta charset="utf-8"></head>
+<body style="margin:0;padding:20px;background:#f1f5fb;color:#17253f;font-family:Arial,Tahoma,sans-serif;direction:rtl">
+  <main style="max-width:560px;margin:12px auto;padding:28px;background:#fff;border:1px solid #dce6f5;border-radius:18px;text-align:right">
+    <div style="color:#1a6bdb;font-size:13px;font-weight:bold;letter-spacing:1px">EDGE ACADEMY</div>
+    <h1 style="font-size:22px;margin:16px 0 8px">إعادة تعيين كلمة المرور</h1>
+    <p style="margin:0 0 16px;color:#52627b;line-height:1.8">مرحباً ${safeName}، استخدم الكود التالي لتأكيد هويتك وتعيين كلمة مرور جديدة:</p>
+    <div style="margin:18px 0;padding:18px;background:#f3f7ff;border:1.5px dashed #1a6bdb;border-radius:14px;text-align:center">
+      <div dir="ltr" style="font-size:28px;font-weight:900;letter-spacing:6px;color:#103c79;font-family:monospace">${safeCode}</div>
+    </div>
+    <p style="margin:0;color:#64748b;font-size:13px;line-height:1.8">الكود صالح لمدة <strong>${expiresMinutes} دقيقة</strong> فقط. إذا لم تطلب هذا الإجراء، تجاهل هذه الرسالة وسيبقى حسابك آمناً.</p>
+  </main>
+</body>
+</html>`;
+
+    return deliverEmail({
+        to: recipient,
+        subject,
+        text,
+        html,
+        logContext: 'Password reset code'
+    });
+}
+
+module.exports = {
+    sendTeacherCredentialsEmail,
+    sendTeacherApplicationNotificationEmail,
+    sendSupportReplyEmail,
+    sendPasswordResetCodeEmail
+};

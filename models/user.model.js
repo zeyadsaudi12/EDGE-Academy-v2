@@ -72,6 +72,12 @@ const userSchema = new mongoose.Schema({
     lastActive: {
         type: Date,
         default: Date.now
+    },
+    passwordReset: {
+        codeHash: { type: String, default: '', select: false },
+        expiresAt: { type: Date, default: null, select: false },
+        attempts: { type: Number, default: 0, select: false },
+        email: { type: String, default: '', select: false }
     }
     
 }, { timestamps: true });
