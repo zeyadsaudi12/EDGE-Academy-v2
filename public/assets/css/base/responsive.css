@@ -262,6 +262,37 @@ a.edge-btn,
  * 4. Small Mobile (<= 480px)
  * ========================================================= */
 @media (max-width: 480px) {
+    .welcome-notification-toast,
+    #mobileSuggestionBanner {
+        display: none !important;
+    }
+
+    .table-card,
+    .table-responsive,
+    .table-wrap,
+    .royal-table-wrap {
+        min-width: 0;
+        max-width: 100%;
+    }
+
+    .table-responsive,
+    .table-wrap,
+    .royal-table-wrap {
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    #questionsCardsGrid {
+        grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)) !important;
+    }
+
+    .profile-pane,
+    .profile-layout,
+    .royal-content,
+    .dash-main {
+        min-width: 0;
+        max-width: 100%;
+    }
     .container {
         width: calc(100% - 16px);
     }

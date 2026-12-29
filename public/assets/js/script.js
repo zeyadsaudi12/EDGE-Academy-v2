@@ -353,7 +353,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
     });
 
-    showMobileDeviceSuggestion();
 
     initSmartNavbar();
 
