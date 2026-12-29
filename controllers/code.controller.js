@@ -7,18 +7,7 @@ const { isAdmin, ownsTeacherContent } = require('../utils/authorization');
 const mongoose = require('mongoose');
 const crypto = require('crypto');
 const { isContentAccessBlocked } = require('../utils/contentAccess');
-
-function audienceMatchesStudent(user, content) {
-    const audienceType = content?.providerType === 'professor' ? 'university'
-        : content?.providerType === 'company' ? 'professional' : (content?.audienceType || 'school');
-    if (['university', 'professional'].includes(audienceType)) {
-        if (['admin', 'teacher', 'assistant'].includes(user?.role)) return true;
-        if (!user || user.role !== 'student' || user.educationType !== 'university') return false;
-        return !content.university || String(content.university).trim().toLocaleLowerCase() === String(user.university || '').trim().toLocaleLowerCase();
-    }
-    if (!user || user.role !== 'student') return true;
-    return audienceType !== 'school' || user.educationType !== 'university';
-}
+const { matchesStudentAudience: audienceMatchesStudent } = require('../utils/studentAudience');
 
 exports.verifyCode = async (req, res, next) => {
     let session;

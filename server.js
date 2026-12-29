@@ -160,6 +160,7 @@ const publicAssetOptions = {
     etag: true,
     lastModified: true,
     index: false,
+    redirect: false,
     // Application code must update immediately after a deployment.  Images
     // can remain cached, but stale JavaScript can keep an old broken page
     // alive in the user's browser for a full day.
@@ -202,11 +203,18 @@ function serveWebpIfSupported(req, res, next) {
     const distDir = path.join(__dirname, 'public', 'assets', 'dist', directory);
     if (fs.existsSync(distDir)) {
         app.use(express.static(distDir, publicAssetOptions));
+        // Also serve under /css and /js for pages referencing root-relative paths
+        // (e.g. /js/admin/core.js, /js/teacher-dashboard/dashboard.js).
+        app.use(`/${directory}`, express.static(distDir, publicAssetOptions));
     }
 });
 app.use(serveWebpIfSupported);
 publicAssetDirectories.forEach(directory => {
-    app.use(express.static(path.join(__dirname, 'public', 'assets', directory), publicAssetOptions));
+    const assetDir = path.join(__dirname, 'public', 'assets', directory);
+    app.use(express.static(assetDir, publicAssetOptions));
+    if (directory === 'css' || directory === 'js') {
+        app.use(`/${directory}`, express.static(assetDir, publicAssetOptions));
+    }
 });
 app.use('/imges', serveWebpIfSupported, express.static(imagesDir, publicAssetOptions));
 app.use('/fonts', express.static(path.join(__dirname, 'public', 'assets', 'fonts'), publicAssetOptions));
@@ -316,9 +324,13 @@ app.use((req, res, next) => {
 });
 
 // Fallback for 404 on frontend: send index.html or 404 json
+const missingStaticExt = /\.(css|js|png|jpg|jpeg|gif|svg|ico|webp|woff|woff2|ttf|eot|mp4|webm|pdf|json|map)$/i;
 app.use((req, res) => {
     if (req.path.startsWith('/api')) {
         return res.status(404).json({ success: false, message: 'المسار غير موجود' });
+    }
+    if (missingStaticExt.test(req.path)) {
+        return res.status(404).type('text/plain').send('Not Found');
     }
     const indexPath = path.join(__dirname, 'public', 'pages', 'index.html');
     if (fs.existsSync(indexPath)) {

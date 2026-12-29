@@ -29,6 +29,7 @@ async function authenticate(req, res, next) {
         const payload = jwt.verify(token, secret(), { issuer: 'edge-academy', audience: 'edge-academy-web' });
         const user = await User.findById(payload.sub).select('-password').lean();
         if (!user) return res.status(401).json({ success: false, message: 'انتهت صلاحية الجلسة' });
+        if (user.isBlocked) return res.status(403).json({ success: false, message: 'تم إيقاف هذا الحساب من قبل الإدارة.' });
         req.user = user;
         next();
     } catch (_) {
@@ -44,7 +45,7 @@ async function optionalAuthenticate(req, res, next) {
         if (!token) return next();
         const payload = jwt.verify(token, secret(), { issuer: 'edge-academy', audience: 'edge-academy-web' });
         const user = await User.findById(payload.sub).select('-password').lean();
-        if (user) req.user = user;
+        if (user && !user.isBlocked) req.user = user;
     } catch (_) {
         // An expired optional session is treated as a guest request.
     }

@@ -12,9 +12,32 @@ test('support ticket creation validates and normalizes its content', () => {
         data: {
             subject: 'مشكلة في تسجيل الدخول',
             category: 'technical',
-            message: 'لا أستطيع تسجيل الدخول إلى حسابي.'
+            message: 'لا أستطيع تسجيل الدخول إلى حسابي.',
+            contactEmail: ''
         }
     });
+
+    assert.deepEqual(validateTicketCreation({
+        subject: 'استفسار عن الكورس',
+        category: 'course',
+        contactEmail: '  Student@Example.COM ',
+        message: 'أحتاج مساعدة في فتح المحاضرة الثانية.'
+    }), {
+        valid: true,
+        data: {
+            subject: 'استفسار عن الكورس',
+            category: 'course',
+            message: 'أحتاج مساعدة في فتح المحاضرة الثانية.',
+            contactEmail: 'student@example.com'
+        }
+    });
+
+    assert.equal(validateTicketCreation({
+        subject: 'استفسار',
+        category: 'other',
+        contactEmail: 'not-an-email',
+        message: 'تفاصيل كافية للطلب'
+    }).valid, false);
 });
 
 test('support ticket creation rejects missing or unsupported fields', () => {

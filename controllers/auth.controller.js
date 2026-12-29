@@ -65,8 +65,22 @@ exports.register = async (req, res, next) => {
             university = '';
         }
 
-        if (!username || !birthDate || !phone || !nationalId || !governorate || !password) {
+        const normalizedPhone = typeof phone === 'string' ? phone.trim() : '';
+        const normalizedNationalId = typeof nationalId === 'string' ? nationalId.trim() : '';
+        const normalizedGovernorate = typeof governorate === 'string' ? governorate.trim() : '';
+        const normalizedParentPhone = typeof parentPhone === 'string' ? parentPhone.trim() : '';
+
+        if (!username || !birthDate || !normalizedPhone || !normalizedNationalId || !normalizedGovernorate || !password) {
             return res.status(400).json({ success: false, message: 'الرجاء ملء جميع الحقول المطلوبة' });
+        }
+
+        const parsedBirthDate = new Date(birthDate);
+        if (Number.isNaN(parsedBirthDate.getTime()) || parsedBirthDate > new Date()) {
+            return res.status(400).json({ success: false, message: 'تاريخ الميلاد غير صحيح' });
+        }
+
+        if (!/^\d{14}$/.test(normalizedNationalId)) {
+            return res.status(400).json({ success: false, message: 'الرقم القومي يجب أن يتكون من 14 رقماً' });
         }
 
         const arabicNamePattern = /^[\u0621-\u063A\u0641-\u064A\u0670\u0649\s]+$/;
@@ -88,11 +102,11 @@ exports.register = async (req, res, next) => {
         }
 
         const phoneRegex = /^01[0125]\d{8}$/;
-        if (!phoneRegex.test(phone) || (parentPhone && !phoneRegex.test(parentPhone))) {
+        if (!phoneRegex.test(normalizedPhone) || (normalizedParentPhone && !phoneRegex.test(normalizedParentPhone))) {
             return res.status(400).json({ success: false, message: 'رقم الهاتف غير صحيح' });
         }
 
-        const existingUser = await User.findOne({ $or: [{ phone }, { nationalId }, { username: normalizedUsername }] });
+        const existingUser = await User.findOne({ $or: [{ phone: normalizedPhone }, { nationalId: normalizedNationalId }, { username: normalizedUsername }] });
         if (existingUser) {
             return res.status(400).json({ success: false, message: 'رقم الهاتف، الرقم القومي أو اسم المستخدم مسجل مسبقاً' });
         }
@@ -107,11 +121,11 @@ exports.register = async (req, res, next) => {
             secondName: storedNameParts[1],
             thirdName: storedNameParts[2],
             lastName: storedNameParts[3],
-            birthDate,
-            phone,
-            parentPhone: parentPhone || '',
-            nationalId,
-            governorate,
+            birthDate: parsedBirthDate,
+            phone: normalizedPhone,
+            parentPhone: normalizedParentPhone || '',
+            nationalId: normalizedNationalId,
+            governorate: normalizedGovernorate,
             grade,
             educationType,
             university: university || '',
@@ -138,10 +152,16 @@ exports.login = async (req, res, next) => {
         const { phone, password, deviceName } = req.body;
         let { deviceId } = req.body;
 
-        if (!phone || !password) return res.status(400).json({ success: false, message: 'رقم الهاتف وكلمة المرور مطلوبان' });
-        const user = await User.findOne({ phone }).select('+password');
+        const normalizedPhone = typeof phone === 'string' ? phone.trim() : '';
+        if (!normalizedPhone || typeof password !== 'string' || !password) {
+            return res.status(400).json({ success: false, message: 'رقم الهاتف وكلمة المرور مطلوبان' });
+        }
+        const user = await User.findOne({ phone: normalizedPhone }).select('+password');
         if (!user) {
             return res.status(401).json({ success: false, message: 'رقم الهاتف أو كلمة المرور غير صحيحة' });
+        }
+        if (user.isBlocked) {
+            return res.status(403).json({ success: false, message: 'تم إيقاف هذا الحساب من قبل الإدارة. تواصل مع الدعم الفني.' });
         }
         // Migrate legacy plaintext passwords only after a successful login.
         const storedPassword = user.password || '';
