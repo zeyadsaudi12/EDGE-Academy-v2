@@ -3,8 +3,8 @@ const mongoose = require('mongoose');
 
 async function checkData() {
     await mongoose.connect(process.env.MONGODB_URI);
-    const Video = require('../../models/video.model');
-    const Course = require('../../models/course.model');
+    const Video = require('../../features/courses/models/video.model');
+    const Course = require('../../features/courses/models/course.model');
     const videos = await Video.find({ price: { $gt: 0 } }).limit(3);
     console.log('Paid videos count:', videos.length);
     videos.forEach(v => console.log('Video:', v.title, 'Price:', v.price, 'ID:', v._id));

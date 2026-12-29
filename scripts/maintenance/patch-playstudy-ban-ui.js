@@ -1,5 +1,5 @@
 const fs = require('fs');
-let html = fs.readFileSync('public/pages/play-study.html', 'utf8');
+let html = fs.readFileSync('public/pages/student/play-study.html', 'utf8');
 
 const oldFetchBlock = `            const res = await fetch(\`/api/play-study/profile?userId=\${encodeURIComponent(userId)}\`);
             const json = await res.json();
@@ -36,7 +36,7 @@ const newFetchBlock = `            const res = await fetch(\`/api/play-study/pro
 
 if (html.includes(oldFetchBlock)) {
     html = html.replace(oldFetchBlock, newFetchBlock);
-    fs.writeFileSync('public/pages/play-study.html', html, 'utf8');
+    fs.writeFileSync('public/pages/student/play-study.html', html, 'utf8');
     console.log('✅ Added anti-cheat ban alert and lock screen to play-study.html');
 } else {
     console.error('❌ Could not find oldFetchBlock in play-study.html');

@@ -1,5 +1,5 @@
 const fs = require('fs');
-let html = fs.readFileSync('public/pages/profile.html', 'utf8');
+let html = fs.readFileSync('public/pages/student/profile.html', 'utf8');
 
 const navStart = html.indexOf('<nav class="sidebar-nav">');
 const navEnd = html.indexOf('</nav>', navStart);
@@ -35,7 +35,7 @@ if (navStart !== -1 && navEnd !== -1) {
     </nav>`;
 
     html = html.substring(0, navStart) + newNav + html.substring(navEnd + 6);
-    fs.writeFileSync('public/pages/profile.html', html, 'utf8');
+    fs.writeFileSync('public/pages/student/profile.html', html, 'utf8');
     console.log('✅ Successfully updated nav in profile.html');
 }
 

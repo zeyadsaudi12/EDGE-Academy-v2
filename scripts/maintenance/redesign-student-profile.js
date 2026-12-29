@@ -1,5 +1,5 @@
 const fs = require('fs');
-let html = fs.readFileSync('public/pages/profile.html', 'utf8');
+let html = fs.readFileSync('public/pages/student/profile.html', 'utf8');
 
 // 1. Remove vortex-bg if desired or disable its loud colors in profile
 // Let's replace vortex-bg styling or remove the div
@@ -389,6 +389,6 @@ if (qrCardInUserTab) {
     console.log('✅ Replaced duplicated giant QR in tab-user with an elegant link banner');
 }
 
-fs.writeFileSync('public/pages/profile.html', html, 'utf8');
+fs.writeFileSync('public/pages/student/profile.html', html, 'utf8');
 console.log('🎉 Successfully cleaned and modernized student profile layout!');
 

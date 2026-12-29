@@ -1,6 +1,6 @@
 const fs = require('fs');
 
-let html = fs.readFileSync('public/pages/admin.html', 'utf8');
+let html = fs.readFileSync('public/pages/admin/admin.html', 'utf8');
 
 const target = `                <td style="padding:14px 18px; font-weight:700; color:var(--txt2);">
                     🥇 \${p.perfectWins} مرة
@@ -15,7 +15,7 @@ const replacement = `                <td style="padding:14px 18px; font-weight:7
 
 if (html.includes(target)) {
     html = html.replace(target, replacement);
-    fs.writeFileSync('public/pages/admin.html', html, 'utf8');
+    fs.writeFileSync('public/pages/admin/admin.html', html, 'utf8');
     console.log('✅ Added EDGE robot stat badge to admin table');
 }
 

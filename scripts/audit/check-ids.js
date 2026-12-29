@@ -1,5 +1,5 @@
 const fs = require('fs');
-const h = fs.readFileSync('public/pages/teacher-dashboard.html','utf8');
+const h = fs.readFileSync('public/pages/teachers/teacher-dashboard.html','utf8');
 const ids = [
   'tab-overview','tab-sales','tab-students','tab-videos','tab-exams','tab-inquiries','tab-centers',
   'subSalesCoursesVal','subSalesPackagesVal','subSalesLecturesVal','subSalesCentersVal','salesGrandVal',

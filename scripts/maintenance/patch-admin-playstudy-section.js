@@ -1,5 +1,5 @@
 const fs = require('fs');
-let html = fs.readFileSync('public/pages/admin.html', 'utf8');
+let html = fs.readFileSync('public/pages/admin/admin.html', 'utf8');
 
 // 1. Add Sidebar Nav Item for Play & Study under Exams / Banners
 const oldSidebarNav = `                <div class="nav-group-title">الإعلانات</div>
@@ -311,6 +311,6 @@ async function adminResetPlayerEnergy(recordId, playerName) {
 
 html = html.replace('</body>', `${adminJsFunctions}\n</body>`);
 
-fs.writeFileSync('public/pages/admin.html', html, 'utf8');
+fs.writeFileSync('public/pages/admin/admin.html', html, 'utf8');
 console.log('🎉 Successfully injected Play & Study admin section & scripts into admin.html!');
 

@@ -1,5 +1,5 @@
 const fs = require('fs');
-let html = fs.readFileSync('public/pages/play-study.html', 'utf8');
+let html = fs.readFileSync('public/pages/student/play-study.html', 'utf8');
 
 // 1. Remove the general subject picker completely: strict lecture-only mode!
 const oldSubjectPickerAndButton = `                <!-- Or Quick General Challenge Option -->
@@ -161,6 +161,6 @@ const exitQuizFunction = `
 
 html = html.replace(`window.returnToLobby = () => {`, `${exitQuizFunction}\n    window.returnToLobby = () => {`);
 
-fs.writeFileSync('public/pages/play-study.html', html, 'utf8');
+fs.writeFileSync('public/pages/student/play-study.html', html, 'utf8');
 console.log('🎉 Successfully applied strict watched-only lock and exit with consumed attempt!');
 

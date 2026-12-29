@@ -1,0 +1,397 @@
+/* ═══════════════════════════════════════════════
+   SUBJECTS DIRECTORY PAGE — EDGE ACADEMY
+═══════════════════════════════════════════════ */
+
+/* Hero Banner */
+.subjects-hero {
+    background: linear-gradient(135deg, #1f2937 0%, #111827 50%, #7b1fa2 100%);
+    padding: 65px 5% 45px;
+    text-align: center;
+    color: #fff;
+    position: relative;
+    overflow: hidden;
+}
+.subjects-hero::before {
+    content: "";
+    position: absolute;
+    top: -50%;
+    left: -20%;
+    width: 140%;
+    height: 200%;
+    background: radial-gradient(circle, rgba(231,111,81,0.18) 0%, transparent 60%);
+    pointer-events: none;
+}
+.subjects-hero h1 {
+    font-size: 2.3rem;
+    font-weight: 900;
+    margin-bottom: 12px;
+    letter-spacing: -0.5px;
+    position: relative;
+    z-index: 1;
+}
+.subjects-hero p {
+    font-size: 1.1rem;
+    color: #e5e7eb;
+    max-width: 650px;
+    margin: 0 auto;
+    line-height: 1.6;
+    position: relative;
+    z-index: 1;
+}
+
+/* User Grade Badge In Hero */
+.student-grade-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(231, 111, 81, 0.2);
+    border: 1px solid rgba(231, 111, 81, 0.4);
+    color: #ff9e7d;
+    padding: 6px 18px;
+    border-radius: 999px;
+    font-size: 0.9rem;
+    font-weight: 700;
+    margin-top: 15px;
+    position: relative;
+    z-index: 1;
+}
+
+/* Grade Filter Sticky Bar */
+.subjects-grade-bar {
+    background: var(--surface, #ffffff);
+    border-bottom: 1px solid var(--border, #e5e7eb);
+    padding: 16px 5%;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    position: sticky;
+    top: 96px;
+    z-index: 150;
+    backdrop-filter: blur(12px);
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.03);
+    overflow-x: auto;
+    scrollbar-width: thin;
+}
+.grade-filter-label {
+    font-weight: 800;
+    color: var(--text-dark, #1f2937);
+    font-size: 0.95rem;
+    white-space: nowrap;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-left: 6px;
+}
+.grade-chip {
+    padding: 8px 18px;
+    border-radius: 999px;
+    border: 1.5px solid var(--border, #e5e7eb);
+    background: var(--surface, #ffffff);
+    color: var(--text-dark, #374151);
+    font-size: 0.88rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.22s cubic-bezier(0.4, 0, 0.2, 1);
+    white-space: nowrap;
+    font-family: inherit;
+}
+.grade-chip:hover {
+    border-color: var(--primary-red, #e76f51);
+    color: var(--primary-red, #e76f51);
+    transform: translateY(-1px);
+}
+.subjects-page .subjects-grade-bar .grade-chip.active {
+    background: #1a6bdb !important;
+    border-color: #1a6bdb !important;
+    color: #fff !important;
+    box-shadow: 0 4px 12px rgba(26, 107, 219, 0.22) !important;
+}
+.subjects-page .subjects-grade-bar .grade-chip:hover {
+    border-color: #1a6bdb;
+    color: #1a6bdb;
+}
+
+/* Main Container */
+.subjects-main-container {
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    padding: 32px clamp(18px, 3vw, 48px) 60px;
+}
+
+#directoryLoading,
+#directoryContent {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 520px), 1fr));
+    justify-content: start;
+    align-items: start;
+    gap: 20px;
+}
+
+/* Single Subject Section Row Block */
+.subject-row-block {
+    min-width: 0;
+    background: var(--surface, #ffffff);
+    border: 1px solid var(--border, #e5e7eb);
+    border-radius: 20px;
+    padding: 20px;
+    margin-bottom: 0;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.02);
+    transition: all 0.3s ease;
+}
+.subject-row-block.highlighted-subject {
+    border-color: var(--primary-red, #e76f51);
+    box-shadow: 0 0 0 3px rgba(231, 111, 81, 0.2), 0 10px 30px rgba(0,0,0,0.08);
+    animation: flashHighlight 1.5s ease-out;
+}
+@keyframes flashHighlight {
+    0% { background: rgba(231, 111, 81, 0.12); }
+    100% { background: var(--surface, #ffffff); }
+}
+
+/* Subject Header with Nav Buttons */
+.subject-row-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16px;
+    padding-bottom: 12px;
+    border-bottom: 1.5px solid var(--border, #e5e7eb);
+    flex-wrap: wrap;
+    gap: 12px;
+}
+.subject-row-title-wrap {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+.subject-icon-box {
+    width: 50px;
+    height: 50px;
+    border-radius: 15px;
+    background: linear-gradient(135deg, var(--primary-red, #e76f51), #7b1fa2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    font-size: 1.4rem;
+    box-shadow: 0 5px 15px rgba(231, 111, 81, 0.28);
+    flex-shrink: 0;
+}
+.subject-row-title {
+    font-size: 1.35rem;
+    font-weight: 900;
+    color: var(--text-dark, #111827);
+    margin: 0;
+}
+.subject-row-count {
+    display: inline-block;
+    font-size: 0.82rem;
+    color: var(--gray, #6b7280);
+    font-weight: 700;
+    margin-top: 3px;
+}
+/* Teacher cards wrap into rows as the catalogue grows. */
+.subject-teachers-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr));
+    align-items: stretch;
+    gap: 14px;
+    padding: 2px;
+}
+
+/* Teacher cards stay compact and flow naturally at every screen size. */
+.teacher-side-card {
+    width: 100%;
+    min-width: 0;
+    max-width: 320px;
+    justify-self: start;
+    background: var(--surface-alt, #f9fafb);
+    border: 1px solid var(--border, #e5e7eb);
+    border-radius: 18px;
+    padding: 20px 16px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.28s cubic-bezier(0.4, 0, 0.2, 1);
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+.teacher-side-card:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.09);
+    border-color: var(--primary-red, #e76f51);
+    background: var(--surface, #ffffff);
+}
+.teacher-side-avatar-wrap {
+    width: 82px;
+    height: 82px;
+    border-radius: 50%;
+    margin-bottom: 14px;
+    position: relative;
+    padding: 4px;
+    background: linear-gradient(135deg, rgba(231,111,81,0.2), rgba(123,31,162,0.2));
+}
+.teacher-side-avatar {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    object-fit: cover;
+    background: #e2e8f0;
+}
+.teacher-side-name {
+    font-size: 1.12rem;
+    font-weight: 800;
+    color: var(--text-dark, #111827);
+    margin: 0 0 6px 0;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.teacher-side-subject-badge {
+    display: inline-block;
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--primary-red, #e76f51);
+    background: rgba(231, 111, 81, 0.1);
+    padding: 3px 12px;
+    border-radius: 999px;
+    margin-bottom: 12px;
+}
+.teacher-side-grades {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    justify-content: center;
+    margin-bottom: 18px;
+    min-height: 24px;
+}
+.grade-pill-tag {
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: #4b5563;
+    background: var(--surface, #ffffff);
+    border: 1px solid var(--border, #e5e7eb);
+    padding: 2px 8px;
+    border-radius: 6px;
+}
+.teacher-side-btn {
+    width: 100%;
+    padding: 9px 12px;
+    border: none;
+    border-radius: 12px;
+    background: #1A6BDB;
+    color: #fff !important;
+    font-size: 0.88rem;
+    font-weight: 700;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    margin-top: auto;
+    font-family: inherit;
+    box-shadow: 0 4px 10px rgba(231, 111, 81, 0.25);
+}
+.teacher-side-btn:hover {
+    opacity: 0.93;
+    transform: translateY(-1px);
+    box-shadow: 0 6px 14px rgba(231, 111, 81, 0.38);
+}
+
+/* Empty State */
+.subjects-empty-state {
+    text-align: center;
+    padding: 70px 20px;
+    color: var(--gray, #6b7280);
+}
+.subjects-empty-state i {
+    font-size: 3.5rem;
+    color: var(--primary-red, #e76f51);
+    opacity: 0.6;
+    margin-bottom: 18px;
+    display: block;
+}
+.subjects-empty-state h3 {
+    font-size: 1.35rem;
+    font-weight: 800;
+    color: var(--text-dark, #111827);
+    margin-bottom: 8px;
+}
+
+/* Skeletons */
+.skeleton-row {
+    background: var(--surface, #fff);
+    border-radius: 20px;
+    border: 1px solid var(--border, #e5e7eb);
+    padding: 24px 28px;
+    margin-bottom: 0;
+    animation: pulse 1.5s infinite;
+}
+.skeleton-header-line {
+    width: 220px;
+    height: 24px;
+    background: var(--border, #e5e7eb);
+    border-radius: 8px;
+    margin-bottom: 20px;
+}
+.skeleton-cards-container {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 160px), 1fr));
+    gap: 14px;
+    overflow: hidden;
+}
+.skeleton-card-item {
+    min-width: 0;
+    height: 280px;
+    background: var(--surface-alt, #f3f4f6);
+    border-radius: 18px;
+}
+@keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.55; }
+}
+
+@media (max-width: 768px) {
+    .subjects-hero { padding: 42px 18px 30px; }
+    .subjects-hero h1 { font-size: clamp(1.45rem, 6vw, 1.8rem); line-height: 1.45; }
+    .subjects-hero p { font-size: .94rem; }
+    .subjects-grade-bar { top: 76px; padding: 10px 12px; gap: 8px; }
+    .grade-filter-label { margin-left: 2px; font-size: .82rem; }
+    .grade-chip { min-height: 40px; padding: 8px 13px; font-size: .8rem; }
+    .subjects-main-container { padding: 20px 14px 38px; }
+    #directoryLoading,
+    #directoryContent { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+    .subject-row-block { padding: 16px; border-radius: 17px; }
+    .subject-row-header { align-items: center; gap: 9px; margin-bottom: 12px; }
+    .subject-row-title-wrap { gap: 10px; min-width: 0; }
+    .subject-row-title { font-size: 1.12rem; line-height: 1.4; }
+    .subject-row-count { font-size: .74rem; }
+    .subject-icon-box { width: 44px; height: 44px; border-radius: 13px; font-size: 1.18rem; }
+    .subject-teachers-row { grid-template-columns: minmax(0, 1fr); gap: 11px; }
+    .teacher-side-card { max-width: none; }
+    .teacher-side-avatar-wrap { width: 74px; height: 74px; margin-bottom: 10px; }
+    .teacher-side-name { font-size: 1rem; white-space: normal; line-height: 1.5; }
+    .teacher-side-subject-badge { margin-bottom: 9px; }
+    .teacher-side-grades { min-height: 0; margin-bottom: 11px; }
+    .teacher-side-btn { min-height: 42px; }
+}
+
+@media (max-width: 480px) {
+    .subjects-hero { padding: 34px 16px 25px; }
+    .subjects-hero h1 { font-size: clamp(1.32rem, 6.4vw, 1.58rem); }
+    .subjects-hero p { font-size: .86rem; line-height: 1.65; }
+    .student-grade-badge { max-width: 100%; padding: 6px 11px; font-size: .76rem; }
+    .subjects-grade-bar { top: 70px; padding: 9px 10px; gap: 6px; }
+    .grade-filter-label { font-size: .76rem; }
+    .grade-chip { min-height: 38px; padding: 7px 11px; font-size: .76rem; }
+    .subjects-main-container { padding: 16px 11px 30px; }
+    .subject-row-block { padding: 14px; border-radius: 15px; }
+    .subject-row-title { font-size: 1.02rem; }
+    .subject-row-count { font-size: .7rem; }
+}

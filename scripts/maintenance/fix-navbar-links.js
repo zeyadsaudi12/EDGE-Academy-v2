@@ -1,6 +1,6 @@
 const fs = require('fs');
 
-let html = fs.readFileSync('public/pages/admin.html', 'utf8');
+let html = fs.readFileSync('public/pages/admin/admin.html', 'utf8');
 
 const regex = /<div class="masar-logo">[\s\S]*?<\/div>\s*<!-- Center Links -->\s*<div class="masar-nav-links">[\s\S]*?<\/div>/;
 
@@ -39,7 +39,7 @@ const replacement = `<div class="masar-logo" style="display:flex; align-items:ce
 
 if (regex.test(html)) {
     html = html.replace(regex, replacement);
-    fs.writeFileSync('public/pages/admin.html', html, 'utf8');
+    fs.writeFileSync('public/pages/admin/admin.html', html, 'utf8');
     console.log('✅ Updated admin navbar with logo and all platform links!');
 } else {
     console.error('❌ Regex did not match');

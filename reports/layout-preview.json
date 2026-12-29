@@ -1,0 +1,882 @@
+[
+  {
+    "name": "admin",
+    "width": 320,
+    "actual": "/admin",
+    "redirected": false,
+    "viewport": 320,
+    "documentWidth": 320,
+    "formOpened": null,
+    "errors": []
+  },
+  {
+    "name": "admin",
+    "width": 390,
+    "actual": "/admin",
+    "redirected": false,
+    "viewport": 390,
+    "documentWidth": 390,
+    "formOpened": null,
+    "errors": []
+  },
+  {
+    "name": "admin",
+    "width": 768,
+    "actual": "/admin",
+    "redirected": false,
+    "viewport": 768,
+    "documentWidth": 768,
+    "formOpened": null,
+    "errors": []
+  },
+  {
+    "name": "admin",
+    "width": 1440,
+    "actual": "/admin",
+    "redirected": false,
+    "viewport": 1440,
+    "documentWidth": 1440,
+    "formOpened": null,
+    "errors": []
+  },
+  {
+    "name": "admin-login",
+    "width": 320,
+    "actual": "/admin-login",
+    "redirected": false,
+    "viewport": 320,
+    "documentWidth": 320,
+    "formOpened": null,
+    "errors": []
+  },
+  {
+    "name": "admin-login",
+    "width": 390,
+    "actual": "/admin-login",
+    "redirected": false,
+    "viewport": 390,
+    "documentWidth": 390,
+    "formOpened": null,
+    "errors": []
+  },
+  {
+    "name": "admin-login",
+    "width": 768,
+    "actual": "/admin-login",
+    "redirected": false,
+    "viewport": 768,
+    "documentWidth": 768,
+    "formOpened": null,
+    "errors": []
+  },
+  {
+    "name": "admin-login",
+    "width": 1440,
+    "actual": "/admin-login",
+    "redirected": false,
+    "viewport": 1440,
+    "documentWidth": 1440,
+    "formOpened": null,
+    "errors": []
+  },
+  {
+    "name": "assistant",
+    "width": 320,
+    "actual": "/assistant",
+    "redirected": false,
+    "viewport": 320,
+    "documentWidth": 320,
+    "formOpened": null,
+    "errors": []
+  },
+  {
+    "name": "assistant",
+    "width": 390,
+    "actual": "/assistant",
+    "redirected": false,
+    "viewport": 390,
+    "documentWidth": 390,
+    "formOpened": null,
+    "errors": []
+  },
+  {
+    "name": "assistant",
+    "width": 768,
+    "actual": "/assistant",
+    "redirected": false,
+    "viewport": 768,
+    "documentWidth": 768,
+    "formOpened": null,
+    "errors": []
+  },
+  {
+    "name": "assistant",
+    "width": 1440,
+    "actual": "/assistant",
+    "redirected": false,
+    "viewport": 1440,
+    "documentWidth": 1440,
+    "formOpened": null,
+    "errors": []
+  },
+  {
+    "name": "assistant-dashboard",
+    "width": 320,
+    "actual": "/assistant-dashboard",
+    "redirected": false,
+    "viewport": 320,
+    "documentWidth": 320,
+    "formOpened": null,
+    "errors": []
+  },
+  {
+    "name": "assistant-dashboard",
+    "width": 390,
+    "actual": "/assistant-dashboard",
+    "redirected": false,
+    "viewport": 390,
+    "documentWidth": 390,
+    "formOpened": null,
+    "errors": []
+  },
+  {
+    "name": "assistant-dashboard",
+    "width": 768,
+    "actual": "/assistant-dashboard",
+    "redirected": false,
+    "viewport": 768,
+    "documentWidth": 768,
+    "formOpened": null,
+    "errors": []
+  },
+  {
+    "name": "assistant-dashboard",
+    "width": 1440,
+    "actual": "/assistant-dashboard",
+    "redirected": false,
+    "viewport": 1440,
+    "documentWidth": 1440,
+    "formOpened": null,
+    "errors": []
+  },
+  {
+    "name": "assistant-exams",
+    "width": 320,
+    "actual": "/assistant-exams",
+    "redirected": false,
+    "viewport": 320,
+    "documentWidth": 320,
+    "formOpened": null,
+    "errors": []
+  },
+  {
+    "name": "assistant-exams",
+    "width": 390,
+    "actual": "/assistant-exams",
+    "redirected": false,
+    "viewport": 390,
+    "documentWidth": 390,
+    "formOpened": null,
+    "errors": []
+  },
+  {
+    "name": "assistant-exams",
+    "width": 768,
+    "actual": "/assistant-exams",
+    "redirected": false,
+    "viewport": 768,
+    "documentWidth": 768,
+    "formOpened": null,
+    "errors": []
+  },
+  {
+    "name": "assistant-exams",
+    "width": 1440,
+    "actual": "/assistant-exams",
+    "redirected": false,
+    "viewport": 1440,
+    "documentWidth": 1440,
+    "formOpened": null,
+    "errors": []
+  },
+  {
+    "name": "assistant-hub",
+    "width": 320,
+    "actual": "/assistant-hub",
+    "redirected": false,
+    "viewport": 320,
+    "documentWidth": 320,
+    "formOpened": null,
+    "errors": []
+  },
+  {
+    "name": "assistant-hub",
+    "width": 390,
+    "actual": "/assistant-hub",
+    "redirected": false,
+    "viewport": 390,
+    "documentWidth": 390,
+    "formOpened": null,
+    "errors": []
+  },
+  {
+    "name": "assistant-hub",
+    "width": 768,
+    "actual": "/assistant-hub",
+    "redirected": false,
+    "viewport": 768,
+    "documentWidth": 768,
+    "formOpened": null,
+    "errors": []
+  },
+  {
+    "name": "assistant-hub",
+    "width": 1440,
+    "actual": "/assistant-hub",
+    "redirected": false,
+    "viewport": 1440,
+    "documentWidth": 1440,
+    "formOpened": null,
+    "errors": []
+  },
+  {
+    "name": "attendance",
+    "width": 320,
+    "actual": "/login",
+    "redirected": true,
+    "viewport": 320,
+    "documentWidth": 320,
+    "formOpened": null,
+    "errors": []
+  },
+  {
+    "name": "attendance",
+    "width": 390,
+    "actual": "/login",
+    "redirected": true,
+    "viewport": 390,
+    "documentWidth": 390,
+    "formOpened": null,
+    "errors": []
+  },
+  {
+    "name": "attendance",
+    "width": 768,
+    "actual": "/login",
+    "redirected": true,
+    "viewport": 768,
+    "documentWidth": 768,
+    "formOpened": null,
+    "errors": []
+  },
+  {
+    "name": "attendance",
+    "width": 1440,
+    "actual": "/login",
+    "redirected": true,
+    "viewport": 1440,
+    "documentWidth": 1440,
+    "formOpened": null,
+    "errors": []
+  },
+  {
+    "name": "course-view",
+    "width": 320,
+    "actual": "/course-view",
+    "redirected": false,
+    "viewport": 320,
+    "documentWidth": 320,
+    "formOpened": null,
+    "errors": []
+  },
+  {
+    "name": "course-view",
+    "width": 390,
+    "actual": "/course-view",
+    "redirected": false,
+    "viewport": 390,
+    "documentWidth": 390,
+    "formOpened": null,
+    "errors": []
+  },
+  {
+    "name": "course-view",
+    "width": 768,
+    "actual": "/course-view",
+    "redirected": false,
+    "viewport": 768,
+    "documentWidth": 768,
+    "formOpened": null,
+    "errors": []
+  },
+  {
+    "name": "course-view",
+    "width": 1440,
+    "actual": "/course-view",
+    "redirected": false,
+    "viewport": 1440,
+    "documentWidth": 1440,
+    "formOpened": null,
+    "errors": []
+  },
+  {
+    "name": "courses",
+    "width": 320,
+    "actual": "/courses",
+    "redirected": false,
+    "viewport": 320,
+    "documentWidth": 320,
+    "formOpened": null,
+    "errors": []
+  },
+  {
+    "name": "courses",
+    "width": 390,
+    "actual": "/courses",
+    "redirected": false,
+    "viewport": 390,
+    "documentWidth": 390,
+    "formOpened": null,
+    "errors": []
+  },
+  {
+    "name": "courses",
+    "width": 768,
+    "actual": "/courses",
+    "redirected": false,
+    "viewport": 768,
+    "documentWidth": 768,
+    "formOpened": null,
+    "errors": []
+  },
+  {
+    "name": "courses",
+    "width": 1440,
+    "actual": "/courses",
+    "redirected": false,
+    "viewport": 1440,
+    "documentWidth": 1440,
+    "formOpened": null,
+    "errors": []
+  },
+  {
+    "name": "exams",
+    "width": 320,
+    "actual": "/exams",
+    "redirected": false,
+    "viewport": 320,
+    "documentWidth": 320,
+    "formOpened": null,
+    "errors": []
+  },
+  {
+    "name": "exams",
+    "width": 390,
+    "actual": "/exams",
+    "redirected": false,
+    "viewport": 390,
+    "documentWidth": 390,
+    "formOpened": null,
+    "errors": []
+  },
+  {
+    "name": "exams",
+    "width": 768,
+    "actual": "/exams",
+    "redirected": false,
+    "viewport": 768,
+    "documentWidth": 768,
+    "formOpened": null,
+    "errors": []
+  },
+  {
+    "name": "exams",
+    "width": 1440,
+    "actual": "/exams",
+    "redirected": false,
+    "viewport": 1440,
+    "documentWidth": 1440,
+    "formOpened": null,
+    "errors": []
+  },
+  {
+    "name": "forgot-password",
+    "width": 320,
+    "actual": "/forgot-password",
+    "redirected": false,
+    "viewport": 320,
+    "documentWidth": 320,
+    "formOpened": null,
+    "errors": []
+  },
+  {
+    "name": "forgot-password",
+    "width": 390,
+    "actual": "/forgot-password",
+    "redirected": false,
+    "viewport": 390,
+    "documentWidth": 390,
+    "formOpened": null,
+    "errors": []
+  },
+  {
+    "name": "forgot-password",
+    "width": 768,
+    "actual": "/forgot-password",
+    "redirected": false,
+    "viewport": 768,
+    "documentWidth": 768,
+    "formOpened": null,
+    "errors": []
+  },
+  {
+    "name": "forgot-password",
+    "width": 1440,
+    "actual": "/forgot-password",
+    "redirected": false,
+    "viewport": 1440,
+    "documentWidth": 1440,
+    "formOpened": null,
+    "errors": []
+  },
+  {
+    "name": "index",
+    "width": 320,
+    "actual": "/index",
+    "redirected": false,
+    "viewport": 320,
+    "documentWidth": 320,
+    "formOpened": null,
+    "errors": []
+  },
+  {
+    "name": "index",
+    "width": 390,
+    "actual": "/index",
+    "redirected": false,
+    "viewport": 390,
+    "documentWidth": 390,
+    "formOpened": null,
+    "errors": []
+  },
+  {
+    "name": "index",
+    "width": 768,
+    "actual": "/index",
+    "redirected": false,
+    "viewport": 768,
+    "documentWidth": 768,
+    "formOpened": null,
+    "errors": []
+  },
+  {
+    "name": "index",
+    "width": 1440,
+    "actual": "/index",
+    "redirected": false,
+    "viewport": 1440,
+    "documentWidth": 1440,
+    "formOpened": null,
+    "errors": []
+  },
+  {
+    "name": "login",
+    "width": 320,
+    "actual": "/login",
+    "redirected": false,
+    "viewport": 320,
+    "documentWidth": 320,
+    "formOpened": null,
+    "errors": []
+  },
+  {
+    "name": "login",
+    "width": 390,
+    "actual": "/login",
+    "redirected": false,
+    "viewport": 390,
+    "documentWidth": 390,
+    "formOpened": null,
+    "errors": []
+  },
+  {
+    "name": "login",
+    "width": 768,
+    "actual": "/login",
+    "redirected": false,
+    "viewport": 768,
+    "documentWidth": 768,
+    "formOpened": null,
+    "errors": []
+  },
+  {
+    "name": "login",
+    "width": 1440,
+    "actual": "/login",
+    "redirected": false,
+    "viewport": 1440,
+    "documentWidth": 1440,
+    "formOpened": null,
+    "errors": []
+  },
+  {
+    "name": "play-study",
+    "width": 320,
+    "actual": "/play-study",
+    "redirected": false,
+    "viewport": 320,
+    "documentWidth": 320,
+    "formOpened": null,
+    "errors": []
+  },
+  {
+    "name": "play-study",
+    "width": 390,
+    "actual": "/play-study",
+    "redirected": false,
+    "viewport": 390,
+    "documentWidth": 390,
+    "formOpened": null,
+    "errors": []
+  },
+  {
+    "name": "play-study",
+    "width": 768,
+    "actual": "/play-study",
+    "redirected": false,
+    "viewport": 768,
+    "documentWidth": 768,
+    "formOpened": null,
+    "errors": []
+  },
+  {
+    "name": "play-study",
+    "width": 1440,
+    "actual": "/play-study",
+    "redirected": false,
+    "viewport": 1440,
+    "documentWidth": 1440,
+    "formOpened": null,
+    "errors": []
+  },
+  {
+    "name": "profile",
+    "width": 320,
+    "actual": "/profile",
+    "redirected": false,
+    "viewport": 320,
+    "documentWidth": 320,
+    "formOpened": null,
+    "errors": []
+  },
+  {
+    "name": "profile",
+    "width": 390,
+    "actual": "/profile",
+    "redirected": false,
+    "viewport": 390,
+    "documentWidth": 390,
+    "formOpened": null,
+    "errors": []
+  },
+  {
+    "name": "profile",
+    "width": 768,
+    "actual": "/profile",
+    "redirected": false,
+    "viewport": 768,
+    "documentWidth": 768,
+    "formOpened": null,
+    "errors": []
+  },
+  {
+    "name": "profile",
+    "width": 1440,
+    "actual": "/profile",
+    "redirected": false,
+    "viewport": 1440,
+    "documentWidth": 1440,
+    "formOpened": null,
+    "errors": []
+  },
+  {
+    "name": "register",
+    "width": 320,
+    "actual": "/register",
+    "redirected": false,
+    "viewport": 320,
+    "documentWidth": 320,
+    "formOpened": null,
+    "errors": []
+  },
+  {
+    "name": "register",
+    "width": 390,
+    "actual": "/register",
+    "redirected": false,
+    "viewport": 390,
+    "documentWidth": 390,
+    "formOpened": null,
+    "errors": []
+  },
+  {
+    "name": "register",
+    "width": 768,
+    "actual": "/register",
+    "redirected": false,
+    "viewport": 768,
+    "documentWidth": 768,
+    "formOpened": null,
+    "errors": []
+  },
+  {
+    "name": "register",
+    "width": 1440,
+    "actual": "/register",
+    "redirected": false,
+    "viewport": 1440,
+    "documentWidth": 1440,
+    "formOpened": null,
+    "errors": []
+  },
+  {
+    "name": "subjects",
+    "width": 320,
+    "actual": "/subjects",
+    "redirected": false,
+    "viewport": 320,
+    "documentWidth": 320,
+    "formOpened": null,
+    "errors": []
+  },
+  {
+    "name": "subjects",
+    "width": 390,
+    "actual": "/subjects",
+    "redirected": false,
+    "viewport": 390,
+    "documentWidth": 390,
+    "formOpened": null,
+    "errors": []
+  },
+  {
+    "name": "subjects",
+    "width": 768,
+    "actual": "/subjects",
+    "redirected": false,
+    "viewport": 768,
+    "documentWidth": 768,
+    "formOpened": null,
+    "errors": []
+  },
+  {
+    "name": "subjects",
+    "width": 1440,
+    "actual": "/subjects",
+    "redirected": false,
+    "viewport": 1440,
+    "documentWidth": 1440,
+    "formOpened": null,
+    "errors": []
+  },
+  {
+    "name": "support",
+    "width": 320,
+    "actual": "/support",
+    "redirected": false,
+    "viewport": 320,
+    "documentWidth": 320,
+    "formOpened": true,
+    "errors": []
+  },
+  {
+    "name": "support",
+    "width": 390,
+    "actual": "/support",
+    "redirected": false,
+    "viewport": 390,
+    "documentWidth": 390,
+    "formOpened": true,
+    "errors": []
+  },
+  {
+    "name": "support",
+    "width": 768,
+    "actual": "/support",
+    "redirected": false,
+    "viewport": 768,
+    "documentWidth": 768,
+    "formOpened": true,
+    "errors": []
+  },
+  {
+    "name": "support",
+    "width": 1440,
+    "actual": "/support",
+    "redirected": false,
+    "viewport": 1440,
+    "documentWidth": 1440,
+    "formOpened": true,
+    "errors": []
+  },
+  {
+    "name": "teacher-dashboard",
+    "width": 320,
+    "actual": "/login",
+    "redirected": true,
+    "viewport": 320,
+    "documentWidth": 320,
+    "formOpened": null,
+    "errors": []
+  },
+  {
+    "name": "teacher-dashboard",
+    "width": 390,
+    "actual": "/login",
+    "redirected": true,
+    "viewport": 390,
+    "documentWidth": 390,
+    "formOpened": null,
+    "errors": []
+  },
+  {
+    "name": "teacher-dashboard",
+    "width": 768,
+    "actual": "/login",
+    "redirected": true,
+    "viewport": 768,
+    "documentWidth": 768,
+    "formOpened": null,
+    "errors": []
+  },
+  {
+    "name": "teacher-dashboard",
+    "width": 1440,
+    "actual": "/login",
+    "redirected": true,
+    "viewport": 1440,
+    "documentWidth": 1440,
+    "formOpened": null,
+    "errors": []
+  },
+  {
+    "name": "teacher-profile",
+    "width": 320,
+    "actual": "/teacher-profile",
+    "redirected": false,
+    "viewport": 320,
+    "documentWidth": 320,
+    "formOpened": null,
+    "errors": []
+  },
+  {
+    "name": "teacher-profile",
+    "width": 390,
+    "actual": "/teacher-profile",
+    "redirected": false,
+    "viewport": 390,
+    "documentWidth": 390,
+    "formOpened": null,
+    "errors": []
+  },
+  {
+    "name": "teacher-profile",
+    "width": 768,
+    "actual": "/teacher-profile",
+    "redirected": false,
+    "viewport": 768,
+    "documentWidth": 768,
+    "formOpened": null,
+    "errors": []
+  },
+  {
+    "name": "teacher-profile",
+    "width": 1440,
+    "actual": "/teacher-profile",
+    "redirected": false,
+    "viewport": 1440,
+    "documentWidth": 1440,
+    "formOpened": null,
+    "errors": []
+  },
+  {
+    "name": "teachers",
+    "width": 320,
+    "actual": "/teachers",
+    "redirected": false,
+    "viewport": 320,
+    "documentWidth": 320,
+    "formOpened": null,
+    "errors": []
+  },
+  {
+    "name": "teachers",
+    "width": 390,
+    "actual": "/teachers",
+    "redirected": false,
+    "viewport": 390,
+    "documentWidth": 390,
+    "formOpened": null,
+    "errors": []
+  },
+  {
+    "name": "teachers",
+    "width": 768,
+    "actual": "/teachers",
+    "redirected": false,
+    "viewport": 768,
+    "documentWidth": 768,
+    "formOpened": null,
+    "errors": []
+  },
+  {
+    "name": "teachers",
+    "width": 1440,
+    "actual": "/teachers",
+    "redirected": false,
+    "viewport": 1440,
+    "documentWidth": 1440,
+    "formOpened": null,
+    "errors": []
+  },
+  {
+    "name": "watch",
+    "width": 320,
+    "actual": "/courses",
+    "redirected": true,
+    "viewport": 320,
+    "documentWidth": 320,
+    "formOpened": null,
+    "errors": []
+  },
+  {
+    "name": "watch",
+    "width": 390,
+    "actual": "/courses",
+    "redirected": true,
+    "viewport": 390,
+    "documentWidth": 390,
+    "formOpened": null,
+    "errors": []
+  },
+  {
+    "name": "watch",
+    "width": 768,
+    "actual": "/courses",
+    "redirected": true,
+    "viewport": 768,
+    "documentWidth": 768,
+    "formOpened": null,
+    "errors": []
+  },
+  {
+    "name": "watch",
+    "width": 1440,
+    "actual": "/courses",
+    "redirected": true,
+    "viewport": 1440,
+    "documentWidth": 1440,
+    "formOpened": null,
+    "errors": []
+  }
+]

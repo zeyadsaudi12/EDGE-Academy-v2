@@ -1,15 +1,15 @@
 const fs = require('fs');
 
 const files = [
-    'public/pages/index.html',
-    'public/pages/teachers.html',
-    'public/pages/subjects.html',
-    'public/pages/courses.html',
-    'public/pages/exams.html',
-    'public/pages/play-study.html',
-    'public/pages/course-view.html',
-    'public/pages/teacher-profile.html',
-    'public/pages/profile.html'
+    'public/pages/home/index.html',
+    'public/pages/teachers/teachers.html',
+    'public/pages/courses/subjects.html',
+    'public/pages/courses/courses.html',
+    'public/pages/student/exams.html',
+    'public/pages/student/play-study.html',
+    'public/pages/courses/course-view.html',
+    'public/pages/teachers/teacher-profile.html',
+    'public/pages/student/profile.html'
 ];
 
 files.forEach(f => {

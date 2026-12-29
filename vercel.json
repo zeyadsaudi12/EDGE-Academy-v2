@@ -15,6 +15,7 @@
           "middleware/**",
           "config/**",
           "services/**",
+          "features/**",
           "utils/**",
           "validators/**",
           "prompts/**",

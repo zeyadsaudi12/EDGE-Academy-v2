@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <!-- EDGE Academy Favicon -->
+    <link rel="icon" type="image/png" sizes="512x512" href="/imges/edge-tab-light.png?v=20261205-v3">
+    <link rel="icon" type="image/png" sizes="512x512" media="(prefers-color-scheme: dark)" href="/imges/edge-tab-dark.png?v=20261205-v3">
+    <link rel="apple-touch-icon" href="/imges/edge-square.jpg">
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>بوابة المساعد — تسجيل الحضور | EDGE Academy</title>
+    
+    <!-- Platform Official Stylesheet -->
+    <link rel="stylesheet" href="style.css?v=20261229-layout-v2">
+    
+    <!-- Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+    
+    <script src="https://unpkg.com/html5-qrcode" defer></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <link rel="stylesheet" href="/css/pages/teachers/attendance.css?v=layout-3">
+    <link rel="stylesheet" href="edge-components.css?v=20261205-v1">
+    <link rel="stylesheet" href="/css/base/responsive.css?v=20261229-layout-v2">
+</head>
+<body class="attendance-page">
+
+<!-- ════════════ OFFICIAL PLATFORM NAVBAR ════════════ -->
+<header>
+    <div class="header-inner">
+        <!-- اليمين: زر رجوع وشعار المنصة المتغير تلقائياً مع الثيم وزر اللغة -->
+        <div class="header-right">
+            <button type="button" class="nav-back-btn" onclick="goBack()" title="رجوع للصفحة السابقة">
+                <i class="ti ti-arrow-right"></i>
+                <span>رجوع</span>
+            </button>
+            <a href="assistant-hub" class="header-brand" aria-label="EDGE Academy">
+                <img src="imges/logo-light-mode.png" alt="EDGE Academy" class="logo-img logo-light">
+                <img src="imges/logo-dark-mode.png" alt="EDGE Academy" class="logo-img logo-dark">
+            </a>
+            <!-- زر تبديل اللغة بجانب اللوجو -->
+            <button type="button" class="language-switcher" aria-label="تبديل اللغة" title="Switch Language">
+                <span>EN</span>
+                <svg class="lang-globe-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <line x1="2" y1="12" x2="22" y2="12"></line>
+                    <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+                </svg>
+            </button>
+        </div>
+
+        <!-- المنتصف: روابط التنقل الأساسية للمساعد -->
+        <div class="header-center">
+            <a href="assistant-dashboard" class="nav-link-item ">📊 متابعة الطلاب</a>
+            <a href="attendance" class="nav-link-item active" style="color:var(--primary); font-weight:800;">📲 بوابة الحضور</a>
+            <a href="assistant" class="nav-link-item ">💬 أسئلة الطلاب</a>
+            <a href="assistant-exams" class="nav-link-item ">📝 إدارة الامتحانات</a>
+            <a href="assistant-hub" class="nav-link-item ">🎓 بوابة المساعد</a>
+        </div>
+
+        <!-- اليسار: أزرار المستخدم ومحول الأوضاع -->
+        <div class="header-left">
+            <nav class="header-actions" id="authActions" style="display:none;"></nav>
+
+            <!-- قائمة المستخدم عند تسجيل الدخول -->
+            <div class="user-dropdown-container" id="userDropdownArea">
+                <button class="user-menu-btn" onclick="toggleUserMenu()">
+                    <span id="navUserName">مساعد المعلم</span>
+                    <div class="user-icon-circle">👤</div>
+                </button>
+                <div class="user-dropdown-menu" id="userMenu">
+                    <a href="assistant-dashboard" class="menu-item">
+                        <i class="ti ti-layout-dashboard" style="margin-left:6px;"></i> لوحة المتابعة
+                    </a>
+                    <a href="attendance" class="menu-item">
+                        <i class="ti ti-scan" style="margin-left:6px;"></i> بوابة الحضور السريع
+                    </a>
+                    <a href="assistant" class="menu-item">
+                        <i class="ti ti-messages" style="margin-left:6px;"></i> أسئلة الطلاب
+                    </a>
+                    <a href="assistant-exams" class="menu-item">
+                        <i class="ti ti-clipboard-check" style="margin-left:6px;"></i> إدارة الامتحانات
+                    </a>
+                    <a href="assistant-hub" class="menu-item">
+                        <i class="ti ti-home" style="margin-left:6px;"></i> بوابة المساعد الرئيسية
+                    </a>
+                    <hr>
+                    <button onclick="handleLogout()" class="menu-item logout-btn" style="width:100%; text-align:right; border:none; background:none; cursor:pointer;">
+                        🚪 تسجيل خروج
+                    </button>
+                </div>
+            </div>
+
+            <!-- محول الأوضاع بتصميم كبسولة أنيقة (النهار / الليل) المعتمد بالمنصة -->
+            <div class="theme-capsule" aria-label="تبديل المظهر">
+                <button class="icon-btn theme-switcher" data-theme="light" aria-label="وضع النهار" title="وضع النهار">☀</button>
+                <button class="icon-btn theme-switcher" data-theme="dark" aria-label="وضع الظلام" title="وضع الظلام">🌙</button>
+            </div>
+
+            <!-- زر الهامبرغر للموبايل -->
+            <button class="hamburger-btn" onclick="toggleMobileMenu()" aria-label="القائمة">
+                <i class="fas fa-bars"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- قائمة الموبايل المنسدلة المعتمدة بالمنصة -->
+    <div class="mobile-nav-menu" id="mobileNavMenu">
+        <a href="javascript:void(0)" onclick="goBack()" class="mobile-nav-link" style="color:var(--primary); font-weight:900; background:rgba(26,107,219,0.1); border-radius:12px; margin-bottom:8px; display:flex; align-items:center; gap:8px;">
+            <i class="ti ti-arrow-right"></i> ↩️ رجوع للصفحة السابقة
+        </a>
+        <a href="assistant-dashboard" class="mobile-nav-link ">📊 لوحة متابعة الطلاب</a>
+        <a href="attendance" class="mobile-nav-link active">📲 بوابة الحضور السريع</a>
+        <a href="assistant" class="mobile-nav-link ">💬 أسئلة الطلاب</a>
+        <a href="assistant-exams" class="mobile-nav-link ">📝 إدارة الامتحانات</a>
+        <a href="assistant-hub" class="mobile-nav-link ">🎓 بوابة المساعد</a>
+        <div class="mobile-menu-auth" style="border-top:1px solid var(--border); padding-top:10px; margin-top:8px;">
+            <button onclick="handleLogout()" class="mobile-nav-link" style="background:none; border:none; cursor:pointer; width:100%; text-align:right; color:#e74c3c; font-family:inherit; font-weight:800; display:flex; align-items:center; gap:8px;">
+                🚪 تسجيل خروج
+            </button>
+        </div>
+    </div>
+</header>
+
+<!-- Alert Notification -->
+<div id="alert-box"></div>
+
+<!-- Main Attendance Container -->
+<div class="attendance-page-container">
+    <!-- Offline & Network Status Banner with Auto/Manual Sync -->
+    <div id="networkStatusBanner" class="network-status-banner online">
+        <div class="network-status-left">
+            <span class="status-indicator-dot"></span>
+            <div class="status-texts">
+                <span class="status-title" id="networkStatusTitle">🟢 متصل بالإنترنت (وضع المزامنة المباشر)</span>
+                <span class="status-subtitle" id="networkStatusDesc">يتم تسجيل الحضور ورفعه تلقائياً للموقع فوراً. في حال انقطاع النت سيعمل النظام أوفلاين دون توقف!</span>
+            </div>
+        </div>
+        <div class="network-status-actions">
+            <div id="offlineQueueBadge" class="offline-queue-badge hidden">
+                <i class="ti ti-clock"></i> <span id="offlineQueueCount">0</span> بانتظار المزامنة
+            </div>
+            <button type="button" id="manualSyncBtn" onclick="triggerManualSync()" class="btn-manual-sync hidden" title="مزامنة التسجيلات المحفوظة مع الموقع الآن">
+                <i class="ti ti-refresh"></i> مزامنة الآن للموقع
+            </button>
+        </div>
+    </div>
+
+
+    <!-- Setup Panel -->
+    <div class="panel-card">
+        <div class="card-hero-head">
+            <div class="hero-icon-box"><i class="ti ti-scan"></i></div>
+            <div>
+                <h2>جلسة حضور السنتر الذكية</h2>
+                <p>اختر السنتر والمجموعة لبدء التحضير التلقائي بالكاميرا أو إدخال كود الطالب</p>
+            </div>
+        </div>
+
+        <div class="form-field">
+            <label><i class="ti ti-building-community"></i> بيانات حصة السنتر والمجموعة *</label>
+            <div class="schedule-grid">
+                <div class="schedule-choice">
+                    <label for="setup-center"><i class="ti ti-building"></i> السنتر</label>
+                    <select id="setup-center" class="form-control" onchange="onCenterChange()">
+                        <option value="">-- اختر السنتر --</option>
+                    </select>
+                </div>
+                <div class="schedule-choice">
+                    <label for="setup-grade"><i class="ti ti-school"></i> الصف الدراسي</label>
+                    <select id="setup-grade" class="form-control" onchange="onGradeChange()" disabled>
+                        <option value="">-- اختر الصف --</option>
+                    </select>
+                </div>
+                <div class="schedule-choice">
+                    <label for="setup-day"><i class="ti ti-calendar"></i> اليوم</label>
+                    <select id="setup-day" class="form-control" onchange="onDayChange()" disabled>
+                        <option value="">-- اختر اليوم --</option>
+                    </select>
+                </div>
+                <div class="schedule-choice">
+                    <label for="setup-time"><i class="ti ti-clock"></i> الساعة / المجموعة</label>
+                    <select id="setup-time" class="form-control" onchange="onTimeChange()" disabled>
+                        <option value="">-- اختر الساعة --</option>
+                    </select>
+                </div>
+            </div>
+            <small id="schedule-help" class="help-pill">
+                <i class="ti ti-info-circle"></i> اختر السنتر أولاً، ثم أكمل باقي بيانات المجموعة بالترتيب.
+            </small>
+        </div>
+
+        <div class="form-field">
+            <label><i class="ti ti-adjustments-horizontal"></i> نوع جلسة التحضير *</label>
+            <div class="mode-cards-grid">
+                <label class="mode-card active" id="label-mode-regular">
+                    <input type="radio" name="attendMode" value="regular" id="mode-regular" checked onchange="onAttendModeChange()">
+                    <div>
+                        <span class="mode-card-title"><i class="ti ti-user-check" style="color:#00b894;"></i> تحضير سنتر عادي</span>
+                        <span class="mode-card-sub">تسجيل الحضور بالسنتر فقط بدون ربط بفيديو</span>
+                    </div>
+                </label>
+                <label class="mode-card" id="label-mode-video">
+                    <input type="radio" name="attendMode" value="video" id="mode-video" onchange="onAttendModeChange()">
+                    <div>
+                        <span class="mode-card-title"><i class="ti ti-video" style="color:var(--primary);"></i> تحضير مع محاضرة أونلاين</span>
+                        <span class="mode-card-sub">فتح المحاضرة في حساب الطالب فور تحضيره</span>
+                    </div>
+                </label>
+            </div>
+        </div>
+
+        <div class="form-field" id="video-select-group" style="display:none;">
+            <label><i class="ti ti-player-play"></i> المحاضرة الأونلاين المراد تفعيلها للطلاب *</label>
+            <select id="setup-video" class="form-control">
+                <option value="">-- أكمل بيانات حصة السنتر أولاً --</option>
+            </select>
+        </div>
+
+        <!-- حقل كتابة الكود يدوياً كخيار بديل وسريع للمساعد -->
+        <div class="manual-box">
+            <label style="font-size:0.86rem; font-weight:800; color:var(--text-dark); display:flex; align-items:center; gap:6px;">
+                <i class="ti ti-keyboard" style="color:var(--primary);"></i> أو التحضير السريع بكتابة بريد / كود الطالب يدوياً
+            </label>
+            <div class="manual-input-row">
+                <input type="text" id="manual-student-id" placeholder="اكتب بريد الطالب (مثال: ahmed) أو رقمه..." onkeydown="if(event.key==='Enter') submitManualAttendance()">
+                <button type="button" id="manual-attendance-btn" onclick="submitManualAttendance()" class="btn-manual-submit">
+                    <i class="ti ti-check"></i> تحضير يدوياً
+                </button>
+            </div>
+        </div>
+
+        <!-- الكاميرا والمسح -->
+        <div id="qr-reader-container">
+            <div id="qr-reader" style="width: 100%;"></div>
+        </div>
+
+        <button id="action-btn" onclick="toggleSession()" class="btn-action-start">
+            <i class="ti ti-scan"></i> بدء جلسة التحضير وتشغيل الكاميرا
+        </button>
+    </div>
+
+    <!-- Live logs -->
+    <div class="logs-card">
+        <div class="logs-header">
+            <h3><i class="ti ti-users-group" style="color:var(--primary);"></i> الطلاب الحاضرين اليوم</h3>
+            <span class="logs-count" id="live-count"><i class="ti ti-check"></i> 0</span>
+        </div>
+        <div class="logs-table-wrapper">
+            <table class="logs-table">
+                <thead>
+                    <tr>
+                        <th style="width: 45px; text-align: center;">#</th>
+                        <th>الطالب</th>
+                        <th>السنتر والمجموعة</th>
+                        <th>توقيت التحضير</th>
+                        <th style="text-align: center;">حالة المزامنة</th>
+                    </tr>
+                </thead>
+                <tbody id="logs-tbody">
+                    <tr id="empty-row">
+                        <td colspan="5" style="text-align: center; color: var(--gray); padding: 32px 14px;">
+                            <i class="ti ti-scan" style="font-size: 2.2rem; display: block; margin-bottom: 8px; opacity: 0.4;"></i>
+                            لم يتم مسح أي طالب بعد في هذه الجلسة.
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</div>
+
+<!-- Core platform script for Navbar, Theme, and Authentication -->
+<script src="script.js?v=20261229-layout-v2"></script>
+
+<script src="/js/pages/teachers/attendance.js?v=layout-3"></script>
+
+</body>
+</html>

@@ -8,6 +8,8 @@
     "dev": "node server.js",
     "test": "node --test tests/authorization.test.js tests/auth.validator.test.js tests/wallet.validation.test.js tests/game-points-wallet.test.js tests/content-access.test.js tests/support.validation.test.js tests/catalogue-counts.test.js",
     "build:assets": "node scripts/build-assets.js",
+    "test:layout": "node scripts/tests/preview-layout.cjs",
+    "test:pages": "node --test tests/page-layout.test.js",
     "create-admin": "node scripts/admin/create-admin.js"
   },
   "keywords": [],
@@ -38,6 +40,7 @@
     "pdf-parse": "^2.4.5"
   },
   "devDependencies": {
-    "esbuild": "^0.28.2"
+    "esbuild": "^0.28.2",
+    "playwright-core": "^1.66.1"
   }
 }

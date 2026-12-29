@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <!-- EDGE Academy Favicon -->
+    <link rel="icon" type="image/png" sizes="512x512" href="/imges/edge-tab-light.png?v=20261205-v3">
+    <link rel="icon" type="image/png" sizes="512x512" media="(prefers-color-scheme: dark)" href="/imges/edge-tab-dark.png?v=20261205-v3">
+    <link rel="apple-touch-icon" href="/imges/edge-square.jpg">
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>لوحة المساعد الذكية ومتابعة الطلاب | EDGE Academy</title>
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@300;400;500;600;700;800;900&family=Cairo:wght@400;600;700;800;900&family=Outfit:wght@600;700;800;900&display=swap" rel="stylesheet">
+
+    <!-- Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- SweetAlert2 -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <link rel="stylesheet" href="/css/pages/assistant/assistant-dashboard.css?v=layout-3">
+    <link rel="stylesheet" href="style.css?v=20261229-layout-v2">
+    <link rel="stylesheet" href="edge-components.css?v=20261205-v1">
+    <link rel="stylesheet" href="/css/base/responsive.css?v=20261229-layout-v2">
+</head>
+<body>
+
+    <!-- ════════════ OFFICIAL PLATFORM NAVBAR ════════════ -->
+<header>
+    <div class="header-inner">
+        <!-- اليمين: زر رجوع وشعار المنصة المتغير تلقائياً مع الثيم وزر اللغة -->
+        <div class="header-right">
+            <button type="button" class="nav-back-btn" onclick="goBack()" title="رجوع للصفحة السابقة">
+                <i class="ti ti-arrow-right"></i>
+                <span>رجوع</span>
+            </button>
+            <a href="assistant-hub" class="header-brand" aria-label="EDGE Academy">
+                <img src="imges/logo-light-mode.png" alt="EDGE Academy" class="logo-img logo-light">
+                <img src="imges/logo-dark-mode.png" alt="EDGE Academy" class="logo-img logo-dark">
+            </a>
+            <!-- زر تبديل اللغة بجانب اللوجو -->
+            <button type="button" class="language-switcher" aria-label="تبديل اللغة" title="Switch Language">
+                <span>EN</span>
+                <svg class="lang-globe-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <line x1="2" y1="12" x2="22" y2="12"></line>
+                    <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+                </svg>
+            </button>
+        </div>
+
+        <!-- المنتصف: روابط التنقل الأساسية للمساعد -->
+        <div class="header-center">
+            <a href="assistant-dashboard" class="nav-link-item active" style="color:var(--primary); font-weight:800;">📊 متابعة الطلاب</a>
+            <a href="attendance" class="nav-link-item ">📲 بوابة الحضور</a>
+            <a href="assistant" class="nav-link-item ">💬 أسئلة الطلاب</a>
+            <a href="assistant-exams" class="nav-link-item ">📝 إدارة الامتحانات</a>
+            <a href="assistant-hub" class="nav-link-item ">🎓 بوابة المساعد</a>
+        </div>
+
+        <!-- اليسار: أزرار المستخدم ومحول الأوضاع -->
+        <div class="header-left">
+            <nav class="header-actions" id="authActions" style="display:none;"></nav>
+
+            <!-- قائمة المستخدم عند تسجيل الدخول -->
+            <div class="user-dropdown-container" id="userDropdownArea">
+                <button class="user-menu-btn" onclick="toggleUserMenu()">
+                    <span id="navUserName">مساعد المعلم</span>
+                    <div class="user-icon-circle">👤</div>
+                </button>
+                <div class="user-dropdown-menu" id="userMenu">
+                    <a href="assistant-dashboard" class="menu-item">
+                        <i class="ti ti-layout-dashboard" style="margin-left:6px;"></i> لوحة المتابعة
+                    </a>
+                    <a href="attendance" class="menu-item">
+                        <i class="ti ti-scan" style="margin-left:6px;"></i> بوابة الحضور السريع
+                    </a>
+                    <a href="assistant" class="menu-item">
+                        <i class="ti ti-messages" style="margin-left:6px;"></i> أسئلة الطلاب
+                    </a>
+                    <a href="assistant-exams" class="menu-item">
+                        <i class="ti ti-clipboard-check" style="margin-left:6px;"></i> إدارة الامتحانات
+                    </a>
+                    <a href="assistant-hub" class="menu-item">
+                        <i class="ti ti-home" style="margin-left:6px;"></i> بوابة المساعد الرئيسية
+                    </a>
+                    <hr>
+                    <button onclick="handleLogout()" class="menu-item logout-btn" style="width:100%; text-align:right; border:none; background:none; cursor:pointer;">
+                        🚪 تسجيل خروج
+                    </button>
+                </div>
+            </div>
+
+            <!-- محول الأوضاع بتصميم كبسولة أنيقة (النهار / الليل) المعتمد بالمنصة -->
+            <div class="theme-capsule" aria-label="تبديل المظهر">
+                <button class="icon-btn theme-switcher" data-theme="light" aria-label="وضع النهار" title="وضع النهار">☀</button>
+                <button class="icon-btn theme-switcher" data-theme="dark" aria-label="وضع الظلام" title="وضع الظلام">🌙</button>
+            </div>
+
+            <!-- زر الهامبرغر للموبايل -->
+            <button class="hamburger-btn" onclick="toggleMobileMenu()" aria-label="القائمة">
+                <i class="fas fa-bars"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- قائمة الموبايل المنسدلة المعتمدة بالمنصة -->
+    <div class="mobile-nav-menu" id="mobileNavMenu">
+        <a href="javascript:void(0)" onclick="goBack()" class="mobile-nav-link" style="color:var(--primary); font-weight:900; background:rgba(26,107,219,0.1); border-radius:12px; margin-bottom:8px; display:flex; align-items:center; gap:8px;">
+            <i class="ti ti-arrow-right"></i> ↩️ رجوع للصفحة السابقة
+        </a>
+        <a href="assistant-dashboard" class="mobile-nav-link active">📊 لوحة متابعة الطلاب</a>
+        <a href="attendance" class="mobile-nav-link ">📲 بوابة الحضور السريع</a>
+        <a href="assistant" class="mobile-nav-link ">💬 أسئلة الطلاب</a>
+        <a href="assistant-exams" class="mobile-nav-link ">📝 إدارة الامتحانات</a>
+        <a href="assistant-hub" class="mobile-nav-link ">🎓 بوابة المساعد</a>
+        <div class="mobile-menu-auth" style="border-top:1px solid var(--border); padding-top:10px; margin-top:8px;">
+            <button onclick="handleLogout()" class="mobile-nav-link" style="background:none; border:none; cursor:pointer; width:100%; text-align:right; color:#e74c3c; font-family:inherit; font-weight:800; display:flex; align-items:center; gap:8px;">
+                🚪 تسجيل خروج
+            </button>
+        </div>
+    </div>
+</header>
+
+    <div class="dash-container">
+
+        <!-- Loading Spinner -->
+        <div id="loaderArea" style="text-align:center; padding:80px 20px;">
+            <div style="width:48px; height:48px; border:4px solid rgba(26,107,219,0.2); border-top-color:#1a6bdb; border-radius:50%; animation:spin 0.8s linear infinite; margin:0 auto 16px;"></div>
+            <h3 style="font-weight:800; font-size:1.1rem; color:var(--text);">جاري تحميل بيانات لوحة المساعد والطلاب...</h3>
+        </div>
+
+        <!-- Main Content Area -->
+        <div id="mainContent" style="display:none; flex-direction:column; gap:22px;">
+
+            <!-- Teacher Hero Card -->
+            <div class="teacher-hero-card">
+                <div class="teacher-hero-info">
+                    <img id="teacherAvatar" class="teacher-avatar-big" src="imges/edge-square.jpg" alt="المعلم">
+                    <div class="teacher-hero-text">
+                        <h1 id="teacherName">أ. المعلم</h1>
+                        <p id="teacherSubject">لوحة متابعة طلاب المادة والسناتر والامتحانات والمشاهدات</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ═══ Mandatory Scope Selector (الصف - السنتر - المجموعة) ═══ -->
+            <div class="scope-selector-card" id="scopeSelectorCard" data-school-only="true">
+                <div class="scope-header">
+                    <div class="scope-icon"><i class="ti ti-filter"></i></div>
+                    <div>
+                        <h3>تحديد مجموعة الطلاب والسنتر</h3>
+                        <p>حدد الصف الدراسي والسنتر والمجموعة لإظهار بيانات وكشف الطلاب الخاص بهم</p>
+                    </div>
+                </div>
+                <div class="scope-grid">
+                    <div class="scope-field">
+                        <label for="selectGrade"><i class="ti ti-school"></i> 1. الصف الدراسي *</label>
+                        <select id="selectGrade" class="scope-select" onchange="onScopeGradeChange()">
+                            <option value="">-- اختر الصف الدراسي --</option>
+                        </select>
+                    </div>
+                    <div class="scope-field">
+                        <label for="selectCenter"><i class="ti ti-building"></i> 2. السنتر *</label>
+                        <select id="selectCenter" class="scope-select" onchange="onScopeCenterChange()" disabled>
+                            <option value="">-- اختر السنتر --</option>
+                        </select>
+                    </div>
+                    <div class="scope-field">
+                        <label for="selectGroup"><i class="ti ti-users-group"></i> 3. المجموعة (الميعاد) *</label>
+                        <select id="selectGroup" class="scope-select" onchange="onScopeGroupChange()" disabled>
+                            <option value="">-- اختر المجموعة --</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Prompt banner shown when selections are not yet completed -->
+            <div id="selectionPromptArea" class="selection-prompt-card" data-school-only="true">
+                <div class="prompt-icon-box"><i class="ti ti-hand-click"></i></div>
+                <h3>يرجى اختيار الصف الدراسي والسنتر والمجموعة أولاً</h3>
+                <p>لن يتم عرض أي بيانات أو سجلات للطلاب إلا بعد تحديد الخيارات الثلاثة بالأعلى</p>
+            </div>
+
+            <!-- Metrics Strip -->
+            <div class="metrics-grid" id="metricsGrid" style="display:none;">
+                <div class="metric-card metric-total">
+                    <div class="metric-content">
+                        <h4>إجمالي طلاب المدرس</h4>
+                        <div class="num" id="metricTotalStudents">0</div>
+                    </div>
+                    <div class="metric-icon-wrap"><i class="ti ti-users"></i></div>
+                </div>
+
+                <div class="metric-card metric-attend">
+                    <div class="metric-content">
+                    <h4 id="metricAttendancesTitle">تسجيلات حضور السناتر</h4>
+                        <div class="num" id="metricAttendances">0</div>
+                    </div>
+                    <div class="metric-icon-wrap"><i class="ti ti-map-pin"></i></div>
+                </div>
+
+                <div class="metric-card metric-exams">
+                    <div class="metric-content">
+                        <h4>حلول الامتحانات المسجلة</h4>
+                        <div class="num" id="metricExamsDone">0</div>
+                    </div>
+                    <div class="metric-icon-wrap"><i class="ti ti-checklist"></i></div>
+                </div>
+
+                <div class="metric-card metric-views">
+                    <div class="metric-content">
+                        <h4>مشاهدات الفيديوهات</h4>
+                        <div class="num" id="metricVideoViews">0</div>
+                    </div>
+                    <div class="metric-icon-wrap"><i class="ti ti-player-play"></i></div>
+                </div>
+            </div>
+
+            <!-- Students Roster Card -->
+            <div class="roster-card" id="rosterCard" style="display:none;">
+                <div class="roster-header">
+                    <div class="roster-title">
+                        <h2><i class="ti ti-user-check" style="color:var(--primary);"></i> كشف طلاب المدرس وسجلات المتابعة</h2>
+                        <p>استعراض جميع الطلاب المسجلين مع المدرس، الحضور في السناتر، والتفاعل اللحظي على المنصة</p>
+                    </div>
+                    <div style="font-weight:800; font-size:0.92rem; color:var(--text-muted);">
+                        عدد الطلاب المعروضين: <b id="displayedStudentsCount" style="color:var(--primary); font-family:'Outfit';">0</b>
+                    </div>
+                </div>
+
+                <!-- Filter Toolbar -->
+                <div class="filter-toolbar">
+                    <div class="search-box">
+                        <i class="ti ti-search"></i>
+                        <input type="text" id="searchInput" placeholder="ابحث باسم الطالب، الهاتف، رقم ولي الأمر..." oninput="applyFilters()">
+                    </div>
+
+                    
+
+                    <select id="statusFilter" class="filter-select" onchange="applyFilters()">
+                        <option value="ALL">جميع حالات التفاعل</option>
+                        <option value="active">مشترك ومفعل فقط</option>
+                        <option value="inactive">لم يشترك بعد</option>
+                    </select>
+
+                    <select id="attendFilter" class="filter-select" onchange="applyFilters()">
+                        <option value="ALL">جميع حالات الحضور</option>
+                        <option value="attended">حضر بالسنتر</option>
+                        <option value="not_attended">لم يحضر بعد</option>
+                    </select>
+                </div>
+
+                <!-- Table -->
+                <div class="mobile-table-hint">
+                    <i class="ti ti-arrows-left-right"></i> اسحب الجدول يميناً ويساراً أو اضغط على اسم الطالب لعرض السجل
+                </div>
+                <div class="table-responsive">
+                    <table class="student-table">
+                        <thead>
+                            <tr>
+                                <th style="width: 45px; text-align: center;">#</th>
+                                <th>الطالب</th>
+                                <th>الصف والمحافظة</th>
+                                <th>هاتف الطالب</th>
+                                <th>هاتف ولي الأمر</th>
+                                <th style="text-align: center;" id="attendanceColumnTitle">حضور السناتر</th>
+                                <th style="text-align: center;">الامتحانات</th>
+                                <th style="text-align: center;">المشاهدات</th>
+                                <th style="text-align: center;">الحالة</th>
+                                <th style="text-align: center;">الملف الكامل</th>
+                            </tr>
+                        </thead>
+                        <tbody id="studentsTbody">
+                            <!-- Populated dynamically -->
+                        </tbody>
+                    </table>
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- ════ STUDENT COMPREHENSIVE RECORD MODAL ════ -->
+    <div id="studentModalOverlay" class="modal-overlay" onclick="closeStudentModal(event)">
+        <div class="modal-card" onclick="event.stopPropagation()">
+            <div class="modal-header">
+                <div class="modal-header-info">
+                    <div class="modal-avatar-big" id="modalAvatar">ط</div>
+                    <div>
+                        <h2 id="modalStudentName" style="font-size:1.25rem; font-weight:900;">اسم الطالب</h2>
+                        <div style="display:flex; align-items:center; gap:8px; margin-top:3px; flex-wrap:wrap;">
+                            <span class="student-code-badge" id="modalStudentCode">STD-000</span>
+                            <span style="font-size:0.84rem; color:var(--text-muted); font-weight:700;" id="modalStudentGrade">الصف الدراسي</span>
+                            <span style="font-size:0.84rem; color:var(--text-muted); font-weight:700;">•</span>
+                            <span style="font-size:0.84rem; color:var(--text-muted); font-weight:700;" id="modalStudentGov">المحافظة</span>
+                        </div>
+                    </div>
+                </div>
+                <button type="button" class="btn-close-modal" onclick="closeStudentModal()"><i class="ti ti-x"></i></button>
+            </div>
+
+            <div class="modal-body">
+                <!-- Modal Quick Stats -->
+                <div class="modal-stats-strip">
+                    <div class="modal-stat-box">
+                        <div class="title">حضور السناتر</div>
+                        <div class="value" id="modalAttendCount" style="color:var(--accent-green);">0</div>
+                    </div>
+                    <div class="modal-stat-box">
+                        <div class="title">الامتحانات المؤداة</div>
+                        <div class="value" id="modalExamsCount" style="color:var(--primary);">0</div>
+                    </div>
+                    <div class="modal-stat-box">
+                        <div class="title">متوسط الدرجات</div>
+                        <div class="value" id="modalAvgScore" style="color:var(--accent-gold);">0%</div>
+                    </div>
+                    <div class="modal-stat-box">
+                        <div class="title">المحاضرات المشاهدة</div>
+                        <div class="value" id="modalWatchedCount">0</div>
+                    </div>
+                </div>
+
+                <!-- Navigation Tabs inside Modal -->
+                <div class="modal-tabs-nav">
+                    <button type="button" class="modal-tab-btn active" onclick="switchModalTab('attendances', this)">
+                        <i class="ti ti-map-pin"></i> سجل حضور السناتر (<span id="modalTabAttendCount">0</span>)
+                    </button>
+                    <button type="button" class="modal-tab-btn" onclick="switchModalTab('exams', this)">
+                        <i class="ti ti-checklist"></i> نتائج الامتحانات (<span id="modalTabExamCount">0</span>)
+                    </button>
+                    <button type="button" class="modal-tab-btn" onclick="switchModalTab('videos', this)">
+                        <i class="ti ti-video"></i> المحاضرات والتفاعل (<span id="modalTabVideoCount">0</span>)
+                    </button>
+                </div>
+
+                <!-- Tab 1: Attendances -->
+                <div id="modalTabContent-attendances" class="modal-tab-pane active">
+                    <div class="table-responsive">
+                        <table class="student-table">
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>السنتر / المقر</th>
+                                    <th>اليوم</th>
+                                    <th>الميعاد</th>
+                                    <th>الصف الدراسي</th>
+                                    <th>تاريخ ووقت التحضير</th>
+                                    <th>نوع الحضور</th>
+                                </tr>
+                            </thead>
+                            <tbody id="modalAttendTbody"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Tab 2: Exams -->
+                <div id="modalTabContent-exams" class="modal-tab-pane">
+                    <div class="table-responsive">
+                        <table class="student-table">
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>اسم الامتحان</th>
+                                    <th>الدرجة</th>
+                                    <th>النسبة المئوية</th>
+                                    <th>التقدير</th>
+                                    <th>تاريخ الحل</th>
+                                </tr>
+                            </thead>
+                            <tbody id="modalExamsTbody"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Tab 3: Videos -->
+                <div id="modalTabContent-videos" class="modal-tab-pane">
+                    <div class="table-responsive">
+                        <table class="student-table">
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>اسم المحاضرة</th>
+                                    <th>الكورس / القسم</th>
+                                    <th>عدد المشاهدات</th>
+                                    <th>الحالة</th>
+                                </tr>
+                            </thead>
+                            <tbody id="modalVideosTbody"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="modal-footer">
+                <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
+                    <span style="font-size:0.88rem; font-weight:800; color:var(--text);">هاتف ولي الأمر: <b id="modalParentPhone" style="font-family:'Outfit'; direction:ltr; display:inline-block;">—</b></span>
+                    <a id="modalWhatsAppBtn" href="#" target="_blank" class="btn-wa-icon" style="padding:8px 16px; font-size:0.85rem;">
+                        <i class="ti ti-brand-whatsapp"></i> إرسال تقرير المستوى لولي الأمر
+                    </a>
+                </div>
+                <button type="button" class="theme-btn" onclick="closeStudentModal()">إغلاق النافذة</button>
+            </div>
+        </div>
+    </div>
+
+    <link rel="stylesheet" href="/css/pages/assistant/assistant-dashboard-2.css?v=layout-3">
+
+    <script src="/js/assistant-dashboard/dashboard.js?v=20261229-page-modules"></script>
+<script src="script.js?v=20261229-layout-v2"></script>
+</body>
+</html>

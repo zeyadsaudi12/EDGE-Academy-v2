@@ -1,7 +1,9 @@
 const fs = require('fs');
+const path = require('path');
+const pageRegistry = require('../../config/page-registry.json');
 
 const pages = ['index.html', 'courses.html', 'exams.html', 'teachers.html', 'profile.html']
-    .map(page => `public/pages/${page}`);
+    .map(page => path.join('public', 'pages', pageRegistry[page.replace(/\.html$/, '')]));
 
 pages.forEach(p => {
     if (!fs.existsSync(p)) return;

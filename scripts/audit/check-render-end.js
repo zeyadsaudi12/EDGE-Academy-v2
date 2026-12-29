@@ -1,5 +1,5 @@
 const fs = require('fs');
-const h = fs.readFileSync('public/pages/teacher-dashboard.html', 'utf8');
+const h = fs.readFileSync('public/pages/teachers/teacher-dashboard.html', 'utf8');
 const lines = h.split('\n');
 
 const renderStart = lines.findIndex(l => l.includes('function renderTeacherDashboard'));

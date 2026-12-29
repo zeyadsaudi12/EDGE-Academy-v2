@@ -1,5 +1,5 @@
 const fs = require('fs');
-let h = fs.readFileSync('public/pages/teacher-dashboard.html', 'utf8');
+let h = fs.readFileSync('public/pages/teachers/teacher-dashboard.html', 'utf8');
 
 // 1. In renderComprehensiveAnalytics, update sideBadgeSales
 if (!h.includes("setSafeText('sideBadgeSales'")) {
@@ -98,6 +98,6 @@ if (h.includes('function scrollToSection(targetId, btn)')) {
   console.log('✅ Updated scrollToSection with tab redirection');
 }
 
-fs.writeFileSync('public/pages/teacher-dashboard.html', h, 'utf8');
+fs.writeFileSync('public/pages/teachers/teacher-dashboard.html', h, 'utf8');
 console.log('🎉 Done updating teacher-dashboard.html');
 

@@ -145,15 +145,15 @@ fs.writeFileSync('public/assets/css/style.css', css, 'utf8');
 // 2. STANDARDIZE HTML PAGES
 // ========================================================
 const standardPages = [
-    { file: 'public/pages/index.html', active: 'home' },
-    { file: 'public/pages/teachers.html', active: 'teachers' },
-    { file: 'public/pages/subjects.html', active: 'subjects' },
-    { file: 'public/pages/courses.html', active: 'courses' },
-    { file: 'public/pages/exams.html', active: 'exams' },
-    { file: 'public/pages/play-study.html', active: 'play-study' },
-    { file: 'public/pages/course-view.html', active: 'courses' },
-    { file: 'public/pages/teacher-profile.html', active: 'teachers' },
-    { file: 'public/pages/profile.html', active: 'profile' }
+    { file: 'public/pages/home/index.html', active: 'home' },
+    { file: 'public/pages/teachers/teachers.html', active: 'teachers' },
+    { file: 'public/pages/courses/subjects.html', active: 'subjects' },
+    { file: 'public/pages/courses/courses.html', active: 'courses' },
+    { file: 'public/pages/student/exams.html', active: 'exams' },
+    { file: 'public/pages/student/play-study.html', active: 'play-study' },
+    { file: 'public/pages/courses/course-view.html', active: 'courses' },
+    { file: 'public/pages/teachers/teacher-profile.html', active: 'teachers' },
+    { file: 'public/pages/student/profile.html', active: 'profile' }
 ];
 
 function buildHeaderCenter(activeKey) {
@@ -209,13 +209,13 @@ standardPages.forEach(({ file, active }) => {
     const mobileRegex = /<!--\s*قائمة الموبايل المنسدلة\s*-->[\s\S]*?<div class="mobile-nav-menu"[\s\S]*?<\/div>\s*<\/div>|<div class="mobile-nav-menu" id="mobileNavMenu">[\s\S]*?<\/div>\s*<\/div>|<div class="mobile-nav-menu"[\s\S]*?<\/div>/;
     if (mobileRegex.test(html)) {
         html = html.replace(mobileRegex, buildMobileNav(active));
-    } else if (file === 'public/pages/play-study.html') {
+    } else if (file === 'public/pages/student/play-study.html') {
         // Inject inside </header>
         html = html.replace('</header>', buildMobileNav(active) + '\n</header>');
     }
 
     // Special fix for play-study.html header-left and scripts
-    if (file === 'public/pages/play-study.html') {
+    if (file === 'public/pages/student/play-study.html') {
         const fullHeader = `<header>
     <div class="header-inner">
         <!-- اليمين: شعار المنصة وزر تبديل اللغة بجانبه -->

@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <!-- EDGE Academy Favicon -->
+    <link rel="icon" type="image/png" sizes="512x512" href="/imges/edge-tab-light.png?v=20261205-v3">
+    <link rel="icon" type="image/png" sizes="512x512" media="(prefers-color-scheme: dark)" href="/imges/edge-tab-dark.png?v=20261205-v3">
+    <link rel="apple-touch-icon" href="/imges/edge-square.jpg">
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>إدارة الامتحانات والنتائج | بوابة المساعد</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.47.0/tabler-icons.min.css">
+    <link rel="stylesheet" href="/css/pages/assistant/assistant-exams.css?v=layout-3">
+    <link rel="stylesheet" href="style.css?v=20261229-layout-v2">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="edge-components.css?v=20261205-v1">
+    <link rel="stylesheet" href="/css/base/responsive.css?v=20261229-layout-v2">
+</head>
+<body>
+
+<!-- ════════════ OFFICIAL PLATFORM NAVBAR ════════════ -->
+<header>
+    <div class="header-inner">
+        <!-- اليمين: زر رجوع وشعار المنصة المتغير تلقائياً مع الثيم وزر اللغة -->
+        <div class="header-right">
+            <button type="button" class="nav-back-btn" onclick="goBack()" title="رجوع للصفحة السابقة">
+                <i class="ti ti-arrow-right"></i>
+                <span>رجوع</span>
+            </button>
+            <a href="assistant-hub" class="header-brand" aria-label="EDGE Academy">
+                <img src="imges/logo-light-mode.png" alt="EDGE Academy" class="logo-img logo-light">
+                <img src="imges/logo-dark-mode.png" alt="EDGE Academy" class="logo-img logo-dark">
+            </a>
+            <!-- زر تبديل اللغة بجانب اللوجو -->
+            <button type="button" class="language-switcher" aria-label="تبديل اللغة" title="Switch Language">
+                <span>EN</span>
+                <svg class="lang-globe-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <line x1="2" y1="12" x2="22" y2="12"></line>
+                    <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+                </svg>
+            </button>
+        </div>
+
+        <!-- المنتصف: روابط التنقل الأساسية للمساعد -->
+        <div class="header-center">
+            <a href="assistant-dashboard" class="nav-link-item ">📊 متابعة الطلاب</a>
+            <a href="attendance" class="nav-link-item ">📲 بوابة الحضور</a>
+            <a href="assistant" class="nav-link-item ">💬 أسئلة الطلاب</a>
+            <a href="assistant-exams" class="nav-link-item active" style="color:var(--primary); font-weight:800;">📝 إدارة الامتحانات</a>
+            <a href="assistant-hub" class="nav-link-item ">🎓 بوابة المساعد</a>
+        </div>
+
+        <!-- اليسار: أزرار المستخدم ومحول الأوضاع -->
+        <div class="header-left">
+            <nav class="header-actions" id="authActions" style="display:none;"></nav>
+
+            <!-- قائمة المستخدم عند تسجيل الدخول -->
+            <div class="user-dropdown-container" id="userDropdownArea">
+                <button class="user-menu-btn" onclick="toggleUserMenu()">
+                    <span id="navUserName">مساعد المعلم</span>
+                    <div class="user-icon-circle">👤</div>
+                </button>
+                <div class="user-dropdown-menu" id="userMenu">
+                    <a href="assistant-dashboard" class="menu-item">
+                        <i class="ti ti-layout-dashboard" style="margin-left:6px;"></i> لوحة المتابعة
+                    </a>
+                    <a href="attendance" class="menu-item">
+                        <i class="ti ti-scan" style="margin-left:6px;"></i> بوابة الحضور السريع
+                    </a>
+                    <a href="assistant" class="menu-item">
+                        <i class="ti ti-messages" style="margin-left:6px;"></i> أسئلة الطلاب
+                    </a>
+                    <a href="assistant-exams" class="menu-item">
+                        <i class="ti ti-clipboard-check" style="margin-left:6px;"></i> إدارة الامتحانات
+                    </a>
+                    <a href="assistant-hub" class="menu-item">
+                        <i class="ti ti-home" style="margin-left:6px;"></i> بوابة المساعد الرئيسية
+                    </a>
+                    <hr>
+                    <button onclick="handleLogout()" class="menu-item logout-btn" style="width:100%; text-align:right; border:none; background:none; cursor:pointer;">
+                        🚪 تسجيل خروج
+                    </button>
+                </div>
+            </div>
+
+            <!-- محول الأوضاع بتصميم كبسولة أنيقة (النهار / الليل) المعتمد بالمنصة -->
+            <div class="theme-capsule" aria-label="تبديل المظهر">
+                <button class="icon-btn theme-switcher" data-theme="light" aria-label="وضع النهار" title="وضع النهار">☀</button>
+                <button class="icon-btn theme-switcher" data-theme="dark" aria-label="وضع الظلام" title="وضع الظلام">🌙</button>
+            </div>
+
+            <!-- زر الهامبرغر للموبايل -->
+            <button class="hamburger-btn" onclick="toggleMobileMenu()" aria-label="القائمة">
+                <i class="fas fa-bars"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- قائمة الموبايل المنسدلة المعتمدة بالمنصة -->
+    <div class="mobile-nav-menu" id="mobileNavMenu">
+        <a href="javascript:void(0)" onclick="goBack()" class="mobile-nav-link" style="color:var(--primary); font-weight:900; background:rgba(26,107,219,0.1); border-radius:12px; margin-bottom:8px; display:flex; align-items:center; gap:8px;">
+            <i class="ti ti-arrow-right"></i> ↩️ رجوع للصفحة السابقة
+        </a>
+        <a href="assistant-dashboard" class="mobile-nav-link ">📊 لوحة متابعة الطلاب</a>
+        <a href="attendance" class="mobile-nav-link ">📲 بوابة الحضور السريع</a>
+        <a href="assistant" class="mobile-nav-link ">💬 أسئلة الطلاب</a>
+        <a href="assistant-exams" class="mobile-nav-link active">📝 إدارة الامتحانات</a>
+        <a href="assistant-hub" class="mobile-nav-link ">🎓 بوابة المساعد</a>
+        <div class="mobile-menu-auth" style="border-top:1px solid var(--border); padding-top:10px; margin-top:8px;">
+            <button onclick="handleLogout()" class="mobile-nav-link" style="background:none; border:none; cursor:pointer; width:100%; text-align:right; color:#e74c3c; font-family:inherit; font-weight:800; display:flex; align-items:center; gap:8px;">
+                🚪 تسجيل خروج
+            </button>
+        </div>
+    </div>
+</header>
+
+<main class="container">
+
+    <!-- ═══ EXAMS LIST SECTION ═══ -->
+    <section id="examsSection">
+        <div class="filter-panel">
+            <div class="filter-group">
+                <div class="filter-label">
+                    <i class="ti ti-filter"></i> المرحلة / الصف:
+                </div>
+                <select id="gradeSelect" class="select-input" onchange="applyFilters()">
+                    <option value="all">كل المراحل</option>
+                    <option value="الصف الأول الثانوي">الصف الأول الثانوي</option>
+                    <option value="الصف الثاني الثانوي">الصف الثاني الثانوي</option>
+                    <option value="الصف الثالث الثانوي">الصف الثالث الثانوي</option>
+                    <option value="الصف الأول الإعدادي">الصف الأول الإعدادي</option>
+                    <option value="الصف الثاني الإعدادي">الصف الثاني الإعدادي</option>
+                    <option value="الصف الثالث الإعدادي">الصف الثالث الإعدادي</option>
+                </select>
+                <input type="text" id="searchInput" class="text-input" placeholder="بحث باسم الامتحان أو المادة..." oninput="applyFilters()">
+            </div>
+            <div class="stats-strip">
+                <div class="stat-chip">
+                    <span>عدد الامتحانات:</span>
+                    <strong id="examsCount">0</strong>
+                </div>
+                <div class="stat-chip">
+                    <span>إجمالي الإجابات:</span>
+                    <strong id="totalResultsCount">0</strong>
+                </div>
+                <button class="back-to-exams-btn" onclick="loadExams()" title="تحديث">
+                    <i class="ti ti-refresh"></i> تحديث
+                </button>
+            </div>
+        </div>
+
+        <div id="examsGrid" class="exams-grid">
+            <div class="empty-state">
+                <i class="ti ti-loader-2 ti-spin"></i>
+                <h3>جاري تحميل الامتحانات...</h3>
+            </div>
+        </div>
+    </section>
+
+    <!-- ═══ RESULTS DRILL-DOWN SECTION ═══ -->
+    <section id="resultsSection" class="results-section">
+        <div class="results-header-card">
+            <div class="results-header-info">
+                <h2 id="activeExamTitle">
+                    <i class="ti ti-file-text"></i> نتائج الامتحان
+                </h2>
+                <div class="exam-meta-row" id="activeExamMeta">
+                    <!-- Dynamic details -->
+                </div>
+            </div>
+            <div class="results-toolbar">
+                <button class="export-btn" onclick="exportResultsCSV()">
+                    <i class="ti ti-file-spreadsheet"></i> تصدير إكسيل
+                </button>
+                <button class="back-to-exams-btn" onclick="showExamsList()">
+                    <i class="ti ti-arrow-right"></i> الرجوع لقائمة الامتحانات
+                </button>
+            </div>
+        </div>
+
+        <div class="filter-panel" style="margin-bottom:16px;">
+            <div class="filter-group">
+                <input type="text" id="studentSearchInput" class="text-input" placeholder="بحث باسم الطالب أو الهاتف..." oninput="filterResultsTable()">
+                <select id="statusFilterSelect" class="select-input" onchange="filterResultsTable()">
+                    <option value="all">كل الحالات</option>
+                    <option value="pending">بانتظار تصحيح المقالي</option>
+                    <option value="graded">تم التصحيح بالكامل</option>
+                </select>
+            </div>
+            <div class="stats-strip">
+                <div class="stat-chip">
+                    <span>الطلاب الممتحنين:</span>
+                    <strong id="studentsCount">0</strong>
+                </div>
+            </div>
+        </div>
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>الطالب</th>
+                        <th>رقم الهاتف</th>
+                        <th>الدرجة</th>
+                        <th>النسبة</th>
+                        <th>حالة التصحيح</th>
+                        <th>تاريخ التسليم</th>
+                        <th style="text-align:center;">الإجراءات</th>
+                    </tr>
+                </thead>
+                <tbody id="resultsTableBody">
+                    <!-- Dynamic rows -->
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+</main>
+
+<!-- ═══ ESSAY GRADING MODAL ═══ -->
+<div class="modal-overlay" id="gradeEssayModal">
+    <div class="modal-card">
+        <div class="modal-header">
+            <h3><i class="ti ti-checklist" style="color:var(--primary);"></i> تصحيح الأسئلة المقالية</h3>
+            <button class="modal-close-btn" onclick="closeGradeModal()">&times;</button>
+        </div>
+        <div class="modal-body">
+            <div style="background:var(--surface2); padding:10px 14px; border-radius:10px; margin-bottom:16px; font-size:0.9rem;">
+                طالب: <strong id="modalStudentName" style="color:var(--primary);"></strong>
+            </div>
+            <div id="essayGradingFields">
+                <!-- Essay questions injected here -->
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button class="back-to-exams-btn" onclick="closeGradeModal()">إلغاء</button>
+            <button class="view-results-btn" onclick="saveEssayGrades()">
+                <i class="ti ti-device-floppy"></i> حفظ الدرجات واعتماد النتيجة
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- ═══ CONFIRMATION MODAL ═══ -->
+<div class="modal-overlay" id="confirmModal">
+    <div class="modal-card" style="max-width: 440px;">
+        <div class="modal-header">
+            <h3 id="confirmTitle" style="color:var(--red);">تأكيد الإجراء</h3>
+            <button class="modal-close-btn" onclick="closeConfirmModal()">&times;</button>
+        </div>
+        <div class="modal-body">
+            <p id="confirmMessage" style="color:var(--txt); line-height:1.6; font-size:0.95rem;"></p>
+        </div>
+        <div class="modal-footer">
+            <button class="back-to-exams-btn" onclick="closeConfirmModal()">تراجع</button>
+            <button class="btn-action btn-reset" id="confirmActionBtn" style="padding:9px 18px;">
+                تأكيد
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- TOAST CONTAINER -->
+<div class="toast-container" id="toastContainer"></div>
+
+<script src="/js/pages/assistant/assistant-exams.js?v=layout-3"></script>
+
+<script src="script.js?v=20261229-layout-v2"></script>
+</body>
+</html>

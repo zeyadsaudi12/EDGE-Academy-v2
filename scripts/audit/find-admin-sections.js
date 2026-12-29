@@ -1,5 +1,5 @@
 const fs = require('fs');
-const h = fs.readFileSync('public/pages/admin.html', 'utf8');
+const h = fs.readFileSync('public/pages/admin/admin.html', 'utf8');
 const lines = h.split('\n');
 
 console.log('=== Sections in admin.html ===');

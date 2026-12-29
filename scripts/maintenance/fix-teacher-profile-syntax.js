@@ -1,5 +1,5 @@
 const fs = require('fs');
-let html = fs.readFileSync('public/pages/teacher-profile.html', 'utf8');
+let html = fs.readFileSync('public/pages/teachers/teacher-profile.html', 'utf8');
 
 // Find the first })(); and cut off everything after it until </script>
 const scriptEndIndex = html.lastIndexOf('</script>');
@@ -221,6 +221,6 @@ const correctScript = `<script>
 </script>`;
 
 const newHtml = html.substring(0, scriptStartIndex) + correctScript + '\n\n</body>\n</html>\n';
-fs.writeFileSync('public/pages/teacher-profile.html', newHtml, 'utf8');
+fs.writeFileSync('public/pages/teachers/teacher-profile.html', newHtml, 'utf8');
 console.log('✅ Cleaned and fixed teacher-profile.html script!');
 

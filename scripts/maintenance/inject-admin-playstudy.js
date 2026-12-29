@@ -1,5 +1,5 @@
 const fs = require('fs');
-let html = fs.readFileSync('public/pages/admin.html', 'utf8');
+let html = fs.readFileSync('public/pages/admin/admin.html', 'utf8');
 
 // 1. Find banners nav item and insert play-study before it
 const bannerNavNeedle = `<div class="nav-group-title">الإعلانات</div>`;
@@ -83,6 +83,6 @@ if (!html.includes('id="section-play-study"')) {
     console.log('✅ Injected section-play-study before </main>');
 }
 
-fs.writeFileSync('public/pages/admin.html', html, 'utf8');
+fs.writeFileSync('public/pages/admin/admin.html', html, 'utf8');
 console.log('Done!');
 

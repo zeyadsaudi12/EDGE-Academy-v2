@@ -1,5 +1,5 @@
 const fs = require('fs');
-let watchHtml = fs.readFileSync('public/pages/watch.html', 'utf8');
+let watchHtml = fs.readFileSync('public/pages/courses/watch.html', 'utf8');
 
 // When video is verified and loaded, send an asynchronous signal to mark video as watched for Play & Study
 const markWatchedCall = `
@@ -18,7 +18,7 @@ if (!watchHtml.includes('/api/play-study/mark-watched')) {
         `document.getElementById('videoTitle').textContent = video.title;`,
         `${markWatchedCall}\n            document.getElementById('videoTitle').textContent = video.title;`
     );
-    fs.writeFileSync('public/pages/watch.html', watchHtml, 'utf8');
+    fs.writeFileSync('public/pages/courses/watch.html', watchHtml, 'utf8');
     console.log('✅ Injected mark-watched API call in watch.html');
 } else {
     console.log('ℹ️ mark-watched already present in watch.html');

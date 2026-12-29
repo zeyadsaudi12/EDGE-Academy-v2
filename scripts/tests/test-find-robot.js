@@ -5,7 +5,7 @@ require('dotenv').config({ path: path.join(__dirname, '../../.env') });
 async function test() {
     try {
         await mongoose.connect(process.env.MONGODB_URI);
-        const PlayStudy = require('../../models/playStudy.model');
+        const PlayStudy = require('../../features/play-study/models/playStudy.model');
         const User = require('../../models/user.model');
 
         const user = await User.findOne({ phone: '01000000000' });
@@ -18,7 +18,7 @@ async function test() {
 
         console.log('Unbanned! Initial Points:', ps.points);
 
-        const controller = require('../../controllers/playStudy.controller');
+        const controller = require('../../features/play-study/controllers/playStudy.controller');
         const req = { body: { userId: user._id } };
         const res = {
             status: function(code) { this.statusCode = code; return this; },

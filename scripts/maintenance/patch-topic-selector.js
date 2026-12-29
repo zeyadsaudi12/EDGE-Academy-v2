@@ -1,5 +1,5 @@
 const fs = require('fs');
-let html = fs.readFileSync('public/pages/play-study.html', 'utf8');
+let html = fs.readFileSync('public/pages/student/play-study.html', 'utf8');
 
 // 1. Add Topic Selector HTML inside quizLobbyView
 const oldLobbyPart = `                <h4 style="margin:0 0 12px; font-weight:800; font-size:0.95rem; color:var(--ps-text);">اختر مادة التحدي:</h4>
@@ -130,6 +130,6 @@ html = html.replace(
     `body: JSON.stringify({ userId, subject: selectedSubject, topic: selectedTopic })`
 );
 
-fs.writeFileSync('public/pages/play-study.html', html, 'utf8');
+fs.writeFileSync('public/pages/student/play-study.html', html, 'utf8');
 console.log('🎉 Successfully added topic selection & strict curriculum filtering!');
 

@@ -1,5 +1,5 @@
 const fs = require('fs');
-let html = fs.readFileSync('public/pages/profile.html', 'utf8');
+let html = fs.readFileSync('public/pages/student/profile.html', 'utf8');
 
 // 1. New grouped sidebar navigation with category titles and section dividers
 const oldSidebarNav = `    <nav class="sidebar-nav">
@@ -81,6 +81,6 @@ if (!html.includes('.sidebar-category-header')) {
     console.log('✅ Added sidebar category CSS');
 }
 
-fs.writeFileSync('public/pages/profile.html', html, 'utf8');
+fs.writeFileSync('public/pages/student/profile.html', html, 'utf8');
 console.log('🎉 Profile layout successfully organized!');
 

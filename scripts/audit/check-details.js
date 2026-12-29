@@ -1,5 +1,5 @@
 const fs = require('fs');
-const h = fs.readFileSync('public/pages/teacher-dashboard.html', 'utf8');
+const h = fs.readFileSync('public/pages/teachers/teacher-dashboard.html', 'utf8');
 
 console.log('=== Checking sideBadgeSales ===');
 const m1 = h.match(/sideBadgeSales/g);

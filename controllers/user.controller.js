@@ -1,10 +1,10 @@
 const User = require('../models/user.model');
 const Code = require('../models/code.model');
-const Course = require('../models/course.model');
-const Video = require('../models/video.model');
-const Attendance = require('../models/attendance.model');
-const Teacher = require('../models/teacher.model');
-const WalletTransaction = require('../models/walletTransaction.model');
+const Course = require('../features/courses/models/course.model');
+const Video = require('../features/courses/models/video.model');
+const Attendance = require('../features/teachers/models/attendance.model');
+const Teacher = require('../features/teachers/models/teacher.model');
+const WalletTransaction = require('../features/wallet/models/walletTransaction.model');
 const mongoose = require('mongoose');
 const { cloudinary } = require('../middleware/upload');
 const { getAudienceType, matchesStudentAudience, matchesStudentVideo } = require('../utils/studentAudience');
@@ -94,7 +94,7 @@ exports.follow = async (req, res, next) => {
         if (!mongoose.Types.ObjectId.isValid(teacherId)) {
             return res.status(400).json({ success: false, message: 'معرف المعلم غير صالح' });
         }
-        const Teacher = require('../models/teacher.model');
+        const Teacher = require('../features/teachers/models/teacher.model');
         const teacher = await Teacher.findById(teacherId).select('hidden').lean();
         if (!teacher || teacher.hidden) {
             return res.status(404).json({ success: false, message: 'المعلم غير موجود' });

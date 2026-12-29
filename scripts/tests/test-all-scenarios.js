@@ -3,10 +3,10 @@ const mongoose = require('mongoose');
 const jwt = require('jsonwebtoken');
 const bcrypt = require('bcryptjs');
 const User = require('../../models/user.model');
-const Teacher = require('../../models/teacher.model');
-const Course = require('../../models/course.model');
-const Video = require('../../models/video.model');
-const teacherController = require('../../controllers/teacher.controller');
+const Teacher = require('../../features/teachers/models/teacher.model');
+const Course = require('../../features/courses/models/course.model');
+const Video = require('../../features/courses/models/video.model');
+const teacherController = require('../../features/teachers/controllers/teacher.controller');
 
 async function runTests() {
     console.log('====================================================');

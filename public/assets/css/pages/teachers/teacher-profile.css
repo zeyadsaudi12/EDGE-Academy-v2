@@ -1,0 +1,297 @@
+/* ═══════════════════════════════════════════════════
+   👨‍🏫 TEACHER PROFILE — MODERN BASSTHALK STYLE
+═══════════════════════════════════════════════════ */
+.tp-hero-section {
+    background: linear-gradient(135deg, #152038 0%, #1a2744 50%, #0d1526 100%);
+    padding: 50px 5% 55px;
+    position: relative;
+    overflow: hidden;
+    color: #ffffff;
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+}
+.tp-hero-section::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at 80% 40%, rgba(26, 107, 219, 0.25) 0%, transparent 60%);
+    pointer-events: none;
+}
+.tp-hero-container {
+    max-width: 1140px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    gap: 36px;
+    position: relative;
+    z-index: 2;
+    flex-wrap: wrap;
+}
+.tp-avatar-box {
+    position: relative;
+    width: 140px;
+    height: 140px;
+    flex-shrink: 0;
+}
+.tp-avatar-img {
+    width: 140px;
+    height: 140px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 4px solid #1a6bdb;
+    box-shadow: 0 12px 32px rgba(0,0,0,0.5);
+    background: #1a2744;
+}
+.tp-avatar-badge {
+    position: absolute;
+    bottom: 4px;
+    left: 4px;
+    background: #00b894;
+    color: #fff;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.82rem;
+    border: 2px solid #152038;
+}
+.tp-hero-details {
+    flex: 1;
+    min-width: 280px;
+}
+.tp-teacher-name {
+    font-size: 2rem;
+    font-weight: 900;
+    margin: 0 0 8px;
+    color: #ffffff;
+}
+.tp-subject-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(26, 107, 219, 0.25);
+    color: #3d8ef0;
+    border: 1px solid rgba(61, 142, 240, 0.35);
+    padding: 5px 16px;
+    border-radius: 50px;
+    font-size: 0.9rem;
+    font-weight: 700;
+    margin-bottom: 14px;
+}
+.tp-bio-text {
+    font-size: 0.95rem;
+    color: #cbd5e1;
+    line-height: 1.6;
+    margin: 0 0 18px;
+    max-width: 680px;
+}
+.tp-stats-row {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+}
+.tp-stat-pill {
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 12px;
+    padding: 8px 18px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 0.88rem;
+    color: #e2e8f0;
+}
+
+.tp-hero-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-top: 18px;
+}
+.tp-action-btn {
+    background: #1a6bdb;
+    color: #ffffff !important;
+    border: 1px solid rgba(255,255,255,0.25);
+    padding: 8px 18px;
+    border-radius: 50px;
+    font-size: 0.9rem;
+    font-weight: 700;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    transition: all 0.2s ease;
+}
+.tp-action-btn:hover {
+    background: #1656b0;
+    transform: translateY(-2px);
+}
+.tp-action-outline {
+    background: rgba(255,255,255,0.12);
+    border-color: rgba(255,255,255,0.25);
+}
+.tp-action-outline:hover {
+    background: rgba(255,255,255,0.22);
+}
+.tp-follow-btn {
+    background: #00b894;
+    color: #ffffff !important;
+    border: none;
+    padding: 8px 20px;
+    border-radius: 50px;
+    font-size: 0.9rem;
+    font-weight: 800;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    transition: all 0.22s ease;
+    font-family: inherit;
+}
+.tp-follow-btn:hover {
+    background: #00997b;
+    transform: translateY(-2px);
+}
+.tp-follow-btn.following {
+    background: rgba(230,57,70,0.85);
+}
+.tp-follow-btn.following:hover {
+    background: #e63946;
+}
+
+.tp-stat-pill strong {
+    color: #00b894;
+    font-size: 1.15rem;
+}
+
+/* ─── Filter Bar ─── */
+.tp-filter-bar {
+    max-width: 1140px;
+    margin: 30px auto 0;
+    padding: 0 5%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+}
+.tp-grade-chips {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+.tp-chip {
+    padding: 8px 18px;
+    border-radius: 50px;
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    color: var(--text-dark);
+    font-size: 0.88rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.22s ease;
+}
+.tp-chip:hover {
+    border-color: #1a6bdb;
+    color: #1a6bdb;
+}
+.tp-chip.active {
+    background: #1a6bdb;
+    color: #ffffff;
+    border-color: #1a6bdb;
+    box-shadow: 0 4px 14px rgba(26, 107, 219, 0.3);
+}
+
+.tp-search-box {
+    position: relative;
+    min-width: 220px;
+}
+.tp-search-box i {
+    position: absolute;
+    right: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--gray);
+    font-size: 0.85rem;
+}
+.tp-search-input {
+    width: 100%;
+    padding: 9px 36px 9px 14px;
+    border-radius: 50px;
+    border: 1.5px solid var(--border);
+    background: var(--surface);
+    color: var(--text-dark);
+    font-family: inherit;
+    font-size: 0.88rem;
+    outline: none;
+    box-sizing: border-box;
+}
+.tp-search-input:focus {
+    border-color: #1a6bdb;
+}
+
+/* ─── Courses Grid Section ─── */
+.tp-content-section {
+    max-width: 1140px;
+    margin: 0 auto;
+    padding: 24px 5% 70px;
+}
+.tp-section-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 20px;
+}
+.tp-section-heading h2 {
+    font-size: 1.35rem;
+    font-weight: 800;
+    color: var(--text-dark);
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+.tp-section-heading h2 i {
+    color: #1a6bdb;
+}
+
+.tp-courses-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr));
+    gap: 24px;
+}
+
+.tp-empty-box {
+    grid-column: 1 / -1;
+    text-align: center;
+    padding: 60px 20px;
+    background: var(--surface);
+    border-radius: 20px;
+    border: 1px solid var(--border);
+    color: var(--gray);
+}
+.tp-empty-box i {
+    font-size: 3rem;
+    opacity: 0.4;
+    margin-bottom: 12px;
+    display: block;
+}
+
+@media (max-width: 600px) {
+    .tp-hero-container {
+        flex-direction: column;
+        text-align: center;
+    }
+    .tp-stats-row {
+        justify-content: center;
+    }
+    .tp-teacher-name {
+        font-size: 1.6rem;
+    }
+    .tp-courses-grid {
+        grid-template-columns: 1fr;
+    }
+}

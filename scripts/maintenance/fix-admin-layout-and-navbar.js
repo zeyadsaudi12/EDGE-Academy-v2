@@ -1,6 +1,6 @@
 const fs = require('fs');
 
-let html = fs.readFileSync('public/pages/admin.html', 'utf8');
+let html = fs.readFileSync('public/pages/admin/admin.html', 'utf8');
 
 // ========================================================
 // 1. FIX LOGO & COMPLETE NAVBAR IN admin.html
@@ -155,6 +155,6 @@ if (oldSectionPlayStudyRegex.test(html)) {
     console.log('❌ Could not match oldSectionPlayStudyRegex in admin.html');
 }
 
-fs.writeFileSync('public/pages/admin.html', html, 'utf8');
+fs.writeFileSync('public/pages/admin/admin.html', html, 'utf8');
 console.log('🎉 Done updating admin.html!');
 

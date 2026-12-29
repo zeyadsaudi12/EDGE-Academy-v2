@@ -1,5 +1,5 @@
 const fs = require('fs');
-let html = fs.readFileSync('public/pages/teacher-profile.html', 'utf8');
+let html = fs.readFileSync('public/pages/teachers/teacher-profile.html', 'utf8');
 
 // Replace the chips generation logic
 const oldChipsLogic = `            const grades = [...new Set([...teacherCourses, ...teacherStandaloneVideos].flatMap(item => Array.isArray(item.grades) ? item.grades : []).filter(Boolean))];
@@ -42,7 +42,7 @@ const newChipsLogic = `            const grades = [...new Set([...teacherCourses
 
 if (html.includes(oldChipsLogic)) {
     html = html.replace(oldChipsLogic, newChipsLogic);
-    fs.writeFileSync('public/pages/teacher-profile.html', html, 'utf8');
+    fs.writeFileSync('public/pages/teachers/teacher-profile.html', html, 'utf8');
     console.log('✅ Successfully restricted grade chips for students!');
 } else {
     console.error('❌ Could not find exact oldChipsLogic block.');

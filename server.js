@@ -223,7 +223,7 @@ const crypto = require('crypto');
 const APP_VERSION = (() => {
     if (process.env.VERCEL_GIT_COMMIT_SHA) return process.env.VERCEL_GIT_COMMIT_SHA;
     const hash = crypto.createHash('sha1');
-    for (const rel of ['public/assets/dist/js/script.js', 'public/assets/dist/css/style.css', 'public/pages/index.html', 'package.json']) {
+    for (const rel of ['public/assets/dist/js/script.js', 'public/assets/dist/css/style.css', 'public/pages/home/index.html', 'package.json']) {
         try { hash.update(fs.readFileSync(path.join(__dirname, rel))); } catch (_) {}
     }
     return hash.digest('hex').slice(0, 12);
@@ -242,7 +242,7 @@ app.use('/api/chat', async (req, res, next) => {
         console.error('❌ تعذر الاتصال بقاعدة البيانات لمساعد المنصة:', err.message);
     }
     next();
-}, lazyRouter(() => require('./routes/chat.routes')));
+}, lazyRouter(() => require('./features/assistant/routes/chat.routes')));
 
 // Database Connection Middleware for API routes: ensures DB is connected before any query runs
 app.use('/api', async (req, res, next) => {
@@ -259,29 +259,34 @@ app.use('/api', async (req, res, next) => {
 });
 
 // Static files and HTML pages never open a MongoDB pool in a serverless instance.
-app.use('/api/admin/rag', lazyRouter(() => require('./routes/rag.routes')));
-app.use('/api/admin/chat-knowledge', lazyRouter(() => require('./routes/chatKnowledge.routes')));
-app.use('/api/site-appearance', lazyRouter(() => require('./routes/siteAppearance.routes')));
+app.use('/api/admin/rag', lazyRouter(() => require('./features/assistant/routes/rag.routes')));
+app.use('/api/admin/chat-knowledge', lazyRouter(() => require('./features/assistant/routes/chatKnowledge.routes')));
+app.use('/api/site-appearance', lazyRouter(() => require('./features/catalogue/routes/siteAppearance.routes')));
 
 // Route Definitions
 app.use('/api', lazyRouter(() => require('./routes/auth.routes')));
 app.use('/api/users', lazyRouter(() => require('./routes/user.routes')));
-app.use('/api/wallet', lazyRouter(() => require('./routes/wallet.routes')));
-app.use('/api/videos', lazyRouter(() => require('./routes/video.routes')));
+app.use('/api/wallet', lazyRouter(() => require('./features/wallet/routes/wallet.routes')));
+app.use('/api/videos', lazyRouter(() => require('./features/courses/routes/video.routes')));
 app.use('/api/codes', lazyRouter(() => require('./routes/code.routes')));
-app.use('/api/teachers', lazyRouter(() => require('./routes/teacher.routes')));
+app.use('/api/teachers', lazyRouter(() => require('./features/teachers/routes/teacher.routes')));
 app.use('/api/security', lazyRouter(() => require('./routes/security.routes')));
-app.use('/api/exams', lazyRouter(() => require('./routes/exam.routes')));
-app.use('/api/banners', lazyRouter(() => require('./routes/banner.routes')));
-app.use('/api/courses', lazyRouter(() => require('./routes/course.routes')));
-app.use('/api/video-questions', lazyRouter(() => require('./routes/videoQuestion.routes')));
-app.use('/api/attendance', lazyRouter(() => require('./routes/attendance.routes')));
-app.use('/api/teacher-applications', lazyRouter(() => require('./routes/teacherApplication.routes')));
-app.use('/api/play-study', lazyRouter(() => require('./routes/playStudy.routes')));
-app.use('/api/support', lazyRouter(() => require('./routes/support.routes')));
+app.use('/api/exams', lazyRouter(() => require('./features/exams/routes/exam.routes')));
+app.use('/api/banners', lazyRouter(() => require('./features/catalogue/routes/banner.routes')));
+app.use('/api/courses', lazyRouter(() => require('./features/courses/routes/course.routes')));
+app.use('/api/video-questions', lazyRouter(() => require('./features/courses/routes/videoQuestion.routes')));
+app.use('/api/attendance', lazyRouter(() => require('./features/teachers/routes/attendance.routes')));
+app.use('/api/teacher-applications', lazyRouter(() => require('./features/teachers/routes/teacherApplication.routes')));
+app.use('/api/play-study', lazyRouter(() => require('./features/play-study/routes/playStudy.routes')));
+app.use('/api/support', lazyRouter(() => require('./features/support/routes/support.routes')));
 
 // Smart Page Router: Supports Clean URLs, .html, and legacy .php requests
 const pagesDirectory = path.join(__dirname, 'public', 'pages');
+const pageRegistry = require('./config/page-registry.json');
+function resolvePageFile(name) {
+    const relative = Object.prototype.hasOwnProperty.call(pageRegistry, name) && pageRegistry[name];
+    return relative ? path.join(pagesDirectory, relative) : null;
+}
 app.use((req, res, next) => {
     // Skip API routes
     if (req.path.startsWith('/api')) {
@@ -297,7 +302,7 @@ app.use((req, res, next) => {
     let reqPath = req.path;
     if (reqPath === '/' || reqPath === '') {
         res.setHeader('Cache-Control', 'no-cache');
-        return res.sendFile(path.join(pagesDirectory, 'index.html'));
+        return res.sendFile(resolvePageFile('index'));
     }
 
     // Remove leading slash
@@ -305,17 +310,16 @@ app.use((req, res, next) => {
 
     // 1. If path ends with .php, check corresponding .html file
     if (cleanPath.endsWith('.php')) {
-        const htmlEquivalent = cleanPath.replace(/\.php$/, '.html');
-        const fullHtmlPath = path.join(pagesDirectory, htmlEquivalent);
-        if (fs.existsSync(fullHtmlPath) && fs.statSync(fullHtmlPath).isFile()) {
+        const fullHtmlPath = resolvePageFile(cleanPath.replace(/\.php$/, ''));
+        if (fullHtmlPath && fs.existsSync(fullHtmlPath)) {
             res.setHeader('Cache-Control', 'no-cache');
             return res.sendFile(fullHtmlPath);
         }
     }
 
     // 2. If path is extensionless (e.g. /courses or /admin), check if .html exists
-    const candidateHtml = path.join(pagesDirectory, cleanPath + '.html');
-    if (fs.existsSync(candidateHtml) && fs.statSync(candidateHtml).isFile()) {
+    const candidateHtml = resolvePageFile(cleanPath);
+    if (candidateHtml && fs.existsSync(candidateHtml)) {
         res.setHeader('Cache-Control', 'no-cache');
         return res.sendFile(candidateHtml);
     }
@@ -332,7 +336,7 @@ app.use((req, res) => {
     if (missingStaticExt.test(req.path)) {
         return res.status(404).type('text/plain').send('Not Found');
     }
-    const indexPath = path.join(__dirname, 'public', 'pages', 'index.html');
+    const indexPath = resolvePageFile('index');
     if (fs.existsSync(indexPath)) {
         return res.sendFile(indexPath);
     }

@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <!-- EDGE Academy Favicon -->
+    <link rel="icon" type="image/png" sizes="512x512" href="/imges/edge-tab-light.png?v=20261205-v3">
+    <link rel="icon" type="image/png" sizes="512x512" media="(prefers-color-scheme: dark)" href="/imges/edge-tab-dark.png?v=20261205-v3">
+    <link rel="apple-touch-icon" href="/imges/edge-square.jpg">
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="style.css?v=20261229-layout-v2">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <title>الحساب الشخصي | EDGE Academy</title>
+    <link rel="stylesheet" href="/css/pages/student/profile.css?v=layout-3">
+    <link rel="stylesheet" href="edge-components.css?v=20261205-v1">
+    <link rel="stylesheet" href="/css/base/tokens.css?v=20261229-arch-v1">
+    <link rel="stylesheet" href="/css/components/loading-screen.css?v=20261229-arch-v1">
+    <link rel="stylesheet" href="/css/components/ui-kit.css?v=20261229-arch-v1">
+    <script src="/js/modules/profile.js?v=20261229-arch-v3" defer></script>
+    <script src="/js/modules/exams.js?v=20261229-arch-v3" defer></script>
+    <script src="/js/modules/codes.js?v=20261229-arch-v3" defer></script>
+    <script src="/js/shared/dom-utils.js?v=20261229-arch-v1" defer></script>
+    <script src="/js/shared/loading-screen.js?v=20261229-arch-v1" defer></script>
+    <link rel="stylesheet" href="/css/base/responsive.css?v=20261229-layout-v2">
+</head>
+<body class="royal-dashboard">
+<!-- Early teacher redirect: المدرس دايما يروح لوحة المعلم -->
+<script src="/js/pages/student/profile.js?v=layout-3"></script>
+<header>
+    <div class="header-inner">
+        <!-- اليمين: شعار المنصة المتغير تلقائياً مع الثيم -->
+        <!-- اليمين: شعار المنصة وزر تبديل اللغة بجانبه -->
+        <div class="header-right">
+            <a href="/" class="header-brand" aria-label="EDGE Academy الرئيسية">
+            <img src="imges/logo-light-mode.png" alt="EDGE Academy" class="logo-img logo-light">
+            <img src="imges/logo-dark-mode.png" alt="EDGE Academy" class="logo-img logo-dark">
+        </a>
+            <!-- زر تبديل اللغة بجانب اللوجو -->
+            <button type="button" class="language-switcher" aria-label="تبديل اللغة" title="Switch Language">
+                <span>EN</span>
+                <svg class="lang-globe-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <line x1="2" y1="12" x2="22" y2="12"></line>
+                    <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+                </svg>
+            </button>
+        </div>
+
+                <!-- المنتصف: روابط التنقل -->
+        <div class="header-center">
+            <a href="/" class="nav-link-item">الرئيسية</a>
+            <a href="teachers" class="nav-link-item">المعلمين</a>
+            <a href="subjects" class="nav-link-item">المواد الدراسية</a>
+            <a href="courses" class="nav-link-item">الكورسات</a>
+            <a href="exams" class="nav-link-item">الامتحانات</a>
+            <a href="play-study" class="nav-link-item play-study-nav-btn">🎮 Play & Study</a>
+            <!-- زر لوحة تحكم الأدمن (يظهر فقط إذا كان المستخدم مسجل كـ Admin) -->
+            <a href="admin" class="nav-link-item admin-portal-nav-btn" id="adminPortalNavBtn" style="display: none;">
+                <i class="fas fa-crown"></i> صفحة الادمن
+            </a>
+        </div>
+
+        <!-- اليسار: أزرار المستخدم ومحول الأوضاع -->
+        <div class="header-left">
+            <!-- أزرار الزائر -->
+            <nav class="header-actions" id="authActions">
+                <a href="login" class="edge-button edge-button--secondary btn-outline">تسجيل الدخول</a>
+                <a href="register" class="edge-button edge-button--primary btn-fill">سجل الآن</a>
+            </nav>
+
+            <!-- قائمة الطالب عند تسجيل الدخول -->
+            <div class="user-dropdown-container" id="userDropdownArea" style="display: none;">
+                <button class="user-menu-btn" onclick="toggleUserMenu()">
+                    <span id="navUserName">الطالب</span>
+                    <div class="user-icon-circle">👤</div>
+                </button>
+                <div class="user-dropdown-menu" id="userMenu">
+                    <a href="admin" class="menu-item" id="adminMenuLink" style="display: none; color: #e76f51; font-weight: 800; border-bottom: 1px dashed var(--border);">
+                        👑 صفحة الادمن
+                    </a>
+                    <a href="profile" class="menu-item">👤 البروفايل</a>
+                    <div class="menu-item balance-item">
+                        <span>💰 الرصيد:</span>
+                        <span id="userPoints">0</span> ج.م
+                    </div>
+                    <hr>
+                    <button onclick="handleLogout()" class="menu-item logout-btn">🚪 تسجيل خروج</button>
+                </div>
+            </div>
+
+            <!-- محول الأوضاع بتصميم كبسولة أنيقة (النهار / الليل) -->
+            <div class="theme-capsule" aria-label="تبديل المظهر">
+                <button class="icon-btn theme-switcher" data-theme="light" aria-label="وضع النهار" title="وضع النهار">☀</button>
+                <button class="icon-btn theme-switcher" data-theme="dark" aria-label="وضع الظلام" title="وضع الظلام">🌙</button>
+            </div>
+
+            <!-- زر الهامبرغر للموبايل -->
+            <button class="hamburger-btn" onclick="toggleMobileMenu()" aria-label="القائمة">
+                <i class="fas fa-bars"></i>
+            </button>
+        </div>
+    </div>
+
+        <!-- قائمة الموبايل المنسدلة -->
+    <div class="mobile-nav-menu" id="mobileNavMenu">
+        <a href="admin" class="mobile-nav-link" id="mobileAdminLink" style="display:none; color:#e76f51; font-weight:800; background:rgba(231,111,81,0.1); border-radius:8px; margin:4px 0;">
+            👑 صفحة الادمن
+        </a>
+        <a href="/" class="mobile-nav-link">🏠 الرئيسية</a>
+        <a href="teachers" class="mobile-nav-link">👨‍🏫 المعلمين</a>
+        <a href="subjects" class="mobile-nav-link">📚 المواد الدراسية</a>
+        <a href="courses" class="mobile-nav-link">🎥 الكورسات</a>
+        <a href="exams" class="mobile-nav-link">📝 الامتحانات</a>
+        <a href="play-study" class="mobile-nav-link play-study-nav-btn">🎮 Play & Study</a>
+        <div class="mobile-menu-auth" id="mobileAuthGuest">
+            <a href="login" class="edge-button edge-button--secondary btn-outline" style="text-align:center;">تسجيل الدخول</a>
+            <a href="register" class="edge-button edge-button--primary btn-fill" style="text-align:center;">سجل الآن</a>
+        </div>
+        <div class="mobile-menu-auth" id="mobileAuthUser" style="display:none;">
+            <a href="profile" class="mobile-nav-link active">👤 البروفايل</a>
+            <button onclick="handleLogout()" class="mobile-nav-link" style="background:none;border:none;cursor:pointer;width:100%;text-align:right;color:var(--text-dark);font-family:inherit;">🚪 تسجيل خروج</button>
+        </div>
+    </div>
+</header>
+
+
+
+
+<div class="royal-wrapper">
+    <!-- القائمة الجانبية الموحدة -->
+    <aside class="royal-sidebar" id="royalSidebar">
+        <div class="sidebar-drawer-top-bar">
+            <div class="sidebar-drawer-title"><i class="fas fa-list-ul" aria-hidden="true"></i><span>قائمة حسابي</span></div>
+            <button class="sidebar-close-btn" type="button" onclick="toggleProfileSidebar(false)" aria-label="إغلاق القائمة">
+                <i class="fas fa-times" aria-hidden="true"></i>
+            </button>
+        </div>
+        <div class="sidebar-user-header">
+            <div class="avatar-container" onclick="document.getElementById('avatarInput').click()" style="cursor: pointer;" title="تغيير الصورة الشخصية">
+                <img src="imges/man.png" id="profileImg" class="sidebar-avatar" alt="الصورة الشخصية">
+                <span class="online-pulse"></span>
+                <div class="avatar-hover-overlay" aria-hidden="true">
+                    <i class="fas fa-camera"></i>
+                </div>
+                <input type="file" id="avatarInput" accept="image/*" style="display:none;">
+            </div>
+            <div class="sidebar-user-copy">
+                <h4 id="sideUserName">طالب EDGE Academy</h4>
+                <p id="sideUserGrade">-</p>
+            </div>
+        </div>
+        <nav class="sidebar-nav" aria-label="أقسام حساب الطالب">
+            <div class="sidebar-category-header"><span>حسابي</span></div>
+            <button class="side-item active" type="button" onclick="switchTab('tab-user', this)"><i class="fas fa-user-circle" aria-hidden="true"></i><span>ملف الطالب</span></button>
+            <button class="side-item" type="button" onclick="switchTab('tab-qr-card', this)"><i class="fas fa-id-card" aria-hidden="true"></i><span>كارت الحضور</span></button>
+            <button class="side-item" type="button" onclick="switchTab('tab-wallet', this)"><i class="fas fa-wallet" aria-hidden="true"></i><span>رصيد المحفظة</span></button>
+            <div class="sidebar-category-header"><span>التعلّم</span></div>
+            <button class="side-item" type="button" onclick="switchTab('tab-my-courses', this)"><i class="fas fa-graduation-cap" aria-hidden="true"></i><span>كورساتي ومحاضراتي</span></button>
+            <button class="side-item" type="button" onclick="switchTab('tab-results', this)"><i class="fas fa-poll" aria-hidden="true"></i><span>نتائج الامتحانات</span></button>
+            <button class="side-item" type="button" onclick="switchTab('tab-teachers', this)"><i class="fas fa-chalkboard-teacher" aria-hidden="true"></i><span>المعلمون المتابعون</span></button>
+
+            <div class="sidebar-category-header"><span>الاشتراكات والمدفوعات</span></div>
+            <button class="side-item" type="button" onclick="switchTab('tab-recharge', this)"><i class="fas fa-money-bill-wave" aria-hidden="true"></i><span>شحن كود السنتر</span></button>
+            <button class="side-item" type="button" onclick="switchTab('tab-subs', this)"><i class="fas fa-calendar-check" aria-hidden="true"></i><span>الاشتراكات النشطة</span></button>
+            <button class="side-item" type="button" onclick="switchTab('tab-invoices', this)"><i class="fas fa-file-invoice-dollar" aria-hidden="true"></i><span>سجل الفواتير</span></button>
+
+            <div class="sidebar-category-header"><span>المساعدة</span></div>
+            <button class="side-item" type="button" onclick="switchTab('tab-support', this)"><i class="fas fa-headset" aria-hidden="true"></i><span>الدعم الفني والتذاكر</span></button>
+        </nav>
+    </aside>
+
+    
+
+
+    <!-- زر فتح القائمة على الهاتف والتابلت فقط -->
+    <button class="sidebar-mobile-toggle" id="profileSidebarToggleBtn" type="button" onclick="toggleProfileSidebar()" aria-controls="royalSidebar" aria-expanded="false" aria-label="القائمة الجانبية">
+        <i class="fas fa-bars" aria-hidden="true"></i>
+        <span>القائمة الجانبية</span>
+    </button>
+
+    <!-- منطقة المحتوى الرئيسية -->
+    <main class="royal-content">
+        <!-- مؤشر القسم الحالي على الهاتف والتابلت -->
+        <div class="mobile-section-header-card" aria-label="القسم الحالي">
+            <div class="mobile-section-info">
+                <span class="mobile-section-label">القسم المعروض:</span>
+                <h3 class="mobile-section-current">
+                    <i class="fas fa-user-circle" id="mobileActiveTabIcon"></i>
+                    <span id="mobileActiveTabTitle">ملف المستخدم</span>
+                </h3>
+            </div>
+        </div>
+        
+        <!-- 1. البيانات الأساسية وإحصائيات التعلّم -->
+        <div id="tab-user" class="profile-pane active">
+            <div class="glass-section-title"><h3><i class="fas fa-id-card"></i> ملف الطالب وإحصائيات التعلّم</h3></div>
+            <div class="user-info-display">
+                <div class="info-item"><span>الاسم:</span> <b id="u-name">-</b></div>
+                <div class="info-item"><span>الهاتف:</span> <b id="u-phone">-</b></div>
+                <div class="info-item"><span>البريد:</span> <b id="u-email">-</b></div>
+                <div class="info-item"><span>المرحلة التعليمية:</span> <b id="u-grade">-</b></div>
+            </div>
+
+            <div class="profile-stats-shell">
+                <div class="profile-stats-header">
+                    <h4><i class="fas fa-chart-line" aria-hidden="true"></i> ملخص الأداء والإحصائيات</h4>
+                    <span class="profile-stats-badge" id="stat-level-badge">مستوى التقدّم</span>
+                </div>
+
+                <div class="profile-kpi-grid">
+                    <div class="profile-kpi-card profile-kpi-card--blue">
+                        <div class="profile-kpi-icon"><i class="fas fa-play-circle" aria-hidden="true"></i></div>
+                        <div class="profile-kpi-body">
+                            <span class="profile-kpi-label">فيديوهات تمت مشاهدتها</span>
+                            <strong class="profile-kpi-value" id="stat-kpi-videos">0</strong>
+                        </div>
+                    </div>
+                    <div class="profile-kpi-card profile-kpi-card--pink">
+                        <div class="profile-kpi-icon"><i class="fas fa-file-signature" aria-hidden="true"></i></div>
+                        <div class="profile-kpi-body">
+                            <span class="profile-kpi-label">امتحانات مكتملة</span>
+                            <strong class="profile-kpi-value" id="stat-kpi-exams">0</strong>
+                        </div>
+                    </div>
+                    <div class="profile-kpi-card profile-kpi-card--gold">
+                        <div class="profile-kpi-icon"><i class="fas fa-trophy" aria-hidden="true"></i></div>
+                        <div class="profile-kpi-body">
+                            <span class="profile-kpi-label">متوسط النتائج</span>
+                            <strong class="profile-kpi-value"><span id="stat-kpi-avg">0</span>%</strong>
+                        </div>
+                    </div>
+                    <div class="profile-kpi-card profile-kpi-card--teal">
+                        <div class="profile-kpi-icon"><i class="fas fa-graduation-cap" aria-hidden="true"></i></div>
+                        <div class="profile-kpi-body">
+                            <span class="profile-kpi-label">الكورسات والاشتراكات</span>
+                            <strong class="profile-kpi-value" id="stat-kpi-courses">0</strong>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="dynamic-stats-row profile-rings-row">
+                    <div class="stat-progress-item">
+                        <div class="circular-progress blue">
+                            <svg><circle class="bg" cx="50" cy="50" r="45"></circle><circle class="progress" cx="50" cy="50" r="45"></circle></svg>
+                            <div class="content"><h2 class="counter" id="v-count" data-target="0">0</h2></div>
+                        </div>
+                        <p>فيديو تمت مشاهدته</p>
+                    </div>
+                    <div class="stat-progress-item">
+                        <div class="circular-progress pink">
+                            <svg><circle class="bg" cx="50" cy="50" r="45"></circle><circle class="progress" cx="50" cy="50" r="45"></circle></svg>
+                            <div class="content"><h2 class="counter" id="e-count" data-target="0">0</h2></div>
+                        </div>
+                        <p>امتحان مكتمل</p>
+                    </div>
+                    <div class="stat-progress-item">
+                        <div class="circular-progress gold">
+                            <svg><circle class="bg" cx="50" cy="50" r="45"></circle><circle class="progress" cx="50" cy="50" r="45"></circle></svg>
+                            <div class="content"><h2 class="counter" id="g-count" data-target="0">0</h2><span>%</span></div>
+                        </div>
+                        <p>متوسط النتائج</p>
+                    </div>
+                </div>
+
+                <div class="profile-bars-card">
+                    <div class="profile-bar-item">
+                        <div class="profile-bar-head"><span>معدل الإنجاز في الامتحانات</span><b id="stat-bar-avg-label">0%</b></div>
+                        <div class="profile-bar-track"><div class="profile-bar-fill profile-bar-fill--gold" id="stat-bar-avg" style="width:0%"></div></div>
+                    </div>
+                    <div class="profile-bar-item">
+                        <div class="profile-bar-head"><span>تفاعل المشاهدات</span><b id="stat-bar-videos-label">0 فيديو</b></div>
+                        <div class="profile-bar-track"><div class="profile-bar-fill profile-bar-fill--blue" id="stat-bar-videos" style="width:0%"></div></div>
+                    </div>
+                    <div class="profile-bar-item">
+                        <div class="profile-bar-head"><span>الاشتراكات النشطة والمدرسون المتابعون</span><b id="stat-bar-courses-label">0 اشتراك · 0 مدرس</b></div>
+                        <div class="profile-bar-track"><div class="profile-bar-fill profile-bar-fill--teal" id="stat-bar-courses" style="width:0%"></div></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="tab-wallet" class="profile-pane">
+            <div class="glass-section-title"><h3><i class="fas fa-wallet" aria-hidden="true"></i> رصيد المحفظة</h3></div>
+            <section class="wallet-summary" aria-label="ملخص المحفظة">
+                <div>
+                    <span class="wallet-summary-label">الرصيد المتاح</span>
+                    <div class="wallet-summary-balance"><span id="wallet-balance">—</span><small>ج.م</small></div>
+                </div>
+                <div class="wallet-pending">
+                    <span class="wallet-pending-label">طلبات قيد المراجعة</span>
+                    <strong id="wallet-pending-count">—</strong>
+                </div>
+            </section>
+
+            <section class="wallet-payment-section" aria-labelledby="walletPaymentTitle">
+                <h4 class="wallet-section-title" id="walletPaymentTitle">بيانات التحويل</h4>
+                <div class="wallet-payment-methods">
+                    <div class="wallet-payment-method">
+                        <strong>محفظة إلكترونية</strong>
+                        <span id="wallet-phone-number">01556448880</span>
+                        <button type="button" onclick="copyWalletValue('01556448880')">نسخ الرقم</button>
+                    </div>
+                    <div class="wallet-payment-method">
+                        <strong>InstaPay</strong>
+                        <span id="wallet-instapay-account">zeyadmhmd1@instapay</span>
+                        <button type="button" onclick="copyWalletValue('zeyadmhmd1@instapay')">نسخ الحساب</button>
+                    </div>
+                </div>
+                <p class="wallet-notice">حوّل المبلغ إلى إحدى البيانات أعلاه، ثم أرسل صورة الإيصال. يُضاف الرصيد بعد مراجعة الإدارة فقط.</p>
+            </section>
+
+            <form class="wallet-deposit-form" id="wallet-deposit-form">
+                <h4>إرسال طلب شحن</h4>
+                <div class="wallet-form-grid">
+                    <label class="wallet-field">
+                        طريقة التحويل
+                        <select name="method" required>
+                            <option value="wallet">محفظة إلكترونية</option>
+                            <option value="instapay">InstaPay</option>
+                        </select>
+                    </label>
+                    <label class="wallet-field">
+                        المبلغ المحوّل (ج.م)
+                        <input name="amount" type="number" min="0.01" step="0.01" inputmode="decimal" required>
+                    </label>
+                    <label class="wallet-field">
+                        رقم الهاتف الذي تم التحويل منه
+                        <input name="senderPhone" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" required>
+                    </label>
+                    <label class="wallet-field">
+                        صورة إيصال التحويل
+                        <input name="proof" type="file" accept="image/jpeg,image/png,image/webp" required>
+                    </label>
+                </div>
+                <button class="wallet-submit" type="submit">إرسال للمراجعة</button>
+                <p class="wallet-message" id="wallet-message" role="status" aria-live="polite"></p>
+                <p class="wallet-notice">الصور المدعومة JPG وPNG وWEBP، بحد أقصى 3 ميجابايت.</p>
+            </form>
+
+            <section class="wallet-history-section" aria-labelledby="walletHistoryTitle">
+                <h4 class="wallet-section-title" id="walletHistoryTitle">طلبات الشحن السابقة</h4>
+                <div class="table-responsive">
+                    <table class="wallet-history-table">
+                        <thead><tr><th>التاريخ</th><th>المبلغ</th><th>الطريقة</th><th>الحالة</th></tr></thead>
+                        <tbody id="wallet-deposits-list"><tr><td colspan="4">جاري تحميل الطلبات...</td></tr></tbody>
+                    </table>
+                </div>
+                <h4 class="wallet-section-title" style="margin-top:24px">حركة المحفظة</h4>
+                <div class="table-responsive">
+                    <table class="wallet-history-table">
+                        <thead><tr><th>التاريخ</th><th>البيان</th><th>المبلغ</th><th>الرصيد بعد العملية</th></tr></thead>
+                        <tbody id="wallet-transactions-list"><tr><td colspan="4">جاري تحميل الحركة...</td></tr></tbody>
+                    </table>
+                </div>
+            </section>
+        </div>
+
+        <!-- (تم دمج إحصائيات التعلّم داخل قسم ملف الطالب #tab-user) -->
+
+        <!-- 3. المدرسين -->
+        <div id="tab-teachers" class="profile-pane">
+            <div class="glass-section-title"><h3>المدرسون المتابعون</h3></div>
+            <div class="empty-state-royal"><i class="fas fa-users-viewfinder"></i><p>لا تتابع أي مدرس حالياً.</p></div>
+        </div>
+
+        <!-- 4. شحن الكود -->
+        <div id="tab-recharge" class="profile-pane">
+            <div class="glass-section-title"><h3>شحن كود السنتر</h3></div>
+            <div class="recharge-container">
+                <div class="input-glow-row">
+                    <input type="text" id="centerCode" placeholder="أدخل الكود المكون من 12 رقم">
+                    <button onclick="checkCenterCode()" class="edge-button edge-button--primary btn-royal-action">تحقق</button>
+                </div>
+                <div id="codePreview" class="code-preview-card" style="display: none;">
+                    <!-- يظهر هنا الفيديو بعد التحقق -->
+                </div>
+            </div>
+        </div>
+
+        <!-- 4. كورساتي -->
+        <div id="tab-my-courses" class="profile-pane">
+            <div class="glass-section-title"><h3>مكتبة كورساتي</h3></div>
+            <div id="student-learning-library"><div class="empty-state-royal"><p>جاري تحميل الكورسات والمحاضرات...</p></div></div>
+        </div>
+
+        <!-- 5. الفواتير -->
+        <div id="tab-invoices" class="profile-pane">
+            <div class="glass-section-title"><h3>سجل الفواتير</h3></div>
+            <div class="table-responsive">
+                <table class="royal-table">
+                    <thead><tr><th>التاريخ</th><th>البيان</th><th>المبلغ</th><th>الحالة</th></tr></thead>
+                    <tbody id="student-invoices-list"><tr><td colspan="4" style="text-align:center; padding:30px">جاري تحميل الفواتير...</td></tr></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- 5b. الدعم الفني والتذاكر -->
+        <div id="tab-support" class="profile-pane">
+            <div class="glass-section-title">
+                <h3><i class="fas fa-headset"></i> الدعم الفني والتذاكر</h3>
+            </div>
+            <iframe id="profileSupportFrame" data-src="support?embed=1" title="الدعم الفني والتذاكر" style="width:100%; height:min(78vh, 720px); min-height:600px; border:0; border-radius:20px; background:transparent;"></iframe>
+        </div>
+
+        <!-- 6. الاشتراكات -->
+        <div id="tab-subs" class="profile-pane">
+            <div class="glass-section-title"><h3>الاشتراكات النشطة</h3></div>
+            <div id="student-active-subscriptions">
+                <div class="empty-state-royal"><i class="fas fa-spinner fa-spin"></i><p>جاري تحميل الاشتراكات...</p></div>
+            </div>
+        </div>
+
+        <!-- 8. نتائج الامتحانات -->
+        <div id="tab-results" class="profile-pane">
+            
+            <div class="glass-section-title"><h3>📊 نتائج الاختبارات المنجزة</h3></div>
+            
+            <div class="filter-controls">
+                <select id="resSub" onchange="filterStudentResults()">
+                    <option value="">كل المواد الدراسية</option>
+                </select>
+                <select id="resTeach" onchange="filterStudentResults()">
+                    <option value="">كل المعلمين</option>
+                </select>
+            </div>
+
+            <div class="empty-state-royal" id="student-results-empty">
+                <i class="fas fa-poll-h"></i>
+                <p>لا توجد نتائج امتحانات متطابقة مع التصفية الحالية</p>
+            </div>
+
+            <div class="table-responsive" id="student-results-table-wrapper" style="display:none; margin-top:20px;">
+                <table class="royal-table">
+                    <thead>
+                        <tr>
+                            <th>اسم الامتحان</th>
+                            <th>المادة</th>
+                            <th>المعلم</th>
+                            <th>الدرجة الكلية</th>
+                            <th>النسبة المئوية</th>
+                            <th>حالة التصحيح</th>
+                            <th>تاريخ حل الامتحان</th>
+                        </tr>
+                    </thead>
+                    <tbody id="student-results-tbody">
+                        <!-- Populated dynamically via JS -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- 8. كارت الحضور الذكي المخصص -->
+        <div id="tab-qr-card" class="profile-pane">
+            <div class="glass-section-title"><h3><i class="fas fa-qrcode"></i> بطاقة الحضور الذكية للطالب</h3></div>
+            
+            <div class="student-id-pass-card">
+                <div class="id-pass-header">
+                    <div style="display:flex; align-items:center; gap:12px;">
+                        <div class="id-pass-logo">EDGE</div>
+                        <div>
+                            <h4 style="margin:0; font-size:1.15rem; font-weight:900; color:#fff;">EDGE Academy</h4>
+                            <span style="font-size:0.75rem; color:#fca5a5;">Student Attendance Pass</span>
+                        </div>
+                    </div>
+                    <span class="id-pass-status"><i class="fas fa-check-circle"></i> حساب نشط</span>
+                </div>
+
+                <div class="id-pass-body">
+                    <div class="id-pass-qr-frame">
+                        <img id="student-qr-img-tab" src="" alt="رمز QR" class="student-qr-image" style="width:200px; height:200px;" onerror="this.src='imges/man.png'">
+                    </div>
+                    
+                    <div class="id-pass-details">
+                        <div class="id-detail-row">
+                            <span>اسم الطالب:</span>
+                            <strong id="id-card-student-name">-</strong>
+                        </div>
+                        <div class="id-detail-row">
+                            <span>المرحلة الدراسية:</span>
+                            <strong id="id-card-student-grade">-</strong>
+                        </div>
+                        <div class="id-detail-row">
+                            <span>رقم الهاتف:</span>
+                            <strong id="id-card-student-phone">-</strong>
+                        </div>
+                        <div class="id-detail-row">
+                            <span>البريد الإلكتروني للسنتر:</span>
+                            <strong id="student-qr-code-val-tab" style="color:var(--primary-red); font-family:monospace;">-</strong>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="id-pass-footer">
+                    <button onclick="downloadStudentQR()" class="btn-qr-download" type="button">
+                        <i class="fas fa-download"></i> تنزيل البطاقة (حفظ الصورة)
+                    </button>
+                    <button onclick="window.print()" class="btn-qr-download" style="background:#475569;" type="button">
+                        <i class="fas fa-print"></i> طباعة الكارت
+                    </button>
+                    <button onclick="openQRModal()" class="btn-qr-download" style="background:#2563eb;" type="button">
+                        <i class="fas fa-expand"></i> تكبير الباركود
+                    </button>
+                </div>
+            </div>
+        </div>
+
+    </main>
+</div>
+
+<!-- Modal لعرض الرمز مكبراً لتسجيل الحضور بسهولة من الهاتف -->
+<div id="qrEnlargeModal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.85); z-index:9999; align-items:center; justify-content:center; backdrop-filter:blur(8px);">
+    <div style="background:#fff; border-radius:24px; padding:35px 30px; text-align:center; max-width:380px; width:90%; box-shadow:0 20px 50px rgba(0,0,0,0.5); position:relative; animation:popupZoom 0.25s ease;">
+        <button onclick="closeQRModal()" style="position:absolute; top:15px; left:15px; background:#f1f5f9; border:none; width:36px; height:36px; border-radius:50%; font-size:1.1rem; cursor:pointer; color:#475569;">✕</button>
+        <h3 style="margin-top:0; color:#111827; font-weight:800; font-size:1.3rem;">رمز الحضور الفوري</h3>
+        <p style="color:#6b7280; font-size:0.88rem; margin-bottom:20px;">وجّه هذا الرمز لجهاز المساعد لتسجيل حضورك في الحصة</p>
+        <div style="background:#f8fafc; padding:15px; border-radius:18px; border:2px dashed #cbd5e1; display:inline-block; margin-bottom:15px;">
+            <img id="modal-qr-img" src="" alt="كود الحضور" style="width:220px; height:220px; display:block; border-radius:10px;">
+        </div>
+        <div style="font-family:monospace; font-weight:700; color:var(--primary-red); font-size:1.05rem;" id="modal-qr-code-val">-</div>
+        <button onclick="downloadStudentQR()" class="btn-qr-download" style="width:100%; margin-top:20px; justify-content:center;" type="button">
+            <i class="fas fa-download"></i> حفظ الرمز على الجهاز
+        </button>
+    </div>
+</div>
+
+
+<footer class="site-footer">
+    <div class="footer-container">
+        <!-- الصف العلوي -->
+        <div class="footer-top">
+            <div></div>
+            
+            <div class="footer-social">
+                <span>تابعنا على السوشيال ميديا</span>
+                <div class="social-icons">
+                    <a href="https://www.tiktok.com/@edgeacademy0?is_from_webapp=1&amp;sender_device=pc" target="_blank" rel="noopener noreferrer" aria-label="تابع EDGE Academy على تيك توك" title="تيك توك"><i class="fab fa-tiktok" aria-hidden="true"></i></a>
+                    <a href="https://www.instagram.com/edgeacademy0?fqnt=amw2Y2s2ZGhqMmJx" target="_blank" rel="noopener noreferrer" aria-label="تابع EDGE Academy على إنستجرام" title="إنستجرام"><i class="fab fa-instagram" aria-hidden="true"></i></a>
+                    <a href="https://www.facebook.com/profile.php?id=61594299283085&amp;sk=grid" target="_blank" rel="noopener noreferrer" aria-label="تابع EDGE Academy على فيسبوك" title="فيسبوك"><i class="fab fa-facebook-f" aria-hidden="true"></i></a>
+                </div>
+            </div>
+        </div>
+
+        <hr class="footer-line">
+
+        <!-- الصف السفلي -->
+        <div class="footer-bottom" style="justify-content: center; text-align: center;">
+            <div class="footer-info">
+                <p>© 2026 EDGE Academy. جميع الحقوق محفوظة. تطوير <a href="https://www.facebook.com/share/19P6ZMcvw1/?mibextid=wwXIfr" target="_blank" rel="noopener noreferrer" style="color: var(--primary-red); text-decoration: none; font-weight: 700;">ENG/Zeyad Mohamed</a></p>
+            </div>
+        </div>
+    </div>
+</footer>
+
+<!-- SweetAlert2 -->
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script src="script.js?v=20261229-layout-v2" defer></script>
+<script src="disable-inspect.js" defer></script>
+
+    <!-- غطاء معتم للقائمة الجانبية للموبايل -->
+    <div class="sidebar-backdrop" id="sidebarBackdrop" onclick="toggleProfileSidebar(false)"></div>
+</body>
+</html>

@@ -1,8 +1,8 @@
 const Code = require('../models/code.model');
-const Video = require('../models/video.model');
-const Course = require('../models/course.model');
+const Video = require('../features/courses/models/video.model');
+const Course = require('../features/courses/models/course.model');
 const User = require('../models/user.model');
-const PlayStudy = require('../models/playStudy.model');
+const PlayStudy = require('../features/play-study/models/playStudy.model');
 const { isAdmin, ownsTeacherContent } = require('../utils/authorization');
 const mongoose = require('mongoose');
 const crypto = require('crypto');

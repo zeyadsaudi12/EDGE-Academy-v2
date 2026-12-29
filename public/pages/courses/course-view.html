@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <!-- EDGE Academy Favicon -->
+    <link rel="icon" type="image/png" sizes="512x512" href="/imges/edge-tab-light.png?v=20261205-v3">
+    <link rel="icon" type="image/png" sizes="512x512" media="(prefers-color-scheme: dark)" href="/imges/edge-tab-dark.png?v=20261205-v3">
+    <link rel="apple-touch-icon" href="/imges/edge-square.jpg">
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="style.css?v=20261229-layout-v2">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <title>تفاصيل ومحتوى الكورس | EDGE Academy</title>
+    <link rel="stylesheet" href="/css/pages/courses/course-view.css?v=layout-3">
+    <link rel="stylesheet" href="edge-components.css?v=20261205-v1">
+    <link rel="stylesheet" href="/css/base/tokens.css?v=20261229-arch-v1">
+    <link rel="stylesheet" href="/css/components/loading-screen.css?v=20261229-arch-v1">
+    <link rel="stylesheet" href="/css/components/ui-kit.css?v=20261229-arch-v1">
+    <script src="/js/modules/courses.js?v=20261229-arch-v4" defer></script>
+    <script src="/js/shared/dom-utils.js?v=20261229-arch-v1" defer></script>
+    <script src="/js/shared/loading-screen.js?v=20261229-arch-v1" defer></script>
+    <link rel="stylesheet" href="/css/base/responsive.css?v=20261229-layout-v2">
+</head>
+<body class="course-view-page">
+<header>
+    <div class="header-inner">
+        <!-- اليمين: شعار المنصة المتغير تلقائياً مع الثيم -->
+        <!-- اليمين: شعار المنصة وزر تبديل اللغة بجانبه -->
+        <div class="header-right">
+            <a href="/" class="header-brand" aria-label="EDGE Academy الرئيسية">
+            <img src="imges/logo-light-mode.png" alt="EDGE Academy" class="logo-img logo-light">
+            <img src="imges/logo-dark-mode.png" alt="EDGE Academy" class="logo-img logo-dark">
+        </a>
+            <!-- زر تبديل اللغة بجانب اللوجو -->
+            <button type="button" class="language-switcher" aria-label="تبديل اللغة" title="Switch Language">
+                <span>EN</span>
+                <svg class="lang-globe-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <line x1="2" y1="12" x2="22" y2="12"></line>
+                    <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+                </svg>
+            </button>
+        </div>
+
+                <!-- المنتصف: روابط التنقل -->
+        <div class="header-center">
+            <a href="/" class="nav-link-item">الرئيسية</a>
+            <a href="teachers" class="nav-link-item">المعلمين</a>
+            <a href="subjects" class="nav-link-item">المواد الدراسية</a>
+            <a href="courses" class="nav-link-item active">الكورسات</a>
+            <a href="exams" class="nav-link-item">الامتحانات</a>
+            <a href="play-study" class="nav-link-item play-study-nav-btn">🎮 Play & Study</a>
+            <!-- زر لوحة تحكم الأدمن (يظهر فقط إذا كان المستخدم مسجل كـ Admin) -->
+            <a href="admin" class="nav-link-item admin-portal-nav-btn" id="adminPortalNavBtn" style="display: none;">
+                <i class="fas fa-crown"></i> صفحة الادمن
+            </a>
+        </div>
+
+        <!-- اليسار: أزرار المستخدم ومحول الأوضاع -->
+        <div class="header-left">
+            <!-- أزرار الزائر -->
+            <nav class="header-actions" id="authActions">
+                <a href="login" class="edge-button edge-button--secondary btn-outline">تسجيل الدخول</a>
+                <a href="register" class="edge-button edge-button--primary btn-fill">سجل الآن</a>
+            </nav>
+
+            <!-- قائمة الطالب عند تسجيل الدخول -->
+            <div class="user-dropdown-container" id="userDropdownArea" style="display: none;">
+                <button class="user-menu-btn" onclick="toggleUserMenu()">
+                    <span id="navUserName">الطالب</span>
+                    <div class="user-icon-circle">👤</div>
+                </button>
+                <div class="user-dropdown-menu" id="userMenu">
+                    <a href="admin" class="menu-item" id="adminMenuLink" style="display: none; color: #e76f51; font-weight: 800; border-bottom: 1px dashed var(--border);">
+                        👑 صفحة الادمن
+                    </a>
+                    <a href="profile" class="menu-item">👤 البروفايل</a>
+                    <div class="menu-item balance-item">
+                        <span>💰 الرصيد:</span>
+                        <span id="userPoints">0</span> ج.م
+                    </div>
+                    <hr>
+                    <button onclick="handleLogout()" class="menu-item logout-btn">🚪 تسجيل خروج</button>
+                </div>
+            </div>
+
+            <!-- محول الأوضاع بتصميم كبسولة أنيقة (النهار / الليل) -->
+            <div class="theme-capsule" aria-label="تبديل المظهر">
+                <button class="icon-btn theme-switcher" data-theme="light" aria-label="وضع النهار" title="وضع النهار">☀</button>
+                <button class="icon-btn theme-switcher" data-theme="dark" aria-label="وضع الظلام" title="وضع الظلام">🌙</button>
+            </div>
+
+            <!-- زر الهامبرغر للموبايل -->
+            <button class="hamburger-btn" onclick="toggleMobileMenu()" aria-label="القائمة">
+                <i class="fas fa-bars"></i>
+            </button>
+        </div>
+    </div>
+
+        <!-- قائمة الموبايل المنسدلة -->
+    <div class="mobile-nav-menu" id="mobileNavMenu">
+        <a href="admin" class="mobile-nav-link" id="mobileAdminLink" style="display:none; color:#e76f51; font-weight:800; background:rgba(231,111,81,0.1); border-radius:8px; margin:4px 0;">
+            👑 صفحة الادمن
+        </a>
+        <a href="/" class="mobile-nav-link">🏠 الرئيسية</a>
+        <a href="teachers" class="mobile-nav-link">👨‍🏫 المعلمين</a>
+        <a href="subjects" class="mobile-nav-link">📚 المواد الدراسية</a>
+        <a href="courses" class="mobile-nav-link active">🎥 الكورسات</a>
+        <a href="exams" class="mobile-nav-link">📝 الامتحانات</a>
+        <a href="play-study" class="mobile-nav-link play-study-nav-btn">🎮 Play & Study</a>
+        <div class="mobile-menu-auth" id="mobileAuthGuest">
+            <a href="login" class="edge-button edge-button--secondary btn-outline" style="text-align:center;">تسجيل الدخول</a>
+            <a href="register" class="edge-button edge-button--primary btn-fill" style="text-align:center;">سجل الآن</a>
+        </div>
+        <div class="mobile-menu-auth" id="mobileAuthUser" style="display:none;">
+            <a href="profile" class="mobile-nav-link">👤 البروفايل</a>
+            <button onclick="handleLogout()" class="mobile-nav-link" style="background:none;border:none;cursor:pointer;width:100%;text-align:right;color:var(--text-dark);font-family:inherit;">🚪 تسجيل خروج</button>
+        </div>
+    </div>
+</header>
+
+
+<div class="cv-page-wrap">
+    <!-- Breadcrumb -->
+    <nav class="cv-breadcrumb" id="cvBreadcrumb">
+        <a href="/">الرئيسية</a>
+        <i class="fas fa-chevron-left"></i>
+        <a href="courses">الكورسات</a>
+        <i class="fas fa-chevron-left"></i>
+        <span id="cvBreadcrumbCurrent">جاري التحميل...</span>
+    </nav>
+
+    <!-- 2-Column Main Layout -->
+    <div class="cv-main-layout" id="cvMainLayout">
+        <!-- Right: Course Information & Lectures List -->
+        <div class="cv-content-col">
+            <!-- Header Card -->
+            <div class="cv-header-card" id="cvHeaderCard">
+                <div style="text-align:center; padding:30px; color:var(--gray);">
+                    <i class="fas fa-spinner fa-spin fa-2x"></i>
+                    <p style="margin-top:10px;">جاري تحميل بيانات الكورس...</p>
+                </div>
+            </div>
+
+            <!-- Lectures Card -->
+            <div class="cv-lectures-card">
+                <div class="cv-lectures-header">
+                    <h2><i class="fas fa-play-circle"></i> محاضرات ومحتوى الكورس</h2>
+                    <div class="cv-count-pill" id="cvLecturesCountBadge">0 محاضرة</div>
+                </div>
+                <div class="cv-videos-list" id="cvVideosList">
+                    <div style="text-align:center; padding:30px; color:var(--gray);">
+                        <i class="fas fa-spinner fa-spin"></i> جاري تحميل المحاضرات...
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Left: Sticky Course Summary Sidebar -->
+        <div class="cv-sidebar-col" id="cvSidebarCol">
+            <!-- Injected by JS -->
+        </div>
+    </div>
+</div>
+
+<!-- ═══ Activation Modal ═══ -->
+<div class="cv-modal-backdrop" id="cvBuyModal">
+    <div class="cv-modal-dialog">
+        <div style="font-size: 2.5rem; margin-bottom: 6px;"><i class="fas fa-wallet" style="color:#1a6bdb;"></i></div>
+        <h3>تفعيل واشتراك في الكورس</h3>
+        <p id="cvModalDesc">الكورسات المدفوعة تُشترى من رصيد المحفظة.</p>
+        <p id="cvWalletBalanceInfo" style="margin:4px 0 12px;color:var(--gray);font-size:.86rem;font-weight:700;"></p>
+        <button class="cv-submit-btn" id="cvWalletEnrollBtn" style="display:none;" onclick="handleWalletCourseEnrollment()"><i class="fas fa-wallet"></i> الاشتراك من المحفظة</button>
+        <button class="cv-submit-btn" id="cvFreeEnrollBtn" style="display:none;margin-top:10px;" onclick="handleFreeCourseEnrollment()">اشترك مجانًا</button>
+        <div id="cvModalFeedback" style="margin-top:8px;font-weight:700;font-size:0.9rem;"></div>
+        <div class="cv-cancel-btn" onclick="closeActivationModal()">إلغاء</div>
+    </div>
+</div>
+
+
+<footer class="site-footer">
+    <div class="footer-container">
+        <!-- الصف العلوي -->
+        <div class="footer-top">
+            <div></div>
+            
+            <div class="footer-social">
+                <span>تابعنا على السوشيال ميديا</span>
+                <div class="social-icons">
+                    <a href="https://www.tiktok.com/@edgeacademy0?is_from_webapp=1&amp;sender_device=pc" target="_blank" rel="noopener noreferrer" aria-label="تابع EDGE Academy على تيك توك" title="تيك توك"><i class="fab fa-tiktok" aria-hidden="true"></i></a>
+                    <a href="https://www.instagram.com/edgeacademy0?fqnt=amw2Y2s2ZGhqMmJx" target="_blank" rel="noopener noreferrer" aria-label="تابع EDGE Academy على إنستجرام" title="إنستجرام"><i class="fab fa-instagram" aria-hidden="true"></i></a>
+                    <a href="https://www.facebook.com/profile.php?id=61594299283085&amp;sk=grid" target="_blank" rel="noopener noreferrer" aria-label="تابع EDGE Academy على فيسبوك" title="فيسبوك"><i class="fab fa-facebook-f" aria-hidden="true"></i></a>
+                </div>
+            </div>
+        </div>
+
+        <hr class="footer-line">
+
+        <!-- الصف السفلي -->
+        <div class="footer-bottom" style="justify-content: center; text-align: center;">
+            <div class="footer-info">
+                <p>© 2026 EDGE Academy. جميع الحقوق محفوظة. تطوير <a href="https://www.facebook.com/share/19P6ZMcvw1/?mibextid=wwXIfr" target="_blank" rel="noopener noreferrer" style="color: var(--primary-red); text-decoration: none; font-weight: 700;">ENG/Zeyad Mohamed</a></p>
+            </div>
+        </div>
+    </div>
+</footer>
+
+<!-- SweetAlert2 -->
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script src="script.js?v=20261229-layout-v2" defer></script>
+<script src="disable-inspect.js" defer></script>
+<script src="/js/pages/courses/course-view.js?v=layout-3"></script>
+
+</body>
+</html>

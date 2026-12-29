@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#1a6bdb">
+    <link rel="icon" type="image/png" sizes="512x512" href="/imges/edge-tab-light.png?v=20261205-v3">
+    <link rel="stylesheet" href="style.css?v=20261229-layout-v2">
+    <script src="site-appearance.js?v=20261207-v6" defer data-edge-site-appearance="true"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <title>الدعم الفني | EDGE Academy</title>
+    <link rel="stylesheet" href="/css/pages/student/support.css?v=layout-3">
+    <link rel="stylesheet" href="/css/base/responsive.css?v=20261229-layout-v2">
+    <link rel="stylesheet" href="/css/pages/student/support-2.css?v=layout-3">
+</head>
+<body class="support-page">
+    <header class="support-topbar">
+        <a class="support-brand" href="/" aria-label="EDGE Academy - الرئيسية">
+            <img class="support-logo-light" src="/imges/logo-light-mode.png" alt="EDGE Academy">
+            <img class="support-logo-dark" src="/imges/logo-dark-mode.png" alt="">
+            <span>الدعم الفني</span>
+        </a>
+        <a class="support-back" href="profile"><i class="fas fa-arrow-right" aria-hidden="true"></i> العودة إلى حسابي</a>
+    </header>
+
+    <section class="support-hero">
+        <div class="support-hero-inner">
+            <div>
+                <h1><i class="fas fa-headset" aria-hidden="true"></i> مركز المساعدة والدعم</h1>
+                <p id="supportIntroText">افتح تذكرة دعم وتابع المحادثة مباشرة هنا، وسيصلك إشعار على بريدك الإلكتروني عند أول رد من فريق الدعم.</p>
+            </div>
+        </div>
+    </section>
+
+    <main class="support-main">
+        <section class="support-intro-card" aria-label="مساعدة الطالب">
+            <span class="support-intro-icon"><i class="fas fa-headset" aria-hidden="true"></i></span>
+            <div>
+                <h2>مساعدة الطالب</h2>
+                <p>افتح طلبًا جديدًا أو تابع ردود فريق الدعم من تذاكرك.</p>
+            </div>
+        </section>
+        <div class="support-toolbar">
+            <div class="support-status-tabs" id="supportStatusTabs" role="group" aria-label="تصفية التذاكر حسب الحالة">
+                <button class="support-status-tab" type="button" data-status="all" aria-pressed="true">الكل</button>
+                <button class="support-status-tab" type="button" data-status="open" aria-pressed="false">مفتوحة</button>
+                <button class="support-status-tab" type="button" data-status="in_progress" aria-pressed="false">جاري العمل</button>
+                <button class="support-status-tab" type="button" data-status="resolved" aria-pressed="false">تم الحل</button>
+            </div>
+            <button class="edge-btn edge-btn--primary support-button" id="newTicketButton" type="button" hidden><i class="fas fa-plus" aria-hidden="true"></i> فتح تذكرة جديدة</button>
+        </div>
+        <div class="support-alert" id="supportAlert" role="status" aria-live="polite"></div>
+        <div class="support-layout">
+            <aside class="support-panel support-inbox" aria-label="قائمة طلبات الدعم">
+                <div class="support-inbox-head">
+                    <h2 id="ticketListTitle">تذاكري</h2>
+                </div>
+                <form class="support-ticket-form" id="newTicketForm">
+                    <label class="support-field">عنوان الطلب
+                        <input name="subject" required minlength="3" maxlength="100" placeholder="مثال: مشكلة في مشاهدة المحاضرة">
+                    </label>
+                    <label class="support-field">البريد الإلكتروني (يصلك عليه إشعار عند أول رد)
+                        <input name="contactEmail" type="email" required maxlength="160" placeholder="example@gmail.com" dir="ltr">
+                    </label>
+                    <label class="support-field">نوع الطلب
+                        <select name="category" required>
+                            <option value="technical">مشكلة تقنية</option>
+                            <option value="course">الكورسات والمحاضرات</option>
+                            <option value="wallet">المحفظة والدفع</option>
+                            <option value="account">الحساب الشخصي</option>
+                            <option value="other">أخرى</option>
+                        </select>
+                    </label>
+                    <label class="support-field">اشرح المشكلة
+                        <textarea name="message" required minlength="5" maxlength="2000" rows="4" placeholder="اكتب تفاصيل تساعدنا على فهم طلبك"></textarea>
+                    </label>
+                    <button class="edge-btn edge-btn--primary support-button" type="submit"><i class="fas fa-paper-plane" aria-hidden="true"></i> إرسال الطلب</button>
+                </form>
+                <div class="support-ticket-list" id="supportTicketList" aria-live="polite">
+                    <div class="support-empty"><i class="fas fa-circle-notch fa-spin" aria-hidden="true"></i>جاري تحميل الطلبات...</div>
+                </div>
+            </aside>
+
+            <section class="support-panel support-thread" aria-label="محادثة طلب الدعم">
+                <div class="support-thread-empty" id="supportThreadEmpty">
+                    <div>
+                        <i class="fas fa-comments" aria-hidden="true"></i>
+                        <strong id="supportEmptyTitle">اختر تذكرة لعرض المحادثة</strong>
+                        <p id="supportEmptyCopy">ستظهر هنا رسائلك وردود فريق الدعم مباشرة.</p>
+                    </div>
+                </div>
+                <div class="support-thread-content" id="supportThreadContent">
+                    <header class="support-thread-head">
+                        <div class="support-thread-info">
+                            <button class="edge-btn edge-btn--secondary support-button secondary support-back-list" id="backToTickets" type="button"><i class="fas fa-arrow-right" aria-hidden="true"></i> الطلبات</button>
+                            <div class="support-thread-title-row">
+                                <h2 class="support-thread-title" id="supportTicketSubject"></h2>
+                                <span class="support-live-badge" title="تحديث مباشر للرسائل"><span class="support-live-dot" aria-hidden="true"></span> مباشر</span>
+                            </div>
+                            <div class="support-thread-subtitle" id="supportTicketMeta"></div>
+                        </div>
+                        <div class="support-thread-actions" id="supportThreadActions"></div>
+                    </header>
+                    <div class="support-messages" id="supportMessages" aria-live="polite"></div>
+                    <form class="support-reply" id="supportReplyForm">
+                        <label class="support-visually-hidden" for="supportReplyMessage">اكتب ردك</label>
+                        <div class="support-reply-row">
+                            <textarea id="supportReplyMessage" name="message" required maxlength="2000" rows="2" placeholder="اكتب رسالتك هنا..."></textarea>
+                            <button class="edge-btn edge-btn--primary support-button" type="submit"><i class="fas fa-paper-plane" aria-hidden="true"></i> إرسال الرد</button>
+                        </div>
+                    </form>
+                </div>
+            </section>
+        </div>
+    </main>
+    <script src="support.js?v=20261229-v10"></script>
+</body>
+</html>

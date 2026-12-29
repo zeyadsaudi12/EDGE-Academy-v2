@@ -1,0 +1,1 @@
+window.matchMedia("(hover: hover) and (pointer: fine)").matches&&document.querySelectorAll(".home-faq-item").forEach(e=>{e.addEventListener("pointerenter",()=>{e.open=!0}),e.addEventListener("pointerleave",()=>{e.open=!1})});

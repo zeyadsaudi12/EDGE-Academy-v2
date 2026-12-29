@@ -1,9 +1,9 @@
 require('dotenv').config();
 const mongoose = require('mongoose');
 const crypto = require('crypto');
-const Teacher = require('../../models/teacher.model');
-const Course = require('../../models/course.model');
-const Video = require('../../models/video.model');
+const Teacher = require('../../features/teachers/models/teacher.model');
+const Course = require('../../features/courses/models/course.model');
+const Video = require('../../features/courses/models/video.model');
 const User = require('../../models/user.model');
 
 const BANNER_URL = 'https://res.cloudinary.com/bkf1zked/image/upload/v1793415871/edge-academy/edge_brand_banner_1793415870999.jpg';

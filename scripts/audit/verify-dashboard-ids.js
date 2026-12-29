@@ -1,5 +1,5 @@
 const fs = require('fs');
-const html = fs.readFileSync('public/pages/teacher-dashboard.html', 'utf8');
+const html = fs.readFileSync('public/pages/teachers/teacher-dashboard.html', 'utf8');
 
 const requiredIds = [
   'dashSidebar', 'sidebarAvatarImg', 'sidebarAvatarFallback', 'sidebarTeacherName', 'sidebarTeacherSubject',

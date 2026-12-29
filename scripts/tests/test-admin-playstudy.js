@@ -8,7 +8,7 @@ async function test() {
         await mongoose.connect(process.env.MONGODB_URI);
         console.log('Connected!');
 
-        const PlayStudy = require('../../models/playStudy.model');
+        const PlayStudy = require('../../features/play-study/models/playStudy.model');
         const User = require('../../models/user.model');
         const records = await PlayStudy.find()
             .populate('userId', 'firstName lastName phone grade')

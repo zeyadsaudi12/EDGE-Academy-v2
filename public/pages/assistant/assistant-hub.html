@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <!-- EDGE Academy Favicon -->
+    <link rel="icon" type="image/png" sizes="512x512" href="/imges/edge-tab-light.png?v=20261205-v3">
+    <link rel="icon" type="image/png" sizes="512x512" media="(prefers-color-scheme: dark)" href="/imges/edge-tab-dark.png?v=20261205-v3">
+    <link rel="apple-touch-icon" href="/imges/edge-square.jpg">
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="site-appearance.js?v=20261207-v6"></script>
+    <title>بوابة المساعد | EDGE Academy</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.47.0/tabler-icons.min.css">
+    <link rel="stylesheet" href="/css/pages/assistant/assistant-hub.css?v=layout-3">
+    <link rel="stylesheet" href="edge-components.css?v=20261205-v1">
+    <link rel="stylesheet" href="/css/base/responsive.css?v=20261229-layout-v2">
+</head>
+<body>
+<div class="hub-wrap">
+    <div class="hub-header">
+        <div class="hub-logo">🎓</div>
+        <h1>مرحباً بك في بوابة المساعد</h1>
+        <p>اختر القسم الذي تريد الدخول إليه</p>
+        <div class="user-chip"><i class="ti ti-user-check"></i><span id="userName">جاري التحميل...</span></div>
+    </div>
+    <div class="cards-grid">
+        <a href="assistant-dashboard" class="hub-card exams-full" style="border-color: rgba(26,107,219,0.35); background: linear-gradient(135deg, rgba(26,107,219,0.12), rgba(0,184,148,0.08)); margin-bottom:4px;">
+            <div class="card-badge" style="background: #1a6bdb; color:#fff;">جديد 📊</div>
+            <div class="card-icon" style="background: rgba(26,107,219,0.18); color: #4f8ef7;"><i class="ti ti-layout-dashboard"></i></div>
+            <div class="card-content">
+                <h3 style="color:#4f8ef7;">لوحة متابعة وسجلات الطلاب (Assistant Dashboard)</h3>
+                <p>متابعة بيانات طلاب المدرس، سجلات الحضور في السناتر، نتائج الامتحانات، والتفاعل والمشاهدات على المنصة</p>
+            </div>
+            <div class="card-arrow" style="color:#4f8ef7;"><i class="ti ti-chevron-left"></i></div>
+        </a>
+        <a href="attendance" class="hub-card attendance">
+            <div class="card-badge">📲 QR</div>
+            <div class="card-icon"><i class="ti ti-scan"></i></div>
+            <h3>بوابة الحضور</h3>
+            <p>تحضير طلاب السنتر عبر مسح QR أو إدخال الكود يدوياً</p>
+        </a>
+        <a href="assistant" class="hub-card questions">
+            <div class="card-icon"><i class="ti ti-messages"></i></div>
+            <h3>أسئلة الطلاب</h3>
+            <p>استعراض أسئلة الطلاب والرد عليهم عبر الواتساب</p>
+        </a>
+        <a href="assistant-exams" class="hub-card exams exams-full">
+            <div class="card-badge" style="background: rgba(6,214,160,0.2); color: var(--green); border: 1px solid rgba(6,214,160,0.3);">جديد</div>
+            <div class="card-icon"><i class="ti ti-clipboard-check"></i></div>
+            <div class="card-content">
+                <h3>إدارة الامتحانات</h3>
+                <p>استعراض امتحانات المدرس ومراحلها، متابعة نتائج الطلاب، تصحيح الأسئلة المقالية وإعادة الامتحان للطلاب</p>
+            </div>
+            <div class="card-arrow"><i class="ti ti-chevron-left"></i></div>
+        </a>
+    </div>
+    <div class="logout-row">
+        <button class="logout-btn" onclick="doLogout()">
+            <i class="ti ti-logout"></i> تسجيل الخروج
+        </button>
+    </div>
+</div>
+<script src="/js/pages/assistant/assistant-hub.js?v=layout-3"></script>
+</body>
+</html>

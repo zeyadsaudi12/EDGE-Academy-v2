@@ -1,5 +1,5 @@
 const fs = require('fs');
-const h = fs.readFileSync('public/pages/profile.html', 'utf8');
+const h = fs.readFileSync('public/pages/student/profile.html', 'utf8');
 const lines = h.split('\n');
 
 console.log('=== CSS Highlights (Sidebar & Layout) ===');

@@ -1,12 +1,12 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const mongoose = require('mongoose');
-const Course = require('../models/course.model');
-const Video = require('../models/video.model');
+const Course = require('../features/courses/models/course.model');
+const Video = require('../features/courses/models/video.model');
 const User = require('../models/user.model');
-const Teacher = require('../models/teacher.model');
-const courseController = require('../controllers/course.controller');
-const videoController = require('../controllers/video.controller');
+const Teacher = require('../features/teachers/models/teacher.model');
+const courseController = require('../features/courses/controllers/course.controller');
+const videoController = require('../features/courses/controllers/video.controller');
 
 test('course catalogue returns unique student subscriber counts', async t => {
     const courseId = new mongoose.Types.ObjectId();

@@ -3,7 +3,7 @@ const fs = require('fs');
 // ========================================================
 // 1. PATCH admin.html
 // ========================================================
-let adminHtml = fs.readFileSync('public/pages/admin.html', 'utf8');
+let adminHtml = fs.readFileSync('public/pages/admin/admin.html', 'utf8');
 
 // 1.1 Add 'play-study' to titles object in showSection
 if (!adminHtml.includes("'play-study': ['لوحة تحكم ومراقبة Play & Study'")) {
@@ -66,7 +66,7 @@ adminHtml = adminHtml.replace(
 );
 console.log('✅ Standardized fetch calls to use apiBase in admin.html');
 
-fs.writeFileSync('public/pages/admin.html', adminHtml, 'utf8');
+fs.writeFileSync('public/pages/admin/admin.html', adminHtml, 'utf8');
 
 // ========================================================
 // 2. PATCH controllers/playStudy.controller.js

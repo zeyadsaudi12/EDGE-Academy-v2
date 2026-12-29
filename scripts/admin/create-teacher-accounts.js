@@ -1,7 +1,7 @@
 require('dotenv').config();
 const mongoose = require('mongoose');
 const User = require('../../models/user.model');
-const Teacher = require('../../models/teacher.model');
+const Teacher = require('../../features/teachers/models/teacher.model');
 
 const TEACHER_PHONES = [
     { name: 'أ. أحمد فتحي', phone: '01011112201' },

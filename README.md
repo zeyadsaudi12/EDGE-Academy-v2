@@ -6,12 +6,12 @@
 
 - `server.js`: نقطة تشغيل الخادم، والـmiddleware، ومسارات الصفحات.
 - `config/`: إعداد الاتصال بقاعدة البيانات.
-- `routes/`: تعريف مسارات الـAPI فقط.
-- `controllers/`: منطق كل جزء من المنصة.
-- `models/`: نماذج MongoDB.
+- `features/`: وحدات المنصة حسب المجال، وبداخل كل وحدة مجلدات المسارات والمتحكمات والنماذج والخدمات عند الحاجة.
+- `routes/` و`controllers/` و`models/`: الوحدات العامة التي ما زالت مشتركة بين المجالات.
 - `middleware/`: الجلسات والصلاحيات والتحقق والرفع ومعالجة الأخطاء.
 - `services/` و`prompts/`: خدمات التكامل ونصوص مساعد الذكاء الاصطناعي.
-- `public/pages/`: صفحات المنصة؛ يقدّمها الخادم عبر عناوينها النظيفة الحالية.
+- `public/pages/`: صفحات مرتبة حسب المجال، مثل `admin/` و`courses/` و`student/`. يربط `config/page-registry.json` أسماء الصفحات بمواقعها مع بقاء الروابط العامة كما هي.
+- `public/assets/css/pages/` و`public/assets/js/pages/`: تنسيقات وسكريبتات خاصة بالصفحات. المكونات المشتركة في `public/assets/css/components/`، ومنها أزرار `edge-btn`.
 - `public/assets/css/`, `public/assets/js/`, `public/assets/images/`, `public/assets/fonts/`: ملفات الواجهة الثابتة.
 - `public/assets/js/admin/`, `public/assets/js/teacher-dashboard/`, `public/assets/js/assistant-dashboard/`: منطق الواجهات مقسم حسب الصفحة والميزة.
 - `public/assets/dist/`: ملفات CSS وJavaScript الناتجة؛ لا تعدّلها يدويًا، وأعد توليدها عبر `npm run build:assets`.
@@ -22,6 +22,11 @@
 - `vercel.json`: إعدادات النشر وتضمين ملفات الواجهة والخادم.
 
 نُقلت الملفات إلى `public/` مع الإبقاء على روابطها العامة الحالية. ويخدم الخادم مسارات الصور القديمة `/imges/...` والخطوط `/fonts/...` حتى تظل الروابط المحفوظة في الصفحات والبيانات تعمل.
+
+## اختبارات ترتيب الواجهة
+
+شغّل `npm run test:pages` للتحقق من سجل الصفحات وملفات الواجهة. يشغّل `npm run test:layout` معاينة محلية ببيانات تجريبية على أربعة عروض للشاشة ويكتب النتائج في `reports/layout-preview.json`.
+يتطلب اختبار المتصفح Chromium متاحًا لـ Playwright أو ضبط `CHROME_PATH` على مسار Chrome المثبّت. تعتمد المعاينة على بيانات مبسطة، وتحتاج الوظائف المرتبطة ببيانات فعلية إلى اختبار تكاملي في بيئة اختبار.
 
 ## التشغيل محلياً
 

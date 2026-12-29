@@ -1,5 +1,5 @@
 const fs = require('fs');
-let html = fs.readFileSync('public/pages/profile.html', 'utf8');
+let html = fs.readFileSync('public/pages/student/profile.html', 'utf8');
 
 // 1. Remove the animated shapes .vortex-bg completely from the DOM
 const vortexBlock = `<!-- الخلفية المتحركة -->
@@ -64,6 +64,6 @@ html = html.replace(
     'top: 120px;'
 );
 
-fs.writeFileSync('public/pages/profile.html', html, 'utf8');
+fs.writeFileSync('public/pages/student/profile.html', html, 'utf8');
 console.log('🎉 Done fixing navbar gap & shapes in profile.html');
 
