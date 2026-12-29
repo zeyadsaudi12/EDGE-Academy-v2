@@ -864,7 +864,7 @@ exports.getTeacherStudentRecord = async (req, res, next) => {
             .filter(entry => courseIds.includes(String(entry.courseId || entry._id || '')))
             .map(entry => {
                 const courseId = String(entry.courseId || entry._id || '');
-                const course = courseMap.get(courseId);
+                const course = courseMap[courseId];
                 return {
                     courseId,
                     title: course?.title || 'كورس',
