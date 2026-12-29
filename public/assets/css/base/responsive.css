@@ -38,7 +38,15 @@ section,
 article,
 .container,
 .main-content,
+.dash-container,
+.dash-layout,
+.dash-main,
+#mainContent,
 .royal-content,
+.roster-card,
+.scope-selector-card,
+.teacher-hero-card,
+.metrics-grid,
 .courses-library-grid,
 .watch-page-root,
 .watch-left-col,
@@ -47,6 +55,16 @@ article,
 .table-card,
 .dashboard-card {
     min-width: 0;
+    max-width: 100%;
+    box-sizing: border-box;
+}
+
+.dash-container,
+#mainContent,
+.roster-card,
+.scope-selector-card,
+.teacher-hero-card {
+    width: 100%;
 }
 
 /* Smooth horizontal scroll for wide data tables */

@@ -177,12 +177,24 @@
 
         /* Container */
         .dash-container {
+            width: 100%;
             max-width: 1350px;
+            min-width: 0;
+            box-sizing: border-box;
             margin: 0 auto;
             padding: 24px 20px 60px;
             display: flex;
             flex-direction: column;
             gap: 22px;
+        }
+        #mainContent,
+        .roster-card,
+        .scope-selector-card,
+        .teacher-hero-card {
+            width: 100%;
+            min-width: 0;
+            max-width: 100%;
+            box-sizing: border-box;
         }
 
         /* Teacher Hero Banner */
@@ -389,7 +401,10 @@
         /* Table */
         .table-responsive {
             width: 100%;
+            min-width: 0;
+            max-width: 100%;
             overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
             border: 1px solid var(--border);
             border-radius: var(--radius-md);
         }
@@ -1142,7 +1157,7 @@
     </style>
     <link rel="stylesheet" href="style.css?v=20261229-chatbot-v2">
     <link rel="stylesheet" href="edge-components.css?v=20261205-v1">
-    <link rel="stylesheet" href="/css/base/responsive.css?v=20261229-resp-v2">
+    <link rel="stylesheet" href="/css/base/responsive.css?v=20261229-resp-v3">
 </head>
 <body>
 
