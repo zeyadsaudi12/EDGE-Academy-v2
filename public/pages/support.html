@@ -372,21 +372,22 @@
             .support-main { width: calc(100% - 16px); margin: -22px auto 0; }
             body.support-embed .support-main { width: 100%; margin: 0; height: 100%; }
             .support-toolbar { flex-direction: column; align-items: stretch; gap: 8px; margin: 0 0 10px; }
-            .support-toolbar .support-button { width: 100%; min-height: 38px; font-size: .84rem; }
-            .support-status-tabs { width: 100%; justify-content: flex-start; padding: 4px; border-radius: 12px; }
-            .support-status-tab { flex: 1 0 auto; min-height: 34px; padding: 6px 10px; font-size: .78rem; }
-            .support-layout { display: flex; flex-direction: column; border-radius: 14px; overflow: hidden; }
+            .support-toolbar .support-button { width: 100%; min-height: 42px; font-size: .84rem; }
+            .support-status-tabs { width: 100%; min-width: 0; box-sizing: border-box; justify-content: space-between; gap: 2px; padding: 4px; border-radius: 12px; }
+            .support-status-tab { flex: 1 1 0; min-width: 0; min-height: 40px; padding: 6px 4px; font-size: clamp(.68rem, 3.2vw, .78rem); }
+            .support-layout { display: flex; flex-direction: column; min-height: 0; border-radius: 14px; overflow: hidden; }
             .support-panel { height: auto; min-height: 0; }
-            .support-inbox { flex: 1; min-height: min(62dvh, 520px); max-height: 75dvh; border-left: 0; overflow: hidden; }
+            .support-inbox { flex: 1; min-height: min(52dvh, 440px); max-height: 68dvh; border-left: 0; overflow: hidden; }
             .support-inbox-head { min-height: 48px; padding: 10px 14px; border-top: 0; }
             .support-ticket { padding: 12px 14px; gap: 5px; }
-            .support-thread { display: none; flex: 1; min-height: min(74dvh, 620px); height: min(74dvh, 620px); max-height: calc(100dvh - 110px); overflow: hidden; }
+            .support-thread { display: none; flex: 1; min-height: min(68dvh, 560px); height: min(68dvh, 560px); max-height: calc(100dvh - 110px); overflow: hidden; }
             body.support-embed .support-thread { min-height: 0; height: 100%; max-height: none; }
             body.support-embed .support-inbox { min-height: 0; height: 100%; max-height: none; }
             body.ticket-open .support-inbox { display: none; }
             body.ticket-open .support-thread { display: flex; }
-            .support-back-list { display: inline-flex; min-height: 34px; padding: 6px 10px; font-size: .78rem; margin-bottom: 6px; }
+            .support-back-list { display: inline-flex; min-height: 40px; padding: 7px 12px; font-size: .8rem; margin-bottom: 6px; }
             .support-thread-head { padding: 10px 12px; flex-direction: column; align-items: stretch; gap: 8px; }
+            .support-thread-title-row { gap: 6px; }
             .support-thread-title { font-size: .96rem; margin-bottom: 2px; }
             .support-thread-subtitle { font-size: .74rem; line-height: 1.45; word-break: break-word; }
             .support-thread-actions { width: 100%; align-items: stretch; gap: 6px; }
@@ -398,8 +399,20 @@
             .support-message-body { font-size: .86rem; line-height: 1.6; }
             .support-reply { padding: 8px 10px calc(8px + env(safe-area-inset-bottom)); }
             .support-reply-row { flex-direction: row; align-items: flex-end; gap: 6px; padding: 5px; border-radius: 13px; }
-            .support-reply textarea { min-height: 38px; padding: 7px 9px; font-size: 16px !important; }
-            .support-reply .support-button { width: auto; min-height: 38px; padding: 7px 12px; font-size: .82rem; }
+            .support-reply textarea { min-height: 42px; padding: 7px 9px; font-size: 16px !important; }
+            .support-reply .support-button { width: auto; min-height: 42px; padding: 7px 12px; font-size: .82rem; }
+            .support-ticket-form { padding: 12px; }
+            .support-ticket-form .support-button { width: 100%; min-height: 44px; }
+            .support-field input, .support-field select, .support-field textarea { font-size: 16px; }
+        }
+        @media (max-width: 380px) {
+            .support-topbar { padding-inline: 8px; gap: 6px; }
+            .support-brand { gap: 6px; }
+            .support-brand img { width: 82px; }
+            .support-brand span { font-size: .72rem; padding-right: 6px; }
+            .support-back { padding-inline: 8px; font-size: .7rem; }
+            .support-main { width: calc(100% - 12px); }
+            .support-status-tab { padding-inline: 2px; font-size: .67rem; }
         }
         @media (prefers-reduced-motion: reduce) {
             .support-button { transition: none; }
