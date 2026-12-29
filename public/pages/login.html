@@ -532,11 +532,9 @@ body.auth-body .form-panel.auth-card *::after {
                                 onclick="togglePasswordVisibility(this)">👁️</button>
                         </div>
                     </div>
-                    <div style="display:flex; justify-content:flex-start; margin:-6px 0 14px;">
-                        <button type="button" id="openForgotPasswordBtn" class="forgot-password-link">نسيت كلمة المرور؟</button>
-                    </div>
                     <button type="submit" class="edge-button edge-button--primary btn-fill auth-submit" style="width:100%">تسجيل الدخول
                         <span>←</span></button>
+                    <a href="forgot-password" class="edge-button edge-button--secondary" style="width:100%; margin-top:10px; justify-content:center; text-decoration:none;">نسيت كلمة المرور؟</a>
                     <div id="loginFeedback" class="login-feedback" role="alert" aria-live="polite" hidden></div>
                 </form>
                 <p class="form-footer">ليس لديك حساب؟ <a href="register">سجل الآن</a></p>
@@ -544,153 +542,9 @@ body.auth-body .form-panel.auth-card *::after {
         </section>
     </main>
 
-    <style>
-        .forgot-password-link {
-            background: none;
-            border: 0;
-            padding: 2px 0;
-            color: var(--primary, #1a6bdb);
-            font: inherit;
-            font-size: 0.86rem;
-            font-weight: 700;
-            cursor: pointer;
-            text-decoration: underline;
-            text-underline-offset: 4px;
-        }
-        .dark-mode .forgot-password-link { color: #7cb6ff; }
-        .pw-reset-modal {
-            position: fixed;
-            inset: 0;
-            z-index: 9999;
-            display: none;
-            align-items: center;
-            justify-content: center;
-            padding: 16px;
-            background: rgba(9, 16, 32, 0.58);
-            backdrop-filter: blur(10px);
-            -webkit-backdrop-filter: blur(10px);
-            direction: rtl;
-        }
-        .pw-reset-modal.open { display: flex; }
-        .pw-reset-card {
-            position: relative;
-            width: min(440px, 100%);
-            padding: 28px 24px 24px;
-            border-radius: 22px;
-            background: #ffffff;
-            color: #162441;
-            border: 1px solid #dce6f5;
-            box-shadow: 0 24px 60px rgba(15, 23, 42, 0.24);
-        }
-        body.dark-mode .pw-reset-card {
-            background: #132038;
-            color: #eef5ff;
-            border-color: rgba(96, 165, 250, 0.24);
-        }
-        .pw-reset-close {
-            position: absolute;
-            top: 14px;
-            left: 14px;
-            width: 34px;
-            height: 34px;
-            border-radius: 10px;
-            border: 1px solid rgba(148, 163, 184, 0.3);
-            background: transparent;
-            color: inherit;
-            font-size: 1rem;
-            cursor: pointer;
-        }
-        .pw-reset-card h3 { margin: 0 0 6px; font-size: 1.2rem; font-weight: 900; }
-        .pw-reset-card p.pw-reset-desc { margin: 0 0 16px; font-size: 0.86rem; color: #64748b; line-height: 1.65; }
-        body.dark-mode .pw-reset-card p.pw-reset-desc { color: #9ab0d2; }
-        .pw-reset-steps { display: flex; gap: 8px; margin-bottom: 18px; }
-        .pw-reset-dot { flex: 1; height: 5px; border-radius: 999px; background: rgba(148, 163, 184, 0.28); transition: background 0.25s ease; }
-        .pw-reset-dot.active { background: #1a6bdb; }
-        .pw-reset-dot.done { background: #00b894; }
-        .pw-reset-step { display: none; }
-        .pw-reset-step.active { display: block; }
-        .pw-reset-feedback { display: none; margin: 0 0 14px; padding: 10px 12px; border-radius: 10px; font-size: 0.84rem; font-weight: 700; line-height: 1.5; }
-        .pw-reset-feedback.visible { display: block; }
-        .pw-reset-feedback.info { background: rgba(26, 107, 219, 0.12); color: #1d4ed8; }
-        .pw-reset-feedback.success { background: rgba(16, 185, 129, 0.14); color: #047857; }
-        .pw-reset-feedback.error { background: rgba(239, 68, 68, 0.14); color: #b91c1c; }
-        body.dark-mode .pw-reset-feedback.info { color: #93c5fd; }
-        body.dark-mode .pw-reset-feedback.success { color: #6ee7b7; }
-        body.dark-mode .pw-reset-feedback.error { color: #fca5a5; }
-        .pw-reset-code-input {
-            text-align: center;
-            letter-spacing: 5px;
-            font-size: 1.25rem !important;
-            font-weight: 900;
-            font-family: monospace;
-            text-transform: uppercase;
-        }
-        .pw-reset-actions { display: flex; gap: 8px; margin-top: 10px; }
-    </style>
-
-    <div class="pw-reset-modal" id="passwordResetModal" aria-hidden="true" role="dialog" aria-labelledby="pwResetTitle">
-        <div class="pw-reset-card">
-            <button type="button" class="pw-reset-close" id="closePasswordResetBtn" aria-label="إغلاق">✕</button>
-            <h3 id="pwResetTitle">إعادة تعيين كلمة المرور</h3>
-            <p class="pw-reset-desc">استرجع حسابك في 3 خطوات سريعة باستخدام كود تحقق يُرسل إلى بريدك الإلكتروني.</p>
-            <div class="pw-reset-steps" aria-hidden="true">
-                <span class="pw-reset-dot active" data-step-dot="1"></span>
-                <span class="pw-reset-dot" data-step-dot="2"></span>
-                <span class="pw-reset-dot" data-step-dot="3"></span>
-            </div>
-            <div class="pw-reset-feedback" id="pwResetFeedback" role="alert" aria-live="polite"></div>
-
-            <!-- Step 1: Phone + Email -->
-            <form id="pwResetStep1Form" class="pw-reset-step active" data-step="1">
-                <div class="form-group">
-                    <label for="pwResetPhone">رقم الهاتف المسجل</label>
-                    <input type="tel" id="pwResetPhone" placeholder="010xxxxxxxx" dir="ltr" required>
-                </div>
-                <div class="form-group">
-                    <label for="pwResetEmail">البريد الإلكتروني لاستلام الكود</label>
-                    <input type="email" id="pwResetEmail" placeholder="example@gmail.com" dir="ltr" required>
-                </div>
-                <button type="submit" id="pwResetSendBtn" class="edge-button edge-button--primary btn-fill auth-submit" style="width:100%">إرسال كود التحقق</button>
-            </form>
-
-            <!-- Step 2: Verify Code -->
-            <form id="pwResetStep2Form" class="pw-reset-step" data-step="2">
-                <p class="pw-reset-desc" style="margin-bottom:12px;">أدخل الكود المكون من حروف وأرقام والذي أُرسل إلى <b id="pwResetEmailHint" dir="ltr"></b></p>
-                <div class="form-group">
-                    <label for="pwResetCode">كود التحقق</label>
-                    <input type="text" id="pwResetCode" class="pw-reset-code-input" placeholder="A7K2M9X4" dir="ltr" maxlength="12" autocomplete="one-time-code" required>
-                </div>
-                <button type="submit" id="pwResetVerifyBtn" class="edge-button edge-button--primary btn-fill auth-submit" style="width:100%">التحقق من الكود</button>
-                <div class="pw-reset-actions">
-                    <button type="button" id="pwResetBackToStep1" class="edge-btn edge-btn--secondary" style="width:100%">تغيير البريد أو إعادة الإرسال</button>
-                </div>
-            </form>
-
-            <!-- Step 3: New Password -->
-            <form id="pwResetStep3Form" class="pw-reset-step" data-step="3">
-                <div class="form-group">
-                    <label for="pwResetNewPassword">كلمة المرور الجديدة (8 أحرف على الأقل)</label>
-                    <div class="password-field">
-                        <input type="password" id="pwResetNewPassword" placeholder="كلمة المرور الجديدة" minlength="8" required>
-                        <button type="button" class="password-toggle" onclick="togglePasswordVisibility(this)">👁️</button>
-                    </div>
-                </div>
-                <div class="form-group">
-                    <label for="pwResetConfirmPassword">تأكيد كلمة المرور الجديدة</label>
-                    <div class="password-field">
-                        <input type="password" id="pwResetConfirmPassword" placeholder="أعد كتابة كلمة المرور" minlength="8" required>
-                        <button type="button" class="password-toggle" onclick="togglePasswordVisibility(this)">👁️</button>
-                    </div>
-                </div>
-                <button type="submit" id="pwResetSaveBtn" class="edge-button edge-button--primary btn-fill auth-submit" style="width:100%">حفظ كلمة المرور الجديدة</button>
-            </form>
-        </div>
-    </div>
-
     <!-- SweetAlert2 -->
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <script src="script.js?v=20261229-chatbot-v2" defer></script>
-    <script src="/js/modules/password-reset.js?v=20261229-reset-v1" defer></script>
     <script src="disable-inspect.js" defer></script>
 </body>
 

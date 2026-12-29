@@ -1,5 +1,6 @@
 /* =========================================================
- * EDGE Academy — 3-Step Password Reset Flow (Arabic RTL)
+ * EDGE Academy — Standalone 3-Step Password Reset Flow
+ * Works on /forgot-password (public/pages/forgot-password.html)
  * Step 1: Phone + Email -> POST /api/forgot-password
  * Step 2: Alphanumeric Code -> POST /api/verify-reset-code
  * Step 3: New Password -> POST /api/reset-password
@@ -33,28 +34,6 @@
             dot.classList.toggle('active', idx === step);
             dot.classList.toggle('done', idx < step);
         });
-        setFeedback('');
-    }
-
-    function openModal() {
-        const modal = qs('passwordResetModal');
-        if (!modal) return;
-        const loginPhone = document.getElementById('loginPhone')?.value?.trim() || '';
-        const resetPhone = qs('pwResetPhone');
-        if (resetPhone && loginPhone && !resetPhone.value) {
-            resetPhone.value = loginPhone;
-        }
-        setStep(1);
-        modal.classList.add('open');
-        modal.setAttribute('aria-hidden', 'false');
-        setTimeout(() => (resetPhone?.value ? qs('pwResetEmail') : resetPhone)?.focus(), 80);
-    }
-
-    function closeModal() {
-        const modal = qs('passwordResetModal');
-        if (!modal) return;
-        modal.classList.remove('open');
-        modal.setAttribute('aria-hidden', 'true');
         setFeedback('');
     }
 
@@ -141,17 +120,10 @@
                 code: state.code,
                 newPassword
             });
-            setFeedback(data.message || 'تم تغيير كلمة المرور بنجاح!', 'success');
-            const loginPhone = document.getElementById('loginPhone');
-            if (loginPhone && state.phone) loginPhone.value = state.phone;
+            setFeedback(data.message || 'تم تغيير كلمة المرور بنجاح! جاري تحويلك لتسجيل الدخول...', 'success');
             setTimeout(() => {
-                closeModal();
-                if (typeof showLoginFeedback === 'function') {
-                    showLoginFeedback('تم تغيير كلمة المرور بنجاح! يمكنك تسجيل الدخول بكلمة المرور الجديدة.', 'success');
-                }
-                const loginPass = document.getElementById('loginPassword');
-                if (loginPass) { loginPass.value = ''; loginPass.focus(); }
-            }, 900);
+                window.location.href = `login?phone=${encodeURIComponent(state.phone)}`;
+            }, 1300);
         } catch (error) {
             setFeedback(error.message, 'error');
         } finally {
@@ -160,20 +132,16 @@
     }
 
     function init() {
-        qs('openForgotPasswordBtn')?.addEventListener('click', openModal);
-        qs('closePasswordResetBtn')?.addEventListener('click', closeModal);
-        qs('passwordResetModal')?.addEventListener('click', event => {
-            if (event.target.id === 'passwordResetModal') closeModal();
-        });
+        const params = new URLSearchParams(window.location.search);
+        const initialPhone = params.get('phone');
+        const phoneInput = qs('pwResetPhone');
+        if (initialPhone && phoneInput) phoneInput.value = initialPhone;
+
+        setStep(1);
         qs('pwResetStep1Form')?.addEventListener('submit', handleSendCode);
         qs('pwResetStep2Form')?.addEventListener('submit', handleVerifyCode);
         qs('pwResetStep3Form')?.addEventListener('submit', handleSavePassword);
         qs('pwResetBackToStep1')?.addEventListener('click', () => setStep(1));
-        document.addEventListener('keydown', event => {
-            if (event.key === 'Escape' && qs('passwordResetModal')?.classList.contains('open')) {
-                closeModal();
-            }
-        });
     }
 
     if (document.readyState === 'loading') {
