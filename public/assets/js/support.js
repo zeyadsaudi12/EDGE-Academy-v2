@@ -71,9 +71,19 @@
     }
 
     function setStudentMode() {
+        document.body.classList.add('student-support');
         document.getElementById('ticketListTitle').textContent = 'تذاكري';
         document.getElementById('newTicketButton').hidden = false;
         document.getElementById('supportIntroText').textContent = 'افتح تذكرة دعم وتابع المحادثة مباشرة هنا، وسيصلك إشعار على بريدك الإلكتروني عند أول رد من فريق الدعم.';
+    }
+
+    function syncNewTicketButton() {
+        const button = document.getElementById('newTicketButton');
+        const isOpen = document.getElementById('newTicketForm').classList.contains('visible');
+        button.setAttribute('aria-expanded', String(isOpen));
+        button.innerHTML = isOpen
+            ? '<i class="fas fa-times" aria-hidden="true"></i> إغلاق النموذج'
+            : '<i class="fas fa-plus" aria-hidden="true"></i> فتح تذكرة جديدة';
     }
 
     function setAdminMode() {
@@ -222,6 +232,7 @@
             const data = await request('/mine', { method: 'POST', body: JSON.stringify(body) });
             form.reset();
             form.classList.remove('visible');
+            syncNewTicketButton();
             state.selectedTicketId = data.ticket.id;
             const loaded = await loadTickets();
             showAlert(
@@ -389,6 +400,30 @@
             document.getElementById('supportTicketList').innerHTML = '';
             return;
         }
+        if (state.user.role === 'student' && params.get('embed') === '1') {
+            const frame = window.frameElement;
+            if (frame?.id === 'profileSupportFrame') {
+                const mobile = window.matchMedia('(max-width: 760px)');
+                const originalHeight = frame.style.height;
+                const originalMinHeight = frame.style.minHeight;
+                const main = document.querySelector('.support-main');
+                const fitFrame = () => {
+                    if (mobile.matches) {
+                        const height = Math.ceil(main.getBoundingClientRect().height);
+                        if (height > 0) {
+                            frame.style.minHeight = '0';
+                            frame.style.height = `${height + 2}px`;
+                        }
+                    } else {
+                        frame.style.height = originalHeight;
+                        frame.style.minHeight = originalMinHeight;
+                    }
+                };
+                new ResizeObserver(fitFrame).observe(main);
+                mobile.addEventListener('change', fitFrame);
+                fitFrame();
+            }
+        }
         const emailField = document.querySelector('#newTicketForm input[name="contactEmail"]');
         if (emailField && state.user.email && !emailField.value) {
             emailField.value = state.user.email;
@@ -403,6 +438,7 @@
             document.body.classList.remove('ticket-open');
             const form = document.getElementById('newTicketForm');
             form.classList.toggle('visible');
+            syncNewTicketButton();
             renderTickets();
             if (form.classList.contains('visible')) form.querySelector('input').focus();
         };
@@ -429,6 +465,10 @@
         });
         document.getElementById('backToTickets').addEventListener('click', () => {
             document.body.classList.remove('ticket-open');
+            state.selectedTicketId = '';
+            document.getElementById('supportThreadContent').classList.remove('visible');
+            document.getElementById('supportThreadEmpty').hidden = false;
+            renderTickets();
         });
 
         const initialTicketId = params.get('ticketId');

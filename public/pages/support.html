@@ -417,6 +417,61 @@
         @media (prefers-reduced-motion: reduce) {
             .support-button { transition: none; }
         }
+        @media (max-width: 760px) {
+            body.support-embed.student-support {
+                height: auto;
+                overflow: visible;
+            }
+            body.support-embed.student-support .support-main {
+                height: auto;
+                flex: none;
+            }
+            body.support-embed.student-support .support-toolbar {
+                flex-direction: column-reverse;
+                gap: 10px;
+                margin-bottom: 12px;
+            }
+            body.support-embed.student-support .support-layout,
+            body.support-embed.student-support .support-inbox,
+            body.support-embed.student-support .support-thread {
+                height: auto;
+                min-height: 0;
+                max-height: none;
+                flex: none;
+            }
+            body.support-embed.student-support .support-ticket-list { overflow: visible; }
+            body.support-embed.student-support .support-thread-content { overflow: visible; }
+            body.support-embed.student-support .support-messages {
+                min-height: 140px;
+                max-height: 420px;
+                flex: none;
+                overflow-y: auto;
+            }
+            body.support-embed.student-support .support-ticket-form.visible { gap: 14px; }
+            body.support-embed.student-support .support-field { font-size: .9rem; }
+            body.support-embed.student-support .support-field input,
+            body.support-embed.student-support .support-field select {
+                min-height: 46px;
+            }
+            body.support-embed.student-support .support-inbox:has(.support-ticket-form.visible) .support-ticket-list,
+            body.support-embed.student-support .support-inbox:has(.support-ticket-form.visible) .support-inbox-head,
+            body.support-embed.student-support.ticket-open .support-toolbar {
+                display: none;
+            }
+            body.support-embed.student-support:has(.support-ticket-form.visible) .support-status-tabs {
+                display: none;
+            }
+            body.support-embed.student-support .support-ticket-title > :first-child {
+                min-width: 0;
+                overflow-wrap: anywhere;
+            }
+            body.support-embed.student-support .support-ticket-preview {
+                display: -webkit-box;
+                -webkit-box-orient: vertical;
+                -webkit-line-clamp: 2;
+                overflow: hidden;
+            }
+        }
     </style>
     <link rel="stylesheet" href="/css/base/responsive.css?v=20261229-resp-v2">
 </head>
@@ -513,6 +568,6 @@
             </section>
         </div>
     </main>
-    <script src="support.js?v=20261229-v9"></script>
+    <script src="support.js?v=20261229-v10"></script>
 </body>
 </html>
