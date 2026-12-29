@@ -9,7 +9,7 @@
 
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Ù„ÙˆØ­Ø© Ø¥Ø­ØµØ§Ø¦ÙŠØ§Øª Ø§Ù„Ù…Ø¯Ø±Ø³ ÙˆØ§Ù„Ø³Ù†Ø§ØªØ± | EDGE Academy</title>
+    <title>لوحة إحصائيات المدرس والسناتر | EDGE Academy</title>
     <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -21,11 +21,11 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <!-- Chart.js -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <!-- Platform script (theme + language + auth) â€” NO defer so functions are available to inline scripts -->
+    <!-- Platform script (theme + language + auth) — NO defer so functions are available to inline scripts -->
     <script src="script.js?v=20261229-chatbot-v2"></script>
 
     <style>
-        /* â”€â”€ Custom Teacher Dashboard Layout â”€â”€ */
+        /* ── Custom Teacher Dashboard Layout ── */
         :root {
             --sidebar-width: 290px;
             --dash-primary: #1a6bdb;
@@ -56,21 +56,21 @@
             padding: 104px 0 0;
         }
 
-        /* â”€â”€ Top Header Customization for Dashboard â”€â”€ */
+        /* ── Top Header Customization for Dashboard ── */
         body:not(.auth-body) > header {
             position: fixed !important;
             top: 0 !important;
             z-index: 10000 !important;
         }
 
-        /* â”€â”€ Dashboard Master Layout (Sidebar + Content) â”€â”€ */
+        /* ── Dashboard Master Layout (Sidebar + Content) ── */
         .dash-layout {
             display: flex;
             min-height: calc(100vh - 104px);
             width: 100%;
         }
 
-        /* â”€â”€ Sidebar (Ø´Ø±ÙŠØ· Ø§Ù„Ø£Ø¯ÙˆØ§Øª Ø§Ù„Ø¬Ø§Ù†Ø¨ÙŠ Ø§Ù„Ù…Ø­Ø³Ù†) â”€â”€ */
+        /* ── Sidebar (شريط الأدوات الجانبي المحسن) ── */
         .dash-sidebar {
             width: var(--sidebar-width);
             background: var(--dash-card);
@@ -406,7 +406,7 @@
             transform: translateY(-2px);
         }
 
-        /* â”€â”€ Main Content Area â”€â”€ */
+        /* ── Main Content Area ── */
         .dash-main {
             flex: 1;
             padding: clamp(20px, 3.5vw, 40px);
@@ -414,7 +414,7 @@
             max-width: 100%;
         }
 
-        /* â”€â”€ Hero Welcome Card â”€â”€ */
+        /* ── Hero Welcome Card ── */
         .teacher-hero-banner {
             background: linear-gradient(135deg, #0d2249 0%, #153878 50%, #1b4b9b 100%);
             border-radius: 24px;
@@ -455,7 +455,7 @@
             gap: 14px;
         }
 
-        /* â”€â”€ Percentages & Active Students KPIs â”€â”€ */
+        /* ── Percentages & Active Students KPIs ── */
         .metrics-grid {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
@@ -561,7 +561,7 @@
             margin-top: 4px;
         }
 
-        /* â”€â”€ CIRCULAR CENTERS / LOCATION ATTENDANCE SECTION (Ø§Ù„Ù…Ø¤Ø´Ø± Ø§Ù„Ø¯Ø§Ø¦Ø±ÙŠ Ù„Ù„Ø³Ù†Ø§ØªØ±) â”€â”€ */
+        /* ── CIRCULAR CENTERS / LOCATION ATTENDANCE SECTION (المؤشر الدائري للسناتر) ── */
         .centers-attendance-section {
             background: var(--dash-card);
             border: 1px solid var(--dash-border);
@@ -723,7 +723,7 @@
             flex-shrink: 0;
         }
 
-        /* â”€â”€ Dynamic Tab Panes â”€â”€ */
+        /* ── Dynamic Tab Panes ── */
         .tab-content-area {
             display: none;
             animation: tabFadeIn 0.3s ease;
@@ -893,9 +893,9 @@
             }
         }
     
-        /* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
-           ðŸ“Š COMPREHENSIVE ANALYTICS WIDGETS (Matching User Request)
-        â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */
+        /* ══════════════════════════════════════════════════════════════════
+           📊 COMPREHENSIVE ANALYTICS WIDGETS (Matching User Request)
+        ══════════════════════════════════════════════════════════════════ */
         .dash-stat-cards-row {
             display: grid;
             grid-template-columns: repeat(4, 1fr);
@@ -1461,22 +1461,22 @@
 </head>
 
 <body class="teacher-dashboard-page">
-    <!-- â•â•â•â• MAIN PLATFORM HEADER â•â•â•â• -->
+    <!-- ════ MAIN PLATFORM HEADER ════ -->
     <header>
         <div class="header-inner">
             <!-- Right: Logo -->
-            <!-- Ø§Ù„ÙŠÙ…ÙŠÙ†: Ø´Ø¹Ø§Ø± Ø§Ù„Ù…Ù†ØµØ© ÙˆØ²Ø± ØªØ¨Ø¯ÙŠÙ„ Ø§Ù„Ù„ØºØ© Ø¨Ø¬Ø§Ù†Ø¨Ù‡ -->
+            <!-- اليمين: شعار المنصة وزر تبديل اللغة بجانبه -->
         <div class="header-right">
-            <button type="button" class="nav-back-btn" onclick="goBack()" title="Ø±Ø¬ÙˆØ¹ Ù„Ù„ØµÙØ­Ø© Ø§Ù„Ø³Ø§Ø¨Ù‚Ø©">
+            <button type="button" class="nav-back-btn" onclick="goBack()" title="رجوع للصفحة السابقة">
                 <i class="ti ti-arrow-right"></i>
-                <span>Ø±Ø¬ÙˆØ¹</span>
+                <span>رجوع</span>
             </button>
             <a href="teacher-dashboard" class="header-brand" aria-label="EDGE Academy">
                 <img src="imges/logo-light-mode.png" alt="EDGE Academy" class="logo-img logo-light">
                 <img src="imges/logo-dark-mode.png" alt="EDGE Academy" class="logo-img logo-dark">
             </a>
-            <!-- Ø²Ø± ØªØ¨Ø¯ÙŠÙ„ Ø§Ù„Ù„ØºØ© Ø¨Ø¬Ø§Ù†Ø¨ Ø§Ù„Ù„ÙˆØ¬Ùˆ -->
-            <button type="button" class="language-switcher" aria-label="ØªØ¨Ø¯ÙŠÙ„ Ø§Ù„Ù„ØºØ©" title="Switch Language">
+            <!-- زر تبديل اللغة بجانب اللوجو -->
+            <button type="button" class="language-switcher" aria-label="تبديل اللغة" title="Switch Language">
                 <span>EN</span>
                 <svg class="lang-globe-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <circle cx="12" cy="12" r="10"></circle>
@@ -1488,50 +1488,50 @@
 
             <!-- Center: Navigation -->
             <nav class="header-center">
-                <a href="teacher-dashboard" class="nav-link-item active" aria-current="page"><i class="ti ti-layout-dashboard"></i><span>Ù„ÙˆØ­Ø© Ø§Ù„Ù…Ø¹Ù„Ù…</span></a>
-                <a href="assistant-dashboard" class="nav-link-item"><i class="ti ti-users"></i><span>Ù…ØªØ§Ø¨Ø¹Ø© Ø§Ù„Ø·Ù„Ø§Ø¨</span></a>
-                <a href="attendance" class="nav-link-item" data-school-only="true"><i class="ti ti-calendar-check"></i><span>Ø§Ù„Ø­Ø¶ÙˆØ±</span></a>
-                <a href="assistant" class="nav-link-item"><i class="ti ti-message-circle-question"></i><span>Ø£Ø³Ø¦Ù„Ø© Ø§Ù„Ø·Ù„Ø§Ø¨</span></a>
+                <a href="teacher-dashboard" class="nav-link-item active" aria-current="page"><i class="ti ti-layout-dashboard"></i><span>لوحة المعلم</span></a>
+                <a href="assistant-dashboard" class="nav-link-item"><i class="ti ti-users"></i><span>متابعة الطلاب</span></a>
+                <a href="attendance" class="nav-link-item" data-school-only="true"><i class="ti ti-calendar-check"></i><span>الحضور</span></a>
+                <a href="assistant" class="nav-link-item"><i class="ti ti-message-circle-question"></i><span>أسئلة الطلاب</span></a>
             </nav>
 
             <!-- Left: Actions & Themes -->
             <div class="header-left">
-                <!-- Ù‚Ø§Ø¦Ù…Ø© Ø§Ù„Ù…Ø³ØªØ®Ø¯Ù… (ÙŠØªØ­ÙƒÙ… Ø¨Ù‡Ø§ script.js) -->
+                <!-- قائمة المستخدم (يتحكم بها script.js) -->
                 <nav class="header-actions" id="authActions" style="display:none;"></nav>
                 <div class="user-dropdown-container" id="userDropdownArea" style="display:none;">
                     <button class="user-menu-btn" onclick="toggleUserMenu()">
-                        <span id="navUserName">Ø§Ù„Ù…Ø¹Ù„Ù…</span>
-                        <div class="user-icon-circle">ðŸ‘¤</div>
+                        <span id="navUserName">المعلم</span>
+                        <div class="user-icon-circle">👤</div>
                     </button>
                     <div class="user-dropdown-menu" id="userMenu">
-                        <a href="teacher-dashboard" class="menu-item" style="color:var(--dash-primary); font-weight:800;">ðŸ“Š Ù„ÙˆØ­Ø© Ø§Ù„Ù…Ø¹Ù„Ù…</a>
-                        <div class="menu-item balance-item"><span>ðŸ’° Ø§Ù„Ø±ØµÙŠØ¯:</span><span id="userPoints">0</span> Ø¬.Ù…</div>
+                        <a href="teacher-dashboard" class="menu-item" style="color:var(--dash-primary); font-weight:800;">📊 لوحة المعلم</a>
+                        <div class="menu-item balance-item"><span>💰 الرصيد:</span><span id="userPoints">0</span> ج.م</div>
                         <hr>
-                        <button onclick="handleLogout()" class="menu-item logout-btn">ðŸšª ØªØ³Ø¬ÙŠÙ„ Ø®Ø±ÙˆØ¬</button>
+                        <button onclick="handleLogout()" class="menu-item logout-btn">🚪 تسجيل خروج</button>
                     </div>
                 </div>
-                <!-- Ø²Ø± ØªØ¨Ø¯ÙŠÙ„ Ø§Ù„Ù„ØºØ© -->
-                <!-- Ù…Ø­ÙˆÙ„ Ø§Ù„Ø£ÙˆØ¶Ø§Ø¹ -->
-                <div class="theme-capsule" aria-label="ØªØ¨Ø¯ÙŠÙ„ Ø§Ù„Ù…Ø¸Ù‡Ø±">
-                    <button type="button" class="icon-btn theme-switcher" data-theme="light" aria-label="ÙˆØ¶Ø¹ Ø§Ù„Ù†Ù‡Ø§Ø±" title="ÙˆØ¶Ø¹ Ø§Ù„Ù†Ù‡Ø§Ø±" onclick="setThemeMode('light')">â˜€</button>
-                    <button type="button" class="icon-btn theme-switcher" data-theme="dark" aria-label="ÙˆØ¶Ø¹ Ø§Ù„Ø¸Ù„Ø§Ù…" title="ÙˆØ¶Ø¹ Ø§Ù„Ø¸Ù„Ø§Ù…" onclick="setThemeMode('dark')">ðŸŒ™</button>
+                <!-- زر تبديل اللغة -->
+                <!-- محول الأوضاع -->
+                <div class="theme-capsule" aria-label="تبديل المظهر">
+                    <button type="button" class="icon-btn theme-switcher" data-theme="light" aria-label="وضع النهار" title="وضع النهار" onclick="setThemeMode('light')">☀</button>
+                    <button type="button" class="icon-btn theme-switcher" data-theme="dark" aria-label="وضع الظلام" title="وضع الظلام" onclick="setThemeMode('dark')">🌙</button>
                 </div>
                 <button type="button" class="edge-button edge-button--primary btn-fill" onclick="handleLogout ? handleLogout() : logout()" style="padding:8px 18px; font-size:0.88rem;">
-                    <i class="ti ti-logout" style="margin-left:4px;"></i> Ø®Ø±ÙˆØ¬
+                    <i class="ti ti-logout" style="margin-left:4px;"></i> خروج
                 </button>
-                <button type="button" class="hamburger-btn" onclick="toggleMobileMenu()" aria-label="Ø§Ù„Ù‚Ø§Ø¦Ù…Ø©">
+                <button type="button" class="hamburger-btn" onclick="toggleMobileMenu()" aria-label="القائمة">
                     <i class="fas fa-bars"></i>
                 </button>
             </div>
         </div>
         <div class="mobile-nav-menu" id="mobileNavMenu">
-            <a href="teacher-dashboard" class="mobile-nav-link active" aria-current="page"><i class="ti ti-layout-dashboard"></i><span>Ù„ÙˆØ­Ø© Ø§Ù„Ù…Ø¹Ù„Ù…</span></a>
-            <a href="assistant-dashboard" class="mobile-nav-link"><i class="ti ti-users"></i><span>Ù…ØªØ§Ø¨Ø¹Ø© Ø§Ù„Ø·Ù„Ø§Ø¨</span></a>
-            <a href="attendance" class="mobile-nav-link" data-school-only="true"><i class="ti ti-calendar-check"></i><span>Ø§Ù„Ø­Ø¶ÙˆØ±</span></a>
-            <a href="assistant" class="mobile-nav-link"><i class="ti ti-message-circle-question"></i><span>Ø£Ø³Ø¦Ù„Ø© Ø§Ù„Ø·Ù„Ø§Ø¨</span></a>
+            <a href="teacher-dashboard" class="mobile-nav-link active" aria-current="page"><i class="ti ti-layout-dashboard"></i><span>لوحة المعلم</span></a>
+            <a href="assistant-dashboard" class="mobile-nav-link"><i class="ti ti-users"></i><span>متابعة الطلاب</span></a>
+            <a href="attendance" class="mobile-nav-link" data-school-only="true"><i class="ti ti-calendar-check"></i><span>الحضور</span></a>
+            <a href="assistant" class="mobile-nav-link"><i class="ti ti-message-circle-question"></i><span>أسئلة الطلاب</span></a>
             <div class="mobile-menu-auth" id="mobileAuthGuest" style="display:none;"></div>
             <div class="mobile-menu-auth" id="mobileAuthUser" style="display:flex;">
-                <button onclick="handleLogout ? handleLogout() : logout()" class="mobile-nav-link" style="background:none;border:none;cursor:pointer;width:100%;text-align:right;color:#dc2626;font-family:inherit;font-weight:800;">ðŸšª ØªØ³Ø¬ÙŠÙ„ Ø®Ø±ÙˆØ¬</button>
+                <button onclick="handleLogout ? handleLogout() : logout()" class="mobile-nav-link" style="background:none;border:none;cursor:pointer;width:100%;text-align:right;color:#dc2626;font-family:inherit;font-weight:800;">🚪 تسجيل خروج</button>
             </div>
         </div>
     </header>
@@ -1539,60 +1539,60 @@
     <div class="dash-sidebar-backdrop" id="dashSidebarBackdrop" onclick="toggleSidebar(false)"></div>
 
     <!-- Mobile & Collapsed Sidebar Trigger -->
-    <button class="sidebar-mobile-toggle" onclick="toggleSidebar()" aria-controls="dashSidebar" aria-expanded="false" aria-label="Ø§Ù„Ù‚Ø§Ø¦Ù…Ø© Ø§Ù„Ø¬Ø§Ù†Ø¨ÙŠØ©">
+    <button class="sidebar-mobile-toggle" onclick="toggleSidebar()" aria-controls="dashSidebar" aria-expanded="false" aria-label="القائمة الجانبية">
         <i class="ti ti-layout-sidebar-right"></i>
-        <span>Ø§Ù„Ù‚Ø§Ø¦Ù…Ø© Ø§Ù„Ø¬Ø§Ù†Ø¨ÙŠØ©</span>
+        <span>القائمة الجانبية</span>
     </button>
 
-    <!-- â•â•â•â• DASHBOARD MASTER LAYOUT â•â•â•â• -->
+    <!-- ════ DASHBOARD MASTER LAYOUT ════ -->
     <div class="dash-layout">
-        <!-- â”€â”€ SIDEBAR (Ø´Ø±ÙŠØ· Ø§Ù„Ø£Ø¯ÙˆØ§Øª Ø§Ù„Ø¬Ø§Ù†Ø¨ÙŠ) â”€â”€ -->
+        <!-- ── SIDEBAR (شريط الأدوات الجانبي) ── -->
         <aside class="dash-sidebar" id="dashSidebar">
             <div class="dash-sidebar-top-controls">
-                <span style="font-size:0.85rem; font-weight:800; color:var(--dash-muted);">Ù‚Ø§Ø¦Ù…Ø© Ø§Ù„Ù…Ø¹Ù„Ù…</span>
-                <button type="button" class="dash-sidebar-close" onclick="toggleSidebar(false)" aria-label="Ø¥Ø®ÙØ§Ø¡ Ø§Ù„Ù‚Ø§Ø¦Ù…Ø© Ø§Ù„Ø¬Ø§Ù†Ø¨ÙŠØ©">âœ•</button>
+                <span style="font-size:0.85rem; font-weight:800; color:var(--dash-muted);">قائمة المعلم</span>
+                <button type="button" class="dash-sidebar-close" onclick="toggleSidebar(false)" aria-label="إخفاء القائمة الجانبية">✕</button>
             </div>
             <!-- Teacher Profile Card -->
             <div class="sidebar-teacher-card">
-                <img id="sidebarAvatarImg" class="sidebar-avatar" src="" alt="Ø§Ù„Ù…Ø¯Ø±Ø³" style="display:none;" onerror="this.onerror=null; this.src='imges/edge-square.jpg';">
-                <div id="sidebarAvatarFallback" class="sidebar-avatar">Ù…</div>
+                <img id="sidebarAvatarImg" class="sidebar-avatar" src="" alt="المدرس" style="display:none;" onerror="this.onerror=null; this.src='imges/edge-square.jpg';">
+                <div id="sidebarAvatarFallback" class="sidebar-avatar">م</div>
                 <div style="min-width:0; flex:1;">
-                    <div class="sidebar-teacher-name" id="sidebarTeacherName">Ø­Ø³Ø§Ø¨ Ø§Ù„Ù…Ø¹Ù„Ù…</div>
-                    <span class="sidebar-teacher-sub" id="sidebarTeacherSubject">Ø§Ù„Ù…Ø§Ø¯Ø© Ø§Ù„Ø¯Ø±Ø§Ø³ÙŠØ©</span>
+                    <div class="sidebar-teacher-name" id="sidebarTeacherName">حساب المعلم</div>
+                    <span class="sidebar-teacher-sub" id="sidebarTeacherSubject">المادة الدراسية</span>
                 </div>
             </div>
 
             <!-- Navigation Menu with Categories -->
             <div class="sidebar-menu">
-                <!-- Group 1: Ø§Ù„Ø±Ø¦ÙŠØ³ÙŠØ© ÙˆØ§Ù„Ù…Ø§Ù„ÙŠØ© -->
+                <!-- Group 1: الرئيسية والمالية -->
                 <div class="sidebar-section-title">
-                    <span>Ø§Ù„Ø±Ø¦ÙŠØ³ÙŠØ© ÙˆØ§Ù„Ù…Ø§Ù„ÙŠØ©</span>
+                    <span>الرئيسية والمالية</span>
                 </div>
 
                 <button class="sidebar-link active" onclick="activateTab('overview', this)">
                     <div class="sidebar-link-content">
                         <i class="ti ti-layout-dashboard"></i>
-                        <span>Ù†Ø¸Ø±Ø© Ø¹Ø§Ù…Ø© ÙˆØ§Ù„Ù†Ø³Ø¨</span>
+                        <span>نظرة عامة والنسب</span>
                     </div>
                 </button>
 
                 <button class="sidebar-link" onclick="activateTab('sales', this)">
                     <div class="sidebar-link-content">
                         <i class="ti ti-chart-line"></i>
-                        <span>Ø§Ù„Ù…Ø¨ÙŠØ¹Ø§Øª ÙˆØ§Ù„Ø¥Ø­ØµØ§Ø¦ÙŠØ§Øª</span>
+                        <span>المبيعات والإحصائيات</span>
                     </div>
-                    <span class="sidebar-badge badge-currency" id="sideBadgeSales">0 Ø¬</span>
+                    <span class="sidebar-badge badge-currency" id="sideBadgeSales">0 ج</span>
                 </button>
 
-                <!-- Group 2: Ø§Ù„Ù…Ø­ØªÙˆÙ‰ ÙˆØ§Ù„Ø§Ù…ØªØ­Ø§Ù†Ø§Øª -->
+                <!-- Group 2: المحتوى والامتحانات -->
                 <div class="sidebar-section-title">
-                    <span>Ø§Ù„Ù…Ø­ØªÙˆÙ‰ ÙˆØ§Ù„Ø§Ù…ØªØ­Ø§Ù†Ø§Øª</span>
+                    <span>المحتوى والامتحانات</span>
                 </div>
 
                 <button class="sidebar-link" onclick="activateTab('videos', this)">
                     <div class="sidebar-link-content">
                         <i class="ti ti-video"></i>
-                        <span>Ø§Ù„ÙÙŠØ¯ÙŠÙˆÙ‡Ø§Øª ÙˆØ§Ù„Ù…Ø´Ø§Ù‡Ø¯Ø§Øª</span>
+                        <span>الفيديوهات والمشاهدات</span>
                     </div>
                     <span class="sidebar-badge" id="sideBadgeVideos">0</span>
                 </button>
@@ -1600,7 +1600,7 @@
                 <button class="sidebar-link" onclick="activateTab('exams', this)">
                     <div class="sidebar-link-content">
                         <i class="ti ti-file-certificate"></i>
-                        <span>Ø§Ù„Ø§Ù…ØªØ­Ø§Ù†Ø§Øª ÙˆØ§Ù„Ø¯Ø±Ø¬Ø§Øª</span>
+                        <span>الامتحانات والدرجات</span>
                     </div>
                     <span class="sidebar-badge" id="sideBadgeExams">0</span>
                 </button>
@@ -1608,20 +1608,20 @@
                 <button class="sidebar-link" onclick="activateTab('questions', this)">
                     <div class="sidebar-link-content">
                         <i class="ti ti-messages"></i>
-                        <span>Ø§Ø³ØªÙØ³Ø§Ø±Ø§Øª Ø§Ù„Ø·Ù„Ø§Ø¨</span>
+                        <span>استفسارات الطلاب</span>
                     </div>
                     <span class="sidebar-badge" id="sideBadgeQuestions">0</span>
                 </button>
 
-                <!-- Group 3: Ø´Ø¤ÙˆÙ† Ø§Ù„Ø·Ù„Ø§Ø¨ ÙˆØ§Ù„Ø³Ù†Ø§ØªØ± -->
+                <!-- Group 3: شؤون الطلاب والسناتر -->
                 <div class="sidebar-section-title">
-                    <span id="sideTeacherStudentSectionTitle">Ø§Ù„Ø·Ù„Ø§Ø¨ ÙˆØ§Ù„Ø³Ù†Ø§ØªØ±</span>
+                    <span id="sideTeacherStudentSectionTitle">الطلاب والسناتر</span>
                 </div>
 
                 <button class="sidebar-link" data-school-only="true" onclick="activateTab('centers', this)">
                     <div class="sidebar-link-content">
                         <i class="ti ti-map-pin"></i>
-                        <span>Ø£Ù…Ø§ÙƒÙ† ÙˆØ³Ù†Ø§ØªØ± Ø§Ù„Ø·Ù„Ø§Ø¨</span>
+                        <span>أماكن وسناتر الطلاب</span>
                     </div>
                     <span class="sidebar-badge" id="sideBadgeCenters">0</span>
                 </button>
@@ -1629,15 +1629,15 @@
                 <a href="assistant-dashboard" target="_blank" class="sidebar-link" style="text-decoration:none;">
                     <div class="sidebar-link-content">
                         <i class="ti ti-layout-dashboard"></i>
-                        <span>Ù„ÙˆØ­Ø© ÙˆØ³Ø¬Ù„Ø§Øª Ø§Ù„Ù…Ø³Ø§Ø¹Ø¯</span>
+                        <span>لوحة وسجلات المساعد</span>
                     </div>
-                    <span class="sidebar-badge" style="background:var(--dash-primary); color:#fff; font-weight:800;">Ø¬Ø¯ÙŠØ¯</span>
+                    <span class="sidebar-badge" style="background:var(--dash-primary); color:#fff; font-weight:800;">جديد</span>
                 </a>
 
                 <button class="sidebar-link" onclick="activateTab('students', this)">
                     <div class="sidebar-link-content">
                         <i class="ti ti-user-x"></i>
-                        <span>Ø§Ù„Ø·Ù„Ø¨Ø© ØºÙŠØ± Ø§Ù„Ù…ÙØ¹Ù„ÙŠÙ†</span>
+                        <span>الطلبة غير المفعلين</span>
                     </div>
                     <span class="sidebar-badge badge-warning" id="sideBadgeInactive">0</span>
                 </button>
@@ -1645,35 +1645,35 @@
 
             <!-- Sidebar Footer -->
             <div class="sidebar-footer">
-                <a href="/" class="sidebar-footer-link" title="Ø§Ù„Ù…Ù†ØµØ© Ø§Ù„Ø±Ø¦ÙŠØ³ÙŠØ©">
+                <a href="/" class="sidebar-footer-link" title="المنصة الرئيسية">
                     <i class="ti ti-home"></i>
-                    <span>Ø§Ù„Ù…Ù†ØµØ© Ø§Ù„Ø±Ø¦ÙŠØ³ÙŠØ©</span>
+                    <span>المنصة الرئيسية</span>
                 </a>
                 <button class="sidebar-logout-btn" onclick="logout()">
                     <i class="ti ti-logout"></i>
-                    <span>ØªØ³Ø¬ÙŠÙ„ Ø§Ù„Ø®Ø±ÙˆØ¬</span>
+                    <span>تسجيل الخروج</span>
                 </button>
             </div>
         </aside>
 
-        <!-- â”€â”€ MAIN CONTENT (Ù…Ø³Ø§Ø­Ø© Ø§Ù„Ø¹Ù…Ù„ ÙˆØ§Ù„Ù…Ø­ØªÙˆÙ‰) â”€â”€ -->
+        <!-- ── MAIN CONTENT (مساحة العمل والمحتوى) ── -->
         <main class="dash-main">
             <!-- Loading Indicator -->
             <div id="dashLoader" style="text-align:center; padding:100px 20px;">
                 <div style="width:48px; height:48px; border:4px solid rgba(26,107,219,0.2); border-top-color:#1a6bdb; border-radius:50%; animation:spin 0.8s linear infinite; margin:0 auto 16px;"></div>
-                <h3 style="font-size:1.15rem; font-weight:800;">Ø¬Ø§Ø±ÙŠ ØªØ­Ù…ÙŠÙ„ Ù„ÙˆØ­Ø© Ø§Ù„Ù…Ø¤Ø´Ø±Ø§Øª ÙˆØ§Ù„Ø³Ù†Ø§ØªØ±...</h3>
+                <h3 style="font-size:1.15rem; font-weight:800;">جاري تحميل لوحة المؤشرات والسناتر...</h3>
             </div>
 
             <div id="dashContent" style="display:none;">
                 <!-- Hero Welcome Banner -->
                 <div class="teacher-hero-banner">
                     <div>
-                        <h1 class="hero-welcome-h1" id="heroGreeting">Ù…Ø±Ø­Ø¨Ø§Ù‹ Ø¨Ùƒ Ø£Ø³ØªØ§Ø°Ù†Ø§ âœ¨</h1>
-                        <p class="hero-welcome-p" id="heroSubjectText">Ù…ØªØ§Ø¨Ø¹Ø© ØªÙØ§Ø¹Ù„ÙŠØ© Ù„Ø­Ø¶ÙˆØ± Ø§Ù„Ø·Ù„Ø§Ø¨ ÙˆØ§Ù„Ø³Ù†Ø§ØªØ± ÙˆØ§Ù„Ø§Ù…ØªØ­Ø§Ù†Ø§Øª ÙˆØ§Ù„Ù…Ø´Ø§Ù‡Ø¯Ø§Øª</p>
+                        <h1 class="hero-welcome-h1" id="heroGreeting">مرحباً بك أستاذنا ✨</h1>
+                        <p class="hero-welcome-p" id="heroSubjectText">متابعة تفاعلية لحضور الطلاب والسناتر والامتحانات والمشاهدات</p>
                         <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap; margin-top:12px;">
                             <div id="heroProfileLinkWrap"></div>
                             <div id="adminTeacherSwitcherArea" style="display:none; background:rgba(0,0,0,0.2); padding:6px 14px; border-radius:50px; border:1px solid rgba(255,255,255,0.2);">
-                                <span style="font-size:0.85rem; font-weight:800; color:#cbd5e1; margin-left:6px;"><i class="ti ti-switch-horizontal"></i> ØªØ¨Ø¯ÙŠÙ„ Ø§Ù„Ù…Ø¹Ù„Ù…:</span>
+                                <span style="font-size:0.85rem; font-weight:800; color:#cbd5e1; margin-left:6px;"><i class="ti ti-switch-horizontal"></i> تبديل المعلم:</span>
                                 <select id="adminTeacherSelect" onchange="location.href='teacher-dashboard?teacherId=' + this.value" style="background:#1e293b; color:#fff; border:1px solid #475569; padding:4px 10px; border-radius:8px; font-weight:700; font-family:inherit; outline:none; cursor:pointer;">
                                 </select>
                             </div>
@@ -1682,66 +1682,66 @@
                     <div class="hero-stat-badge">
                         <i class="ti ti-activity" style="font-size:1.8rem; color:#38bdf8;"></i>
                         <div>
-                            <div style="font-size:0.78rem; color:#bfdbfe; font-weight:700;">Ù…Ø¹Ø¯Ù„ Ù†Ø´Ø§Ø· Ø§Ù„Ø·Ù„Ø§Ø¨</div>
+                            <div style="font-size:0.78rem; color:#bfdbfe; font-weight:700;">معدل نشاط الطلاب</div>
                             <div style="font-family:'Outfit'; font-size:1.35rem; font-weight:900;" id="heroActiveRate">0%</div>
                         </div>
                     </div>
                 </div>
 
-                <!-- â•â•â•â• SMART PERCENTAGE METRICS (Ù†Ø³Ø¨ ÙˆØ¹Ø¯Ø¯ Ø§Ù„Ø·Ù„Ø§Ø¨ ÙˆØ§Ù„ÙØ¹Ø§Ù„ÙŠÙ†) â•â•â•â• -->
+                <!-- ════ SMART PERCENTAGE METRICS (نسب وعدد الطلاب والفعالين) ════ -->
                 <div class="metrics-grid">
                     <!-- Metric 1: Total & Active Students -->
                     <div class="metric-card">
                         <div class="metric-top">
                             <div class="metric-icon-wrap blue"><i class="ti ti-users-group"></i></div>
-                            <span class="pct-pill good" id="metricActivePct">0% Ù†Ø´Ø§Ø·</span>
+                            <span class="pct-pill good" id="metricActivePct">0% نشاط</span>
                         </div>
                         <div>
                             <div class="metric-main-val" id="metricActiveCount">0</div>
-                            <div class="metric-title">Ø§Ù„Ø·Ù„Ø§Ø¨ Ø§Ù„ÙØ¹Ù‘Ø§Ù„ÙŠÙ† (Ø§Ù„Ù…ØªÙØ§Ø¹Ù„ÙŠÙ†)</div>
+                            <div class="metric-title">الطلاب الفعّالين (المتفاعلين)</div>
                             <div class="metric-progress-track">
                                 <div class="metric-progress-bar bar-blue" id="metricActiveBar" style="width:0%;"></div>
                             </div>
                             <div class="metric-subtext">
-                                <span>Ø¥Ø¬Ù…Ø§Ù„ÙŠ Ø§Ù„Ù…Ø³Ø¬Ù„ÙŠÙ†: <b id="metricTotalRegistered">0</b></span>
+                                <span>إجمالي المسجلين: <b id="metricTotalRegistered">0</b></span>
                                 <span id="metricActiveRatioText">0 / 0</span>
                             </div>
                         </div>
                     </div>
 
-                    <!-- Metric 2: Attendance Rate (Ù†Ø³Ø¨Ø© Ø§Ù„Ø­Ø¶ÙˆØ±) -->
+                    <!-- Metric 2: Attendance Rate (نسبة الحضور) -->
                     <div class="metric-card">
                         <div class="metric-top">
                             <div class="metric-icon-wrap emerald"><i class="ti ti-qrcode"></i></div>
-                            <span class="pct-pill good" id="metricAttendPct">0% Ø­Ø¶ÙˆØ±</span>
+                            <span class="pct-pill good" id="metricAttendPct">0% حضور</span>
                         </div>
                         <div>
                             <div class="metric-main-val" id="metricAttendCount">0</div>
-                            <div class="metric-title" id="metricAttendTitle">Ù…Ø±Ø§Øª Ø§Ù„Ø­Ø¶ÙˆØ± Ø§Ù„Ù…Ø³Ø¬Ù„Ø© Ø¨Ø§Ù„Ø³Ù†Ø§ØªØ±</div>
+                            <div class="metric-title" id="metricAttendTitle">مرات الحضور المسجلة بالسناتر</div>
                             <div class="metric-progress-track">
                                 <div class="metric-progress-bar bar-emerald" id="metricAttendBar" style="width:0%;"></div>
                             </div>
                             <div class="metric-subtext">
-                                <span>Ù†Ø³Ø¨Ø© Ø§Ù„Ø­Ø¶ÙˆØ± Ø§Ù„ØªÙ‚Ø¯ÙŠØ±ÙŠØ©</span>
-                                <span id="metricAttendSub">0 Ø·Ø§Ù„Ø¨</span>
+                                <span>نسبة الحضور التقديرية</span>
+                                <span id="metricAttendSub">0 طالب</span>
                             </div>
                         </div>
                     </div>
 
-                    <!-- Metric 3: Pass Rate (Ù†Ø³Ø¨Ø© Ø§Ù„Ù†Ø¬Ø§Ø­ Ø§Ù„Ø¹Ø§Ù…Ø©) -->
+                    <!-- Metric 3: Pass Rate (نسبة النجاح العامة) -->
                     <div class="metric-card">
                         <div class="metric-top">
                             <div class="metric-icon-wrap purple"><i class="ti ti-award"></i></div>
-                            <span class="pct-pill info" id="metricPassRate">0% Ù†Ø¬Ø§Ø­</span>
+                            <span class="pct-pill info" id="metricPassRate">0% نجاح</span>
                         </div>
                         <div>
                             <div class="metric-main-val" id="metricExamResultsCount">0</div>
-                            <div class="metric-title">Ø¥Ø¬Ù…Ø§Ù„ÙŠ Ù†ØªØ§Ø¦Ø¬ ÙˆØ§Ø®ØªØ¨Ø§Ø±Ø§Øª Ø§Ù„Ø·Ù„Ø§Ø¨</div>
+                            <div class="metric-title">إجمالي نتائج واختبارات الطلاب</div>
                             <div class="metric-progress-track">
                                 <div class="metric-progress-bar bar-purple" id="metricPassBar" style="width:0%;"></div>
                             </div>
                             <div class="metric-subtext">
-                                <span>Ù…ØªÙˆØ³Ø· Ø¯Ø±Ø¬Ø§Øª Ø§Ù„Ø·Ù„Ø§Ø¨</span>
+                                <span>متوسط درجات الطلاب</span>
                                 <span id="metricAvgScore">0%</span>
                             </div>
                         </div>
@@ -1751,46 +1751,46 @@
                     <div class="metric-card">
                         <div class="metric-top">
                             <div class="metric-icon-wrap orange"><i class="ti ti-player-play"></i></div>
-                            <span class="pct-pill warning" id="metricInquiriesCount">0 Ø³Ø¤Ø§Ù„</span>
+                            <span class="pct-pill warning" id="metricInquiriesCount">0 سؤال</span>
                         </div>
                         <div>
                             <div class="metric-main-val" id="metricTotalViews">0</div>
-                            <div class="metric-title">Ø¥Ø¬Ù…Ø§Ù„ÙŠ Ù…Ø´Ø§Ù‡Ø¯Ø§Øª Ø§Ù„Ø­ØµØµ ÙˆØ§Ù„Ø¯Ø±ÙˆØ³</div>
+                            <div class="metric-title">إجمالي مشاهدات الحصص والدروس</div>
                             <div class="metric-progress-track">
                                 <div class="metric-progress-bar bar-orange" id="metricViewsBar" style="width:0%;"></div>
                             </div>
                             <div class="metric-subtext">
-                                <span>Ø¹Ø¯Ø¯ Ø§Ù„ÙÙŠØ¯ÙŠÙˆÙ‡Ø§Øª Ø§Ù„Ù…Ø±ÙÙˆØ¹Ø©</span>
-                                <span id="metricVideosCount">0 ÙÙŠØ¯ÙŠÙˆ</span>
+                                <span>عدد الفيديوهات المرفوعة</span>
+                                <span id="metricVideosCount">0 فيديو</span>
                             </div>
                         </div>
                     </div>
                 </div>
 
-                <!-- â•â•â•â• TAB 1: OVERVIEW & CHARTS â•â•â•â• -->
+                <!-- ════ TAB 1: OVERVIEW & CHARTS ════ -->
                 <div id="tab-overview" class="tab-content-area active">
                     <!-- Platform Overview Donut & Active vs Inactive -->
                     <div class="dash-charts-grid-2" style="margin-bottom: 24px;">
                         <div class="dash-widget-box">
                             <div class="widget-header">
-                                <h3><i class="ti ti-chart-pie"></i> Ù†Ø¸Ø±Ø© Ø¹Ø§Ù…Ø© Ø¹Ù„Ù‰ Ø§Ù„Ù…Ù†ØµØ©</h3>
+                                <h3><i class="ti ti-chart-pie"></i> نظرة عامة على المنصة</h3>
                             </div>
                             <div class="widget-body">
                                 <div class="platform-donut-wrap" style="height: 200px;">
                                     <canvas id="chartPlatformOverview"></canvas>
                                 </div>
                                 <div class="platform-donut-legend">
-                                    <span class="p-legend-item"><span class="p-dot" style="background:#6366f1"></span>Ø§Ù„Ù…Ø¯Ø±Ø³ÙŠÙ†</span>
-                                    <span class="p-legend-item"><span class="p-dot" style="background:#f87171"></span>Ø§Ù„Ø·Ù„Ø¨Ø©</span>
-                                    <span class="p-legend-item"><span class="p-dot" style="background:#14b8a6"></span>Ø§Ù„ÙƒÙˆØ±Ø³Ø§Øª</span>
-                                    <span class="p-legend-item"><span class="p-dot" style="background:#f59e0b"></span>Ø§Ù„Ù…Ø­Ø§Ø¶Ø±Ø§Øª</span>
+                                    <span class="p-legend-item"><span class="p-dot" style="background:#6366f1"></span>المدرسين</span>
+                                    <span class="p-legend-item"><span class="p-dot" style="background:#f87171"></span>الطلبة</span>
+                                    <span class="p-legend-item"><span class="p-dot" style="background:#14b8a6"></span>الكورسات</span>
+                                    <span class="p-legend-item"><span class="p-dot" style="background:#f59e0b"></span>المحاضرات</span>
                                 </div>
                             </div>
                         </div>
 
                         <div class="dash-widget-box">
                             <div class="widget-header">
-                                <h3><i class="ti ti-user-check"></i> Ù†Ø³Ø¨Ø© Ø§Ù„Ø·Ù„Ø§Ø¨ Ø§Ù„ÙØ¹Ù‘Ø§Ù„ÙŠÙ† Ù…Ù‚Ø§Ø¨Ù„ ØºÙŠØ± Ø§Ù„ÙØ¹Ù‘Ø§Ù„ÙŠÙ†</h3>
+                                <h3><i class="ti ti-user-check"></i> نسبة الطلاب الفعّالين مقابل غير الفعّالين</h3>
                             </div>
                             <div class="widget-body">
                                 <div style="position:relative; height: 200px;">
@@ -1799,11 +1799,11 @@
                                 <div class="active-students-pills-row">
                                     <div class="active-pill-box">
                                         <span class="active-num-badge teal" id="badgeActiveCount">0</span>
-                                        <span style="font-size:0.8rem; font-weight:700; color:var(--dash-muted);">Ø§Ø´ØªØ±ÙˆØ§ Ø§Ø´ØªØ±Ø§ÙƒØ§Øª</span>
+                                        <span style="font-size:0.8rem; font-weight:700; color:var(--dash-muted);">اشتروا اشتراكات</span>
                                     </div>
                                     <div class="active-pill-box">
                                         <span class="active-num-badge" style="background:rgba(148,163,184,0.2); color:var(--dash-text);" id="badgeInactiveCount">0</span>
-                                        <span style="font-size:0.8rem; font-weight:700; color:var(--dash-muted);">Ù…Ø³Ø¬Ù„ÙŠÙ† ÙÙ‚Ø·</span>
+                                        <span style="font-size:0.8rem; font-weight:700; color:var(--dash-muted);">مسجلين فقط</span>
                                     </div>
                                 </div>
                             </div>
@@ -1816,9 +1816,9 @@
                             <div class="section-title-wrap">
                                 <h2>
                                     <i class="ti ti-trophy" style="color:#eab308"></i>
-                                    Ù„ÙˆØ­Ø© Ø´Ø±Ù Ø§Ù„Ø£ÙˆØ§Ø¦Ù„ (Ø§Ù„Ù…ØªÙÙˆÙ‚ÙŠÙ† Ø¯Ø±Ø§Ø³ÙŠØ§Ù‹)
+                                    لوحة شرف الأوائل (المتفوقين دراسياً)
                                 </h2>
-                                <p>Ø£Ø¹Ù„Ù‰ Ø§Ù„Ø·Ù„Ø§Ø¨ Ø§Ù„Ø­Ø§ØµÙ„ÙŠÙ† Ø¹Ù„Ù‰ Ø¯Ø±Ø¬Ø§Øª Ù…ØªÙÙˆÙ‚Ø© Ù…Ø¹ Ø¥Ù…ÙƒØ§Ù†ÙŠØ© Ø§Ù„ØªÙ‡Ù†Ø¦Ø© Ø§Ù„Ù…Ø¨Ø§Ø´Ø±Ø©</p>
+                                <p>أعلى الطلاب الحاصلين على درجات متفوقة مع إمكانية التهنئة المباشرة</p>
                             </div>
                         </div>
                         <div id="topStudentsListWrap" class="centers-breakdown-list">
@@ -1830,7 +1830,7 @@
                     <div class="dash-charts-grid-2" style="margin-bottom: 24px;">
                         <div class="dash-widget-box" data-school-only="true">
                             <div class="widget-header">
-                                <h3><i class="ti ti-school"></i> ØªÙˆØ²ÙŠØ¹ Ø§Ù„ØµÙÙˆÙ Ø§Ù„Ø¯Ø±Ø§Ø³ÙŠØ© (Top 3)</h3>
+                                <h3><i class="ti ti-school"></i> توزيع الصفوف الدراسية (Top 3)</h3>
                             </div>
                             <div class="widget-body">
                                 <div style="height: 180px;">
@@ -1842,7 +1842,7 @@
 
                         <div class="dash-widget-box">
                             <div class="widget-header">
-                                <h3><i class="ti ti-map-pins"></i> Ø£Ø¹Ù„Ù‰ 10 Ù…Ø­Ø§ÙØ¸Ø§Øª ØªØ³Ø¬ÙŠÙ„Ø§Ù‹</h3>
+                                <h3><i class="ti ti-map-pins"></i> أعلى 10 محافظات تسجيلاً</h3>
                             </div>
                             <div class="widget-body" style="height: 280px;">
                                 <canvas id="chartTopGovs"></canvas>
@@ -1854,8 +1854,8 @@
                     <div class="dash-charts-grid-2">
                         <div class="dash-widget-box">
                             <div class="widget-header">
-                                <h3><i class="ti ti-video"></i> Ø¢Ø®Ø± Ø§Ù„Ù…Ø­Ø§Ø¶Ø±Ø§Øª Ø§Ù„Ù…Ø¶Ø§ÙØ©</h3>
-                                <a href="#" onclick="activateTab('videos'); return false;" class="widget-header-link">Ø¹Ø±Ø¶ Ø§Ù„ÙƒÙ„</a>
+                                <h3><i class="ti ti-video"></i> آخر المحاضرات المضافة</h3>
+                                <a href="#" onclick="activateTab('videos'); return false;" class="widget-header-link">عرض الكل</a>
                             </div>
                             <div class="widget-body" style="padding: 12px 16px;">
                                 <div class="recent-items-list" id="recentLecturesList">
@@ -1866,7 +1866,7 @@
 
                         <div class="dash-widget-box">
                             <div class="widget-header">
-                                <h3><i class="ti ti-user-plus"></i> Ø¢Ø®Ø± Ø§Ù„Ø·Ù„Ø§Ø¨ Ø§Ù„Ù…Ø³Ø¬Ù„ÙŠÙ†</h3>
+                                <h3><i class="ti ti-user-plus"></i> آخر الطلاب المسجلين</h3>
                             </div>
                             <div class="widget-body" style="padding: 12px 16px;">
                                 <div class="recent-items-list" id="recentStudentsList"></div>
@@ -1875,35 +1875,35 @@
                     </div>
                 </div>
 
-                <!-- â•â•â•â• TAB 2: SALES & FINANCIAL ANALYTICS â•â•â•â• -->
+                <!-- ════ TAB 2: SALES & FINANCIAL ANALYTICS ════ -->
                 <div id="tab-sales" class="tab-content-area">
                     <div id="salesSummaryWrap" style="margin-bottom: 24px;">
                         <!-- Sales Summary Box -->
                         <div class="dash-widget-box" style="margin-bottom: 24px; padding: 24px;">
                             <div class="sales-grand-card">
-                                <div class="grand-card-label">Ø¥Ø¬Ù…Ø§Ù„ÙŠ Ø§Ù„Ù…Ø¨ÙŠØ¹Ø§Øª Ø§Ù„Ù…Ø­Ù‚Ù‚Ø©</div>
-                                <div class="grand-card-val" id="salesGrandVal">0 Ø¬</div>
+                                <div class="grand-card-label">إجمالي المبيعات المحققة</div>
+                                <div class="grand-card-val" id="salesGrandVal">0 ج</div>
                             </div>
                             <div class="sales-sub-grid">
                                 <div class="sales-sub-card">
-                                    <div class="sub-card-title">Ù…Ø¨ÙŠØ¹Ø§Øª Ø§Ù„ÙƒÙˆØ±Ø³Ø§Øª</div>
+                                    <div class="sub-card-title">مبيعات الكورسات</div>
                                     <div class="sub-card-val" id="subSalesCoursesVal">0</div>
-                                    <div class="sub-card-ops" id="subSalesCoursesOps">0 Ø¹Ù…Ù„ÙŠØ©</div>
+                                    <div class="sub-card-ops" id="subSalesCoursesOps">0 عملية</div>
                                 </div>
                                 <div class="sales-sub-card">
-                                    <div class="sub-card-title">Ù…Ø¨ÙŠØ¹Ø§Øª Ø§Ù„Ø¨Ø§ÙƒØ¯Ø¬Ø§Øª</div>
+                                    <div class="sub-card-title">مبيعات الباكدجات</div>
                                     <div class="sub-card-val" id="subSalesPackagesVal">0</div>
-                                    <div class="sub-card-ops" id="subSalesPackagesOps">0 Ø¹Ù…Ù„ÙŠØ©</div>
+                                    <div class="sub-card-ops" id="subSalesPackagesOps">0 عملية</div>
                                 </div>
                                 <div class="sales-sub-card">
-                                    <div class="sub-card-title">Ù…Ø¨ÙŠØ¹Ø§Øª Ø§Ù„Ù…Ø­Ø§Ø¶Ø±Ø§Øª</div>
+                                    <div class="sub-card-title">مبيعات المحاضرات</div>
                                     <div class="sub-card-val" id="subSalesLecturesVal">0</div>
-                                    <div class="sub-card-ops" id="subSalesLecturesOps">0 Ø¹Ù…Ù„ÙŠØ©</div>
+                                    <div class="sub-card-ops" id="subSalesLecturesOps">0 عملية</div>
                                 </div>
                                 <div class="sales-sub-card">
-                                    <div class="sub-card-title">Ù…Ø¨ÙŠØ¹Ø§Øª Ø§Ù„Ø³Ù†Ø§ØªØ±</div>
+                                    <div class="sub-card-title">مبيعات السناتر</div>
                                     <div class="sub-card-val" id="subSalesCentersVal">0</div>
-                                    <div class="sub-card-ops" id="subSalesCentersOps">0 Ø¹Ù…Ù„ÙŠØ©</div>
+                                    <div class="sub-card-ops" id="subSalesCentersOps">0 عملية</div>
                                 </div>
                             </div>
                         </div>
@@ -1911,7 +1911,7 @@
                         <!-- Monthly Sales & Registrations Chart -->
                         <div class="dash-widget-box" style="margin-bottom: 24px;">
                             <div class="widget-header">
-                                <h3><i class="ti ti-chart-line"></i> Ø§Ù„Ù…Ø¨ÙŠØ¹Ø§Øª Ø§Ù„Ø´Ù‡Ø±ÙŠØ© ÙˆØªØ³Ø¬ÙŠÙ„Ø§Øª Ø§Ù„Ø·Ù„Ø¨Ø©</h3>
+                                <h3><i class="ti ti-chart-line"></i> المبيعات الشهرية وتسجيلات الطلبة</h3>
                             </div>
                             <div class="widget-body" style="height: 320px;">
                                 <canvas id="chartMonthlySales"></canvas>
@@ -1920,15 +1920,15 @@
                     </div>
                 </div>
 
-                <!-- â•â•â•â• TAB 3: VIDEOS & WATCHERS â•â•â•â• -->
+                <!-- ════ TAB 3: VIDEOS & WATCHERS ════ -->
                 <div id="tab-videos" class="tab-content-area">
                     <div class="dash-filter-row">
                         <div class="search-box-input">
                             <i class="ti ti-search"></i>
-                            <input type="text" id="searchVideosInput" placeholder="Ø§Ø¨Ø­Ø« Ø¨Ø§Ø³Ù… Ø§Ù„ÙÙŠØ¯ÙŠÙˆ Ø£Ùˆ Ø§Ù„Ø­ØµØ©..." oninput="filterVideosTab()">
+                            <input type="text" id="searchVideosInput" placeholder="ابحث باسم الفيديو أو الحصة..." oninput="filterVideosTab()">
                         </div>
                         <div style="font-weight:800; color:var(--dash-muted); font-size:0.92rem;">
-                            Ø¥Ø¬Ù…Ø§Ù„ÙŠ Ø§Ù„ÙÙŠØ¯ÙŠÙˆÙ‡Ø§Øª: <b id="tabVideosCount">0</b>
+                            إجمالي الفيديوهات: <b id="tabVideosCount">0</b>
                         </div>
                     </div>
                     <div id="videosAccordionWrap">
@@ -1936,19 +1936,19 @@
                     </div>
                 </div>
 
-                <!-- â•â•â•â• TAB 4: EXAMS & RESULTS â•â•â•â• -->
+                <!-- ════ TAB 4: EXAMS & RESULTS ════ -->
                 <div id="tab-exams" class="tab-content-area">
                     <div class="dash-filter-row">
                         <div class="search-box-input">
                             <i class="ti ti-search"></i>
-                            <input type="text" id="searchExamsInput" placeholder="Ø§Ø¨Ø­Ø« Ø¨Ø§Ø³Ù… Ø§Ù„Ø·Ø§Ù„Ø¨ Ø£Ùˆ Ø±Ù‚Ù… Ø§Ù„Ù‡Ø§ØªÙ..." oninput="filterExamsTable()">
+                            <input type="text" id="searchExamsInput" placeholder="ابحث باسم الطالب أو رقم الهاتف..." oninput="filterExamsTable()">
                         </div>
                         <div style="display:flex; align-items:center; gap:10px;">
                             <select id="selectExamFilter" onchange="filterExamsTable()" style="padding:9px 14px; border-radius:10px; border:1px solid var(--dash-border); font-family:inherit; font-weight:700; background:var(--dash-card); color:var(--dash-text);">
-                                <option value="ALL">Ø¬Ù…ÙŠØ¹ Ø§Ù„Ø§Ù…ØªØ­Ø§Ù†Ø§Øª</option>
+                                <option value="ALL">جميع الامتحانات</option>
                             </select>
                             <button onclick="exportExamsCSV()" style="padding:9px 16px; border-radius:10px; background:#f0fdf4; border:1px solid #86efac; color:#166534; font-family:inherit; font-weight:800; cursor:pointer; display:inline-flex; align-items:center; gap:6px;">
-                                <i class="ti ti-file-spreadsheet"></i> ØªØµØ¯ÙŠØ± Excel
+                                <i class="ti ti-file-spreadsheet"></i> تصدير Excel
                             </button>
                         </div>
                     </div>
@@ -1957,14 +1957,14 @@
                             <thead>
                                 <tr>
                                     <th>#</th>
-                                    <th>Ø§Ø³Ù… Ø§Ù„Ø·Ø§Ù„Ø¨</th>
-                                    <th>Ø§Ù„Ø§Ù…ØªØ­Ø§Ù†</th>
-                                    <th>Ø§Ù„ØµÙ Ø§Ù„Ø¯Ø±Ø§Ø³ÙŠ</th>
-                                    <th>Ø§Ù„Ù…Ø­Ø§ÙØ¸Ø©</th>
-                                    <th>Ø§Ù„Ù†Ø³Ø¨Ø© Ø§Ù„Ù…Ø¦ÙˆÙŠØ©</th>
-                                    <th>Ø§Ù„ØªÙ‚Ø¯ÙŠØ±</th>
-                                    <th>Ø§Ù„Ù‡Ø§ØªÙ</th>
-                                    <th>Ù…Ø±Ø§Ø³Ù„Ø©</th>
+                                    <th>اسم الطالب</th>
+                                    <th>الامتحان</th>
+                                    <th>الصف الدراسي</th>
+                                    <th>المحافظة</th>
+                                    <th>النسبة المئوية</th>
+                                    <th>التقدير</th>
+                                    <th>الهاتف</th>
+                                    <th>مراسلة</th>
                                 </tr>
                             </thead>
                             <tbody id="examResultsTbody">
@@ -1974,15 +1974,15 @@
                     </div>
                 </div>
 
-                <!-- â•â•â•â• TAB 5: STUDENT QUESTIONS â•â•â•â• -->
+                <!-- ════ TAB 5: STUDENT QUESTIONS ════ -->
                 <div id="tab-questions" class="tab-content-area">
                     <div class="dash-filter-row">
                         <div class="search-box-input">
                             <i class="ti ti-search"></i>
-                            <input type="text" id="searchQuestionsInput" placeholder="Ø§Ø¨Ø­Ø« ÙÙŠ Ø£Ø³Ø¦Ù„Ø© Ø§Ù„Ø·Ù„Ø§Ø¨..." oninput="filterQuestionsTab()">
+                            <input type="text" id="searchQuestionsInput" placeholder="ابحث في أسئلة الطلاب..." oninput="filterQuestionsTab()">
                         </div>
                         <div style="font-weight:800; color:var(--dash-muted); font-size:0.92rem;">
-                            Ø§Ù„Ø£Ø³Ø¦Ù„Ø© Ø§Ù„ÙˆØ§Ø±Ø¯Ø©: <b id="tabQuestionsCount">0</b>
+                            الأسئلة الواردة: <b id="tabQuestionsCount">0</b>
                         </div>
                     </div>
                     <div id="questionsCardsGrid" style="display:grid; grid-template-columns:repeat(auto-fill, minmax(320px, 1fr)); gap:16px;">
@@ -1990,7 +1990,7 @@
                     </div>
                 </div>
 
-                <!-- â•â•â•â• TAB 6: CENTERS & ATTENDANCE LOG â•â•â•â• -->
+                <!-- ════ TAB 6: CENTERS & ATTENDANCE LOG ════ -->
                 <div id="tab-centers" class="tab-content-area" data-school-only="true">
                     <!-- Circular Centers / Location Gauge -->
                     <div class="centers-attendance-section" style="margin-bottom: 24px;">
@@ -1998,13 +1998,13 @@
                             <div class="section-title-wrap">
                                 <h2>
                                     <i class="ti ti-chart-donut-filled" style="color:var(--dash-primary)"></i>
-                                    Ù…Ø¤Ø´Ø± ØªÙˆØ²ÙŠØ¹ ÙˆÙ†Ø³Ø¨ Ø­Ø¶ÙˆØ± Ø§Ù„Ø·Ù„Ø§Ø¨ Ø¨Ø§Ù„Ø£Ù…Ø§ÙƒÙ† ÙˆØ§Ù„Ø³Ù†Ø§ØªØ±
+                                    مؤشر توزيع ونسب حضور الطلاب بالأماكن والسناتر
                                 </h2>
-                                <p>Ù…Ø®Ø·Ø· Ø¯Ø§Ø¦Ø±ÙŠ ÙŠÙˆØ¶Ø­ Ù†Ø³Ø¨Ø© Ø§Ù„Ø·Ù„Ø§Ø¨ Ø§Ù„Ø­Ø§Ø¶Ø±ÙŠÙ† ÙÙŠ ÙƒÙ„ Ø³Ù†ØªØ± ÙˆÙ…Ø­Ø§ÙØ¸Ø© Ø¨Ù„ÙˆÙ† Ù…Ù…ÙŠØ²</p>
+                                <p>مخطط دائري يوضح نسبة الطلاب الحاضرين في كل سنتر ومحافظة بلون مميز</p>
                             </div>
                             <div class="toggle-group">
-                                <button class="toggle-btn active" id="btnToggleCenters" onclick="setAttendanceViewMode('centers')">Ø­Ø³Ø¨ Ø§Ù„Ø³Ù†Ø§ØªØ±</button>
-                                <button class="toggle-btn" id="btnToggleGovs" onclick="setAttendanceViewMode('govs')">Ø­Ø³Ø¨ Ø§Ù„Ù…Ø­Ø§ÙØ¸Ø§Øª</button>
+                                <button class="toggle-btn active" id="btnToggleCenters" onclick="setAttendanceViewMode('centers')">حسب السناتر</button>
+                                <button class="toggle-btn" id="btnToggleGovs" onclick="setAttendanceViewMode('govs')">حسب المحافظات</button>
                             </div>
                         </div>
 
@@ -2013,7 +2013,7 @@
                                 <canvas id="chartCentersDonut"></canvas>
                                 <div class="chart-center-cutout">
                                     <div class="cutout-number" id="cutoutTotalCount">0</div>
-                                    <div class="cutout-label" id="cutoutLabelText">Ø·Ø§Ù„Ø¨ Ù…Ø³Ø¬Ù„</div>
+                                    <div class="cutout-label" id="cutoutLabelText">طالب مسجل</div>
                                 </div>
                             </div>
                             <div class="centers-breakdown-list" id="centersBreakdownGrid">
@@ -2026,14 +2026,14 @@
                     <div class="dash-filter-row">
                         <div class="search-box-input">
                             <i class="ti ti-search"></i>
-                            <input type="text" id="attendanceSearchInput" placeholder="Ø§Ø¨Ø­Ø« Ø¨Ø§Ø³Ù… Ø§Ù„Ø·Ø§Ù„Ø¨ Ø£Ùˆ Ø§Ù„Ø³Ù†ØªØ±..." oninput="filterAttendanceLogs()">
+                            <input type="text" id="attendanceSearchInput" placeholder="ابحث باسم الطالب أو السنتر..." oninput="filterAttendanceLogs()">
                         </div>
                         <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
                             <a href="assistant-dashboard" target="_blank" style="text-decoration:none; display:inline-flex; align-items:center; gap:6px; background:var(--dash-primary); color:#fff; padding:7px 14px; border-radius:10px; font-weight:800; font-size:0.85rem; box-shadow:0 3px 10px rgba(26,107,219,0.2);">
-                                <i class="ti ti-layout-dashboard"></i> Ù„ÙˆØ­Ø© Ø§Ù„Ù…Ø³Ø§Ø¹Ø¯ ÙˆØ³Ø¬Ù„Ø§Øª Ø§Ù„Ø·Ù„Ø§Ø¨
+                                <i class="ti ti-layout-dashboard"></i> لوحة المساعد وسجلات الطلاب
                             </a>
                             <div style="font-weight:800; color:var(--dash-muted); font-size:0.92rem;">
-                                Ø¥Ø¬Ù…Ø§Ù„ÙŠ Ø§Ù„Ù…Ø³Ø¬Ù„ÙŠÙ† Ø¨Ø§Ù„Ø­Ø¶ÙˆØ±: <b id="totalAttendRecords">0</b>
+                                إجمالي المسجلين بالحضور: <b id="totalAttendRecords">0</b>
                             </div>
                         </div>
                     </div>
@@ -2043,14 +2043,14 @@
                             <thead>
                                 <tr>
                                     <th>#</th>
-                                    <th>Ø§Ø³Ù… Ø§Ù„Ø·Ø§Ù„Ø¨</th>
-                                    <th>Ø§Ù„Ø³Ù†ØªØ± / Ø§Ù„Ù…Ù‚Ø±</th>
-                                    <th>Ø§Ù„ÙŠÙˆÙ…</th>
-                                    <th>Ø§Ù„Ù…ÙŠØ¹Ø§Ø¯</th>
-                                    <th>Ø§Ù„ØµÙ Ø§Ù„Ø¯Ø±Ø§Ø³ÙŠ</th>
-                                    <th>ÙˆÙ‚Øª Ø§Ù„ØªØ³Ø¬ÙŠÙ„</th>
-                                    <th>Ù‡Ø§ØªÙ Ø§Ù„Ø·Ø§Ù„Ø¨</th>
-                                    <th>ØªÙˆØ§ØµÙ„ ÙˆØ§ØªØ³Ø§Ø¨</th>
+                                    <th>اسم الطالب</th>
+                                    <th>السنتر / المقر</th>
+                                    <th>اليوم</th>
+                                    <th>الميعاد</th>
+                                    <th>الصف الدراسي</th>
+                                    <th>وقت التسجيل</th>
+                                    <th>هاتف الطالب</th>
+                                    <th>تواصل واتساب</th>
                                 </tr>
                             </thead>
                             <tbody id="attendanceTableBody">
@@ -2060,12 +2060,12 @@
                     </div>
                 </div>
 
-                <!-- â•â•â•â• TAB 7: STUDENTS & INACTIVE TABLE â•â•â•â• -->
+                <!-- ════ TAB 7: STUDENTS & INACTIVE TABLE ════ -->
                 <div id="tab-students" class="tab-content-area">
                     <!-- Top Interactive Students Chart -->
                     <div class="dash-widget-box" style="margin-bottom: 24px;">
                         <div class="widget-header">
-                            <h3><i class="ti ti-flame"></i> Ø£ÙƒØ«Ø± Ø§Ù„Ø·Ù„Ø§Ø¨ ØªÙØ§Ø¹Ù„Ø§Ù‹ (Ù…Ø´Ø§Ù‡Ø¯Ø§Øª Ø§Ù„Ù…Ø­Ø§Ø¶Ø±Ø§Øª)</h3>
+                            <h3><i class="ti ti-flame"></i> أكثر الطلاب تفاعلاً (مشاهدات المحاضرات)</h3>
                         </div>
                         <div class="widget-body" style="height: 260px;">
                             <canvas id="chartTopInteractiveStudents"></canvas>
@@ -2075,23 +2075,23 @@
                     <!-- Inactive Students Table -->
                     <div class="dash-widget-box" id="tableInactiveStudentsWrap" style="margin-bottom: 28px;">
                         <div class="widget-header" style="padding: 18px 24px; border-bottom: 1px solid var(--dash-border); flex-wrap: wrap; gap: 12px;">
-                            <h3 style="font-size: 1.15rem; font-weight: 800; color: var(--dash-text);"><i class="ti ti-user-x"></i> Ø§Ù„Ø·Ù„Ø¨Ø© ØºÙŠØ± Ø§Ù„Ù…ÙØ¹Ù„ÙŠÙ† (Ù…Ø³Ø¬Ù„ÙŠÙ† Ø¯ÙˆÙ† Ø§Ø´ØªØ±Ø§ÙƒØ§Øª)</h3>
+                            <h3 style="font-size: 1.15rem; font-weight: 800; color: var(--dash-text);"><i class="ti ti-user-x"></i> الطلبة غير المفعلين (مسجلين دون اشتراكات)</h3>
                             <div class="table-search-box">
                                 <i class="ti ti-search"></i>
-                                <input type="text" id="inactiveSearchInput" placeholder="Ø¨Ø­Ø« Ø¨Ø§Ø³Ù… Ø§Ù„Ø·Ø§Ù„Ø¨ Ø£Ùˆ Ø§Ù„Ù‡Ø§ØªÙ..." oninput="filterInactiveStudentsTable()">
+                                <input type="text" id="inactiveSearchInput" placeholder="بحث باسم الطالب أو الهاتف..." oninput="filterInactiveStudentsTable()">
                             </div>
                         </div>
                         <div class="dash-table-wrap" style="border:none; border-radius:0;">
                             <table class="dash-table inactive-table">
                                 <thead>
                                     <tr>
-                                        <th style="width: 50px; text-align: center;">Ù…</th>
-                                        <th>Ø§Ù„Ø§Ø³Ù…</th>
-                                        <th>Ø±Ù‚Ù… Ø§Ù„Ù‡Ø§ØªÙ</th>
-                                        <th>Ø§Ù„Ù…Ø­Ø§ÙØ¸Ø©</th>
-                                        <th>Ø§Ù„Ø³Ù†Ø© Ø§Ù„Ø¯Ø±Ø§Ø³ÙŠØ©</th>
-                                        <th>ØªØ§Ø±ÙŠØ® Ø§Ù„Ø§Ù†Ø´Ø§Ø¡</th>
-                                        <th style="text-align: center;">Ø§Ù„Ø­Ø§Ù„Ø©</th>
+                                        <th style="width: 50px; text-align: center;">م</th>
+                                        <th>الاسم</th>
+                                        <th>رقم الهاتف</th>
+                                        <th>المحافظة</th>
+                                        <th>السنة الدراسية</th>
+                                        <th>تاريخ الانشاء</th>
+                                        <th style="text-align: center;">الحالة</th>
                                     </tr>
                                 </thead>
                                 <tbody id="inactiveStudentsTbody">
@@ -2108,19 +2108,19 @@
     <!-- Scripting Logic -->
     <script src="/js/teacher-dashboard/dashboard.js?v=20261229-page-modules"></script>
 
-    <!-- â•â•â•â• STUDENT RECORD MODAL FOR TEACHER DASHBOARD â•â•â•â• -->
+    <!-- ════ STUDENT RECORD MODAL FOR TEACHER DASHBOARD ════ -->
     <div id="tdStudentModalOverlay" style="position:fixed; inset:0; background:rgba(0,0,0,0.75); backdrop-filter:blur(6px); z-index:99999; display:none; align-items:center; justify-content:center; padding:16px;">
         <div style="background:var(--dash-card); border:1px solid var(--dash-border); border-radius:20px; width:100%; max-width:920px; max-height:90vh; overflow-y:auto; box-shadow:0 20px 50px rgba(0,0,0,0.35); display:flex; flex-direction:column;" onclick="event.stopPropagation()">
             <div style="padding:18px 24px; border-bottom:1px solid var(--dash-border); display:flex; align-items:center; justify-content:space-between; position:sticky; top:0; background:var(--dash-card); z-index:10;">
                 <div style="display:flex; align-items:center; gap:14px;">
-                    <div id="tdModalAvatar" style="width:52px; height:52px; border-radius:14px; background:linear-gradient(135deg, var(--dash-primary), #00b894); color:#fff; display:grid; place-items:center; font-size:1.4rem; font-weight:900;">Ø·</div>
+                    <div id="tdModalAvatar" style="width:52px; height:52px; border-radius:14px; background:linear-gradient(135deg, var(--dash-primary), #00b894); color:#fff; display:grid; place-items:center; font-size:1.4rem; font-weight:900;">ط</div>
                     <div>
-                        <h2 id="tdModalStudentName" style="font-size:1.2rem; font-weight:900; margin:0;">Ø§Ø³Ù… Ø§Ù„Ø·Ø§Ù„Ø¨</h2>
+                        <h2 id="tdModalStudentName" style="font-size:1.2rem; font-weight:900; margin:0;">اسم الطالب</h2>
                         <div style="display:flex; align-items:center; gap:8px; margin-top:3px; flex-wrap:wrap;">
                             <span id="tdModalStudentCode" style="font-family:'Outfit'; font-weight:800; font-size:0.75rem; background:var(--dash-primary-light); color:var(--dash-primary); padding:2px 8px; border-radius:6px;">STD-000</span>
-                            <span id="tdModalStudentGrade" style="font-size:0.84rem; color:var(--dash-muted); font-weight:700;">Ø§Ù„ØµÙ</span>
-                            <span style="font-size:0.84rem; color:var(--dash-muted); font-weight:700;">â€¢</span>
-                            <span id="tdModalStudentGov" style="font-size:0.84rem; color:var(--dash-muted); font-weight:700;">Ø§Ù„Ù…Ø­Ø§ÙØ¸Ø©</span>
+                            <span id="tdModalStudentGrade" style="font-size:0.84rem; color:var(--dash-muted); font-weight:700;">الصف</span>
+                            <span style="font-size:0.84rem; color:var(--dash-muted); font-weight:700;">•</span>
+                            <span id="tdModalStudentGov" style="font-size:0.84rem; color:var(--dash-muted); font-weight:700;">المحافظة</span>
                         </div>
                     </div>
                 </div>
@@ -2130,53 +2130,53 @@
             <div style="padding:22px; display:flex; flex-direction:column; gap:18px;">
                 <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(170px, 1fr)); gap:12px;">
                     <div style="background:var(--dash-bg); border:1px solid var(--dash-border); border-radius:10px; padding:12px; text-align:center;">
-                        <div style="font-size:0.78rem; color:var(--dash-muted); font-weight:800; margin-bottom:4px;">Ø­Ø¶ÙˆØ± Ø§Ù„Ø³Ù†Ø§ØªØ±</div>
+                        <div style="font-size:0.78rem; color:var(--dash-muted); font-weight:800; margin-bottom:4px;">حضور السناتر</div>
                         <div id="tdModalAttendCount" style="font-family:'Outfit'; font-size:1.35rem; font-weight:900; color:#059669;">0</div>
                     </div>
                     <div style="background:var(--dash-bg); border:1px solid var(--dash-border); border-radius:10px; padding:12px; text-align:center;">
-                        <div style="font-size:0.78rem; color:var(--dash-muted); font-weight:800; margin-bottom:4px;">Ø§Ù„Ø§Ù…ØªØ­Ø§Ù†Ø§Øª Ø§Ù„Ù…Ø¤Ø¯Ø§Ø©</div>
+                        <div style="font-size:0.78rem; color:var(--dash-muted); font-weight:800; margin-bottom:4px;">الامتحانات المؤداة</div>
                         <div id="tdModalExamsCount" style="font-family:'Outfit'; font-size:1.35rem; font-weight:900; color:var(--dash-primary);">0</div>
                     </div>
                     <div style="background:var(--dash-bg); border:1px solid var(--dash-border); border-radius:10px; padding:12px; text-align:center;">
-                        <div style="font-size:0.78rem; color:var(--dash-muted); font-weight:800; margin-bottom:4px;">Ù…ØªÙˆØ³Ø· Ø§Ù„Ø¯Ø±Ø¬Ø§Øª</div>
+                        <div style="font-size:0.78rem; color:var(--dash-muted); font-weight:800; margin-bottom:4px;">متوسط الدرجات</div>
                         <div id="tdModalAvgScore" style="font-family:'Outfit'; font-size:1.35rem; font-weight:900; color:#d97706;">0%</div>
                     </div>
                     <div style="background:var(--dash-bg); border:1px solid var(--dash-border); border-radius:10px; padding:12px; text-align:center;">
-                        <div style="font-size:0.78rem; color:var(--dash-muted); font-weight:800; margin-bottom:4px;">Ø§Ù„Ù…Ø­Ø§Ø¶Ø±Ø§Øª Ø§Ù„Ù…Ø´Ø§Ù‡Ø¯Ø©</div>
+                        <div style="font-size:0.78rem; color:var(--dash-muted); font-weight:800; margin-bottom:4px;">المحاضرات المشاهدة</div>
                         <div id="tdModalWatchedCount" style="font-family:'Outfit'; font-size:1.35rem; font-weight:900; color:var(--dash-text);">0</div>
                     </div>
                 </div>
 
                 <div style="display:flex; gap:8px; border-bottom:2px solid var(--dash-border); padding-bottom:4px;">
-                    <button type="button" class="td-m-btn active" onclick="switchTdModalTab('attendances', this)" style="background:var(--dash-primary); color:#fff; border:none; padding:8px 16px; border-radius:8px; font-weight:800; cursor:pointer;"><i class="ti ti-map-pin"></i> Ø³Ø¬Ù„ Ø­Ø¶ÙˆØ± Ø§Ù„Ø³Ù†Ø§ØªØ± (<span id="tdModalBadgeAttend">0</span>)</button>
-                    <button type="button" class="td-m-btn" onclick="switchTdModalTab('exams', this)" style="background:transparent; color:var(--dash-muted); border:none; padding:8px 16px; border-radius:8px; font-weight:800; cursor:pointer;"><i class="ti ti-checklist"></i> Ù†ØªØ§Ø¦Ø¬ Ø§Ù„Ø§Ù…ØªØ­Ø§Ù†Ø§Øª (<span id="tdModalBadgeExams">0</span>)</button>
-                    <button type="button" class="td-m-btn" onclick="switchTdModalTab('videos', this)" style="background:transparent; color:var(--dash-muted); border:none; padding:8px 16px; border-radius:8px; font-weight:800; cursor:pointer;"><i class="ti ti-video"></i> Ø§Ù„Ù…Ø­Ø§Ø¶Ø±Ø§Øª ÙˆØ§Ù„ØªÙØ§Ø¹Ù„ (<span id="tdModalBadgeVideos">0</span>)</button>
-                    <button type="button" class="td-m-btn" onclick="switchTdModalTab('purchases', this)" style="background:transparent; color:var(--dash-muted); border:none; padding:8px 16px; border-radius:8px; font-weight:800; cursor:pointer;"><i class="ti ti-shopping-bag"></i> Ø§Ù„Ù…Ø´ØªØ±ÙŠØ§Øª (<span id="tdModalBadgePurchases">0</span>)</button>
+                    <button type="button" class="td-m-btn active" onclick="switchTdModalTab('attendances', this)" style="background:var(--dash-primary); color:#fff; border:none; padding:8px 16px; border-radius:8px; font-weight:800; cursor:pointer;"><i class="ti ti-map-pin"></i> سجل حضور السناتر (<span id="tdModalBadgeAttend">0</span>)</button>
+                    <button type="button" class="td-m-btn" onclick="switchTdModalTab('exams', this)" style="background:transparent; color:var(--dash-muted); border:none; padding:8px 16px; border-radius:8px; font-weight:800; cursor:pointer;"><i class="ti ti-checklist"></i> نتائج الامتحانات (<span id="tdModalBadgeExams">0</span>)</button>
+                    <button type="button" class="td-m-btn" onclick="switchTdModalTab('videos', this)" style="background:transparent; color:var(--dash-muted); border:none; padding:8px 16px; border-radius:8px; font-weight:800; cursor:pointer;"><i class="ti ti-video"></i> المحاضرات والتفاعل (<span id="tdModalBadgeVideos">0</span>)</button>
+                    <button type="button" class="td-m-btn" onclick="switchTdModalTab('purchases', this)" style="background:transparent; color:var(--dash-muted); border:none; padding:8px 16px; border-radius:8px; font-weight:800; cursor:pointer;"><i class="ti ti-shopping-bag"></i> المشتريات (<span id="tdModalBadgePurchases">0</span>)</button>
                 </div>
 
                 <div id="tdPane-attendances" class="td-pane" style="display:block;">
-                    <div class="dash-table-wrap"><table class="dash-table"><thead><tr><th>#</th><th>Ø§Ù„Ø³Ù†ØªØ±</th><th>Ø§Ù„ÙŠÙˆÙ…</th><th>Ø§Ù„Ù…ÙŠØ¹Ø§Ø¯</th><th>Ø§Ù„ØµÙ</th><th>ØªØ§Ø±ÙŠØ® ÙˆÙˆÙ‚Øª Ø§Ù„ØªØ­Ø¶ÙŠØ±</th><th>Ø§Ù„Ù†ÙˆØ¹</th></tr></thead><tbody id="tdModalAttendTbody"></tbody></table></div>
+                    <div class="dash-table-wrap"><table class="dash-table"><thead><tr><th>#</th><th>السنتر</th><th>اليوم</th><th>الميعاد</th><th>الصف</th><th>تاريخ ووقت التحضير</th><th>النوع</th></tr></thead><tbody id="tdModalAttendTbody"></tbody></table></div>
                 </div>
 
                 <div id="tdPane-exams" class="td-pane" style="display:none;">
-                    <div class="dash-table-wrap"><table class="dash-table"><thead><tr><th>#</th><th>Ø§Ù„Ø§Ù…ØªØ­Ø§Ù†</th><th>Ø§Ù„Ø¯Ø±Ø¬Ø©</th><th>Ø§Ù„Ù†Ø³Ø¨Ø© %</th><th>Ø§Ù„ØªÙ‚Ø¯ÙŠØ±</th><th>ØªØ§Ø±ÙŠØ® Ø§Ù„Ø­Ù„</th></tr></thead><tbody id="tdModalExamsTbody"></tbody></table></div>
+                    <div class="dash-table-wrap"><table class="dash-table"><thead><tr><th>#</th><th>الامتحان</th><th>الدرجة</th><th>النسبة %</th><th>التقدير</th><th>تاريخ الحل</th></tr></thead><tbody id="tdModalExamsTbody"></tbody></table></div>
                 </div>
 
                 <div id="tdPane-videos" class="td-pane" style="display:none;">
-                    <div class="dash-table-wrap"><table class="dash-table"><thead><tr><th>#</th><th>Ø§Ù„Ù…Ø­Ø§Ø¶Ø±Ø©</th><th>Ø§Ù„ÙƒÙˆØ±Ø³</th><th>Ø§Ù„Ù…Ø´Ø§Ù‡Ø¯Ø§Øª</th><th>Ø§Ù„Ø­Ø§Ù„Ø©</th></tr></thead><tbody id="tdModalVideosTbody"></tbody></table></div>
+                    <div class="dash-table-wrap"><table class="dash-table"><thead><tr><th>#</th><th>المحاضرة</th><th>الكورس</th><th>المشاهدات</th><th>الحالة</th></tr></thead><tbody id="tdModalVideosTbody"></tbody></table></div>
                 </div>
 
                 <div id="tdPane-purchases" class="td-pane" style="display:none;">
-                    <div class="dash-table-wrap"><table class="dash-table"><thead><tr><th>#</th><th>Ø§Ù„Ù†ÙˆØ¹</th><th>Ø§Ù„Ù…Ø­ØªÙˆÙ‰</th><th>Ø§Ù„Ø³Ø¹Ø±</th><th>ØªØ§Ø±ÙŠØ® Ø§Ù„Ø´Ø±Ø§Ø¡</th><th>Ø·Ø±ÙŠÙ‚Ø© Ø§Ù„ØªÙØ¹ÙŠÙ„</th></tr></thead><tbody id="tdModalPurchasesTbody"></tbody></table></div>
+                    <div class="dash-table-wrap"><table class="dash-table"><thead><tr><th>#</th><th>النوع</th><th>المحتوى</th><th>السعر</th><th>تاريخ الشراء</th><th>طريقة التفعيل</th></tr></thead><tbody id="tdModalPurchasesTbody"></tbody></table></div>
                 </div>
             </div>
 
             <div style="padding:16px 24px; border-top:1px solid var(--dash-border); display:flex; align-items:center; justify-content:space-between; background:var(--dash-bg); border-radius:0 0 20px 20px;">
                 <div style="display:flex; align-items:center; gap:10px;">
-                    <span style="font-weight:800; font-size:0.86rem;">ÙˆÙ„ÙŠ Ø§Ù„Ø£Ù…Ø±: <b id="tdModalParentPhone" style="font-family:'Outfit'; direction:ltr; display:inline-block;">â€”</b></span>
-                    <a id="tdModalWhatsAppBtn" href="#" target="_blank" class="btn-wa-action" style="padding:6px 14px; border-radius:8px; text-decoration:none; display:inline-flex; align-items:center; gap:6px;"><i class="ti ti-brand-whatsapp"></i> Ù…Ø±Ø§Ø³Ù„Ø© ÙˆÙ„ÙŠ Ø§Ù„Ø£Ù…Ø±</a>
+                    <span style="font-weight:800; font-size:0.86rem;">ولي الأمر: <b id="tdModalParentPhone" style="font-family:'Outfit'; direction:ltr; display:inline-block;">—</b></span>
+                    <a id="tdModalWhatsAppBtn" href="#" target="_blank" class="btn-wa-action" style="padding:6px 14px; border-radius:8px; text-decoration:none; display:inline-flex; align-items:center; gap:6px;"><i class="ti ti-brand-whatsapp"></i> مراسلة ولي الأمر</a>
                 </div>
-                <button type="button" onclick="closeTeacherStudentModal()" style="padding:8px 16px; border-radius:8px; border:1px solid var(--dash-border); background:var(--dash-card); color:var(--dash-text); font-weight:800; cursor:pointer;">Ø¥ØºÙ„Ø§Ù‚</button>
+                <button type="button" onclick="closeTeacherStudentModal()" style="padding:8px 16px; border-radius:8px; border:1px solid var(--dash-border); background:var(--dash-card); color:var(--dash-text); font-weight:800; cursor:pointer;">إغلاق</button>
             </div>
         </div>
     </div>
