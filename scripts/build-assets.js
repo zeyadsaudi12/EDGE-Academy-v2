@@ -12,13 +12,25 @@ const IMAGES_DIR = path.join(ROOT, 'public', 'assets', 'images');
 
 async function minifyDirectory(srcDir, distDir, ext, loader) {
     fs.mkdirSync(distDir, { recursive: true });
-    const files = fs.readdirSync(srcDir).filter(f => f.endsWith(ext) && !f.endsWith(`.min${ext}`));
+    const files = [];
+    function collectFiles(directory) {
+        for (const entry of fs.readdirSync(directory, { withFileTypes: true })) {
+            const fullPath = path.join(directory, entry.name);
+            if (entry.isDirectory()) {
+                collectFiles(fullPath);
+            } else if (entry.name.endsWith(ext) && !entry.name.endsWith(`.min${ext}`)) {
+                files.push(path.relative(srcDir, fullPath));
+            }
+        }
+    }
+    collectFiles(srcDir);
     let totalIn = 0;
     let totalOut = 0;
 
-    for (const file of files) {
-        const srcPath = path.join(srcDir, file);
-        const outPath = path.join(distDir, file);
+    for (const relativePath of files) {
+        const srcPath = path.join(srcDir, relativePath);
+        const outPath = path.join(distDir, relativePath);
+        fs.mkdirSync(path.dirname(outPath), { recursive: true });
         const source = fs.readFileSync(srcPath, 'utf8');
         const result = await esbuild.transform(source, {
             loader,
@@ -32,7 +44,7 @@ async function minifyDirectory(srcDir, distDir, ext, loader) {
         totalIn += inSize;
         totalOut += outSize;
         const pct = ((1 - outSize / inSize) * 100).toFixed(1);
-        console.log(`  ${loader.toUpperCase()} ${file}: ${(inSize / 1024).toFixed(1)}KB -> ${(outSize / 1024).toFixed(1)}KB (-${pct}%)`);
+        console.log(`  ${loader.toUpperCase()} ${relativePath}: ${(inSize / 1024).toFixed(1)}KB -> ${(outSize / 1024).toFixed(1)}KB (-${pct}%)`);
     }
     return { totalIn, totalOut };
 }

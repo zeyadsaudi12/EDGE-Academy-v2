@@ -13,6 +13,8 @@
 - `services/` و`prompts/`: خدمات التكامل ونصوص مساعد الذكاء الاصطناعي.
 - `public/pages/`: صفحات المنصة؛ يقدّمها الخادم عبر عناوينها النظيفة الحالية.
 - `public/assets/css/`, `public/assets/js/`, `public/assets/images/`, `public/assets/fonts/`: ملفات الواجهة الثابتة.
+- `public/assets/js/admin/`, `public/assets/js/teacher-dashboard/`, `public/assets/js/assistant-dashboard/`: منطق الواجهات مقسم حسب الصفحة والميزة.
+- `public/assets/dist/`: ملفات CSS وJavaScript الناتجة؛ لا تعدّلها يدويًا، وأعد توليدها عبر `npm run build:assets`.
 - `scripts/admin/`: أدوات إدارة الحسابات، ومنها إنشاء المدير.
 - `scripts/data/`: أدوات تجهيز البيانات.
 - `scripts/tests/` و`scripts/audit/`: اختبارات وأدوات فحص مساعدة.
@@ -55,6 +57,7 @@
 ## أوامر مفيدة
 
 - `npm run dev`: تشغيل المنصة محلياً.
+- `npm run build:assets`: بناء ملفات CSS وJavaScript المصغرة، بما فيها الوحدات داخل المجلدات الفرعية.
 - `npm test`: تشغيل اختبارات الوحدات الآمنة الحالية؛ لا تتصل بقاعدة البيانات.
 - `npm run create-admin`: إنشاء/تحديث المدير باستخدام متغيرات `ADMIN_*`.
 - `npm start`: تشغيل الخادم في بيئة الإنتاج.
