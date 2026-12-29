@@ -2436,11 +2436,12 @@ function initMobileBottomNav() {
     const home = byHref.get('') || byHref.get('index');
     const courses = byHref.get('courses');
     const teachers = byHref.get('teachers');
-    const profile = document.querySelector('#mobileAuthUser a[href="profile"], #mobileAuthUser a[href="/profile"]')
-        || mobileMenu.querySelector('a[href="profile"], a[href="/profile"]');
+    const account = document.querySelector(
+        '#mobileAuthUser a[href="profile"], #mobileAuthUser a[href="/profile"], #mobileAuthUser a[href="teacher-dashboard"], #mobileAuthUser a[href="/teacher-dashboard"]'
+    ) || mobileMenu.querySelector('a[href="profile"], a[href="/profile"], a[href="teacher-dashboard"], a[href="/teacher-dashboard"]');
 
     // Don't replace dashboards that use a different navigation model.
-    if (!home || !courses || !teachers || !profile) return;
+    if (!home || !courses || !teachers || !account) return;
 
     const path = window.location.pathname.replace(/\/$/, '');
     const activeTopLink = headerLinks.querySelector('a.nav-link-item.active');
@@ -2456,7 +2457,7 @@ function initMobileBottomNav() {
         { key: 'home', link: home, label: 'الرئيسية' },
         { key: 'courses', link: courses, label: 'الكورسات' },
         { key: 'teachers', link: teachers, label: 'المعلمين' },
-        { key: 'profile', link: profile, label: 'حسابي' }
+        { key: 'profile', link: account, label: 'حسابي' }
     ];
 
     const nav = document.createElement('nav');
