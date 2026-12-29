@@ -5,13 +5,17 @@ const bcrypt = require('bcryptjs');
 const { COOKIE_NAME, signSession } = require('../middleware/auth');
 const { validateRegisterPayload, validateLoginPayload } = require('../validators/auth.validator');
 
-const sessionCookie = () => ({
-    httpOnly: true,
-    sameSite: 'lax',
-    secure: process.env.NODE_ENV === 'production',
-    maxAge: 8 * 60 * 60 * 1000,
-    path: '/'
-});
+const sessionCookie = (req) => {
+    const forwardedProto = String(req?.get?.('x-forwarded-proto') || '').split(',')[0].trim().toLowerCase();
+    const isHttps = req ? (Boolean(req.secure) || forwardedProto === 'https') : process.env.NODE_ENV === 'production';
+    return {
+        httpOnly: true,
+        sameSite: 'lax',
+        secure: isHttps,
+        maxAge: 8 * 60 * 60 * 1000,
+        path: '/'
+    };
+};
 
 exports.register = async (req, res, next) => {
     try {
@@ -155,7 +159,7 @@ exports.login = async (req, res, next) => {
             });
         }
 
-        res.cookie(COOKIE_NAME, sessionToken, sessionCookie());
+        res.cookie(COOKIE_NAME, sessionToken, sessionCookie(req));
         res.json({ success: true, user: userData, deviceId });
     } catch (err) {
         next(err);
@@ -163,7 +167,7 @@ exports.login = async (req, res, next) => {
 };
 
 exports.logout = (req, res) => {
-    res.clearCookie(COOKIE_NAME, sessionCookie());
+    res.clearCookie(COOKIE_NAME, sessionCookie(req));
     res.json({ success: true });
 };
 

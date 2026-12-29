@@ -398,11 +398,23 @@ document.addEventListener('DOMContentLoaded', () => {
 
 });
 
+function handleWalletUnauthorized(message) {
+    setWalletMessage(message || 'انتهت صلاحية الجلسة، يرجى تسجيل الدخول مرة أخرى.', 'error');
+    try {
+        localStorage.removeItem('currentUser');
+        localStorage.removeItem('token');
+        sessionStorage.removeItem('token');
+    } catch (_) {}
+    setTimeout(() => {
+        window.location.href = 'login';
+    }, 1200);
+}
+
 function walletRequestOptions(options = {}) {
     const token = localStorage.getItem('token') || sessionStorage.getItem('token') || '';
     const headers = new Headers(options.headers || {});
     if (token) headers.set('Authorization', `Bearer ${token}`);
-    return { ...options, credentials: 'same-origin', headers };
+    return { ...options, credentials: 'include', headers };
 }
 
 function walletEscapeHtml(value) {
@@ -532,6 +544,9 @@ document.addEventListener('DOMContentLoaded', () => {
                 body: formData
             }));
             const data = await response.json();
+            if (response.status === 401) {
+                return handleWalletUnauthorized('انتهت صلاحية الجلسة، جاري تحويلك لصفحة تسجيل الدخول...');
+            }
             if (!response.ok || !data.success) throw new Error(data.message || 'تعذر إرسال الطلب.');
             form.reset();
             setWalletMessage(data.message || 'تم إرسال طلب الشحن للمراجعة.', 'success');
