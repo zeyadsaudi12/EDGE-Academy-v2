@@ -309,7 +309,7 @@ async function renderFollowedTeachers() {
 
                         <div class="teacher-avatar" style="width: 110px; height: 110px;">
 
-                            <img src="${teacher.imagePath || 'imges/1.png'}" alt="${teacher.name}" style="width: 100%; height: 100%; border-radius: 50%;">
+                            <img src="${teacher.imagePath || 'imges/1.webp'}" alt="${teacher.name}" style="width: 100%; height: 100%; border-radius: 50%;">
 
                         </div>
 

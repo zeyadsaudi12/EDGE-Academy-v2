@@ -264,7 +264,7 @@ let isFollowing = false;
                 const teachers   = await teacherRes.json();
                 const teacher    = teachers.find(t => t._id === currentTeacherId);
                 if (teacher) {
-                    document.getElementById('teacherAvatar').src = resolveImg(teacher.imagePath) || 'imges/man.png';
+                    document.getElementById('teacherAvatar').src = resolveImg(teacher.imagePath) || 'imges/man.webp';
                     document.getElementById('teacherName').textContent    = teacher.name;
                     document.getElementById('teacherSubject').textContent = teacher.subjectAr;
                     isFollowing = (currentUser.followedTeachers || []).includes(currentTeacherId);

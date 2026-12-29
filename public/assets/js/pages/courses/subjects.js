@@ -50,7 +50,7 @@ function getSubjectIconClass(subjectName) {
 }
 
 function resolveCardImg(path, apiBase) {
-    if (!path) return 'imges/man.png';
+    if (!path) return 'imges/man.webp';
     if (path.startsWith('http')) return path;
     if (path.startsWith('/uploads/')) return apiBase + path;
     if (path.startsWith('uploads/')) return apiBase + '/' + path;
@@ -291,7 +291,7 @@ function renderDirectory() {
                         return `
                             <div class="teacher-side-card" onclick="window.location.href='teacher-profile?id=${teacher._id}'">
                                 <div class="teacher-side-avatar-wrap">
-                                    <img src="${avatarUrl}" alt="${teacher.name}" class="teacher-side-avatar" onerror="this.src='imges/man.png'">
+                                    <img src="${avatarUrl}" alt="${teacher.name}" class="teacher-side-avatar" onerror="this.src='imges/man.webp'">
                                 </div>
                                 <h3 class="teacher-side-name" title="${teacher.name}">${teacher.name}</h3>
                                 <span class="teacher-side-subject-badge">${subject}</span>

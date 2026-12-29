@@ -85,7 +85,7 @@ let _studentExamResults=[];async function loadStudentResults(){const r=JSON.pars
 
                         <div class="teacher-avatar" style="width: 110px; height: 110px;">
 
-                            <img src="${t.imagePath||"imges/1.png"}" alt="${t.name}" style="width: 100%; height: 100%; border-radius: 50%;">
+                            <img src="${t.imagePath||"imges/1.webp"}" alt="${t.name}" style="width: 100%; height: 100%; border-radius: 50%;">
 
                         </div>
 

@@ -111,11 +111,11 @@
                 <i class="fas fa-user-friends" style="font-size: 2.4rem; margin-bottom: 12px; color: var(--primary); opacity: 0.6;"></i>
                 <p style="margin: 0; font-size: 1rem; font-weight: 700;">${r?"لا يوجد محاضرون جامعيون أو جهات تدريبية متاحة حالياً.":"لا يوجد معلمون مسجلون لمرحلتك الدراسية حالياً."}</p>
             </div>
-        `;return}const i=a.map(s=>{const c=`teacher-profile?id=${encodeURIComponent(s._id)}`,l=escapeCardHtml(resolveImg(s.imagePath||s.image)||"imges/man.png"),d=escapeCardHtml(s.name||"مدرس EDGE"),h=escapeCardHtml(s.subjectAr||"مدرس المادة");return`
+        `;return}const i=a.map(s=>{const c=`teacher-profile?id=${encodeURIComponent(s._id)}`,l=escapeCardHtml(resolveImg(s.imagePath||s.image)||"imges/man.webp"),d=escapeCardHtml(s.name||"مدرس EDGE"),h=escapeCardHtml(s.subjectAr||"مدرس المادة");return`
             <a href="${escapeCardHtml(c)}" class="teacher-card" aria-label="عرض صفحة ${d}">
                 <div class="teacher-avatar-container">
                     <div class="teacher-avatar">
-                        <img src="${l}" alt="${d}" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='imges/man.png';">
+                        <img src="${l}" alt="${d}" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='imges/man.webp';">
                     </div>
                 </div>
                 <div class="teacher-card-meta">

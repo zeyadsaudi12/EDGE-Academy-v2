@@ -189,7 +189,7 @@
 
             document.getElementById('tpHeroContainer').innerHTML = `
                 <div class="tp-avatar-box">
-                    <img class="tp-avatar-img" src="${escapeHtml(imageUrl(teacher.imagePath || 'imges/man.png'))}" alt="${escapeHtml(teacher.name)}" onerror="this.onerror=null;this.src='imges/man.png'">
+                    <img class="tp-avatar-img" src="${escapeHtml(imageUrl(teacher.imagePath || 'imges/man.webp'))}" alt="${escapeHtml(teacher.name)}" onerror="this.onerror=null;this.src='imges/man.webp'">
                     <span class="tp-avatar-badge"><i class="fas fa-check"></i></span>
                 </div>
                 <div class="tp-hero-details">

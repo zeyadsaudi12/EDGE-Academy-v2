@@ -48,7 +48,7 @@ document.addEventListener('DOMContentLoaded', async () => {
                     }
 
                     function resolveTeacherImg(path) {
-                        if (!path) return 'imges/man.png';
+                        if (!path) return 'imges/man.webp';
                         if (path.startsWith('http')) return path;
                         if (path.startsWith('/uploads/')) return API_URL + path;
                         if (path.startsWith('uploads/')) return API_URL + '/' + path;
@@ -72,7 +72,7 @@ document.addEventListener('DOMContentLoaded', async () => {
                                 <div class="teacher-avatar-container">
                                     <span class="teacher-card-number" aria-hidden="true">${String(index + 1).padStart(2, '0')}</span>
                                     <div class="teacher-avatar">
-                                        <img src="${avatarUrl}" alt="${teacherName}" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='imges/man.png'">
+                                        <img src="${avatarUrl}" alt="${teacherName}" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='imges/man.webp'">
                                     </div>
                                 </div>
                                 <div class="teacher-card-meta">
@@ -145,7 +145,7 @@ document.addEventListener('DOMContentLoaded', async () => {
                     return;
                 }
 
-                document.getElementById('teacherAvatar').src = teacher.imagePath || 'imges/man.png';
+                document.getElementById('teacherAvatar').src = teacher.imagePath || 'imges/man.webp';
                 document.getElementById('teacherName').textContent = teacher.name;
                 document.getElementById('teacherSubject').textContent = teacher.subjectAr;
                 document.getElementById('teacherBio').textContent = teacher.bio;
