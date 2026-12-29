@@ -97,7 +97,7 @@ exports.getCourses = async (req, res, next) => {
             .map(course => String(course.teacherId || ''))
             .filter(teacherId => mongoose.Types.ObjectId.isValid(teacherId)))];
 
-        const [teachers, videoCounts] = await Promise.all([
+        const [teachers, videoCounts, subscriberCounts] = await Promise.all([
             teacherIds.length
                 ? Teacher.find(includeHidden ? { _id: { $in: teacherIds } } : {
                     _id: { $in: teacherIds }, hidden: { $ne: true }
@@ -108,11 +108,21 @@ exports.getCourses = async (req, res, next) => {
                     { $match: { courseId: { $in: courseIds } } },
                     { $group: { _id: '$courseId', count: { $sum: 1 } } }
                 ])
+                : [],
+            courseIds.length
+                ? User.aggregate([
+                    { $match: { role: 'student', 'subscribedCourses.courseId': { $in: courseIds } } },
+                    { $unwind: '$subscribedCourses' },
+                    { $match: { 'subscribedCourses.courseId': { $in: courseIds } } },
+                    { $group: { _id: { courseId: '$subscribedCourses.courseId', studentId: '$_id' } } },
+                    { $group: { _id: '$_id.courseId', count: { $sum: 1 } } }
+                ])
                 : []
         ]);
 
         const teachersById = new Map(teachers.map(teacher => [String(teacher._id), teacher]));
         const videoCountsByCourseId = new Map(videoCounts.map(row => [String(row._id), row.count]));
+        const subscriberCountsByCourseId = new Map(subscriberCounts.map(row => [String(row._id), row.count]));
 
         // Public users must not receive courses that belong to a hidden or
         // deleted teacher. Admins retain the full catalogue view.
@@ -122,6 +132,7 @@ exports.getCourses = async (req, res, next) => {
 
         courses.forEach(course => {
             course.videoCount = videoCountsByCourseId.get(String(course._id)) || 0;
+            course.subscriberCount = subscriberCountsByCourseId.get(String(course._id)) || 0;
             const teacher = teachersById.get(String(course.teacherId));
             if (teacher) {
                 course.teacherName = teacher.name;

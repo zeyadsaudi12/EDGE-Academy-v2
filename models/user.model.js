@@ -88,5 +88,6 @@ userSchema.index({ role: 1, lastActive: -1 });
 userSchema.index({ teacherId: 1, role: 1 });
 userSchema.index({ subscribedVideos: 1 });
 userSchema.index({ 'subscribedCourses.courseId': 1 });
+userSchema.index({ 'watchedVideos.videoId': 1 });
 
 module.exports = mongoose.model('User', userSchema);

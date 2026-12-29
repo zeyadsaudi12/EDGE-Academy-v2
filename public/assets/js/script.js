@@ -3458,6 +3458,9 @@ function renderVideos() {
         const lecturesMeta = isStandaloneVideo
             ? '<span class="course-content-count"><i class="fas fa-play-circle"></i> محاضرة منفصلة</span>'
             : (item.videoCount ? `<span class="course-content-count"><i class="fas fa-video"></i> ${item.videoCount} محاضرة</span>` : '');
+        const engagementMeta = isStandaloneVideo
+            ? `<span class="course-content-count"><i class="fas fa-eye"></i> ${Math.max(0, Number(item.viewCount) || 0).toLocaleString('ar-EG')} مشاهدة</span>`
+            : `<span class="course-content-count"><i class="fas fa-users"></i> ${Math.max(0, Number(item.subscriberCount) || 0).toLocaleString('ar-EG')} مشترك</span>`;
         const cardDate = formatCardDate(isStandaloneVideo ? (item.startDate || item.createdAt) : item.createdAt);
         const details = String(item.description || '').trim();
 
@@ -3474,6 +3477,7 @@ function renderVideos() {
                     ${details ? `<p class="course-description">${escapeCardHtml(details)}</p>` : ''}
                     <div class="course-info-row">
                         ${lecturesMeta}
+                        ${engagementMeta}
                         ${cardDate ? `<span class="course-date"><i class="far fa-calendar-alt"></i> ${cardDate}</span>` : ''}
                     </div>
                     <div class="course-price course-price-prominent">${priceLabelText}</div>
@@ -3683,6 +3687,7 @@ function applyCoursesFilter() {
             const teacherName = item.teacherName || (teachers.find(teacher => String(teacher._id) === String(item.teacherId))?.name) || '';
             const teacherImage = item.teacherImage || (teachers.find(teacher => String(teacher._id) === String(item.teacherId))?.imagePath) || '';
             const teacherBadge = teacherName ? `<div class="course-card-teacher">${teacherImage ? `<img src="${resolveImg(teacherImage)}" alt="" onerror="this.style.display='none'">` : '<i class="fas fa-chalkboard-teacher"></i>'}<span>${escapeCardHtml(teacherName)}</span></div>` : '';
+            const viewCountMeta = `<span class="course-content-count"><i class="fas fa-eye"></i> ${Math.max(0, Number(item.viewCount) || 0).toLocaleString('ar-EG')} مشاهدة</span>`;
             const cardDate = formatCardDate(item.startDate || item.createdAt);
             const details = String(item.description || '').trim();
             const actionLabel = isSubscribed ? 'مشاهدة المحاضرة' : isFreeOpen ? 'الاشتراك مجاناً' : 'الاشتراك في المحاضرة';
@@ -3699,6 +3704,7 @@ function applyCoursesFilter() {
                     ${details ? `<p class="course-description">${escapeCardHtml(details)}</p>` : ''}
                     <div class="course-info-row">
                         <span class="course-content-count"><i class="fas fa-play-circle"></i> محاضرة منفصلة</span>
+                        ${viewCountMeta}
                         ${cardDate ? `<span class="course-date"><i class="far fa-calendar-alt"></i> ${cardDate}</span>` : ''}
                     </div>
                     <div class="course-price course-price-prominent">${priceLabelText}</div>
@@ -3721,6 +3727,7 @@ function applyCoursesFilter() {
         const tImg = course.teacherImage || (teachers.find(t => t._id === course.teacherId)?.imagePath) || '';
         const teacherBadge = tName ? `<div class="course-card-teacher">${tImg ? `<img src="${resolveImg(tImg)}" alt="" onerror="this.style.display='none'">` : '<i class="fas fa-chalkboard-teacher"></i>'}<span>${escapeCardHtml(tName)}</span></div>` : '';
         const lecturesMeta = course.videoCount ? `<span class="course-content-count"><i class="fas fa-video"></i> ${course.videoCount} محاضرة</span>` : '';
+        const subscriberCountMeta = `<span class="course-content-count"><i class="fas fa-users"></i> ${Math.max(0, Number(course.subscriberCount) || 0).toLocaleString('ar-EG')} مشترك</span>`;
         const cardDate = formatCardDate(course.createdAt);
         const details = String(course.description || '').trim();
 
@@ -3744,6 +3751,7 @@ function applyCoursesFilter() {
                 ${details ? `<p class="course-description">${escapeCardHtml(details)}</p>` : ''}
                 <div class="course-info-row">
                     ${lecturesMeta}
+                    ${subscriberCountMeta}
                     ${cardDate ? `<span class="course-date"><i class="far fa-calendar-alt"></i> ${cardDate}</span>` : ''}
                 </div>
                 <div class="course-price course-price-prominent">${priceLabelText}</div>

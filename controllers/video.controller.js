@@ -17,6 +17,30 @@ function audienceMatchesStudent(user, content) {
     return matchesStudentAudience(user, content);
 }
 
+async function attachVideoViewCounts(videos) {
+    const videoIds = videos
+        .map(video => video._id)
+        .filter(videoId => mongoose.Types.ObjectId.isValid(String(videoId)));
+    if (!videoIds.length) return videos.map(video => ({ ...video, viewCount: 0 }));
+
+    const counts = await User.aggregate([
+        { $match: { role: 'student', 'watchedVideos.videoId': { $in: videoIds } } },
+        { $unwind: '$watchedVideos' },
+        { $match: { 'watchedVideos.videoId': { $in: videoIds } } },
+        {
+            $group: {
+                _id: '$watchedVideos.videoId',
+                count: { $sum: { $ifNull: ['$watchedVideos.watchCount', 1] } }
+            }
+        }
+    ]);
+    const countsByVideoId = new Map(counts.map(row => [String(row._id), row.count]));
+    return videos.map(video => ({
+        ...video,
+        viewCount: countsByVideoId.get(String(video._id)) || 0
+    }));
+}
+
 function cloudinaryAssetFromUrl(value) {
     if (typeof value !== 'string' || !value) return null;
     try {
@@ -229,6 +253,7 @@ exports.getAllVideos = async (req, res, next) => {
         let visibleTeacherIds = new Set();
         if (isAdminCatalogue) {
             videos = await sortedVideoQuery;
+            return res.json(await attachVideoViewCounts(videos));
         } else {
             const [loadedVideos, visibleTeachers] = await Promise.all([
                 sortedVideoQuery,
@@ -243,7 +268,7 @@ exports.getAllVideos = async (req, res, next) => {
             ? await Course.find({ _id: { $in: linkedCourseIds } }).select('_id audienceType providerType university grades').lean()
             : [];
         const coursesById = new Map(linkedCourses.map(course => [String(course._id), course]));
-        res.json(videos
+        const visibleVideos = videos
             .filter(video => {
                 const target = coursesById.get(String(video.courseId || '')) || video;
                 return (!video.teacherId || visibleTeacherIds.has(String(video.teacherId)))
@@ -255,7 +280,8 @@ exports.getAllVideos = async (req, res, next) => {
                 return target
                     ? { ...safeVideo, ...audienceFromCourse(target), grades: target.grades || [] }
                     : safeVideo;
-            }));
+            });
+        res.json(await attachVideoViewCounts(visibleVideos));
     } catch (err) {
         next(err);
     }
