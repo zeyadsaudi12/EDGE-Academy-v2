@@ -1,12 +1,13 @@
 /**
- * Modern initial loading experience for EDGE Academy (Arabic RTL).
- * - Displays once per browser session (or when explicitly triggered via EdgeLoader.show()).
- * - Guaranteed auto-dismiss failsafe so it never traps the student behind a stuck loader.
+ * Premium Frosted-Blur Loading Experience for EDGE Academy (Arabic RTL).
+ * - Translucent backdrop-filter blur reveals the page softly behind a glass card.
+ * - Balanced timing (min 1.4s, max 3.2s failsafe) so it feels intentional without ever getting stuck.
  */
 (() => {
     const SESSION_KEY = 'edge_loader_seen';
-    const MIN_DISPLAY_MS = 450;
-    const MAX_DISPLAY_MS = 2400;
+    const MIN_DISPLAY_MS = 1400;
+    const MAX_DISPLAY_MS = 3200;
+    const EXIT_DURATION_MS = 560;
     const MESSAGES = [
         'رحلتك نحو التفوق تبدأ من هنا',
         'بنجهزلك تجربة تعليمية تستحقها'
@@ -16,6 +17,7 @@
     let shownAt = 0;
     let hideTimer = null;
     let failsafeTimer = null;
+    let exitTimer = null;
 
     function isDarkPreferred() {
         try {
@@ -39,10 +41,11 @@
 
         const message = MESSAGES[Math.floor(Math.random() * MESSAGES.length)];
         el.innerHTML = `
-            <div class="edge-loader-bg-orb edge-loader-bg-orb--1" aria-hidden="true"></div>
-            <div class="edge-loader-bg-orb edge-loader-bg-orb--2" aria-hidden="true"></div>
+            <div class="edge-loader-backdrop-glow edge-loader-backdrop-glow--primary" aria-hidden="true"></div>
+            <div class="edge-loader-backdrop-glow edge-loader-backdrop-glow--accent" aria-hidden="true"></div>
             <div class="edge-loader-card">
-                <div class="edge-loader-brand">
+                <div class="edge-loader-logo-shell">
+                    <div class="edge-loader-ring" aria-hidden="true"></div>
                     <img class="edge-loader-logo edge-loader-logo--light" src="/imges/logo-light-mode.png" alt="EDGE Academy" decoding="async" onerror="this.style.display='none'">
                     <img class="edge-loader-logo edge-loader-logo--dark" src="/imges/logo-dark-mode.png" alt="EDGE Academy" decoding="async" onerror="this.style.display='none'">
                 </div>
@@ -50,7 +53,10 @@
                 <div class="edge-loader-track" aria-hidden="true">
                     <div class="edge-loader-bar"></div>
                 </div>
-                <span class="edge-loader-sub">جاري تجهيز المحتوى...</span>
+                <div class="edge-loader-meta">
+                    <span class="edge-loader-dot" aria-hidden="true"></span>
+                    <span class="edge-loader-sub">جاري تجهيز مساحتك التعليمية...</span>
+                </div>
             </div>
         `;
         overlay = el;
@@ -58,14 +64,9 @@
     }
 
     function clearTimers() {
-        if (hideTimer) {
-            clearTimeout(hideTimer);
-            hideTimer = null;
-        }
-        if (failsafeTimer) {
-            clearTimeout(failsafeTimer);
-            failsafeTimer = null;
-        }
+        if (hideTimer) { clearTimeout(hideTimer); hideTimer = null; }
+        if (failsafeTimer) { clearTimeout(failsafeTimer); failsafeTimer = null; }
+        if (exitTimer) { clearTimeout(exitTimer); exitTimer = null; }
     }
 
     function hide(immediate = false) {
@@ -77,12 +78,12 @@
         hideTimer = setTimeout(() => {
             if (!overlay) return;
             overlay.classList.add('is-hiding');
-            setTimeout(() => {
+            exitTimer = setTimeout(() => {
                 if (overlay && overlay.parentNode) {
                     overlay.parentNode.removeChild(overlay);
                 }
                 document.documentElement.classList.remove('edge-loading-active');
-            }, 340);
+            }, EXIT_DURATION_MS);
         }, wait);
     }
 
@@ -97,7 +98,7 @@
         }
         document.documentElement.classList.add('edge-loading-active');
         shownAt = Date.now();
-        // Hard failsafe: never trap the user behind an endless loading screen.
+        // Hard failsafe so a stuck network request never traps the student.
         failsafeTimer = setTimeout(() => hide(true), MAX_DISPLAY_MS);
     }
 
@@ -112,22 +113,21 @@
 
     function initInitialLoader() {
         try {
-            if (window.self !== window.top) return; // Never cover embedded iframes.
+            if (window.self !== window.top) return;
             if (sessionStorage.getItem(SESSION_KEY) === '1') return;
             sessionStorage.setItem(SESSION_KEY, '1');
         } catch (_) {
-            // Proceed gracefully if storage is restricted.
+            // Proceed gracefully if sessionStorage is unavailable.
         }
         show();
         if (document.readyState === 'complete') {
             hide();
         } else {
             window.addEventListener('load', () => hide(), { once: true });
-            // Secondary DOMContentLoaded guard in case slow external assets hang `load`.
             if (document.readyState === 'interactive') {
-                setTimeout(() => hide(), 900);
+                setTimeout(() => hide(), 1600);
             } else {
-                document.addEventListener('DOMContentLoaded', () => setTimeout(() => hide(), 900), { once: true });
+                document.addEventListener('DOMContentLoaded', () => setTimeout(() => hide(), 1600), { once: true });
             }
         }
     }

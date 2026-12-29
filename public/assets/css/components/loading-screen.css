@@ -1,5 +1,5 @@
 /* =========================================================
- * EDGE Academy — Modern Student Loading Experience & Skeletons
+ * EDGE Academy — Premium Frosted-Blur Loading Experience
  * ========================================================= */
 .edge-loader-overlay {
     position: fixed;
@@ -7,143 +7,210 @@
     z-index: 99999;
     display: grid;
     place-items: center;
-    padding: var(--edge-space-5, 24px);
-    background: linear-gradient(145deg, #f4f8ff 0%, #e7f0ff 55%, #f0f9ff 100%);
+    padding: 24px;
+    background: rgba(240, 246, 255, 0.56);
+    -webkit-backdrop-filter: blur(22px) saturate(165%);
+    backdrop-filter: blur(22px) saturate(165%);
     opacity: 1;
     visibility: visible;
-    transition: opacity 0.32s ease, visibility 0.32s ease;
     overflow: hidden;
     font-family: var(--edge-font-main, 'Alexandria', 'Tajawal', sans-serif);
+    transition: opacity 0.52s cubic-bezier(0.22, 1, 0.36, 1),
+                visibility 0.52s cubic-bezier(0.22, 1, 0.36, 1),
+                backdrop-filter 0.52s ease,
+                -webkit-backdrop-filter 0.52s ease;
 }
 
 .edge-loader-overlay.is-dark,
 body.dark-mode .edge-loader-overlay {
-    background: linear-gradient(145deg, #091224 0%, #0d1a33 55%, #0f2447 100%);
+    background: rgba(9, 16, 32, 0.58);
 }
 
 .edge-loader-overlay.is-hiding {
     opacity: 0;
     visibility: hidden;
+    -webkit-backdrop-filter: blur(0px);
+    backdrop-filter: blur(0px);
     pointer-events: none;
 }
 
-.edge-loader-bg-orb {
+.edge-loader-overlay.is-hiding .edge-loader-card {
+    transform: translateY(-10px) scale(0.96);
+    opacity: 0;
+}
+
+/* Soft ambient color halos behind the glass card */
+.edge-loader-backdrop-glow {
     position: absolute;
     border-radius: 50%;
-    filter: blur(64px);
-    opacity: 0.35;
+    filter: blur(80px);
     pointer-events: none;
+    animation: edgeGlowFloat 5s ease-in-out infinite alternate;
 }
 
-.edge-loader-bg-orb--1 {
-    width: 320px;
-    height: 320px;
-    top: -80px;
-    right: -60px;
-    background: rgba(26, 107, 219, 0.45);
+.edge-loader-backdrop-glow--primary {
+    width: min(440px, 75vw);
+    height: min(440px, 75vw);
+    top: -12%;
+    right: -8%;
+    background: radial-gradient(circle, rgba(26, 107, 219, 0.42), transparent 68%);
 }
 
-.edge-loader-bg-orb--2 {
-    width: 280px;
-    height: 280px;
-    bottom: -70px;
-    left: -50px;
-    background: rgba(0, 184, 148, 0.38);
+.edge-loader-backdrop-glow--accent {
+    width: min(380px, 70vw);
+    height: min(380px, 70vw);
+    bottom: -14%;
+    left: -8%;
+    background: radial-gradient(circle, rgba(0, 184, 148, 0.34), transparent 68%);
+    animation-delay: -2.5s;
 }
 
+.edge-loader-overlay.is-dark .edge-loader-backdrop-glow--primary,
+body.dark-mode .edge-loader-backdrop-glow--primary {
+    background: radial-gradient(circle, rgba(59, 130, 246, 0.36), transparent 68%);
+}
+
+.edge-loader-overlay.is-dark .edge-loader-backdrop-glow--accent,
+body.dark-mode .edge-loader-backdrop-glow--accent {
+    background: radial-gradient(circle, rgba(16, 185, 129, 0.28), transparent 68%);
+}
+
+/* Floating glass card */
 .edge-loader-card {
     position: relative;
     z-index: 2;
-    width: min(400px, 100%);
-    padding: 36px 28px;
-    border-radius: 24px;
-    background: rgba(255, 255, 255, 0.88);
-    border: 1px solid rgba(26, 107, 219, 0.14);
-    box-shadow: 0 22px 54px rgba(16, 43, 87, 0.12);
-    backdrop-filter: blur(14px);
+    width: min(420px, 100%);
+    padding: 40px 30px 34px;
+    border-radius: 28px;
+    background: linear-gradient(155deg, rgba(255, 255, 255, 0.78), rgba(242, 247, 255, 0.56));
+    border: 1px solid rgba(255, 255, 255, 0.78);
+    box-shadow: 0 28px 68px rgba(16, 43, 87, 0.16),
+                inset 0 1px 0 rgba(255, 255, 255, 0.9);
+    -webkit-backdrop-filter: blur(20px) saturate(170%);
+    backdrop-filter: blur(20px) saturate(170%);
     text-align: center;
-    animation: edgeLoaderEnter 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation: edgeLoaderEnter 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+    transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.45s ease;
 }
 
 .edge-loader-overlay.is-dark .edge-loader-card,
 body.dark-mode .edge-loader-card {
-    background: rgba(21, 32, 56, 0.9);
-    border-color: rgba(61, 142, 240, 0.25);
-    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+    background: linear-gradient(155deg, rgba(21, 33, 58, 0.78), rgba(13, 22, 40, 0.62));
+    border-color: rgba(147, 197, 253, 0.22);
+    box-shadow: 0 32px 76px rgba(0, 0, 0, 0.52),
+                inset 0 1px 0 rgba(255, 255, 255, 0.08);
 }
 
-.edge-loader-brand {
-    display: flex;
-    justify-content: center;
-    margin-bottom: 18px;
+/* Logo shell with subtle orbiting gradient ring */
+.edge-loader-logo-shell {
+    position: relative;
+    width: 196px;
+    height: 92px;
+    margin: 0 auto 22px;
+    display: grid;
+    place-items: center;
+    border-radius: 22px;
+    background: rgba(255, 255, 255, 0.55);
+    border: 1px solid rgba(26, 107, 219, 0.12);
+    overflow: hidden;
+}
+
+.edge-loader-overlay.is-dark .edge-loader-logo-shell,
+body.dark-mode .edge-loader-logo-shell {
+    background: rgba(15, 26, 48, 0.65);
+    border-color: rgba(96, 165, 250, 0.22);
+}
+
+.edge-loader-ring {
+    position: absolute;
+    inset: -2px;
+    border-radius: 22px;
+    background: linear-gradient(120deg, transparent 20%, rgba(26, 107, 219, 0.22) 50%, rgba(0, 184, 148, 0.24) 65%, transparent 82%);
+    background-size: 240% 240%;
+    animation: edgeSheen 2.4s ease-in-out infinite;
+    pointer-events: none;
 }
 
 .edge-loader-logo {
-    width: min(190px, 60vw);
+    position: relative;
+    z-index: 1;
+    width: min(162px, 52vw);
     height: auto;
     object-fit: contain;
-    animation: edgeLoaderPulse 2.2s ease-in-out infinite;
+    animation: edgeLoaderPulse 2.4s ease-in-out infinite;
 }
 
-.edge-loader-logo--dark {
-    display: none;
-}
+.edge-loader-logo--dark { display: none; }
 
 .edge-loader-overlay.is-dark .edge-loader-logo--light,
-body.dark-mode .edge-loader-logo--light {
-    display: none;
-}
+body.dark-mode .edge-loader-logo--light { display: none; }
 
 .edge-loader-overlay.is-dark .edge-loader-logo--dark,
-body.dark-mode .edge-loader-logo--dark {
-    display: block;
-}
+body.dark-mode .edge-loader-logo--dark { display: block; }
 
 .edge-loader-title {
-    margin: 0 0 18px;
-    font-size: clamp(1rem, 3.2vw, 1.15rem);
+    margin: 0 0 22px;
+    font-size: clamp(1.04rem, 3.3vw, 1.2rem);
     font-weight: 800;
-    color: #132544;
-    line-height: 1.6;
+    letter-spacing: -0.01em;
+    color: #10254a;
+    line-height: 1.65;
 }
 
 .edge-loader-overlay.is-dark .edge-loader-title,
 body.dark-mode .edge-loader-title {
-    color: #edf4ff;
+    color: #eef5ff;
 }
 
+/* Smooth glass progress bar */
 .edge-loader-track {
     width: 100%;
-    height: 6px;
+    height: 7px;
     border-radius: 999px;
-    background: rgba(26, 107, 219, 0.14);
+    background: rgba(26, 107, 219, 0.12);
     overflow: hidden;
-    margin-bottom: 12px;
+    margin-bottom: 16px;
 }
 
 .edge-loader-overlay.is-dark .edge-loader-track,
 body.dark-mode .edge-loader-track {
-    background: rgba(147, 167, 203, 0.2);
+    background: rgba(147, 167, 203, 0.18);
 }
 
 .edge-loader-bar {
-    width: 42%;
+    width: 48%;
     height: 100%;
     border-radius: 999px;
-    background: linear-gradient(90deg, #1a6bdb 0%, #00b894 100%);
-    animation: edgeLoaderSweep 1.25s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+    background: linear-gradient(90deg, #1a6bdb 0%, #3b82f6 50%, #00b894 100%);
+    box-shadow: 0 0 14px rgba(26, 107, 219, 0.45);
+    animation: edgeLoaderSweep 1.45s cubic-bezier(0.45, 0, 0.25, 1) infinite;
+}
+
+.edge-loader-meta {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+}
+
+.edge-loader-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #00b894;
+    box-shadow: 0 0 0 4px rgba(0, 184, 148, 0.18);
+    animation: edgeDotPulse 1.5s ease-in-out infinite;
 }
 
 .edge-loader-sub {
-    display: inline-block;
-    font-size: 0.8rem;
+    font-size: 0.82rem;
     font-weight: 600;
-    color: #5b6d8a;
+    color: #516585;
 }
 
 .edge-loader-overlay.is-dark .edge-loader-sub,
 body.dark-mode .edge-loader-sub {
-    color: #9bb0d3;
+    color: #a6bbd9;
 }
 
 /* Reusable inline button spinner */
@@ -183,18 +250,34 @@ body.dark-mode .edge-skeleton-line {
 }
 
 @keyframes edgeLoaderEnter {
-    from { opacity: 0; transform: translateY(14px) scale(0.97); }
+    from { opacity: 0; transform: translateY(18px) scale(0.95); }
     to { opacity: 1; transform: translateY(0) scale(1); }
 }
 
 @keyframes edgeLoaderPulse {
     0%, 100% { opacity: 1; transform: scale(1); }
-    50% { opacity: 0.86; transform: scale(0.985); }
+    50% { opacity: 0.9; transform: scale(0.975); }
+}
+
+@keyframes edgeGlowFloat {
+    from { transform: translate(0, 0) scale(1); }
+    to { transform: translate(-18px, 16px) scale(1.06); }
+}
+
+@keyframes edgeSheen {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
 }
 
 @keyframes edgeLoaderSweep {
-    0% { transform: translateX(130%); }
-    100% { transform: translateX(-230%); }
+    0% { transform: translateX(115%); }
+    100% { transform: translateX(-215%); }
+}
+
+@keyframes edgeDotPulse {
+    0%, 100% { transform: scale(1); opacity: 1; }
+    50% { transform: scale(0.75); opacity: 0.55; }
 }
 
 @keyframes edgeSpin {
@@ -210,6 +293,9 @@ body.dark-mode .edge-skeleton-line {
     .edge-loader-card,
     .edge-loader-logo,
     .edge-loader-bar,
+    .edge-loader-ring,
+    .edge-loader-dot,
+    .edge-loader-backdrop-glow,
     .edge-btn-spinner,
     .edge-skeleton-line {
         animation: none !important;
