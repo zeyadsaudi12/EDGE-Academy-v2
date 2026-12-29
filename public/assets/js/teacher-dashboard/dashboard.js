@@ -153,7 +153,7 @@
                         <i class="ti ti-alert-triangle" style="font-size:2rem; display:block; margin-bottom:8px;"></i>
                         حدث خطأ أثناء تحميل البيانات: ${escapeHtml(err.message)}
                         <br>
-                        <button onclick="loadDashboard()" style="margin-top:14px; padding:8px 16px; border-radius:10px; background:var(--dash-primary); color:#fff; border:none; cursor:pointer;">إعادة المحاولة</button>
+                        <button class="edge-button edge-button--primary dash-retry-button" onclick="loadDashboard()">إعادة المحاولة</button>
                     </div>
                 `;
             }

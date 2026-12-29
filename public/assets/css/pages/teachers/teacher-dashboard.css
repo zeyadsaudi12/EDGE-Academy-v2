@@ -1427,3 +1427,5 @@
             .teacher-dashboard-page .header-left > .edge-button,
             .teacher-dashboard-page .nav-back-btn { display: none !important; }
         }
+
+.dash-retry-button { margin-top: 14px; }

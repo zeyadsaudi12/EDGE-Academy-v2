@@ -163,17 +163,11 @@ let isFollowing = false;
                     if (bContainer && bList) {
                         bContainer.style.display = 'block';
                         bList.innerHTML = bookletFiles.map((f, i) => `
-                            <a href="${resolveImg(f.url)}" download="${f.name || 'المذكرة'}" target="_blank" class="attachment-dl-btn" style="
-                                display: inline-flex; align-items: center; gap: 8px;
-                                padding: 10px 16px; background: rgba(46, 196, 182, 0.12);
-                                border: 1px solid rgba(46, 196, 182, 0.35); border-radius: 12px;
-                                color: #2ec4b6; font-weight: 700; text-decoration: none; font-size: 0.88rem;
-                                transition: all 0.2s ease;
-                            ">
-                                <i class="fas fa-file-pdf" style="font-size: 1.1rem;"></i>
+                            <a href="${resolveImg(f.url)}" download="${f.name || 'المذكرة'}" target="_blank" class="attachment-dl-btn">
+                                <i class="fas fa-file-pdf"></i>
                                 <span>${f.name || `مذكرة المحاضرة (${i + 1})`}</span>
                                 <span style="font-size: 0.75rem; opacity: 0.75; margin-right: 4px;">(${f.size || 'تحميل'})</span>
-                                <i class="fas fa-download" style="font-size: 0.85rem; margin-right: 6px;"></i>
+                                <i class="fas fa-download"></i>
                             </a>
                         `).join('');
                     }
@@ -185,17 +179,11 @@ let isFollowing = false;
                     if (hContainer && hList) {
                         hContainer.style.display = 'block';
                         hList.innerHTML = homeworkFiles.map((f, i) => `
-                            <a href="${resolveImg(f.url)}" download="${f.name || 'الواجب'}" target="_blank" class="attachment-dl-btn" style="
-                                display: inline-flex; align-items: center; gap: 8px;
-                                padding: 10px 16px; background: rgba(244, 162, 97, 0.12);
-                                border: 1px solid rgba(244, 162, 97, 0.35); border-radius: 12px;
-                                color: #f4a261; font-weight: 700; text-decoration: none; font-size: 0.88rem;
-                                transition: all 0.2s ease;
-                            ">
-                                <i class="fas fa-tasks" style="font-size: 1.1rem;"></i>
+                            <a href="${resolveImg(f.url)}" download="${f.name || 'الواجب'}" target="_blank" class="attachment-dl-btn attachment-dl-btn--homework">
+                                <i class="fas fa-tasks"></i>
                                 <span>${f.name || `واجب المحاضرة (${i + 1})`}</span>
                                 <span style="font-size: 0.75rem; opacity: 0.75; margin-right: 4px;">(${f.size || 'تحميل'})</span>
-                                <i class="fas fa-download" style="font-size: 0.85rem; margin-right: 6px;"></i>
+                                <i class="fas fa-download"></i>
                             </a>
                         `).join('');
                     }

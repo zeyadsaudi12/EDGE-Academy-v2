@@ -414,3 +414,26 @@ body.secure-video-page {
 @media (max-width: 480px) {
     .watch-info-cards { grid-template-columns: 1fr; }
 }
+
+.attachment-dl-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 16px;
+    background: rgba(46, 196, 182, .12);
+    border: 1px solid rgba(46, 196, 182, .35);
+    border-radius: 12px;
+    color: #2ec4b6;
+    font-weight: 700;
+    text-decoration: none;
+    font-size: .88rem;
+    transition: all .2s ease;
+}
+.attachment-dl-btn--homework {
+    background: rgba(244, 162, 97, .12);
+    border-color: rgba(244, 162, 97, .35);
+    color: #f4a261;
+}
+.attachment-dl-btn i { font-size: 1.1rem; }
+.attachment-dl-btn span + span { font-size: .75rem; opacity: .75; margin-right: 6px; }
+.attachment-dl-btn i:last-child { font-size: .85rem; margin-right: 6px; }

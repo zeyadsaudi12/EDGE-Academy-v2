@@ -7,6 +7,7 @@
     "viewport": 320,
     "documentWidth": 320,
     "formOpened": null,
+    "fixtureRendered": null,
     "errors": []
   },
   {
@@ -17,6 +18,7 @@
     "viewport": 390,
     "documentWidth": 390,
     "formOpened": null,
+    "fixtureRendered": null,
     "errors": []
   },
   {
@@ -27,6 +29,7 @@
     "viewport": 768,
     "documentWidth": 768,
     "formOpened": null,
+    "fixtureRendered": null,
     "errors": []
   },
   {
@@ -37,6 +40,7 @@
     "viewport": 1440,
     "documentWidth": 1440,
     "formOpened": null,
+    "fixtureRendered": null,
     "errors": []
   },
   {
@@ -47,6 +51,7 @@
     "viewport": 320,
     "documentWidth": 320,
     "formOpened": null,
+    "fixtureRendered": null,
     "errors": []
   },
   {
@@ -57,6 +62,7 @@
     "viewport": 390,
     "documentWidth": 390,
     "formOpened": null,
+    "fixtureRendered": null,
     "errors": []
   },
   {
@@ -67,6 +73,7 @@
     "viewport": 768,
     "documentWidth": 768,
     "formOpened": null,
+    "fixtureRendered": null,
     "errors": []
   },
   {
@@ -77,6 +84,7 @@
     "viewport": 1440,
     "documentWidth": 1440,
     "formOpened": null,
+    "fixtureRendered": null,
     "errors": []
   },
   {
@@ -87,6 +95,7 @@
     "viewport": 320,
     "documentWidth": 320,
     "formOpened": null,
+    "fixtureRendered": null,
     "errors": []
   },
   {
@@ -97,6 +106,7 @@
     "viewport": 390,
     "documentWidth": 390,
     "formOpened": null,
+    "fixtureRendered": null,
     "errors": []
   },
   {
@@ -107,6 +117,7 @@
     "viewport": 768,
     "documentWidth": 768,
     "formOpened": null,
+    "fixtureRendered": null,
     "errors": []
   },
   {
@@ -117,6 +128,7 @@
     "viewport": 1440,
     "documentWidth": 1440,
     "formOpened": null,
+    "fixtureRendered": null,
     "errors": []
   },
   {
@@ -127,6 +139,7 @@
     "viewport": 320,
     "documentWidth": 320,
     "formOpened": null,
+    "fixtureRendered": null,
     "errors": []
   },
   {
@@ -137,6 +150,7 @@
     "viewport": 390,
     "documentWidth": 390,
     "formOpened": null,
+    "fixtureRendered": null,
     "errors": []
   },
   {
@@ -147,6 +161,7 @@
     "viewport": 768,
     "documentWidth": 768,
     "formOpened": null,
+    "fixtureRendered": null,
     "errors": []
   },
   {
@@ -157,6 +172,7 @@
     "viewport": 1440,
     "documentWidth": 1440,
     "formOpened": null,
+    "fixtureRendered": null,
     "errors": []
   },
   {
@@ -167,6 +183,7 @@
     "viewport": 320,
     "documentWidth": 320,
     "formOpened": null,
+    "fixtureRendered": null,
     "errors": []
   },
   {
@@ -177,6 +194,7 @@
     "viewport": 390,
     "documentWidth": 390,
     "formOpened": null,
+    "fixtureRendered": null,
     "errors": []
   },
   {
@@ -187,6 +205,7 @@
     "viewport": 768,
     "documentWidth": 768,
     "formOpened": null,
+    "fixtureRendered": null,
     "errors": []
   },
   {
@@ -197,6 +216,7 @@
     "viewport": 1440,
     "documentWidth": 1440,
     "formOpened": null,
+    "fixtureRendered": null,
     "errors": []
   },
   {
@@ -207,6 +227,7 @@
     "viewport": 320,
     "documentWidth": 320,
     "formOpened": null,
+    "fixtureRendered": null,
     "errors": []
   },
   {
@@ -217,6 +238,7 @@
     "viewport": 390,
     "documentWidth": 390,
     "formOpened": null,
+    "fixtureRendered": null,
     "errors": []
   },
   {
@@ -227,6 +249,7 @@
     "viewport": 768,
     "documentWidth": 768,
     "formOpened": null,
+    "fixtureRendered": null,
     "errors": []
   },
   {
@@ -237,46 +260,51 @@
     "viewport": 1440,
     "documentWidth": 1440,
     "formOpened": null,
+    "fixtureRendered": null,
     "errors": []
   },
   {
     "name": "attendance",
     "width": 320,
-    "actual": "/login",
-    "redirected": true,
+    "actual": "/attendance",
+    "redirected": false,
     "viewport": 320,
     "documentWidth": 320,
     "formOpened": null,
+    "fixtureRendered": true,
     "errors": []
   },
   {
     "name": "attendance",
     "width": 390,
-    "actual": "/login",
-    "redirected": true,
+    "actual": "/attendance",
+    "redirected": false,
     "viewport": 390,
     "documentWidth": 390,
     "formOpened": null,
+    "fixtureRendered": true,
     "errors": []
   },
   {
     "name": "attendance",
     "width": 768,
-    "actual": "/login",
-    "redirected": true,
+    "actual": "/attendance",
+    "redirected": false,
     "viewport": 768,
     "documentWidth": 768,
     "formOpened": null,
+    "fixtureRendered": true,
     "errors": []
   },
   {
     "name": "attendance",
     "width": 1440,
-    "actual": "/login",
-    "redirected": true,
+    "actual": "/attendance",
+    "redirected": false,
     "viewport": 1440,
     "documentWidth": 1440,
     "formOpened": null,
+    "fixtureRendered": true,
     "errors": []
   },
   {
@@ -287,6 +315,7 @@
     "viewport": 320,
     "documentWidth": 320,
     "formOpened": null,
+    "fixtureRendered": null,
     "errors": []
   },
   {
@@ -297,6 +326,7 @@
     "viewport": 390,
     "documentWidth": 390,
     "formOpened": null,
+    "fixtureRendered": null,
     "errors": []
   },
   {
@@ -307,6 +337,7 @@
     "viewport": 768,
     "documentWidth": 768,
     "formOpened": null,
+    "fixtureRendered": null,
     "errors": []
   },
   {
@@ -317,6 +348,7 @@
     "viewport": 1440,
     "documentWidth": 1440,
     "formOpened": null,
+    "fixtureRendered": null,
     "errors": []
   },
   {
@@ -327,6 +359,7 @@
     "viewport": 320,
     "documentWidth": 320,
     "formOpened": null,
+    "fixtureRendered": null,
     "errors": []
   },
   {
@@ -337,6 +370,7 @@
     "viewport": 390,
     "documentWidth": 390,
     "formOpened": null,
+    "fixtureRendered": null,
     "errors": []
   },
   {
@@ -347,6 +381,7 @@
     "viewport": 768,
     "documentWidth": 768,
     "formOpened": null,
+    "fixtureRendered": null,
     "errors": []
   },
   {
@@ -357,6 +392,7 @@
     "viewport": 1440,
     "documentWidth": 1440,
     "formOpened": null,
+    "fixtureRendered": null,
     "errors": []
   },
   {
@@ -367,6 +403,7 @@
     "viewport": 320,
     "documentWidth": 320,
     "formOpened": null,
+    "fixtureRendered": null,
     "errors": []
   },
   {
@@ -377,6 +414,7 @@
     "viewport": 390,
     "documentWidth": 390,
     "formOpened": null,
+    "fixtureRendered": null,
     "errors": []
   },
   {
@@ -387,6 +425,7 @@
     "viewport": 768,
     "documentWidth": 768,
     "formOpened": null,
+    "fixtureRendered": null,
     "errors": []
   },
   {
@@ -397,6 +436,7 @@
     "viewport": 1440,
     "documentWidth": 1440,
     "formOpened": null,
+    "fixtureRendered": null,
     "errors": []
   },
   {
@@ -407,6 +447,7 @@
     "viewport": 320,
     "documentWidth": 320,
     "formOpened": null,
+    "fixtureRendered": null,
     "errors": []
   },
   {
@@ -417,6 +458,7 @@
     "viewport": 390,
     "documentWidth": 390,
     "formOpened": null,
+    "fixtureRendered": null,
     "errors": []
   },
   {
@@ -427,6 +469,7 @@
     "viewport": 768,
     "documentWidth": 768,
     "formOpened": null,
+    "fixtureRendered": null,
     "errors": []
   },
   {
@@ -437,6 +480,7 @@
     "viewport": 1440,
     "documentWidth": 1440,
     "formOpened": null,
+    "fixtureRendered": null,
     "errors": []
   },
   {
@@ -447,6 +491,7 @@
     "viewport": 320,
     "documentWidth": 320,
     "formOpened": null,
+    "fixtureRendered": null,
     "errors": []
   },
   {
@@ -457,6 +502,7 @@
     "viewport": 390,
     "documentWidth": 390,
     "formOpened": null,
+    "fixtureRendered": null,
     "errors": []
   },
   {
@@ -467,6 +513,7 @@
     "viewport": 768,
     "documentWidth": 768,
     "formOpened": null,
+    "fixtureRendered": null,
     "errors": []
   },
   {
@@ -477,6 +524,7 @@
     "viewport": 1440,
     "documentWidth": 1440,
     "formOpened": null,
+    "fixtureRendered": null,
     "errors": []
   },
   {
@@ -487,6 +535,7 @@
     "viewport": 320,
     "documentWidth": 320,
     "formOpened": null,
+    "fixtureRendered": null,
     "errors": []
   },
   {
@@ -497,6 +546,7 @@
     "viewport": 390,
     "documentWidth": 390,
     "formOpened": null,
+    "fixtureRendered": null,
     "errors": []
   },
   {
@@ -507,6 +557,7 @@
     "viewport": 768,
     "documentWidth": 768,
     "formOpened": null,
+    "fixtureRendered": null,
     "errors": []
   },
   {
@@ -517,6 +568,7 @@
     "viewport": 1440,
     "documentWidth": 1440,
     "formOpened": null,
+    "fixtureRendered": null,
     "errors": []
   },
   {
@@ -527,6 +579,7 @@
     "viewport": 320,
     "documentWidth": 320,
     "formOpened": null,
+    "fixtureRendered": null,
     "errors": []
   },
   {
@@ -537,6 +590,7 @@
     "viewport": 390,
     "documentWidth": 390,
     "formOpened": null,
+    "fixtureRendered": null,
     "errors": []
   },
   {
@@ -547,6 +601,7 @@
     "viewport": 768,
     "documentWidth": 768,
     "formOpened": null,
+    "fixtureRendered": null,
     "errors": []
   },
   {
@@ -557,6 +612,7 @@
     "viewport": 1440,
     "documentWidth": 1440,
     "formOpened": null,
+    "fixtureRendered": null,
     "errors": []
   },
   {
@@ -567,6 +623,7 @@
     "viewport": 320,
     "documentWidth": 320,
     "formOpened": null,
+    "fixtureRendered": null,
     "errors": []
   },
   {
@@ -577,6 +634,7 @@
     "viewport": 390,
     "documentWidth": 390,
     "formOpened": null,
+    "fixtureRendered": null,
     "errors": []
   },
   {
@@ -587,6 +645,7 @@
     "viewport": 768,
     "documentWidth": 768,
     "formOpened": null,
+    "fixtureRendered": null,
     "errors": []
   },
   {
@@ -597,6 +656,7 @@
     "viewport": 1440,
     "documentWidth": 1440,
     "formOpened": null,
+    "fixtureRendered": null,
     "errors": []
   },
   {
@@ -607,6 +667,7 @@
     "viewport": 320,
     "documentWidth": 320,
     "formOpened": null,
+    "fixtureRendered": null,
     "errors": []
   },
   {
@@ -617,6 +678,7 @@
     "viewport": 390,
     "documentWidth": 390,
     "formOpened": null,
+    "fixtureRendered": null,
     "errors": []
   },
   {
@@ -627,6 +689,7 @@
     "viewport": 768,
     "documentWidth": 768,
     "formOpened": null,
+    "fixtureRendered": null,
     "errors": []
   },
   {
@@ -637,6 +700,7 @@
     "viewport": 1440,
     "documentWidth": 1440,
     "formOpened": null,
+    "fixtureRendered": null,
     "errors": []
   },
   {
@@ -647,6 +711,7 @@
     "viewport": 320,
     "documentWidth": 320,
     "formOpened": null,
+    "fixtureRendered": null,
     "errors": []
   },
   {
@@ -657,6 +722,7 @@
     "viewport": 390,
     "documentWidth": 390,
     "formOpened": null,
+    "fixtureRendered": null,
     "errors": []
   },
   {
@@ -667,6 +733,7 @@
     "viewport": 768,
     "documentWidth": 768,
     "formOpened": null,
+    "fixtureRendered": null,
     "errors": []
   },
   {
@@ -677,6 +744,7 @@
     "viewport": 1440,
     "documentWidth": 1440,
     "formOpened": null,
+    "fixtureRendered": null,
     "errors": []
   },
   {
@@ -687,6 +755,7 @@
     "viewport": 320,
     "documentWidth": 320,
     "formOpened": true,
+    "fixtureRendered": null,
     "errors": []
   },
   {
@@ -697,6 +766,7 @@
     "viewport": 390,
     "documentWidth": 390,
     "formOpened": true,
+    "fixtureRendered": null,
     "errors": []
   },
   {
@@ -707,6 +777,7 @@
     "viewport": 768,
     "documentWidth": 768,
     "formOpened": true,
+    "fixtureRendered": null,
     "errors": []
   },
   {
@@ -717,46 +788,51 @@
     "viewport": 1440,
     "documentWidth": 1440,
     "formOpened": true,
+    "fixtureRendered": null,
     "errors": []
   },
   {
     "name": "teacher-dashboard",
     "width": 320,
-    "actual": "/login",
-    "redirected": true,
+    "actual": "/teacher-dashboard",
+    "redirected": false,
     "viewport": 320,
     "documentWidth": 320,
     "formOpened": null,
+    "fixtureRendered": true,
     "errors": []
   },
   {
     "name": "teacher-dashboard",
     "width": 390,
-    "actual": "/login",
-    "redirected": true,
+    "actual": "/teacher-dashboard",
+    "redirected": false,
     "viewport": 390,
     "documentWidth": 390,
     "formOpened": null,
+    "fixtureRendered": true,
     "errors": []
   },
   {
     "name": "teacher-dashboard",
     "width": 768,
-    "actual": "/login",
-    "redirected": true,
+    "actual": "/teacher-dashboard",
+    "redirected": false,
     "viewport": 768,
     "documentWidth": 768,
     "formOpened": null,
+    "fixtureRendered": true,
     "errors": []
   },
   {
     "name": "teacher-dashboard",
     "width": 1440,
-    "actual": "/login",
-    "redirected": true,
+    "actual": "/teacher-dashboard",
+    "redirected": false,
     "viewport": 1440,
     "documentWidth": 1440,
     "formOpened": null,
+    "fixtureRendered": true,
     "errors": []
   },
   {
@@ -767,6 +843,7 @@
     "viewport": 320,
     "documentWidth": 320,
     "formOpened": null,
+    "fixtureRendered": null,
     "errors": []
   },
   {
@@ -777,6 +854,7 @@
     "viewport": 390,
     "documentWidth": 390,
     "formOpened": null,
+    "fixtureRendered": null,
     "errors": []
   },
   {
@@ -787,6 +865,7 @@
     "viewport": 768,
     "documentWidth": 768,
     "formOpened": null,
+    "fixtureRendered": null,
     "errors": []
   },
   {
@@ -797,6 +876,7 @@
     "viewport": 1440,
     "documentWidth": 1440,
     "formOpened": null,
+    "fixtureRendered": null,
     "errors": []
   },
   {
@@ -807,6 +887,7 @@
     "viewport": 320,
     "documentWidth": 320,
     "formOpened": null,
+    "fixtureRendered": null,
     "errors": []
   },
   {
@@ -817,6 +898,7 @@
     "viewport": 390,
     "documentWidth": 390,
     "formOpened": null,
+    "fixtureRendered": null,
     "errors": []
   },
   {
@@ -827,6 +909,7 @@
     "viewport": 768,
     "documentWidth": 768,
     "formOpened": null,
+    "fixtureRendered": null,
     "errors": []
   },
   {
@@ -837,46 +920,51 @@
     "viewport": 1440,
     "documentWidth": 1440,
     "formOpened": null,
+    "fixtureRendered": null,
     "errors": []
   },
   {
     "name": "watch",
     "width": 320,
-    "actual": "/courses",
-    "redirected": true,
+    "actual": "/watch",
+    "redirected": false,
     "viewport": 320,
     "documentWidth": 320,
     "formOpened": null,
+    "fixtureRendered": true,
     "errors": []
   },
   {
     "name": "watch",
     "width": 390,
-    "actual": "/courses",
-    "redirected": true,
+    "actual": "/watch",
+    "redirected": false,
     "viewport": 390,
     "documentWidth": 390,
     "formOpened": null,
+    "fixtureRendered": true,
     "errors": []
   },
   {
     "name": "watch",
     "width": 768,
-    "actual": "/courses",
-    "redirected": true,
+    "actual": "/watch",
+    "redirected": false,
     "viewport": 768,
     "documentWidth": 768,
     "formOpened": null,
+    "fixtureRendered": true,
     "errors": []
   },
   {
     "name": "watch",
     "width": 1440,
-    "actual": "/courses",
-    "redirected": true,
+    "actual": "/watch",
+    "redirected": false,
     "viewport": 1440,
     "documentWidth": 1440,
     "formOpened": null,
+    "fixtureRendered": true,
     "errors": []
   }
 ]
