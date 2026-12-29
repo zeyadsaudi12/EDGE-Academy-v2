@@ -146,7 +146,7 @@ a.edge-btn,
         min-height: 100dvh;
     }
 
-    body:not(.auth-body):not(.secure-video-page):not(.support-page) {
+    body:has(> header):not(.auth-body):not(.secure-video-page):not(.support-page):not(.teacher-dashboard-page) {
         padding-top: calc(70px + env(safe-area-inset-top));
     }
 
