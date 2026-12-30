@@ -1748,7 +1748,8 @@ function renderTeachers() {
 
     const cardsHTML = teachersList.map((teacher) => {
         const profileUrl = `teacher-profile?id=${encodeURIComponent(teacher._id)}`;
-        const teacherImg = escapeCardHtml(resolveImg(teacher.imagePath || teacher.image) || 'imges/man.webp');
+        const teacherImagePath = resolveImg(teacher.imagePath || teacher.image);
+        const teacherImg = escapeCardHtml(!teacherImagePath || /(?:^|\/)man\.webp(?:\?|$)/i.test(teacherImagePath) ? '/imges/teacher-placeholder.svg' : teacherImagePath);
         const teacherName = escapeCardHtml(teacher.name || 'مدرس EDGE');
         const teacherSubject = escapeCardHtml(teacher.subjectAr || 'مدرس المادة');
 
@@ -1756,7 +1757,7 @@ function renderTeachers() {
             <a href="${escapeCardHtml(profileUrl)}" class="teacher-card" aria-label="عرض صفحة ${teacherName}">
                 <div class="teacher-avatar-container">
                     <div class="teacher-avatar">
-                        <img src="${teacherImg}" alt="${teacherName}" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='imges/man.webp';">
+                        <img src="${teacherImg}" alt="${teacherName}" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='/imges/teacher-placeholder.svg';">
                     </div>
                 </div>
                 <div class="teacher-card-meta">

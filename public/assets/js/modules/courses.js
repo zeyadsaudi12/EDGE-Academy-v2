@@ -111,6 +111,7 @@ function renderVideos() {
         return `
             <div class="course-card course-card-featured" data-course-index="${index}" onclick="${isStandaloneVideo ? '' : `location.href='${destUrl}'`}">
                 <div class="course-thumb-wrap">
+                    <span class="course-kind-badge">${isStandaloneVideo ? 'محاضرة' : 'كورس'}</span>
                     <span class="${priceBadgeClass}">${priceLabelText}</span>
                     <img src="${resolveImg(item.imagePath || item.image) || 'imges/st.jpg'}" class="course-thumb" alt="${escapeCardHtml(item.title)}" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='imges/st.jpg'">
                 </div>
@@ -124,7 +125,6 @@ function renderVideos() {
                         ${engagementMeta}
                         ${cardDate ? `<span class="course-date"><i class="far fa-calendar-alt"></i> ${cardDate}</span>` : ''}
                     </div>
-                    <div class="course-price course-price-prominent">${priceLabelText}</div>
                     <div class="course-btns">${isFreeOpen || isSubscribed || isAdmin ? enterBtn : actionButtonHTML}</div>
                 </div>
             </div>
@@ -338,6 +338,7 @@ function applyCoursesFilter() {
             return `
             <div class="course-card course-card-featured" onclick="watchVideo('${videoId}')">
                 <div class="course-thumb-wrap">
+                    <span class="course-kind-badge">محاضرة</span>
                     <span class="${priceBadgeClass}">${priceLabelText}</span>
                     <img src="${resolveImg(item.imagePath || item.image) || 'imges/st.jpg'}" class="course-thumb" alt="${escapeCardHtml(item.title)}" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='imges/st.jpg'">
                 </div>
@@ -351,7 +352,6 @@ function applyCoursesFilter() {
                         ${viewCountMeta}
                         ${cardDate ? `<span class="course-date"><i class="far fa-calendar-alt"></i> ${cardDate}</span>` : ''}
                     </div>
-                    <div class="course-price course-price-prominent">${priceLabelText}</div>
                     <div class="course-btns"><a href="javascript:watchVideo('${videoId}')" class="edge-button edge-button--primary btn-join" onclick="event.stopPropagation()"><i class="fas fa-play"></i> ${actionLabel}</a></div>
                 </div>
             </div>`;
@@ -385,6 +385,7 @@ function applyCoursesFilter() {
         return `
         <div class="course-card course-card-featured" onclick="location.href='${destUrl}'">
             <div class="course-thumb-wrap">
+                <span class="course-kind-badge">كورس</span>
                 <span class="${priceBadgeClass}">${priceLabelText}</span>
                 <img src="${resolveImg(course.imagePath || course.image) || 'imges/st.jpg'}" class="course-thumb" alt="${escapeCardHtml(course.title)}" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='imges/st.jpg'">
             </div>
@@ -398,7 +399,6 @@ function applyCoursesFilter() {
                     ${subscriberCountMeta}
                     ${cardDate ? `<span class="course-date"><i class="far fa-calendar-alt"></i> ${cardDate}</span>` : ''}
                 </div>
-                <div class="course-price course-price-prominent">${priceLabelText}</div>
                 <div class="course-btns">${actionBtn}</div>
             </div>
         </div>`;

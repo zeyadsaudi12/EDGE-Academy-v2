@@ -1,0 +1,68 @@
+const express = require('express');
+const path = require('node:path');
+const fs = require('node:fs');
+const { chromium } = require('playwright-core');
+
+async function main() {
+    const root = path.resolve(__dirname, '../..');
+    const app = express();
+    for (const base of ['public/assets/dist', 'public/assets']) {
+        app.use(express.static(path.join(root, base)));
+        for (const type of ['css', 'js']) {
+            app.use('/' + type, express.static(path.join(root, base, type)));
+            app.use(express.static(path.join(root, base, type)));
+        }
+    }
+    app.use('/imges', express.static(path.join(root, 'public/assets/images')));
+    const registry = require('../../config/page-registry.json');
+    app.get('/:page', (req, res) => registry[req.params.page]
+        ? res.sendFile(path.join(root, 'public/pages', registry[req.params.page])) : res.sendStatus(404));
+    app.get('/', (_, res) => res.sendFile(path.join(root, 'public/pages/home/index.html')));
+    const server = await new Promise(resolve => {
+        const instance = app.listen(0, '127.0.0.1', () => resolve(instance));
+    });
+    const teachers = ['أحمد محمد', 'سارة محمود', 'محمد عبد الرحمن'].map((name, i) => ({
+        _id: (i + 1).toString(16).padStart(24, '0'), name, subjectAr: ['الرياضيات', 'الفيزياء', 'اللغة العربية'][i],
+        imagePath: '/imges/man.webp', grades: ['الصف الثالث الثانوي']
+    }));
+    const courses = teachers.map((teacher, i) => ({
+        _id: 'course' + i, title: ['أساسيات الرياضيات للصف الثالث الثانوي', 'مراجعة الفيزياء الشاملة', 'اللغة العربية من البداية'][i],
+        description: 'شرح مبسط ومراجعة لأهم الأفكار مع تدريبات متنوعة تساعدك على فهم الدرس.',
+        teacherId: teacher._id, teacherName: teacher.name, imagePath: '/imges/1.webp',
+        grades: teacher.grades, price: i * 50, videoCount: 8, subscriberCount: 35
+    }));
+    const videos = courses.map((course, i) => ({ ...course, _id: 'video' + i, title: 'محاضرة ' + course.title, viewCount: 120 }));
+    let browser;
+    try {
+        browser = await chromium.launch({ executablePath: process.env.CHROME_PATH || undefined });
+        for (const width of [390, 1440]) {
+            const context = await browser.newContext({ viewport: { width, height: 900 } });
+            await context.addInitScript(() => sessionStorage.setItem('edge_loader_seen', '1'));
+            await context.route('**/*', route => {
+                const url = new URL(route.request().url());
+                if (url.hostname !== '127.0.0.1') return route.abort();
+                if (url.pathname.startsWith('/api/')) {
+                    const data = { '/api/teachers': teachers, ['/api/teachers/' + teachers[0]._id]: teachers[0], '/api/courses': courses, '/api/videos': videos }[url.pathname] || [];
+                    return route.fulfill({ json: data });
+                }
+                return route.continue();
+            });
+            for (const [pageName, selector] of [['courses', '#coursesGrid'], ['teachers', '#allTeachersGrid'], ['index', '#latest-videos'], ['teacher-profile?id=' + teachers[0]._id, '#tpCoursesGrid']]) {
+                const page = await context.newPage();
+                await page.goto('http://127.0.0.1:' + server.address().port + '/' + pageName);
+                const grid = page.locator(selector);
+                await grid.locator('.course-card, .teacher-card').first().waitFor({ state: 'visible', timeout: 10000 });
+                await grid.scrollIntoViewIfNeeded();
+                fs.mkdirSync(path.join(root, 'reports'), { recursive: true });
+                await page.screenshot({ path: path.join(root, 'reports', 'cards-' + pageName.split('?')[0] + '-' + width + '.png'), animations: 'disabled' });
+                console.log(pageName, width, await grid.locator('.course-card, .teacher-card').count(), 'cards');
+                await page.close();
+            }
+            await context.close();
+        }
+    } finally {
+        if (browser) await browser.close();
+        await new Promise(resolve => server.close(resolve));
+    }
+}
+main().catch(error => { console.error(error); process.exitCode = 1; });

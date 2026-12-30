@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 220" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="320" y2="220" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#e8f3ff"/><stop offset="1" stop-color="#b8d6fa"/>
+    </linearGradient>
+    <linearGradient id="person" x1="120" y1="48" x2="200" y2="210" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#6ca8f0"/><stop offset="1" stop-color="#306bbd"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#bg)" d="M0 0h320v220H0z"/>
+  <circle cx="160" cy="112" r="87" fill="#fff" opacity=".35"/>
+  <circle cx="160" cy="112" r="73" stroke="#80b4f1" stroke-width="1.5" opacity=".55"/>
+  <path d="M89 220v-18c0-33 29-55 71-55s71 22 71 55v18z" fill="url(#person)"/>
+  <circle cx="160" cy="97" r="36" fill="url(#person)"/>
+  <path d="M24 49h25m-12-12v24m233 103h22m-11-11v22" stroke="#78aef0" stroke-width="2" stroke-linecap="round" opacity=".6"/>
+</svg>

@@ -1,0 +1,59 @@
+/* Shared presentation for course, lecture and teacher cards. */
+:is(.home-page, .courses-library-page, .teacher-profile-page, .course-view-page) .course-card-featured {
+    overflow: hidden;
+    border-radius: 18px;
+}
+:is(.home-page, .courses-library-page, .teacher-profile-page, .course-view-page) .course-card-featured .course-thumb {
+    display: block;
+}
+:is(.home-page, .courses-library-page, .teacher-profile-page, .course-view-page) .course-thumb[src*="imges/1.webp"] {
+    object-fit: contain;
+    background: #1259b8;
+    padding: 7%;
+    box-sizing: border-box;
+}
+:is(.home-page, .courses-library-page, .teacher-profile-page, .course-view-page) .course-thumb[src*="imges/st.jpg"] {
+    object-fit: contain;
+    background: #f7f7f7;
+}
+:is(.home-page, .courses-library-page, .teacher-profile-page, .course-view-page) .course-card-featured .course-body {
+    min-width: 0;
+}
+:is(.home-page, .courses-library-page, .teacher-profile-page, .course-view-page) .course-card-featured .course-title {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+    min-height: 0;
+    overflow-wrap: anywhere;
+}
+.course-card-featured .course-card-teacher { min-width: 0; }
+.course-card-featured .course-info-row { gap: 6px; }
+.course-card-featured .course-btns { padding-top: 4px; }
+.course-card-featured .course-kind-badge {
+    position: absolute;
+    z-index: 2;
+    top: 13px;
+    right: 13px;
+    padding: 5px 10px;
+    border-radius: 8px;
+    background: rgba(15, 35, 65, .8);
+    color: #fff;
+    font-size: .76rem;
+    font-weight: 700;
+}
+.teacher-directory-arrow svg { width: 18px; height: 18px; }
+:is(.home-page .teachers-section, .teacher-directory-card) .teacher-avatar-container:has(img[src*="teacher-placeholder.svg"]) {
+    background: #d9eaff !important;
+}
+:is(.home-page .teachers-section, .teacher-directory-card) .teacher-avatar-container:has(img[src*="teacher-placeholder.svg"])::before {
+    display: none;
+}
+:is(.home-page .teachers-section, .teacher-directory-card) .teacher-avatar img[src*="teacher-placeholder.svg"] {
+    object-fit: cover !important;
+    object-position: center !important;
+}
+body .teachers-directory-shell .teacher-directory-card .teacher-card-number { display: none !important; }
+@media (prefers-reduced-motion: reduce) {
+    .course-card-featured .course-thumb { transition: none; }
+}

@@ -48,7 +48,7 @@ document.addEventListener('DOMContentLoaded', async () => {
                     }
 
                     function resolveTeacherImg(path) {
-                        if (!path) return 'imges/man.webp';
+                        if (!path || /(?:^|\/)man\.webp(?:\?|$)/i.test(path)) return '/imges/teacher-placeholder.svg';
                         if (path.startsWith('http')) return path;
                         if (path.startsWith('/uploads/')) return API_URL + path;
                         if (path.startsWith('uploads/')) return API_URL + '/' + path;
@@ -72,7 +72,7 @@ document.addEventListener('DOMContentLoaded', async () => {
                                 <div class="teacher-avatar-container">
                                     <span class="teacher-card-number" aria-hidden="true">${String(index + 1).padStart(2, '0')}</span>
                                     <div class="teacher-avatar">
-                                        <img src="${avatarUrl}" alt="${teacherName}" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='imges/man.webp'">
+                                        <img src="${avatarUrl}" alt="${teacherName}" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='/imges/teacher-placeholder.svg'">
                                     </div>
                                 </div>
                                 <div class="teacher-card-meta">
@@ -80,7 +80,7 @@ document.addEventListener('DOMContentLoaded', async () => {
                                         <h3 class="teacher-name">${teacherName}</h3>
                                         <span class="teacher-subject">${teacherSubject}</span>
                                     </div>
-                                    <span class="teacher-directory-arrow" aria-hidden="true"><i class="fas fa-arrow-left"></i></span>
+                                    <span class="teacher-directory-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5m7-7-7 7 7 7"/></svg></span>
                                 </div>
                             </a>
                         `;
