@@ -25,6 +25,46 @@
         resolved: 'fa-circle-check'
     };
     const apiBase = window.location.pathname.startsWith('/masar/') ? '/masar/api/support' : '/api/support';
+    let displayedReplyDraft = '';
+
+    function draftKey(kind) {
+        return state.user?._id ? `edge:support-draft:${state.user.role}:${state.user._id}:${kind}` : '';
+    }
+
+    function readDraft(kind) {
+        try { return JSON.parse(sessionStorage.getItem(draftKey(kind)) || 'null'); }
+        catch (_) { return null; }
+    }
+
+    function saveDraft(kind, value) {
+        const key = draftKey(kind);
+        if (!key) return;
+        try {
+            if (value === null) sessionStorage.removeItem(key);
+            else sessionStorage.setItem(key, JSON.stringify(value));
+        } catch (_) {}
+    }
+
+    function initDrafts() {
+        const form = document.getElementById('newTicketForm');
+        const fields = ['subject', 'contactEmail', 'category', 'message'];
+        const draft = readDraft('new');
+        if (draft && typeof draft === 'object') {
+            fields.forEach(name => {
+                if (typeof draft[name] === 'string') form.elements.namedItem(name).value = draft[name];
+            });
+            if (state.user.role === 'student') {
+                form.classList.add('visible');
+                syncNewTicketButton();
+            }
+        }
+        form.addEventListener('input', () => {
+            saveDraft('new', Object.fromEntries(new FormData(form).entries()));
+        });
+        document.getElementById('supportReplyMessage').addEventListener('input', event => {
+            if (displayedReplyDraft) saveDraft(`reply:${displayedReplyDraft}`, event.target.value || null);
+        });
+    }
 
     function escapeHtml(value) {
         return String(value ?? '').replace(/[&<>"']/g, character => ({
@@ -131,6 +171,11 @@
     }
 
     function renderThread(ticket) {
+        if (displayedReplyDraft !== ticket.id) {
+            displayedReplyDraft = ticket.id;
+            const draft = readDraft(`reply:${ticket.id}`);
+            document.getElementById('supportReplyMessage').value = typeof draft === 'string' ? draft : '';
+        }
         document.getElementById('supportThreadEmpty').hidden = true;
         const content = document.getElementById('supportThreadContent');
         content.classList.add('visible');
@@ -201,6 +246,7 @@
                 return loaded;
             } else {
                 state.selectedTicketId = '';
+                saveDraft('selected', null);
                 document.body.classList.remove('ticket-open');
                 document.getElementById('supportThreadContent').classList.remove('visible');
                 document.getElementById('supportThreadEmpty').hidden = false;
@@ -219,6 +265,7 @@
         try {
             const data = await request(path);
             state.selectedTicketId = data.ticket.id;
+            saveDraft('selected', data.ticket.id);
             renderThread(data.ticket);
             renderTickets();
             return true;
@@ -237,6 +284,7 @@
         button.disabled = true;
         try {
             const data = await request('/mine', { method: 'POST', body: JSON.stringify(body) });
+            saveDraft('new', null);
             form.reset();
             form.classList.remove('visible');
             syncNewTicketButton();
@@ -260,6 +308,7 @@
         const form = event.currentTarget;
         const button = form.querySelector('button[type="submit"]');
         const textarea = form.elements.namedItem('message');
+        const replyTicketId = state.selectedTicketId;
         const body = { message: textarea.value };
         const path = state.user.role === 'admin'
             ? `/admin/${encodeURIComponent(state.selectedTicketId)}/messages`
@@ -267,7 +316,8 @@
         button.disabled = true;
         try {
             const data = await request(path, { method: 'POST', body: JSON.stringify(body) });
-            textarea.value = '';
+            saveDraft(`reply:${replyTicketId}`, null);
+            if (displayedReplyDraft === replyTicketId) textarea.value = '';
             const loaded = await loadTickets();
             if (!loaded) {
                 showAlert('تم إرسال الرد، لكن تعذر تحديث المحادثة. أعد تحميل الصفحة.');
@@ -435,6 +485,7 @@
         if (emailField && state.user.email && !emailField.value) {
             emailField.value = state.user.email;
         }
+        initDrafts();
         if (state.user.role === 'admin') {
             const backLink = document.querySelector('.support-back');
             backLink.href = 'admin';
@@ -447,6 +498,7 @@
             form.classList.toggle('visible');
             if (form.classList.contains('visible')) {
                 state.selectedTicketId = '';
+                saveDraft('selected', null);
                 document.getElementById('supportThreadContent').classList.remove('visible');
                 document.getElementById('supportThreadEmpty').hidden = false;
             }
@@ -473,17 +525,19 @@
                 button.setAttribute('aria-pressed', String(button === tab));
             });
             state.selectedTicketId = '';
+            saveDraft('selected', null);
             loadTickets(false);
         });
         document.getElementById('backToTickets').addEventListener('click', () => {
             document.body.classList.remove('ticket-open');
             state.selectedTicketId = '';
+            saveDraft('selected', null);
             document.getElementById('supportThreadContent').classList.remove('visible');
             document.getElementById('supportThreadEmpty').hidden = false;
             renderTickets();
         });
 
-        const initialTicketId = params.get('ticketId');
+        const initialTicketId = params.get('ticketId') || readDraft('selected');
         if (initialTicketId) state.selectedTicketId = initialTicketId;
         await loadTickets(Boolean(initialTicketId));
 
