@@ -4,7 +4,8 @@
         selectedTicketId: '',
         tickets: [],
         statusFilter: 'all',
-        isUpdatingStatus: false
+        isUpdatingStatus: false,
+        sessionUnavailable: false
     };
     const categoryLabels = {
         technical: 'مشكلة تقنية',
@@ -47,6 +48,12 @@
         alert.className = 'support-alert';
     }
 
+    function showSessionNotice() {
+        state.sessionUnavailable = true;
+        document.querySelector('.support-main').hidden = true;
+        document.getElementById('supportSessionNotice').hidden = false;
+    }
+
     async function request(path, options = {}) {
         const response = await fetch(`${apiBase}${path}`, {
             credentials: 'same-origin',
@@ -58,7 +65,7 @@
         });
         const data = await response.json().catch(() => ({}));
         if (response.status === 401) {
-            window.location.href = 'login';
+            showSessionNotice();
             throw new Error('سجّل الدخول للمتابعة.');
         }
         if (!response.ok || !data.success) throw new Error(data.message || `تعذر تنفيذ الطلب (HTTP ${response.status}).`);
@@ -390,7 +397,7 @@
             }
         } catch (_) {}
         if (!state.user?._id) {
-            window.location.href = 'login';
+            showSessionNotice();
             return;
         }
         if (state.user.role === 'admin') setAdminMode();
@@ -482,6 +489,7 @@
 
         // Live-chat polling while tab is visible.
         setInterval(() => {
+            if (state.sessionUnavailable) return;
             if (document.visibilityState !== 'visible') return;
             if (state.selectedTicketId) {
                 loadTicket(state.selectedTicketId);
