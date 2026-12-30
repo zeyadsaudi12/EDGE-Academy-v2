@@ -72,3 +72,73 @@
 @media (prefers-reduced-motion: reduce) {
     .home-orbit-scene > img, .home-orbit-platform span, .home-orbit-ring::after { animation: none; }
 }
+
+.home-ambient {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+    z-index: 0;
+    --ambient-blue: rgba(56, 139, 246, .17);
+    --ambient-teal: rgba(31, 184, 190, .13);
+}
+.home-ambient::before,
+.home-ambient::after {
+    content: "";
+    position: absolute;
+    width: min(65vw, 850px);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    will-change: transform;
+}
+.home-ambient::before {
+    top: -42%;
+    right: -12%;
+    background: radial-gradient(circle, var(--ambient-blue), transparent 68%);
+    animation: home-glow-drift 19s ease-in-out infinite alternate;
+}
+.home-ambient::after {
+    bottom: -43%;
+    left: -12%;
+    background: radial-gradient(circle, var(--ambient-teal), transparent 68%);
+    animation: home-glow-drift 23s ease-in-out infinite alternate-reverse;
+}
+.home-ambient span {
+    position: absolute;
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: #57a6f8;
+    box-shadow: 0 0 10px rgba(68, 151, 245, .55);
+    opacity: .42;
+    animation: home-particle-drift 10s ease-in-out infinite alternate;
+}
+.home-ambient span:nth-child(1) { top: 19%; right: 13%; }
+.home-ambient span:nth-child(2) { top: 39%; left: 11%; animation-delay: -4s; }
+.home-ambient span:nth-child(3) { top: 66%; right: 17%; animation-delay: -7s; }
+.home-ambient span:nth-child(4) { top: 78%; left: 21%; animation-delay: -2s; }
+.home-ambient span:nth-child(5) { top: 12%; left: 32%; animation-delay: -6s; }
+.home-ambient span:nth-child(6) { top: 53%; right: 7%; animation-delay: -8s; }
+.home-page .home-intro-visual { position: relative; z-index: 1; }
+.dark-mode .home-ambient {
+    --ambient-blue: rgba(65, 133, 255, .19);
+    --ambient-teal: rgba(30, 192, 193, .12);
+}
+@keyframes home-glow-drift {
+    from { transform: translate(0, 0) scale(1); }
+    to { transform: translate(-12%, 14%) scale(1.13); }
+}
+@keyframes home-particle-drift {
+    from { transform: translate(0, 0); opacity: .25; }
+    to { transform: translate(14px, -20px); opacity: .6; }
+}
+@media (max-width: 768px) {
+    .home-ambient::before, .home-ambient::after { width: 85vw; }
+    .home-ambient span:nth-child(n+5) { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .home-ambient::before, .home-ambient::after, .home-ambient span {
+        animation: none;
+        will-change: auto;
+    }
+}
