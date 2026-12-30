@@ -83,8 +83,8 @@ html:not([data-site-teacher-image="circle"]) .teacher-card.teacher-directory-car
 html:not([data-site-teacher-image="circle"]) .teacher-card.teacher-directory-card .teacher-avatar-container {
     position: relative;
     width: 100% !important;
-    height: var(--theme-teacher-image-height, 220px) !important;
-    aspect-ratio: auto !important;
+    height: auto !important;
+    aspect-ratio: 1 / 1 !important;
     margin: 0 !important;
     border-radius: 0 !important;
     overflow: hidden !important;
@@ -109,7 +109,7 @@ html:not([data-site-teacher-image="circle"]) .teacher-card.teacher-directory-car
     height: 100% !important;
     border: 0 !important;
     border-radius: 0 !important;
-    object-fit: var(--theme-teacher-image-fit, cover) !important;
+    object-fit: cover !important;
     object-position: center top !important;
 }
 .teacher-card.teacher-directory-card .teacher-card-meta {

@@ -48,6 +48,11 @@ async function main() {
                 const url = new URL(route.request().url());
                 if (url.hostname !== '127.0.0.1') return route.abort();
                 if (url.pathname.startsWith('/api/')) {
+                    if (url.pathname === '/api/site-appearance') {
+                        return route.fulfill({ json: { success: true, settings: {
+                            teacherImageStyle: 'banner', teacherImageFit: 'contain', teacherImageHeight: 220
+                        } } });
+                    }
                     const data = { '/api/teachers': teachers, ['/api/teachers/' + teachers[0]._id]: teachers[0], '/api/courses': courses, '/api/videos': videos }[url.pathname] || [];
                     return route.fulfill({ json: data });
                 }
@@ -71,13 +76,17 @@ async function main() {
                         radius: getComputedStyle(card).borderRadius };
                 };
                 if (pageName === 'teachers') {
+                    await page.locator('html[data-site-teacher-image="banner"]').waitFor();
                     directoryCard = await grid.locator('.teacher-card').first().evaluate(cardMetrics);
+                    assert.equal(directoryCard.image[0], directoryCard.image[1], 'Teacher image must be square');
+                    assert.equal(directoryCard.fit, 'cover');
                 }
                 await grid.scrollIntoViewIfNeeded();
                 fs.mkdirSync(path.join(root, 'reports'), { recursive: true });
                 await page.screenshot({ path: path.join(root, 'reports', 'cards-' + pageName.split('?')[0] + '-' + width + (darkPhotoPreview ? '-dark' : '') + '.png'), animations: 'disabled' });
                 if (pageName === 'index') {
                     await page.locator('#teachersGrid .teacher-card').first().waitFor({ state: 'visible' });
+                    await page.locator('html[data-site-teacher-image="banner"]').waitFor();
                     const homeCard = await page.locator('#teachersGrid .teacher-card').first().evaluate(cardMetrics);
                     assert.deepEqual(homeCard, directoryCard, 'Home and directory teacher cards must match');
                     await page.locator('#teachersGrid').scrollIntoViewIfNeeded();
