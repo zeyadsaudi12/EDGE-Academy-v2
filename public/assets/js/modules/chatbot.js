@@ -253,13 +253,15 @@ function initMasarChatbot(currentUser) {
                 font-family: 'Cairo', 'Tajawal', sans-serif;
                 direction: rtl;
                 opacity: 0;
+                visibility: hidden;
                 transform: translateY(20px) scale(0.95);
                 pointer-events: none;
-                transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.15);
+                transition: opacity 0.2s ease, transform 0.2s ease, visibility 0.2s;
             }
 
             .masar-chatbot-window.active {
                 opacity: 1;
+                visibility: visible;
                 transform: translateY(0) scale(1);
                 pointer-events: all;
             }
@@ -523,35 +525,51 @@ function initMasarChatbot(currentUser) {
                     height: 72vh;
                 }
             }
+            .masar-chatbot-btn {
+                border: 1px solid rgba(100, 171, 246, .5);
+                border-radius: 50%;
+                width: 68px;
+                height: 68px;
+                padding: 0;
+                background: radial-gradient(circle at 32% 20%, #e4f5ff, #87b9f0 60%, #3775c3);
+                justify-content: center;
+                box-shadow: 0 6px 18px rgba(27, 91, 172, .3);
+                animation: none;
+            }
+            .masar-chatbot-btn:hover { transform: translateY(-3px); }
+            .masar-chatbot-btn:focus-visible { outline: 3px solid #37c8ed; outline-offset: 3px; }
+            .edge-assistant-avatar { width: 100%; height: auto; display: block; pointer-events: none; }
+            .chatbot-avatar-mini img { width: 36px; height: auto; }
+            @media (max-width: 600px) {
+                .masar-chatbot-btn { width: 54px; height: 54px; bottom: 16px; left: 18px; }
+            }
+            @media (prefers-reduced-motion: reduce) {
+                .masar-chatbot-btn, .edge-robot-bubble { animation: none; transition: none; }
+            }
         `;
         document.head.appendChild(style);
     }
 
     // 🤖 Create Robot Chatbot Launcher
-    const botBtn = document.createElement('div');
+    const botBtn = document.createElement('button');
+    botBtn.type = 'button';
+    botBtn.setAttribute('aria-label', 'فتح مساعد EDGE');
+    botBtn.setAttribute('aria-controls', 'masarChatbotWindow');
+    botBtn.setAttribute('aria-expanded', 'false');
     botBtn.className = 'masar-chatbot-btn';
     botBtn.id = 'masarChatbotBtn';
     botBtn.setAttribute('title', 'المساعد الذكي EDGE');
     botBtn.innerHTML = `
         <div class="edge-robot-bubble" id="edgeRobotBubble">مساعد EDGE الذكي 💬</div>
-        <div class="edge-robot-inner">
-            <div class="edge-robot-antenna"></div>
-            <div class="edge-robot-head">
-                <div class="edge-robot-screen">
-                    <div class="edge-robot-eye"></div>
-                    <div class="edge-robot-eye"></div>
-                </div>
-            </div>
-            <div class="edge-robot-torso">
-                <span class="edge-robot-badge">EDGE</span>
-            </div>
-            <div class="edge-robot-thruster"></div>
-        </div>
+        <img class="edge-assistant-avatar" src="/imges/edge-orbit-assistant.svg" alt="" width="76" height="68">
     `;
 
     const botWindow = document.createElement('div');
     botWindow.className = 'masar-chatbot-window';
     botWindow.id = 'masarChatbotWindow';
+    botWindow.inert = true;
+    botWindow.setAttribute('role', 'dialog');
+    botWindow.setAttribute('aria-label', 'مساعد EDGE الذكي');
 
     const userName = currentUser ? currentUser.firstName : 'طالبنا العزيز';
     const safeUserName = String(userName).replace(/[<>]/g, '');
@@ -560,7 +578,7 @@ function initMasarChatbot(currentUser) {
     botWindow.innerHTML = `
         <div class="chatbot-header">
             <div class="chatbot-header-info">
-                <div class="chatbot-avatar-mini">🤖</div>
+                <div class="chatbot-avatar-mini"><img src="/imges/edge-orbit-assistant.svg" alt="" width="38" height="34"></div>
                 <div>
                     <h4 style="margin:0; font-size:0.95rem; font-weight:800;">روبوت EDGE — المساعد الذكي</h4>
                     <span style="font-size:0.72rem; opacity:0.85;"><span class="chatbot-status"></span>جاهز لمساعدتك فوراً</span>
@@ -593,6 +611,8 @@ function initMasarChatbot(currentUser) {
     botBtn.addEventListener('click', (e) => {
         e.stopPropagation();
         const isOpen = botWindow.classList.toggle('active');
+        botWindow.inert = !isOpen;
+        botBtn.setAttribute('aria-expanded', String(isOpen));
         const bubble = document.getElementById('edgeRobotBubble');
         if (bubble) {
             bubble.textContent = isOpen ? 'إغلاق المساعد ✕' : 'مساعد EDGE الذكي 💬';
@@ -611,6 +631,9 @@ function initMasarChatbot(currentUser) {
         closeBtn.addEventListener('click', (e) => {
             e.stopPropagation();
             botWindow.classList.remove('active');
+            botWindow.inert = true;
+            botBtn.setAttribute('aria-expanded', 'false');
+            botBtn.focus();
             const bubble = document.getElementById('edgeRobotBubble');
             if (bubble) bubble.textContent = 'مساعد EDGE الذكي 💬';
         });
@@ -648,6 +671,8 @@ function initMasarChatbot(currentUser) {
     document.addEventListener('click', (e) => {
         if (botWindow.classList.contains('active') && !botWindow.contains(e.target) && !botBtn.contains(e.target)) {
             botWindow.classList.remove('active');
+            botWindow.inert = true;
+            botBtn.setAttribute('aria-expanded', 'false');
             const bubble = document.getElementById('edgeRobotBubble');
             if (bubble) bubble.textContent = 'مساعد EDGE الذكي 💬';
         }

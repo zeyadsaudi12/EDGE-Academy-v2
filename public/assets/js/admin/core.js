@@ -156,6 +156,7 @@
                 document.querySelectorAll('.nav-sub-item').forEach(b => b.classList.remove('active'));
                 document.querySelectorAll('.nav-dropdown-toggle').forEach(b => b.classList.remove('has-active'));
                 if (btn) btn.classList.add('active');
+                btn?.closest('.admin-nav-group')?.setAttribute('open', '');
 
                 // Close sidebar on mobile
                 const sb = document.querySelector('.sidebar');

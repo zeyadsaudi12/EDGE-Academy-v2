@@ -16,15 +16,16 @@
     <link rel="stylesheet" href="style.css?v=performance-v1">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <title>EDGE Academy</title>
-    <link rel="stylesheet" href="/css/pages/home/index.css?v=layout-3">
+    <link rel="stylesheet" href="/css/pages/home/index.css?v=orbit-1">
     <link rel="stylesheet" href="edge-components.css?v=20261205-v1">
     <link rel="stylesheet" href="/css/base/tokens.css?v=20261229-arch-v1">
     <link rel="stylesheet" href="/css/components/loading-screen.css?v=20261229-arch-v1">
     <script src="/js/modules/courses.js?v=20261229-arch-v4" defer></script>
-    <script src="/js/modules/chatbot.js?v=20261229-arch-v2" defer></script>
+    <script src="/js/modules/chatbot.js?v=orbit-1" defer></script>
     <script src="/js/shared/dom-utils.js?v=20261229-arch-v2" defer></script>
     <script src="/js/shared/loading-screen.js?v=20261229-arch-v2" defer></script>
     <link rel="stylesheet" href="/css/base/responsive.css?v=20261229-layout-v2">
+    <link rel="stylesheet" href="/css/pages/home/orbit.css?v=2">
 </head>
 
 <body class="home-page">
@@ -149,7 +150,11 @@
             <div class="home-intro-feature home-intro-feature--right">
                 <i class="fas fa-chalkboard-user"></i><span>مدرسين متخصصين</span>
             </div>
-            <img src="imges/edge-study-robot.svg" alt="" width="560" height="620" fetchpriority="high">
+            <div class="home-orbit-scene">
+                <div class="home-orbit-platform"><span></span></div>
+                <div class="home-orbit-ring"></div>
+                <img src="/imges/edge-orbit-assistant.svg" alt="" width="360" height="320" fetchpriority="high">
+            </div>
             <div class="home-intro-feature home-intro-feature--left">
                 <i class="fas fa-book-open"></i><span>كورسات وامتحانات</span>
             </div>
@@ -388,7 +393,7 @@
                 </div>
             </div>
             <figure class="edge-benefits-visual">
-                <img src="imges/edge-study-robot.svg" alt="روبوت EDGE Academy يساعدك في رحلتك التعليمية" loading="lazy"
+                <img src="/imges/edge-orbit-assistant.svg" alt="مساعد EDGE Academy التعليمي" loading="lazy"
                     decoding="async">
                 <figcaption><i class="fas fa-bolt" aria-hidden="true"></i> معاك خطوة بخطوة</figcaption>
             </figure>

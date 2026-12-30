@@ -1719,3 +1719,23 @@ body {
         padding: 10px 12px !important;
     }
 }
+/* Keep long navigation groups compact until they are needed. */
+.admin-nav-group > summary {
+    cursor: pointer;
+    list-style: none;
+    font-size: 12px;
+    font-weight: 700;
+    padding-block: 12px;
+}
+.admin-nav-group > summary::-webkit-details-marker { display: none; }
+.admin-nav-group > summary::after {
+    content: "";
+    width: 7px;
+    height: 7px;
+    margin-inline-start: auto;
+    border-inline-end: 2px solid currentColor;
+    border-bottom: 2px solid currentColor;
+    transform: rotate(45deg);
+}
+.admin-nav-group[open] > summary::after { transform: rotate(225deg); }
+.admin-nav-group > summary:focus-visible { outline: 2px solid var(--accent, #3989ef); }

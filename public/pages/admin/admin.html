@@ -16,7 +16,7 @@
         <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
         <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
         <link rel="stylesheet" href="/css/pages/admin/admin.css?v=layout-3">
-        <link rel="stylesheet" href="/css/pages/admin/admin-modern.css?v=layout-3">
+        <link rel="stylesheet" href="/css/pages/admin/admin-modern.css?v=layout-4">
         <link rel="stylesheet" href="edge-components.css?v=20261205-v1">
     <link rel="stylesheet" href="/css/base/responsive.css?v=20261229-layout-v2">
 </head>
@@ -106,7 +106,8 @@
                     <i class="ti ti-layout-dashboard"></i> نظرة عامة
                 </button>
 
-                <div class="nav-group-title">إدارة الطلاب</div>
+                <details class="admin-nav-group" open>
+                <summary class="nav-group-title">إدارة الطلاب</summary>
                 <button class="nav-item nav-users" onclick="showSection('users', this)">
                     <i class="ti ti-users"></i> الطلاب
                     <span class="nav-badge" id="nav-users-count">0</span>
@@ -115,7 +116,9 @@
                     <i class="ti ti-wifi"></i> المتصلون الآن
                     <span class="nav-badge" id="nav-online-count" style="background: var(--green);">0</span>
                 </button>
-                <div class="nav-group-title">المالية</div>
+                </details>
+                <details class="admin-nav-group" open>
+                <summary class="nav-group-title">المالية</summary>
                 <button class="nav-item" onclick="showSection('wallet-deposits', this)">
                     <i class="ti ti-wallet"></i> طلبات شحن المحفظة
                     <span class="nav-badge" id="nav-wallet-pending-count">0</span>
@@ -125,7 +128,9 @@
                     <span class="nav-badge" id="nav-support-open-count">0</span>
                 </button>
 
-                <div class="nav-group-title">المحتوى التعليمي</div>
+                </details>
+                <details class="admin-nav-group">
+                <summary class="nav-group-title">المحتوى التعليمي</summary>
                 <button class="nav-item nav-add-video" onclick="showSection('add-video', this)">
                     <i class="ti ti-video-plus"></i> إضافة فيديو
                 </button>
@@ -158,7 +163,9 @@
                     </div>
                 </div>
 
-                <div class="nav-group-title">الأكواد والاشتراكات</div>
+                </details>
+                <details class="admin-nav-group">
+                <summary class="nav-group-title">الأكواد والاشتراكات</summary>
                 <button class="nav-item" onclick="showSection('codes', this)">
                     <i class="ti ti-ticket"></i> إدارة الأكواد
                     <span class="nav-badge" id="nav-codes-count">0</span>
@@ -167,7 +174,9 @@
                     <i class="ti ti-qrcode"></i> توليد أكواد
                 </button>
 
-                <div class="nav-group-title">الاختبارات والأنشطة</div>
+                </details>
+                <details class="admin-nav-group">
+                <summary class="nav-group-title">الاختبارات والأنشطة</summary>
                 <div class="nav-dropdown" id="nav-exams-dropdown">
                     <button class="nav-dropdown-toggle" onclick="toggleExamsDropdown()">
                         <i class="ti ti-clipboard-check"></i> الامتحانات
@@ -190,7 +199,9 @@
                     <i class="ti ti-device-gamepad"></i> إدارة Play & Study
                 </button>
 
-                <div class="nav-group-title">إعدادات المنصة</div>
+                </details>
+                <details class="admin-nav-group">
+                <summary class="nav-group-title">إعدادات المنصة</summary>
                 <button class="nav-item" onclick="showSection('site-appearance', this); loadSiteAppearanceSettings();">
                     <i class="ti ti-palette"></i> هوية وشكل المنصة
                 </button>
@@ -201,6 +212,7 @@
                     <i class="ti ti-robot"></i> معرفة المساعد الذكي
                 </button>
 
+                </details>
                 <div class="nav-group-title">الحماية والرقابة</div>
                 <button class="nav-item" onclick="showSection('violations', this)">
                     <i class="ti ti-shield-alert"></i> سجل الاختراقات
@@ -2556,7 +2568,7 @@
 
         <script src="/js/shared/dom-utils.js?v=20261229-arch-v4"></script>
         <script src="script.js?v=performance-v1" defer></script>
-        <script src="/js/admin/core.js?v=20261229-arch-v4"></script>
+        <script src="/js/admin/core.js?v=20261229-arch-v5"></script>
         <script src="/js/admin/wallet.js?v=20261229-arch-v4"></script>
         <script src="/js/admin/users.js?v=20261229-arch-v4"></script>
         <script src="/js/admin/codes.js?v=20261229-arch-v4"></script>

@@ -1,4 +1,4 @@
-function initMasarChatbot(o){if(document.getElementById("masarChatbotBtn"))return;const t=window.location.pathname.toLowerCase();if(!(document.body.classList.contains("home-page")||/^\/(?:index(?:\.html)?)?$/.test(t)))return;if(!document.getElementById("masarChatbotStyles")){const a=document.createElement("style");a.id="masarChatbotStyles",a.textContent=`
+function initMasarChatbot(o){if(document.getElementById("masarChatbotBtn"))return;const t=window.location.pathname.toLowerCase();if(!(document.body.classList.contains("home-page")||/^\/(?:index(?:\.html)?)?$/.test(t)))return;if(!document.getElementById("masarChatbotStyles")){const r=document.createElement("style");r.id="masarChatbotStyles",r.textContent=`
             /* ═══════════════════════════════════════════════
                🤖 روبوت EDGE — المساعد الذكي العائم
             ═══════════════════════════════════════════════ */
@@ -229,13 +229,15 @@ function initMasarChatbot(o){if(document.getElementById("masarChatbotBtn"))retur
                 font-family: 'Cairo', 'Tajawal', sans-serif;
                 direction: rtl;
                 opacity: 0;
+                visibility: hidden;
                 transform: translateY(20px) scale(0.95);
                 pointer-events: none;
-                transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.15);
+                transition: opacity 0.2s ease, transform 0.2s ease, visibility 0.2s;
             }
 
             .masar-chatbot-window.active {
                 opacity: 1;
+                visibility: visible;
                 transform: translateY(0) scale(1);
                 pointer-events: all;
             }
@@ -499,25 +501,34 @@ function initMasarChatbot(o){if(document.getElementById("masarChatbotBtn"))retur
                     height: 72vh;
                 }
             }
-        `,document.head.appendChild(a)}const e=document.createElement("div");e.className="masar-chatbot-btn",e.id="masarChatbotBtn",e.setAttribute("title","المساعد الذكي EDGE"),e.innerHTML=`
+            .masar-chatbot-btn {
+                border: 1px solid rgba(100, 171, 246, .5);
+                border-radius: 50%;
+                width: 68px;
+                height: 68px;
+                padding: 0;
+                background: radial-gradient(circle at 32% 20%, #e4f5ff, #87b9f0 60%, #3775c3);
+                justify-content: center;
+                box-shadow: 0 6px 18px rgba(27, 91, 172, .3);
+                animation: none;
+            }
+            .masar-chatbot-btn:hover { transform: translateY(-3px); }
+            .masar-chatbot-btn:focus-visible { outline: 3px solid #37c8ed; outline-offset: 3px; }
+            .edge-assistant-avatar { width: 100%; height: auto; display: block; pointer-events: none; }
+            .chatbot-avatar-mini img { width: 36px; height: auto; }
+            @media (max-width: 600px) {
+                .masar-chatbot-btn { width: 54px; height: 54px; bottom: 16px; left: 18px; }
+            }
+            @media (prefers-reduced-motion: reduce) {
+                .masar-chatbot-btn, .edge-robot-bubble { animation: none; transition: none; }
+            }
+        `,document.head.appendChild(r)}const e=document.createElement("button");e.type="button",e.setAttribute("aria-label","فتح مساعد EDGE"),e.setAttribute("aria-controls","masarChatbotWindow"),e.setAttribute("aria-expanded","false"),e.className="masar-chatbot-btn",e.id="masarChatbotBtn",e.setAttribute("title","المساعد الذكي EDGE"),e.innerHTML=`
         <div class="edge-robot-bubble" id="edgeRobotBubble">مساعد EDGE الذكي 💬</div>
-        <div class="edge-robot-inner">
-            <div class="edge-robot-antenna"></div>
-            <div class="edge-robot-head">
-                <div class="edge-robot-screen">
-                    <div class="edge-robot-eye"></div>
-                    <div class="edge-robot-eye"></div>
-                </div>
-            </div>
-            <div class="edge-robot-torso">
-                <span class="edge-robot-badge">EDGE</span>
-            </div>
-            <div class="edge-robot-thruster"></div>
-        </div>
-    `;const r=document.createElement("div");r.className="masar-chatbot-window",r.id="masarChatbotWindow";const c=o?o.firstName:"طالبنا العزيز",l=String(c).replace(/[<>]/g,"");window.masarChatHistory=[],r.innerHTML=`
+        <img class="edge-assistant-avatar" src="/imges/edge-orbit-assistant.svg" alt="" width="76" height="68">
+    `;const a=document.createElement("div");a.className="masar-chatbot-window",a.id="masarChatbotWindow",a.inert=!0,a.setAttribute("role","dialog"),a.setAttribute("aria-label","مساعد EDGE الذكي");const c=o?o.firstName:"طالبنا العزيز",l=String(c).replace(/[<>]/g,"");window.masarChatHistory=[],a.innerHTML=`
         <div class="chatbot-header">
             <div class="chatbot-header-info">
-                <div class="chatbot-avatar-mini">🤖</div>
+                <div class="chatbot-avatar-mini"><img src="/imges/edge-orbit-assistant.svg" alt="" width="38" height="34"></div>
                 <div>
                     <h4 style="margin:0; font-size:0.95rem; font-weight:800;">روبوت EDGE — المساعد الذكي</h4>
                     <span style="font-size:0.72rem; opacity:0.85;"><span class="chatbot-status"></span>جاهز لمساعدتك فوراً</span>
@@ -541,7 +552,7 @@ function initMasarChatbot(o){if(document.getElementById("masarChatbotBtn"))retur
             <input type="text" id="chatbotInput" placeholder="اكتب سؤالك هنا لروبوت EDGE..." autocomplete="off">
             <button type="button" id="chatbotSendBtn">إرسال</button>
         </form>
-    `,document.body.appendChild(e),document.body.appendChild(r),e.addEventListener("click",a=>{a.stopPropagation();const i=r.classList.toggle("active"),u=document.getElementById("edgeRobotBubble");u&&(u.textContent=i?"إغلاق المساعد ✕":"مساعد EDGE الذكي 💬"),i&&setTimeout(()=>{const g=document.getElementById("chatbotInput");g&&g.focus()},100)});const d=document.getElementById("chatbotCloseBtn");d&&d.addEventListener("click",a=>{a.stopPropagation(),r.classList.remove("active");const i=document.getElementById("edgeRobotBubble");i&&(i.textContent="مساعد EDGE الذكي 💬")});const s=r.querySelector("#chatbotForm"),b=r.querySelector("#chatbotInput"),f=r.querySelector("#chatbotSendBtn");function p(a){if(a&&(a.preventDefault&&a.preventDefault(),a.stopPropagation&&a.stopPropagation()),!b)return;const i=String(b.value||"").trim();i&&(b.value="",sendBotMessage(i))}s&&s.addEventListener("submit",p),f&&f.addEventListener("click",p),b&&b.addEventListener("keydown",a=>{a.key==="Enter"&&(a.preventDefault(),p(a))}),document.addEventListener("click",a=>{if(r.classList.contains("active")&&!r.contains(a.target)&&!e.contains(a.target)){r.classList.remove("active");const i=document.getElementById("edgeRobotBubble");i&&(i.textContent="مساعد EDGE الذكي 💬")}})}window.sendFaqRequest=function(o){typeof sendBotMessage=="function"&&sendBotMessage(o)},window.handleBotSendMessage=function(o){o&&o.preventDefault&&o.preventDefault();const t=document.getElementById("chatbotInput");if(!t)return;const n=String(t.value||"").trim();n&&(t.value="",sendBotMessage(n))};async function sendBotMessage(o){const t=document.getElementById("chatbotInput"),n=document.getElementById("chatbotSendBtn")||document.querySelector("#chatbotForm button");if(!o)return;appendChatMessage(o,"user"),window.masarChatHistory=[...window.masarChatHistory||[],{role:"user",content:o}].slice(-10);const e=appendChatMessage("روبوت EDGE يفكر... 🤖","bot typing"),r=String(o).trim().toLowerCase();if(/^(ازيك|عامل ايه|شخبارك|أهلاً|اهلا|مرحبا|سلام عليكم|السلام عليكم|صباح الخير|مساء الخير|هلا|هاي|hi|hello)$/.test(r)){setTimeout(()=>{e&&e.parentNode&&e.remove(),appendChatMessage("أهلاً بك يا بطل! 👋 أنا روبوت EDGE، مساعدك الذكي في منصة EDGE Academy.. أنا هنا لمساعدتك في أي سؤال عن الكورسات، المحاضرات، الامتحانات، وشحن الأكواد!","bot")},200);return}if(/^(شكرا|شكراً|تسلم|الله يخليك|تمام)$/.test(r)){setTimeout(()=>{e&&e.parentNode&&e.remove(),appendChatMessage("العفو يا بطل! 🚀✨ أنا في خدمتك دايماً وأتمنى لك درجات ممتازة والتفوق دائماً.","bot")},200);return}t&&(t.disabled=!0),n&&(n.disabled=!0);const c=new AbortController,l=setTimeout(()=>c.abort(),3e4);try{const d=await fetch(`${API_URL}/api/chat`,{method:"POST",signal:c.signal,credentials:"same-origin",headers:{"Content-Type":"application/json"},body:JSON.stringify({message:o,history:window.masarChatHistory.slice(0,-1)})});clearTimeout(l);const s=await d.json().catch(()=>({}));e&&e.parentNode&&e.remove(),d.ok&&s&&s.success&&s.reply?(appendChatMessage(s.reply,"bot"),window.masarChatHistory=[...window.masarChatHistory,{role:"assistant",content:s.reply}].slice(-10)):appendChatMessage(getLocalChatFallback(o),"bot")}catch{clearTimeout(l),e&&e.parentNode&&e.remove(),appendChatMessage(getLocalChatFallback(o),"bot")}finally{t&&(t.disabled=!1,t.focus()),n&&(n.disabled=!1)}}function getLocalChatFallback(o){const t=String(o||"").toLowerCase();return/(ازيك|عامل ايه|شخبارك|أهلاً|اهلا|مرحبا|سلام عليكم|السلام عليكم)/.test(t)?"أهلاً بك يا بطل! 👋 أنا روبوت EDGE، مساعدك الذكي في منصة EDGE Academy.. اسألني عن أي حاجة تحتاجها!":/(نكت|نكتة|اضحك|ضحكني)/.test(t)?"مرة طالب قال للمدرس: ينفع أتعلم من غير ما أذاكر؟ قاله: ينفع، بس النتيجة مش هتتعلم معاك 😄":/(كود|شحن|تفعيل)/.test(t)?"لتفعيل كود محاضرة، افتح صفحة الكورسات ثم اختَر المحاضرة وأدخل كود الشحن في الحقل المخصص.":/(امتحان|اختبار|درجات)/.test(t)?"هتلاقي كافة الامتحانات المتاحة في قسم «الامتحانات» في القائمة العلوية.":/(دعم|فني|تواصل|واتس)/.test(t)?"يمكنك التواصل مع الدعم الفني عبر زر الواتساب أو رقم الدعم الموجود أسفل الصفحة الرئيسية.":"أنا روبوت EDGE، مساعدك الذكي! جاهز لمساعدتك في الكورسات والامتحانات وأكواد المنصة، اسألني في أي وقت 🤖✨"}function appendChatMessage(o,t){const n=document.getElementById("chatbotMessages");if(!n)return;const e=document.createElement("div");return e.className=`chat-msg ${t}`,e.innerHTML=escapeCardHtml(String(o||"")).replace(/\n/g,"<br>"),n.appendChild(e),n.scrollTop=n.scrollHeight,e}function getBotRuleResponse(o){const t=o.toLowerCase().trim();return t.includes("كود")||t.includes("شحن")||t.includes("اشحن")||t.includes("تفعيل")?`لشحن أكواد السنتر وتفعيل الكورسات بحسابك، يرجى اتّباع الآتي [16]:
+    `,document.body.appendChild(e),document.body.appendChild(a),e.addEventListener("click",r=>{r.stopPropagation();const i=a.classList.toggle("active");a.inert=!i,e.setAttribute("aria-expanded",String(i));const u=document.getElementById("edgeRobotBubble");u&&(u.textContent=i?"إغلاق المساعد ✕":"مساعد EDGE الذكي 💬"),i&&setTimeout(()=>{const g=document.getElementById("chatbotInput");g&&g.focus()},100)});const d=document.getElementById("chatbotCloseBtn");d&&d.addEventListener("click",r=>{r.stopPropagation(),a.classList.remove("active"),a.inert=!0,e.setAttribute("aria-expanded","false"),e.focus();const i=document.getElementById("edgeRobotBubble");i&&(i.textContent="مساعد EDGE الذكي 💬")});const s=a.querySelector("#chatbotForm"),b=a.querySelector("#chatbotInput"),f=a.querySelector("#chatbotSendBtn");function p(r){if(r&&(r.preventDefault&&r.preventDefault(),r.stopPropagation&&r.stopPropagation()),!b)return;const i=String(b.value||"").trim();i&&(b.value="",sendBotMessage(i))}s&&s.addEventListener("submit",p),f&&f.addEventListener("click",p),b&&b.addEventListener("keydown",r=>{r.key==="Enter"&&(r.preventDefault(),p(r))}),document.addEventListener("click",r=>{if(a.classList.contains("active")&&!a.contains(r.target)&&!e.contains(r.target)){a.classList.remove("active"),a.inert=!0,e.setAttribute("aria-expanded","false");const i=document.getElementById("edgeRobotBubble");i&&(i.textContent="مساعد EDGE الذكي 💬")}})}window.sendFaqRequest=function(o){typeof sendBotMessage=="function"&&sendBotMessage(o)},window.handleBotSendMessage=function(o){o&&o.preventDefault&&o.preventDefault();const t=document.getElementById("chatbotInput");if(!t)return;const n=String(t.value||"").trim();n&&(t.value="",sendBotMessage(n))};async function sendBotMessage(o){const t=document.getElementById("chatbotInput"),n=document.getElementById("chatbotSendBtn")||document.querySelector("#chatbotForm button");if(!o)return;appendChatMessage(o,"user"),window.masarChatHistory=[...window.masarChatHistory||[],{role:"user",content:o}].slice(-10);const e=appendChatMessage("روبوت EDGE يفكر... 🤖","bot typing"),a=String(o).trim().toLowerCase();if(/^(ازيك|عامل ايه|شخبارك|أهلاً|اهلا|مرحبا|سلام عليكم|السلام عليكم|صباح الخير|مساء الخير|هلا|هاي|hi|hello)$/.test(a)){setTimeout(()=>{e&&e.parentNode&&e.remove(),appendChatMessage("أهلاً بك يا بطل! 👋 أنا روبوت EDGE، مساعدك الذكي في منصة EDGE Academy.. أنا هنا لمساعدتك في أي سؤال عن الكورسات، المحاضرات، الامتحانات، وشحن الأكواد!","bot")},200);return}if(/^(شكرا|شكراً|تسلم|الله يخليك|تمام)$/.test(a)){setTimeout(()=>{e&&e.parentNode&&e.remove(),appendChatMessage("العفو يا بطل! 🚀✨ أنا في خدمتك دايماً وأتمنى لك درجات ممتازة والتفوق دائماً.","bot")},200);return}t&&(t.disabled=!0),n&&(n.disabled=!0);const c=new AbortController,l=setTimeout(()=>c.abort(),3e4);try{const d=await fetch(`${API_URL}/api/chat`,{method:"POST",signal:c.signal,credentials:"same-origin",headers:{"Content-Type":"application/json"},body:JSON.stringify({message:o,history:window.masarChatHistory.slice(0,-1)})});clearTimeout(l);const s=await d.json().catch(()=>({}));e&&e.parentNode&&e.remove(),d.ok&&s&&s.success&&s.reply?(appendChatMessage(s.reply,"bot"),window.masarChatHistory=[...window.masarChatHistory,{role:"assistant",content:s.reply}].slice(-10)):appendChatMessage(getLocalChatFallback(o),"bot")}catch{clearTimeout(l),e&&e.parentNode&&e.remove(),appendChatMessage(getLocalChatFallback(o),"bot")}finally{t&&(t.disabled=!1,t.focus()),n&&(n.disabled=!1)}}function getLocalChatFallback(o){const t=String(o||"").toLowerCase();return/(ازيك|عامل ايه|شخبارك|أهلاً|اهلا|مرحبا|سلام عليكم|السلام عليكم)/.test(t)?"أهلاً بك يا بطل! 👋 أنا روبوت EDGE، مساعدك الذكي في منصة EDGE Academy.. اسألني عن أي حاجة تحتاجها!":/(نكت|نكتة|اضحك|ضحكني)/.test(t)?"مرة طالب قال للمدرس: ينفع أتعلم من غير ما أذاكر؟ قاله: ينفع، بس النتيجة مش هتتعلم معاك 😄":/(كود|شحن|تفعيل)/.test(t)?"لتفعيل كود محاضرة، افتح صفحة الكورسات ثم اختَر المحاضرة وأدخل كود الشحن في الحقل المخصص.":/(امتحان|اختبار|درجات)/.test(t)?"هتلاقي كافة الامتحانات المتاحة في قسم «الامتحانات» في القائمة العلوية.":/(دعم|فني|تواصل|واتس)/.test(t)?"يمكنك التواصل مع الدعم الفني عبر زر الواتساب أو رقم الدعم الموجود أسفل الصفحة الرئيسية.":"أنا روبوت EDGE، مساعدك الذكي! جاهز لمساعدتك في الكورسات والامتحانات وأكواد المنصة، اسألني في أي وقت 🤖✨"}function appendChatMessage(o,t){const n=document.getElementById("chatbotMessages");if(!n)return;const e=document.createElement("div");return e.className=`chat-msg ${t}`,e.innerHTML=escapeCardHtml(String(o||"")).replace(/\n/g,"<br>"),n.appendChild(e),n.scrollTop=n.scrollHeight,e}function getBotRuleResponse(o){const t=o.toLowerCase().trim();return t.includes("كود")||t.includes("شحن")||t.includes("اشحن")||t.includes("تفعيل")?`لشحن أكواد السنتر وتفعيل الكورسات بحسابك، يرجى اتّباع الآتي [16]:
 
         <br>1. اذهب لصفحة <b>حسابي</b> الشخصي [16].
 
