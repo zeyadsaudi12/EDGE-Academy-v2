@@ -11,7 +11,7 @@
     if (document.querySelector('script[data-edge-site-appearance]')) return;
     const loader = document.createElement('script');
     const appBase = `${window.location.origin}${window.location.pathname.includes('/masar') ? '/masar' : ''}`;
-    loader.src = `${appBase}/site-appearance.js?v=20261207-v6`;
+    loader.src = `${appBase}/site-appearance.js?v=teacher-card-v1`;
     loader.async = true;
     loader.dataset.edgeSiteAppearance = 'true';
     (document.head || document.documentElement).appendChild(loader);
@@ -1747,27 +1747,7 @@ function renderTeachers() {
     }
 
     const cardsHTML = teachersList.map((teacher) => {
-        const profileUrl = `teacher-profile?id=${encodeURIComponent(teacher._id)}`;
-        const teacherImagePath = resolveImg(teacher.imagePath || teacher.image);
-        const teacherImg = escapeCardHtml(!teacherImagePath || /(?:^|\/)man\.webp(?:\?|$)/i.test(teacherImagePath) ? '/imges/teacher-placeholder.svg' : teacherImagePath);
-        const teacherName = escapeCardHtml(teacher.name || 'مدرس EDGE');
-        const teacherSubject = escapeCardHtml(teacher.subjectAr || 'مدرس المادة');
-
-        return `
-            <a href="${escapeCardHtml(profileUrl)}" class="teacher-card" aria-label="عرض صفحة ${teacherName}">
-                <div class="teacher-avatar-container">
-                    <div class="teacher-avatar">
-                        <img src="${teacherImg}" alt="${teacherName}" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='/imges/teacher-placeholder.svg';">
-                    </div>
-                </div>
-                <div class="teacher-card-meta">
-                    <div class="teacher-card-info">
-                        <h3 class="teacher-name">${teacherName}</h3>
-                        <span class="teacher-subject">${teacherSubject}</span>
-                    </div>
-                </div>
-            </a>
-        `;
+        return EdgeUI.teacherCard(teacher, resolveImg(teacher.imagePath || teacher.image));
     }).join('');
 
     teachersGrid.innerHTML = cardsHTML;

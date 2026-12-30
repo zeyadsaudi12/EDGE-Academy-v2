@@ -15,6 +15,21 @@
         return String(value ?? '').replace(/[&<>"']/g, ch => HTML_ESCAPE_MAP[ch]);
     }
 
+    function teacherCard(teacher, image) {
+        const name = escapeHtml(teacher.name || 'مدرس EDGE');
+        const subject = escapeHtml(teacher.subjectAr || 'مدرس المادة');
+        const src = escapeHtml(!image || /(?:^|\/)man\.webp(?:\?|$)/i.test(image) ? '/imges/teacher-placeholder.svg' : image);
+        const href = 'teacher-profile?id=' + encodeURIComponent(teacher._id);
+        return `<a class="teacher-card teacher-directory-card" href="${href}" aria-label="عرض صفحة ${name}">
+            <div class="teacher-avatar-container"><div class="teacher-avatar">
+                <img src="${src}" alt="" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='/imges/teacher-placeholder.svg'">
+            </div></div>
+            <div class="teacher-card-meta"><div class="teacher-card-info">
+                <h3 class="teacher-name">${name}</h3><span class="teacher-subject">${subject}</span>
+            </div><span class="teacher-directory-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5m7-7-7 7 7 7"/></svg></span></div>
+        </a>`;
+    }
+
     function formatDateAr(value, options = { dateStyle: 'medium', timeStyle: 'short' }) {
         const date = new Date(value);
         if (Number.isNaN(date.getTime())) return '';
@@ -80,6 +95,7 @@
 
     window.EdgeUI = Object.assign(window.EdgeUI || {}, {
         escapeHtml,
+        teacherCard,
         formatDateAr,
         formatCurrency,
         setButtonLoading,

@@ -35,7 +35,7 @@
         teacherCardStyle: 'elevated',
         courseImageRatio: '16:9',
         teacherImageStyle: 'banner',
-        teacherImageFit: 'contain',
+        teacherImageFit: 'cover',
         teacherImageHeight: 220
     });
     const CACHE_KEY = 'edge_site_appearance_v4';

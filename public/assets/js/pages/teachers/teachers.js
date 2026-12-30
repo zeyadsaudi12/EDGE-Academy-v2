@@ -48,44 +48,14 @@ document.addEventListener('DOMContentLoaded', async () => {
                     }
 
                     function resolveTeacherImg(path) {
-                        if (!path || /(?:^|\/)man\.webp(?:\?|$)/i.test(path)) return '/imges/teacher-placeholder.svg';
-                        if (path.startsWith('http')) return path;
+                        if (!path) return '';
                         if (path.startsWith('/uploads/')) return API_URL + path;
                         if (path.startsWith('uploads/')) return API_URL + '/' + path;
                         return path;
                     }
-
-                    function escapeTeacherHtml(value) {
-                        return String(value ?? '').replace(/[&<>"']/g, char => ({
-                            '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-                        })[char]);
-                    }
-
-                    // رندر كروت جميع المعلمين بشكل شبكي منسق مع مسارات الصور الصحيحة
-                    grid.innerHTML = teachers.map((teacher, index) => {
-                        const profileUrl = `teacher-profile?id=${encodeURIComponent(teacher._id)}`;
-                        const avatarUrl = escapeTeacherHtml(resolveTeacherImg(teacher.imagePath));
-                        const teacherName = escapeTeacherHtml(teacher.name || 'مدرس EDGE');
-                        const teacherSubject = escapeTeacherHtml(teacher.subjectAr || 'معلم');
-                        return `
-                            <a href="${escapeTeacherHtml(profileUrl)}" class="teacher-card teacher-directory-card" aria-label="عرض صفحة ${teacherName}">
-                                <div class="teacher-avatar-container">
-                                    <span class="teacher-card-number" aria-hidden="true">${String(index + 1).padStart(2, '0')}</span>
-                                    <div class="teacher-avatar">
-                                        <img src="${avatarUrl}" alt="${teacherName}" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='/imges/teacher-placeholder.svg'">
-                                    </div>
-                                </div>
-                                <div class="teacher-card-meta">
-                                    <div class="teacher-card-info">
-                                        <h3 class="teacher-name">${teacherName}</h3>
-                                        <span class="teacher-subject">${teacherSubject}</span>
-                                    </div>
-                                    <span class="teacher-directory-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5m7-7-7 7 7 7"/></svg></span>
-                                </div>
-                            </a>
-                        `;
-                    }).join('');
-
+                    grid.innerHTML = teachers.map(teacher =>
+                        EdgeUI.teacherCard(teacher, resolveTeacherImg(teacher.imagePath || teacher.image))
+                    ).join('');
                 } catch (err) {
                     console.error(err);
                     const grid = document.getElementById('allTeachersGrid');

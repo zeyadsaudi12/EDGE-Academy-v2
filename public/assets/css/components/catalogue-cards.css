@@ -42,6 +42,16 @@
     font-size: .76rem;
     font-weight: 700;
 }
+.teacher-card .teacher-directory-arrow {
+    display: grid;
+    width: 38px;
+    height: 38px;
+    flex: 0 0 38px;
+    place-items: center;
+    border-radius: 50%;
+    color: white;
+    background: #1a6bdb;
+}
 .teacher-directory-arrow svg { width: 18px; height: 18px; }
 :is(.home-page .teachers-section, .teacher-directory-card) .teacher-avatar-container:has(img[src*="teacher-placeholder.svg"]) {
     background: #d9eaff !important;
@@ -53,7 +63,6 @@
     object-fit: cover !important;
     object-position: center !important;
 }
-body .teachers-directory-shell .teacher-directory-card .teacher-card-number { display: none !important; }
 @media (prefers-reduced-motion: reduce) {
     .course-card-featured .course-thumb { transition: none; }
 }

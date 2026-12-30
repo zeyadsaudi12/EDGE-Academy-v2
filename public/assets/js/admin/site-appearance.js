@@ -10,7 +10,7 @@ const DEFAULT_SITE_APPEARANCE = {
     fontFamily: 'Alexandria', customFontName: '', customFontFormat: '', customFontVersion: null,
     fontSize: 16, buttonRadius: 14, cardRadius: 8, buttonStyle: 'solid',
     cardStyle: 'elevated', courseCardStyle: 'elevated', teacherCardStyle: 'elevated',
-    courseImageRatio: '16:9', teacherImageStyle: 'banner', teacherImageFit: 'contain', teacherImageHeight: 220
+    courseImageRatio: '16:9', teacherImageStyle: 'banner', teacherImageFit: 'cover', teacherImageHeight: 220
 };
 
 function collectSiteAppearanceForm() {

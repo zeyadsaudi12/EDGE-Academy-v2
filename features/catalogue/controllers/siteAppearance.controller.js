@@ -38,7 +38,7 @@ const DEFAULT_APPEARANCE = Object.freeze({
     teacherCardStyle: 'elevated',
     courseImageRatio: '16:9',
     teacherImageStyle: 'banner',
-    teacherImageFit: 'contain',
+    teacherImageFit: 'cover',
     teacherImageHeight: 220
 });
 

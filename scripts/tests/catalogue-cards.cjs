@@ -4,6 +4,7 @@ const fs = require('node:fs');
 const { chromium } = require('playwright-core');
 
 async function main() {
+    const darkPhotoPreview = process.env.CARD_DARK_PHOTO === '1';
     const root = path.resolve(__dirname, '../..');
     const app = express();
     for (const base of ['public/assets/dist', 'public/assets']) {
@@ -23,7 +24,7 @@ async function main() {
     });
     const teachers = ['أحمد محمد', 'سارة محمود', 'محمد عبد الرحمن'].map((name, i) => ({
         _id: (i + 1).toString(16).padStart(24, '0'), name, subjectAr: ['الرياضيات', 'الفيزياء', 'اللغة العربية'][i],
-        imagePath: '/imges/man.webp', grades: ['الصف الثالث الثانوي']
+        imagePath: darkPhotoPreview ? '/imges/st.jpg' : '/imges/man.webp', grades: ['الصف الثالث الثانوي']
     }));
     const courses = teachers.map((teacher, i) => ({
         _id: 'course' + i, title: ['أساسيات الرياضيات للصف الثالث الثانوي', 'مراجعة الفيزياء الشاملة', 'اللغة العربية من البداية'][i],
@@ -37,7 +38,10 @@ async function main() {
         browser = await chromium.launch({ executablePath: process.env.CHROME_PATH || undefined });
         for (const width of [390, 1440]) {
             const context = await browser.newContext({ viewport: { width, height: 900 } });
-            await context.addInitScript(() => sessionStorage.setItem('edge_loader_seen', '1'));
+            await context.addInitScript(dark => {
+                sessionStorage.setItem('edge_loader_seen', '1');
+                if (dark) localStorage.setItem('theme', 'dark');
+            }, darkPhotoPreview);
             await context.route('**/*', route => {
                 const url = new URL(route.request().url());
                 if (url.hostname !== '127.0.0.1') return route.abort();
@@ -48,13 +52,19 @@ async function main() {
                 return route.continue();
             });
             for (const [pageName, selector] of [['courses', '#coursesGrid'], ['teachers', '#allTeachersGrid'], ['index', '#latest-videos'], ['teacher-profile?id=' + teachers[0]._id, '#tpCoursesGrid']]) {
+                if (darkPhotoPreview && pageName !== 'teachers') continue;
                 const page = await context.newPage();
                 await page.goto('http://127.0.0.1:' + server.address().port + '/' + pageName);
                 const grid = page.locator(selector);
                 await grid.locator('.course-card, .teacher-card').first().waitFor({ state: 'visible', timeout: 10000 });
                 await grid.scrollIntoViewIfNeeded();
                 fs.mkdirSync(path.join(root, 'reports'), { recursive: true });
-                await page.screenshot({ path: path.join(root, 'reports', 'cards-' + pageName.split('?')[0] + '-' + width + '.png'), animations: 'disabled' });
+                await page.screenshot({ path: path.join(root, 'reports', 'cards-' + pageName.split('?')[0] + '-' + width + (darkPhotoPreview ? '-dark' : '') + '.png'), animations: 'disabled' });
+                if (pageName === 'index') {
+                    await page.locator('#teachersGrid .teacher-card').first().waitFor({ state: 'visible' });
+                    await page.locator('#teachersGrid').scrollIntoViewIfNeeded();
+                    await page.screenshot({ path: path.join(root, 'reports', 'cards-home-teachers-' + width + '.png'), animations: 'disabled' });
+                }
                 console.log(pageName, width, await grid.locator('.course-card, .teacher-card').count(), 'cards');
                 await page.close();
             }
