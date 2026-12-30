@@ -11,7 +11,7 @@
     if (document.querySelector('script[data-edge-site-appearance]')) return;
     const loader = document.createElement('script');
     const appBase = `${window.location.origin}${window.location.pathname.includes('/masar') ? '/masar' : ''}`;
-    loader.src = `${appBase}/site-appearance.js?v=teacher-card-v1`;
+    loader.src = `${appBase}/site-appearance.js?v=teacher-card-v2`;
     loader.async = true;
     loader.dataset.edgeSiteAppearance = 'true';
     (document.head || document.documentElement).appendChild(loader);

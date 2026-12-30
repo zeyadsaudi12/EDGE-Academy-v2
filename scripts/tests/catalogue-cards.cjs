@@ -1,6 +1,7 @@
 const express = require('express');
 const path = require('node:path');
 const fs = require('node:fs');
+const assert = require('node:assert/strict');
 const { chromium } = require('playwright-core');
 
 async function main() {
@@ -37,6 +38,7 @@ async function main() {
     try {
         browser = await chromium.launch({ executablePath: process.env.CHROME_PATH || undefined });
         for (const width of [390, 1440]) {
+            let directoryCard;
             const context = await browser.newContext({ viewport: { width, height: 900 } });
             await context.addInitScript(dark => {
                 sessionStorage.setItem('edge_loader_seen', '1');
@@ -57,11 +59,27 @@ async function main() {
                 await page.goto('http://127.0.0.1:' + server.address().port + '/' + pageName);
                 const grid = page.locator(selector);
                 await grid.locator('.course-card, .teacher-card').first().waitFor({ state: 'visible', timeout: 10000 });
+                const cardMetrics = card => {
+                    const image = card.querySelector('.teacher-avatar-container');
+                    const meta = card.querySelector('.teacher-card-meta');
+                    const rect = element => {
+                        const box = element.getBoundingClientRect();
+                        return [Math.round(box.width), Math.round(box.height)];
+                    };
+                    return { card: rect(card), image: rect(image), meta: rect(meta),
+                        fit: getComputedStyle(image.querySelector('img')).objectFit,
+                        radius: getComputedStyle(card).borderRadius };
+                };
+                if (pageName === 'teachers') {
+                    directoryCard = await grid.locator('.teacher-card').first().evaluate(cardMetrics);
+                }
                 await grid.scrollIntoViewIfNeeded();
                 fs.mkdirSync(path.join(root, 'reports'), { recursive: true });
                 await page.screenshot({ path: path.join(root, 'reports', 'cards-' + pageName.split('?')[0] + '-' + width + (darkPhotoPreview ? '-dark' : '') + '.png'), animations: 'disabled' });
                 if (pageName === 'index') {
                     await page.locator('#teachersGrid .teacher-card').first().waitFor({ state: 'visible' });
+                    const homeCard = await page.locator('#teachersGrid .teacher-card').first().evaluate(cardMetrics);
+                    assert.deepEqual(homeCard, directoryCard, 'Home and directory teacher cards must match');
                     await page.locator('#teachersGrid').scrollIntoViewIfNeeded();
                     await page.screenshot({ path: path.join(root, 'reports', 'cards-home-teachers-' + width + '.png'), animations: 'disabled' });
                 }

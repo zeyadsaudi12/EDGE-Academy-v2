@@ -107,6 +107,7 @@
             '--demo-footer-bg': config.footerBackgroundColor,
             '--theme-button-text': config.buttonTextColor,
             '--theme-teacher-image-height': `${config.teacherImageHeight}px`,
+            '--theme-teacher-image-fit': config.teacherImageFit,
             '--demo-teacher-image-height': `${Math.max(48, Math.min(96, Math.round(config.teacherImageHeight * 0.3)))}px`,
             '--demo-teacher-image-fit': config.teacherImageFit
         };
@@ -266,6 +267,7 @@
             '--theme-button-radius': `${config.buttonRadius}px`,
             '--theme-card-radius': `${config.cardRadius}px`,
             '--theme-teacher-image-height': `${config.teacherImageHeight}px`,
+            '--theme-teacher-image-fit': config.teacherImageFit,
             '--theme-button-text': config.buttonTextColor,
             '--theme-navbar-background': config.navbarBackgroundColor,
             '--theme-navbar-text': config.navbarTextColor,
