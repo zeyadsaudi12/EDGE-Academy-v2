@@ -2315,7 +2315,132 @@ window.toggleMobileMenu = () => {
 
 // On phones, keep the primary destinations within thumb reach and move the
 // less-used links into the existing mobile menu.
+function initStudentNavigation(viewer, currentPage) {
+    const pages = ['student-dashboard', 'courses', 'course-view', 'watch', 'teachers',
+        'teacher-profile', 'subjects', 'exams', 'profile', 'play-study'];
+    if (viewer?.role !== 'student' || !pages.includes(currentPage)) return false;
+    if (document.querySelector('.student-main-nav')) return true;
+    const paths = {
+        home: 'M3 10l9-7 9 7v10h-6v-7H9v7H3z',
+        courses: 'M2 9l10-5 10 5-10 5z M6 12v5c4 3 8 3 12 0v-5 M22 9v7',
+        teachers: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8z M4 21c0-5 3-8 8-8s8 3 8 8',
+        profile: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8z M4 21c0-5 3-8 8-8s8 3 8 8',
+        more: 'M4 12h.01 M12 12h.01 M20 12h.01'
+    };
+    const makeIcon = key => {
+        const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+        svg.setAttribute('viewBox', '0 0 24 24');
+        svg.setAttribute('aria-hidden', 'true');
+        const path = document.createElementNS(svg.namespaceURI, 'path');
+        path.setAttribute('d', paths[key]);
+        svg.append(path);
+        return svg;
+    };
+    const nav = document.createElement('nav');
+    nav.className = 'student-main-nav';
+    nav.setAttribute('aria-label', 'التنقل الرئيسي للطالب');
+    const entries = [
+        ['home', 'الرئيسية', 'student-dashboard'],
+        ['courses', 'الكورسات', 'courses'],
+        ['teachers', 'المعلمون', 'teachers'],
+        ['profile', 'حسابي', 'profile']
+    ];
+    entries.forEach(([key, label, href]) => {
+        const link = document.createElement('a');
+        link.className = 'student-main-link';
+        link.dataset.destination = key;
+        link.href = href;
+        const text = document.createElement('span');
+        text.textContent = label;
+        link.append(makeIcon(key), text);
+        if (currentPage === 'student-dashboard' && key === 'home') {
+            link.addEventListener('click', event => {
+                if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+                event.preventDefault();
+                const oldURL = location.href;
+                history.pushState(null, '', location.pathname + location.search);
+                window.dispatchEvent(new HashChangeEvent('hashchange', { oldURL, newURL: location.href }));
+                window.scrollTo({ top: 0, behavior: 'auto' });
+            });
+        }
+        nav.append(link);
+    });
+    const more = document.createElement('button');
+    more.type = 'button';
+    more.className = 'student-main-link student-more-toggle';
+    more.dataset.destination = 'more';
+    more.setAttribute('aria-expanded', 'false');
+    more.setAttribute('aria-controls', 'studentMoreMenu');
+    const caption = document.createElement('span');
+    caption.textContent = 'المزيد';
+    more.append(makeIcon('more'), caption);
+    nav.append(more);
+    const menu = document.createElement('div');
+    menu.id = 'studentMoreMenu';
+    menu.className = 'student-more-menu';
+    menu.hidden = true;
+    const extras = [
+        ['محاضراتي', 'student-dashboard#lectures'], ['نتائج الامتحانات', 'student-dashboard#results'],
+        ['التقييمات والاختبارات', 'exams'], ['المواد الدراسية', 'subjects'],
+        ['Play & Study', 'play-study'], ['الدعم الفني', 'support']
+    ];
+    extras.forEach(([label, href]) => {
+        const link = document.createElement('a');
+        link.href = href;
+        link.textContent = label;
+        menu.append(link);
+    });
+    function close() {
+        menu.hidden = true;
+        more.setAttribute('aria-expanded', 'false');
+    }
+    more.addEventListener('click', () => {
+        menu.hidden = !menu.hidden;
+        more.setAttribute('aria-expanded', String(!menu.hidden));
+    });
+    document.addEventListener('click', event => {
+        if (!nav.contains(event.target) && !menu.contains(event.target)) close();
+        if (menu.contains(event.target) && event.target.closest('a')) close();
+    });
+    document.addEventListener('keydown', event => {
+        if (event.key === 'Escape' && !menu.hidden) { close(); more.focus(); }
+    });
+    function sync() {
+        const hash = location.hash.slice(1);
+        const active = currentPage === 'student-dashboard'
+            ? (['courses', 'teachers'].includes(hash) ? hash : ['lectures', 'results'].includes(hash) ? 'more' : 'home')
+            : ['courses', 'course-view', 'watch'].includes(currentPage) ? 'courses'
+            : ['teachers', 'teacher-profile'].includes(currentPage) ? 'teachers'
+            : currentPage === 'profile' ? 'profile' : 'more';
+        nav.querySelectorAll('[data-destination]').forEach(item => {
+            const selected = item.dataset.destination === active;
+            item.classList.toggle('active', selected);
+            if (selected && item.tagName === 'A') item.setAttribute('aria-current', 'page');
+            else item.removeAttribute('aria-current');
+        });
+        close();
+    }
+    document.body.classList.add('student-unified-nav');
+    const slot = document.getElementById('studentNavSlot');
+    if (slot) slot.append(nav, menu);
+    else {
+        const header = document.querySelector('header');
+        if (!header) return false;
+        const holder = document.createElement('div');
+        holder.className = 'student-nav-holder';
+        holder.append(nav, menu);
+        header.insertAdjacentElement('afterend', holder);
+    }
+    window.addEventListener('hashchange', sync);
+    sync();
+    return true;
+}
+
 function initMobileBottomNav() {
+    let viewer = null;
+    try { viewer = JSON.parse(localStorage.getItem("currentUser") || "null"); } catch (_) {}
+    const currentPage = location.pathname.replace(/\/$/, "").split("/").pop().replace(/\.html$/, "");
+    if (initStudentNavigation(viewer, currentPage)) return;
     const header = document.querySelector('header');
     const headerLinks = header?.querySelector('.header-center');
     const mobileMenu = document.getElementById('mobileNavMenu');

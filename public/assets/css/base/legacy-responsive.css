@@ -1881,6 +1881,14 @@ body.dark-mode .edu-radio-card:has(input:checked) .edu-card-check {
         color: #fff;
     }
 
+    body.student-bottom-nav-enabled .hamburger-btn {
+        display: inline-flex !important;
+    }
+    body.student-bottom-nav-enabled .student-bottom-nav .mobile-bottom-link {
+        font-size: clamp(10px, 2.7vw, 12px);
+        line-height: 1.25;
+    }
+
     body.mobile-bottom-nav-enabled .masar-chatbot-btn {
         bottom: calc(88px + env(safe-area-inset-bottom, 0px)) !important;
         z-index: 10035 !important;
@@ -1958,3 +1966,108 @@ body.dark-mode .edu-radio-card:has(input:checked) .edu-card-check {
     }
 }
 
+.student-unified-nav .header-center,
+.student-unified-nav .hamburger-btn,
+.student-unified-nav #mobileNavMenu { display: none !important; }
+.student-main-nav {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 6px;
+    width: min(1320px, calc(100% - 48px));
+    margin: 18px auto;
+    padding: 6px;
+    border: 1px solid var(--border, #30425e);
+    border-radius: 16px;
+    background: var(--surface, #172337);
+    box-shadow: 0 4px 16px #10274e15;
+    direction: rtl;
+}
+.student-main-link {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-width: 0;
+    min-height: 44px;
+    padding: 8px;
+    border: 0;
+    border-radius: 10px;
+    background: transparent;
+    color: var(--gray, #657894);
+    font: inherit;
+    font-weight: 700;
+    text-decoration: none;
+    cursor: pointer;
+}
+.student-main-link svg, .student-main-link svg path {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+.student-main-link svg { width: 21px; height: 21px; flex: none; }
+.student-main-link.active, .student-main-link[aria-expanded="true"] {
+    background: #1769d2;
+    color: #fff;
+}
+.student-more-menu {
+    position: fixed;
+    z-index: 10021;
+    top: 110px;
+    inset-inline-end: max(24px, calc((100vw - 1320px) / 2));
+    display: grid;
+    gap: 4px;
+    width: min(300px, calc(100vw - 24px));
+    max-height: 65vh;
+    overflow: auto;
+    padding: 10px;
+    border: 1px solid var(--border, #30425e);
+    border-radius: 16px;
+    background: var(--surface, #172337);
+    box-shadow: 0 8px 28px #10274e35;
+}
+.student-more-menu[hidden] { display: none !important; }
+.student-more-menu a {
+    padding: 12px;
+    border-radius: 10px;
+    color: var(--text-dark, #172337);
+    text-decoration: none;
+    font-weight: 700;
+}
+.student-more-menu a:hover, .student-more-menu a:focus-visible { background: var(--surface-alt, #e8effe); }
+.student-main-link:focus-visible, .student-more-menu a:focus-visible {
+    outline: 2px solid var(--primary, #1769d2);
+    outline-offset: 2px;
+}
+@media (max-width: 767px) {
+    .student-unified-nav .student-main-nav {
+        position: fixed;
+        z-index: 10020;
+        inset: auto 0 0;
+        width: 100%;
+        margin: 0;
+        padding: 5px 6px calc(5px + env(safe-area-inset-bottom, 0px));
+        gap: 2px;
+        border-radius: 16px 16px 0 0;
+    }
+    .student-unified-nav .student-main-link {
+        flex-direction: column;
+        gap: 3px;
+        min-height: 54px;
+        padding: 5px 2px;
+        font-size: clamp(10px, 2.7vw, 12px);
+        line-height: 1.2;
+        text-align: center;
+    }
+    .student-unified-nav .student-more-menu {
+        top: auto;
+        bottom: calc(76px + env(safe-area-inset-bottom, 0px));
+        inset-inline-end: 12px;
+        max-height: 55dvh;
+    }
+    .student-unified-nav { padding-bottom: calc(82px + env(safe-area-inset-bottom, 0px)) !important; }
+    .student-unified-nav:has(.site-footer) { padding-bottom: 0 !important; }
+    .student-unified-nav .site-footer { padding-bottom: calc(92px + env(safe-area-inset-bottom, 0px)) !important; }
+    .student-unified-nav .masar-chatbot-btn { bottom: calc(78px + env(safe-area-inset-bottom, 0px)) !important; }
+}

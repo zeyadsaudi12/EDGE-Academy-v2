@@ -6,13 +6,13 @@
     <title>لوحة الطالب | EDGE Academy</title>
     <link rel="icon" href="/imges/edge-tab-light.png">
     <link rel="preload" as="image" href="/imges/edge-student-robot.webp">
-    <link rel="stylesheet" href="/style.css?v=performance-v1">
+    <link rel="stylesheet" href="/style.css?v=student-unified-nav-v3">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="/edge-components.css?v=theme-toggle-v7">
     <link rel="stylesheet" href="/css/base/responsive.css?v=20261229-layout-v2">
     <link rel="stylesheet" href="/css/pages/student/student-dashboard.css?v=8">
-    <script src="/script.js?v=home-no-banner-v8" defer></script>
-    <script src="/js/pages/student/student-dashboard.js?v=6" defer></script>
+    <script src="/script.js?v=student-unified-nav-v10" defer></script>
+    <script src="/js/pages/student/student-dashboard.js?v=7" defer></script>
 </head>
 <body class="student-dashboard-page">
 <header>
@@ -113,16 +113,10 @@
 </header>
     <div class="sd-shell">
         <div id="sd-welcome" hidden></div>
-        <div class="sd-nav" role="tablist" aria-label="أقسام لوحة الطالب">
-            <button type="button" role="tab" id="sd-tab-home" aria-controls="sd-content" data-section="home">ملخصي</button>
-            <button type="button" role="tab" id="sd-tab-courses" aria-controls="sd-content" data-section="courses">كورساتي</button>
-            <button type="button" role="tab" id="sd-tab-lectures" aria-controls="sd-content" data-section="lectures">محاضراتي</button>
-            <button type="button" role="tab" id="sd-tab-results" aria-controls="sd-content" data-section="results">نتائج الامتحانات</button>
-            <button type="button" role="tab" id="sd-tab-teachers" aria-controls="sd-content" data-section="teachers">المعلمون</button>
-        </div>
+        <div id="studentNavSlot"></div>
         <main id="sd-main" tabindex="-1">
             <div id="sd-status" role="status" aria-live="polite">جاري تحميل لوحة الطالب...</div>
-            <div id="sd-content" role="tabpanel" tabindex="0" hidden></div>
+            <div id="sd-content" hidden></div>
         </main>
     </div>
 </body>

@@ -41,40 +41,21 @@
     let errors = new Set();
     let pending = new Set();
     let active = sections.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'home';
-    const tabs = [...document.querySelectorAll('.sd-nav [data-section]')];
-    const icons = {
-        home: 'M3 10l9-7 9 7v10h-6v-7H9v7H3z',
-        courses: 'M2 9l10-5 10 5-10 5z M6 12v5c4 3 8 3 12 0v-5 M22 9v7',
-        lectures: 'M3 5h14v14H3z M17 10l5-3v10l-5-3',
-        results: 'M6 4h12v17H6z M9 2h6v4H9z M9 11h6 M9 15h6',
-        teachers: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8z M4 21c0-5 3-8 8-8s8 3 8 8'
-    };
-    tabs.forEach((tab, index) => {
-        const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-        svg.setAttribute('viewBox', '0 0 24 24');
-        svg.setAttribute('aria-hidden', 'true');
-        const path = document.createElementNS(svg.namespaceURI, 'path');
-        path.setAttribute('d', icons[tab.dataset.section]);
-        svg.append(path);
-        tab.prepend(svg);
-        tab.addEventListener('click', () => selectSection(tab.dataset.section));
-        tab.addEventListener('keydown', event => {
-            let next;
-            if (event.key === 'ArrowLeft') next = (index + 1) % tabs.length;
-            else if (event.key === 'ArrowRight') next = (index + tabs.length - 1) % tabs.length;
-            else if (event.key === 'Home') next = 0;
-            else if (event.key === 'End') next = tabs.length - 1;
-            else return;
-            event.preventDefault();
-            selectSection(tabs[next].dataset.section);
-            tabs[next].focus();
-        });
-    });
     function selectSection(section) {
         if (!sections.includes(section)) return;
         active = section;
+        const hash = section === 'home' ? '' : '#' + section;
+        if (location.hash !== hash) {
+            const oldURL = location.href;
+            history.replaceState(null, '', location.pathname + location.search + hash);
+            window.dispatchEvent(new HashChangeEvent('hashchange', { oldURL, newURL: location.href }));
+        }
         render(false);
     }
+    window.addEventListener('hashchange', () => {
+        active = sections.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'home';
+        render(false);
+    });
     function empty(message, action, href) {
         const box = element('div', 'sd-empty');
         box.append(element('p', '', message));
@@ -145,17 +126,12 @@
             } else grid.append(card(item, kind));
         });
         block.append(grid);
+        if (kind === 'courses' && !preview) block.append(link('استكشاف جميع الكورسات', 'courses'));
         if (kind === 'results') block.append(link('تصفح الامتحانات', 'exams'));
         if (kind === 'teachers' && !preview) block.append(link('جميع المعلمين', 'teachers'));
         return block;
     }
     function render(updateHero = true) {
-        tabs.forEach(node => {
-            const selected = node.dataset.section === active;
-            node.setAttribute('aria-selected', String(selected));
-            node.tabIndex = selected ? 0 : -1;
-        });
-        content.setAttribute('aria-labelledby', 'sd-tab-' + active);
         content.replaceChildren();
         welcome.hidden = false;
         if (updateHero) {
@@ -188,7 +164,19 @@
             welcome.append(hero);
         }
         if (active === 'home') {
-            content.append(section('courses', true), section('results', true));
+            content.append(section('courses', true), section('lectures', true), section('results', true));
+            const exams = element('section', 'sd-section');
+            exams.append(element('h2', '', 'التقييمات والاختبارات'), link('تصفح الامتحانات', 'exams'));
+            content.append(exams);
+            const tasks = element('section', 'sd-section');
+            tasks.append(element('h2', '', 'المهام والواجبات'));
+            const assignments = Array.isArray(user.assignments) ? user.assignments : Array.isArray(user.homework) ? user.homework : [];
+            if (assignments.length) {
+                const list = element('ul', 'sd-panel');
+                assignments.forEach(task => list.append(element('li', '', typeof task === 'string' ? task : task.title || task.name || 'واجب')));
+                tasks.append(list);
+            } else tasks.append(empty('لا توجد مهام أو واجبات مسجلة حالياً.'));
+            content.append(tasks);
         } else content.append(section(active));
     }
     async function load() {
