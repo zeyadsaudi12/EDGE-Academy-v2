@@ -10,6 +10,7 @@
   "teacher-dashboard": "teachers/teacher-dashboard.html",
   "attendance": "teachers/attendance.html",
   "profile": "student/profile.html",
+  "student-dashboard": "student/student-dashboard.html",
   "support": "student/support.html",
   "exams": "student/exams.html",
   "play-study": "student/play-study.html",

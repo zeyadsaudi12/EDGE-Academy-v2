@@ -218,9 +218,7 @@ let violations = [];
 
 // Hero Banner Slider Variables
 
-let currentHeroSlideIdx = 0;
 
-let heroSliderTimer = null;
 
 // ==========================================
 
@@ -231,6 +229,9 @@ let heroSliderTimer = null;
 document.addEventListener('DOMContentLoaded', () => {
 
     const currentUser = getStoredCurrentUser();
+    if (currentUser?.role === 'student' && !currentUser.isTeacherAccount && !currentUser.teacherId) {
+        configureStudentHomeNavigation();
+    }
 
     // Keep the header accurate even if catalogue requests are slow or fail.
     // Authentication UI must never depend on the courses/teachers API.
@@ -239,7 +240,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Keep slow API responses from delaying the page and mobile navigation.
     void loadDataFromDB();
-    void loadHomeBanners();
 
     if (currentUser && !localStorage.getItem('masar_device_id')) {
         const randomDevId = 'dev_' + Math.random().toString(36).substring(2, 15) + Math.random().toString(36).substring(2, 15);
@@ -357,6 +357,36 @@ document.addEventListener('DOMContentLoaded', () => {
     initSmartNavbar();
 
 });
+
+function configureStudentHomeNavigation() {
+    document.querySelectorAll('header a[href="/"], header a[href="index.html"], header a[href="./"]').forEach(link => {
+        link.href = 'student-dashboard';
+    });
+    const headerLeft = document.querySelector('header .header-left');
+    const logout = document.querySelector('#userMenu .logout-btn');
+    if (headerLeft && logout) {
+        logout.className = 'edge-button edge-button--secondary student-logout-btn';
+        logout.setAttribute('aria-label', 'تسجيل الخروج');
+        logout.title = 'تسجيل الخروج';
+        const icon = document.createElement('i');
+        icon.className = 'fas fa-right-from-bracket';
+        icon.setAttribute('aria-hidden', 'true');
+        const label = document.createElement('span');
+        label.textContent = 'خروج';
+        logout.replaceChildren(icon, label);
+        headerLeft.appendChild(logout);
+    }
+    const menuButton = document.querySelector('#userDropdownArea .user-menu-btn');
+    if (menuButton) {
+        const profileLink = document.createElement('a');
+        profileLink.className = menuButton.className;
+        profileLink.href = 'profile';
+        profileLink.title = 'الملف الشخصي';
+        profileLink.append(...menuButton.childNodes);
+        menuButton.replaceWith(profileLink);
+        document.getElementById('userMenu')?.remove();
+    }
+}
 
 // ==========================================
 
@@ -720,6 +750,11 @@ async function fetchJsonWithTimeout(url, timeoutMs = 15000) {
 // ==========================================
 
 function initTheme() {
+    document.querySelectorAll('.theme-toggle').forEach(button => {
+        button.addEventListener('click', () => {
+            applyTheme(document.body.classList.contains('dark-mode') ? 'light' : 'dark');
+        });
+    });
 
     const themeButtons = document.querySelectorAll('.theme-switcher');
 
@@ -735,9 +770,8 @@ function initTheme() {
 
         });
 
-        applyTheme(getInitialTheme());
-
     }
+    if (themeButtons.length || document.querySelector('.theme-toggle')) applyTheme(getInitialTheme());
 
 }
 
@@ -746,6 +780,13 @@ function applyTheme(theme) {
     document.body.classList.toggle('dark-mode', theme === 'dark');
 
     localStorage.setItem('theme', theme);
+    document.querySelectorAll('.theme-toggle').forEach(button => {
+        const dark = theme === 'dark';
+        const label = dark ? 'التبديل للوضع الفاتح' : 'التبديل للوضع الداكن';
+        button.setAttribute('aria-pressed', String(dark));
+        button.setAttribute('aria-label', label);
+        button.title = label;
+    });
 
     const themeButtons = document.querySelectorAll('.theme-switcher');
 
@@ -1276,7 +1317,7 @@ function handleLogin(event) {
                     window.location.href = 'assistant-hub';
                 } else {
                     showLoginFeedback('تم تسجيل الدخول بنجاح، أهلاً بك!', 'success');
-                    window.location.href = '/';
+                    window.location.href = 'student-dashboard';
                 }
             } else {
                 showLoginFeedback(data.message || 'بيانات الدخول غير صحيحة');
@@ -1322,137 +1363,6 @@ function togglePasswordVisibility(button) {
 
 // ==========================================
 
-async function loadHomeBanners() {
-    const track = document.getElementById('heroSlidesTrack');
-    const prevBtn = document.getElementById('heroPrev');
-    const nextBtn = document.getElementById('heroNext');
-    const pagination = document.getElementById('heroPagination');
-    const bannerArea = document.getElementById('main-hero-area');
-    const introScroll = document.querySelector('.home-intro-scroll');
-    if (!track || !bannerArea) return;
-
-    bannerArea.hidden = true;
-    if (introScroll) introScroll.hidden = true;
-    if (prevBtn) prevBtn.style.display = 'none';
-    if (nextBtn) nextBtn.style.display = 'none';
-    if (pagination) pagination.replaceChildren();
-
-    try {
-        const data = await fetchJsonWithTimeout(`${API_URL}/api/banners`, 5000);
-        const banners = data.success && Array.isArray(data.banners) ? data.banners : [];
-        if (!banners.length) {
-            track.replaceChildren();
-            return;
-        }
-
-        let slidesHTML = '';
-        let dotsHTML = '';
-        banners.forEach((b, idx) => {
-            const activeClass = idx === 0 ? 'active' : '';
-            const clickAttr = b.link ? `style="cursor: pointer;" onclick="window.open('${b.link}', '_blank')"` : '';
-            const bannerImgUrl = resolveImg(b.imagePath);
-            slidesHTML += `
-                <div class="hero-slide hero-slide--img ${activeClass}" ${clickAttr} style="background-image: url('${bannerImgUrl}'); position: absolute; inset: 0; transition: opacity 0.7s ease; opacity: ${idx === 0 ? '1' : '0'}; background-size: cover !important; background-position: center center !important; background-repeat: no-repeat !important; width: 100% !important; height: 100% !important;">
-                    ${b.title ? `<div class="hero-banner-caption">${b.title}</div>` : ''}
-                </div>
-            `;
-            dotsHTML += `<span class="hp-dot ${idx === 0 ? 'active' : ''}" onclick="goToHeroSlide(${idx})"></span>`;
-        });
-
-        track.innerHTML = slidesHTML;
-        if (pagination) pagination.innerHTML = dotsHTML;
-        bannerArea.hidden = false;
-        if (introScroll) introScroll.hidden = false;
-
-        if (banners.length > 1) {
-            if (prevBtn) prevBtn.style.display = 'flex';
-            if (nextBtn) nextBtn.style.display = 'flex';
-            startAutoHeroSlider();
-        }
-    } catch (err) {
-        console.error('Error loading home banners:', err);
-    }
-}
-
-window.heroSlide = function (direction) {
-
-    const slides = document.querySelectorAll('.hero-slide');
-
-    if (slides.length <= 1) return;
-
-    slides[currentHeroSlideIdx].classList.remove('active');
-
-    slides[currentHeroSlideIdx].style.opacity = '0';
-
-    currentHeroSlideIdx = (currentHeroSlideIdx + direction + slides.length) % slides.length;
-
-    slides[currentHeroSlideIdx].classList.add('active');
-
-    slides[currentHeroSlideIdx].style.opacity = '1';
-
-    updateHeroDots();
-
-    resetHeroTimer();
-
-};
-
-window.goToHeroSlide = function (idx) {
-
-    const slides = document.querySelectorAll('.hero-slide');
-
-    if (slides.length <= 1) return;
-
-    slides[currentHeroSlideIdx].classList.remove('active');
-
-    slides[currentHeroSlideIdx].style.opacity = '0';
-
-    currentHeroSlideIdx = idx;
-
-    slides[currentHeroSlideIdx].classList.add('active');
-
-    slides[currentHeroSlideIdx].style.opacity = '1';
-
-    updateHeroDots();
-
-    resetHeroTimer();
-
-};
-
-function updateHeroDots() {
-
-    const dots = document.querySelectorAll('.hp-dot');
-
-    dots.forEach((dot, i) => {
-
-        dot.classList.toggle('active', i === currentHeroSlideIdx);
-
-    });
-
-}
-
-function startAutoHeroSlider() {
-
-    if (heroSliderTimer) clearInterval(heroSliderTimer);
-
-    heroSliderTimer = setInterval(() => {
-
-        window.heroSlide(1);
-
-    }, 5000);
-
-}
-
-function resetHeroTimer() {
-
-    if (heroSliderTimer) {
-
-        clearInterval(heroSliderTimer);
-
-        startAutoHeroSlider();
-
-    }
-
-}
 
 // ==========================================
 

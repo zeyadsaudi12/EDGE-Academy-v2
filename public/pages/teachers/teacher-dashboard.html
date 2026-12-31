@@ -22,10 +22,10 @@
     <!-- Chart.js -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <!-- Platform script (theme + language + auth) — NO defer so functions are available to inline scripts -->
-    <script src="script.js?v=performance-v1"></script>
+    <script src="script.js?v=home-no-banner-v8"></script>
 
     <link rel="stylesheet" href="/css/pages/teachers/teacher-dashboard.css?v=layout-4">
-    <link rel="stylesheet" href="edge-components.css?v=20261205-v1">
+    <link rel="stylesheet" href="edge-components.css?v=theme-toggle-v7">
     <link rel="stylesheet" href="/css/base/responsive.css?v=20261229-layout-v2">
 </head>
 
@@ -82,9 +82,8 @@
                 <!-- زر تبديل اللغة -->
                 <!-- محول الأوضاع -->
                 <div class="theme-capsule" aria-label="تبديل المظهر">
-                    <button type="button" class="icon-btn theme-switcher" data-theme="light" aria-label="وضع النهار" title="وضع النهار" onclick="setThemeMode('light')">☀</button>
-                    <button type="button" class="icon-btn theme-switcher" data-theme="dark" aria-label="وضع الظلام" title="وضع الظلام" onclick="setThemeMode('dark')">🌙</button>
-                </div>
+                <button type="button" class="theme-toggle" aria-label="التبديل للوضع الداكن" aria-pressed="false" title="التبديل للوضع الداكن"></button>
+            </div>
                 <button type="button" class="edge-button edge-button--primary btn-fill" onclick="handleLogout ? handleLogout() : logout()" style="padding:8px 18px; font-size:0.88rem;">
                     <i class="ti ti-logout" style="margin-left:4px;"></i> خروج
                 </button>

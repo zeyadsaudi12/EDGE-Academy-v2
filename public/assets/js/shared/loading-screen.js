@@ -7,7 +7,7 @@
     const SESSION_KEY = 'edge_loader_seen';
     const MIN_DISPLAY_MS = 1400;
     const MAX_DISPLAY_MS = 3200;
-    const EXIT_DURATION_MS = 560;
+    const EXIT_DURATION_MS = 200;
     const MESSAGES = [
         'رحلتك نحو التفوق تبدأ من هنا',
         'بنجهزلك تجربة تعليمية تستحقها'
@@ -119,17 +119,18 @@
         } catch (_) {
             // Proceed gracefully if sessionStorage is unavailable.
         }
-        show();
-        if (document.readyState === 'complete') {
-            hide();
-        } else {
-            window.addEventListener('load', () => hide(), { once: true });
-            if (document.readyState === 'interactive') {
-                setTimeout(() => hide(), 1600);
-            } else {
-                document.addEventListener('DOMContentLoaded', () => setTimeout(() => hide(), 1600), { once: true });
-            }
-        }
+        // Fast pages should appear immediately without a full-screen overlay.
+        if (document.readyState === 'complete') return;
+        const pending = setTimeout(show, 250);
+        let finished = false;
+        const finish = () => {
+            if (finished) return;
+            finished = true;
+            clearTimeout(pending);
+            if (overlay) hide(true);
+        };
+        document.addEventListener('DOMContentLoaded', finish, { once: true });
+        window.addEventListener('load', finish, { once: true });
     }
 
     window.EdgeLoader = { show, hide, withLoading };

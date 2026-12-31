@@ -699,7 +699,7 @@ function handleRegister(event) {
             if (data.success) {
                 alert('✅ تم إنشاء الحساب بنجاح!');
                 localStorage.setItem('currentUser', JSON.stringify(data.user));
-                window.location.href = '/';
+                window.location.href = 'student-dashboard';
             } else {
                 alert('❌ خطأ: ' + data.message);
             }

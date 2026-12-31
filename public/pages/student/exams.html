@@ -14,12 +14,12 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
     <link rel="stylesheet" href="/css/pages/student/exams.css?v=layout-4">
-    <link rel="stylesheet" href="edge-components.css?v=20261205-v1">
+    <link rel="stylesheet" href="edge-components.css?v=theme-toggle-v7">
     <link rel="stylesheet" href="/css/base/tokens.css?v=20261229-arch-v1">
-    <link rel="stylesheet" href="/css/components/loading-screen.css?v=20261229-arch-v1">
+    <link rel="stylesheet" href="/css/components/loading-screen.css?v=student-home-v3">
     <script src="/js/modules/exams.js?v=performance-v1" defer></script>
     <script src="/js/shared/dom-utils.js?v=20261229-arch-v1" defer></script>
-    <script src="/js/shared/loading-screen.js?v=20261229-arch-v1" defer></script>
+    <script src="/js/shared/loading-screen.js?v=student-home-v3" defer></script>
     <link rel="stylesheet" href="/css/base/responsive.css?v=20261229-layout-v2">
 </head>
 
@@ -89,9 +89,8 @@
 
                 <!-- محول الأوضاع (النهار / الليل) -->
                 <div class="theme-capsule" aria-label="تبديل المظهر">
-                    <button class="icon-btn theme-switcher" data-theme="light" aria-label="وضع النهار" title="وضع النهار">☀</button>
-                    <button class="icon-btn theme-switcher" data-theme="dark" aria-label="وضع الظلام" title="وضع الظلام">🌙</button>
-                </div>
+                <button type="button" class="theme-toggle" aria-label="التبديل للوضع الداكن" aria-pressed="false" title="التبديل للوضع الداكن"></button>
+            </div>
 
                 <!-- زر الهامبرغر للموبايل -->
                 <button class="hamburger-btn" onclick="toggleMobileMenu()" aria-label="القائمة">
@@ -259,7 +258,7 @@
 
     <script src="/js/pages/student/exams.js?v=layout-4"></script>
     <!-- script.js يدير النافبار والمصادقة والثيم تلقائياً -->
-    <script src="script.js?v=performance-v1" defer></script>
+    <script src="script.js?v=home-no-banner-v8" defer></script>
     <script src="disable-inspect.js" defer></script>
 </body>
 

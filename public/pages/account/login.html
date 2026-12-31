@@ -435,7 +435,7 @@ body.auth-body .form-panel.auth-card *::after {
     }
 }
 </style>
-    <link rel="stylesheet" href="edge-components.css?v=20261205-v1">
+    <link rel="stylesheet" href="edge-components.css?v=theme-toggle-v7">
     <link rel="stylesheet" href="/css/base/responsive.css?v=20261229-layout-v2">
 </head>
 
@@ -467,11 +467,8 @@ body.auth-body .form-panel.auth-card *::after {
                     <a href="/" class="edge-button edge-button--secondary btn-outline">الرئيسية</a>
                 </nav>
                 <div class="theme-capsule" aria-label="تبديل المظهر">
-                    <button class="icon-btn theme-switcher" data-theme="light" aria-label="وضع النهار"
-                        title="وضع النهار">☀</button>
-                    <button class="icon-btn theme-switcher" data-theme="dark" aria-label="وضع الظلام"
-                        title="وضع الظلام">🌙</button>
-                </div>
+                <button type="button" class="theme-toggle" aria-label="التبديل للوضع الداكن" aria-pressed="false" title="التبديل للوضع الداكن"></button>
+            </div>
             </div>
         </div>
     </header>
@@ -544,7 +541,7 @@ body.auth-body .form-panel.auth-card *::after {
 
     <!-- SweetAlert2 -->
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-    <script src="script.js?v=performance-v1" defer></script>
+    <script src="script.js?v=home-no-banner-v8" defer></script>
     <script src="disable-inspect.js" defer></script>
 </body>
 

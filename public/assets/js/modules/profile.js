@@ -135,87 +135,6 @@ async function loadFullProfile() {
         });
     }
 
-    const watchedVideoIds = new Set((user.watchedVideos || []).map(entry => String(
-        typeof entry === 'object' ? (entry.videoId?._id || entry.videoId || '') : entry
-    )).filter(Boolean));
-    let watchedVideosCount = watchedVideoIds.size;
-
-    let examsCount = 0;
-
-    let avgGrade = 0;
-
-    try {
-
-        const res = await fetch(`${API_URL}/api/exams/student/${user._id}/results`);
-
-        const data = await res.json();
-
-        if (data.success && data.results && data.results.length > 0) {
-
-            examsCount = data.results.length;
-
-            const totalPercentage = data.results.reduce((sum, r) => sum + (r.percentage || 0), 0);
-
-            avgGrade = Math.round(totalPercentage / examsCount);
-
-            if (typeof renderRecentExamsPreview === 'function') {
-                renderRecentExamsPreview(data.results);
-            }
-        } else {
-            if (typeof renderRecentExamsPreview === 'function') {
-                renderRecentExamsPreview([]);
-            }
-        }
-
-    } catch (err) {
-        if (typeof renderRecentExamsPreview === 'function') {
-            renderRecentExamsPreview([]);
-        }
-
-        console.error('Error loading stats:', err);
-
-    }
-
-    const vCountEl = document.getElementById('v-count');
-
-    const eCountEl = document.getElementById('e-count');
-
-    const gCountEl = document.getElementById('g-count');
-
-    if (vCountEl) vCountEl.setAttribute('data-target', watchedVideosCount);
-
-    if (eCountEl) eCountEl.setAttribute('data-target', examsCount);
-
-    if (gCountEl) gCountEl.setAttribute('data-target', avgGrade);
-
-    // Enriched KPI cards & progress bars inside merged #tab-user
-    const subCoursesCount = Array.isArray(user?.subscribedCourses) ? user.subscribedCourses.length : 0;
-    const subVideosCount = Array.isArray(user?.subscribedVideos) ? user.subscribedVideos.length : 0;
-    const totalSubsCount = subCoursesCount + subVideosCount;
-    const followedCount = Array.isArray(user?.followedTeachers) ? user.followedTeachers.length : 0;
-    const setText = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
-    setText('stat-kpi-videos', String(watchedVideosCount));
-    setText('stat-kpi-exams', String(examsCount));
-    setText('stat-kpi-avg', String(avgGrade));
-    setText('stat-kpi-courses', String(totalSubsCount));
-    setText('stat-bar-avg-label', `${avgGrade}%`);
-    setText('stat-bar-videos-label', `${watchedVideosCount} فيديو`);
-    setText('stat-bar-courses-label', `${totalSubsCount} اشتراك · ${followedCount} مدرس`);
-    const avgBar = document.getElementById('stat-bar-avg');
-    if (avgBar) avgBar.style.width = `${Math.max(0, Math.min(100, Number(avgGrade) || 0))}%`;
-    const vidBar = document.getElementById('stat-bar-videos');
-    if (vidBar) vidBar.style.width = `${Math.max(0, Math.min(100, Math.round((watchedVideosCount / Math.max(10, subVideosCount || 10)) * 100)))}%`;
-    const crsBar = document.getElementById('stat-bar-courses');
-    if (crsBar) crsBar.style.width = `${Math.max(0, Math.min(100, (totalSubsCount + followedCount) * 15))}%`;
-    const badge = document.getElementById('stat-level-badge');
-    if (badge) {
-        if (avgGrade >= 85) badge.textContent = 'أداء ممتاز ⭐';
-        else if (avgGrade >= 65) badge.textContent = 'تقدّم جيد جداً 👍';
-        else if (examsCount > 0 || watchedVideosCount > 0) badge.textContent = 'في الطريق نحو التفوق 🚀';
-        else badge.textContent = 'ابدأ رحلتك الآن ✨';
-    }
-
-    runCircularProgress();
 
 }
 
@@ -287,54 +206,6 @@ window.closeQRModal = function () {
     }
 };
 
-function runCircularProgress() {
-
-    const items = document.querySelectorAll('.stat-progress-item');
-
-    const circumference = 283;
-
-    items.forEach(item => {
-
-        const counter = item.querySelector('.counter');
-
-        const circle = item.querySelector('.progress');
-
-        const target = +counter.getAttribute('data-target');
-
-        let count = 0;
-
-        const updateNum = () => {
-
-            const inc = target / 40;
-
-            if (count < target) {
-
-                count += inc;
-
-                counter.innerText = Math.ceil(count);
-
-                setTimeout(updateNum, 35);
-
-            } else { counter.innerText = target; }
-
-        };
-
-        updateNum();
-
-        let max = 100;
-
-        if (item.querySelector('.blue')) max = 40;
-
-        if (item.querySelector('.pink')) max = 20;
-
-        const offset = circumference - (target / max) * circumference;
-
-        circle.style.strokeDashoffset = isNaN(offset) ? circumference : offset;
-
-    });
-
-}
-
 window.switchTab = function (tabId, element) {
     document.querySelectorAll('.profile-pane').forEach(p => {
         p.classList.remove('active');
@@ -347,10 +218,6 @@ window.switchTab = function (tabId, element) {
     if (target) {
         target.style.display = 'block';
         setTimeout(() => target.classList.add('active'), 10);
-        if (tabId === 'tab-user') runCircularProgress();
-        if (tabId === 'tab-teachers') renderFollowedTeachers();
-        if (tabId === 'tab-my-courses' || tabId === 'tab-subs') renderSubscribedVideos();
-        if (tabId === 'tab-results') loadStudentResults();
         if (tabId === 'tab-wallet') loadStudentWallet();
         if (tabId === 'tab-invoices') loadStudentInvoices();
         if (tabId === 'tab-support') {

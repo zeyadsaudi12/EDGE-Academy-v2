@@ -227,3 +227,85 @@
         transition: none;
     }
 }
+a.user-menu-btn { text-decoration: none; }
+.theme-capsule:has(.theme-toggle) {
+    padding: 0;
+    background: transparent;
+    border: 0;
+    border-radius: 14px;
+}
+.theme-toggle {
+    display: inline-grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    flex: none;
+    padding: 0;
+    border: 1px solid color-mix(in srgb, var(--primary, #1a6bdb) 30%, transparent);
+    border-radius: 14px;
+    background: color-mix(in srgb, var(--primary, #1a6bdb) 10%, white);
+    color: #6956df;
+    cursor: pointer;
+    transition: background-color .2s ease, border-color .2s ease, color .2s ease, transform .2s ease;
+}
+.theme-toggle::before {
+    content: '';
+    width: 23px;
+    height: 23px;
+    background: currentColor;
+    -webkit-mask: url('/imges/theme-moon.svg') center / contain no-repeat;
+    mask: url('/imges/theme-moon.svg') center / contain no-repeat;
+}
+.theme-toggle:hover {
+    background: var(--primary, #1a6bdb);
+    color: #fff;
+    transform: translateY(-1px);
+}
+.theme-toggle:focus-visible {
+    outline: 3px solid var(--primary, #1a6bdb);
+    outline-offset: 3px;
+}
+.dark-mode .theme-toggle {
+    background: #172238;
+    border-color: color-mix(in srgb, var(--primary, #1a6bdb) 55%, #34435b);
+    color: #ffba36;
+}
+.dark-mode .theme-toggle::before {
+    -webkit-mask-image: url('/imges/theme-sun.svg');
+    mask-image: url('/imges/theme-sun.svg');
+}
+.dark-mode .theme-toggle:hover { background: #243753; color: #ffd166; }
+@media (prefers-reduced-motion: reduce) {
+    .theme-toggle { transition: none; }
+}
+/* Reserve only the visible height of the shared floating navigation. */
+body:has(> header > .header-inner):not(.auth-body):not(.secure-video-page):not(.support-page):not(.teacher-dashboard-page) {
+    padding-top: 90px !important;
+}
+@media (max-width: 992px) {
+    body:has(> header > .header-inner):not(.auth-body):not(.secure-video-page):not(.support-page):not(.teacher-dashboard-page) {
+        padding-top: calc(78px + env(safe-area-inset-top)) !important;
+    }
+}
+@media (max-width: 768px) {
+    body:has(> header > .header-inner):not(.auth-body):not(.secure-video-page):not(.support-page):not(.teacher-dashboard-page) {
+        padding-top: calc(68px + env(safe-area-inset-top)) !important;
+    }
+}
+.student-logout-btn {
+    flex: 0 0 auto;
+    min-height: 40px;
+    padding: 0 12px;
+    gap: 7px;
+    white-space: nowrap;
+}
+@media (max-width: 700px) {
+    .student-logout-btn {
+        width: 40px;
+        height: 40px;
+        padding: 0;
+        border-radius: 50%;
+    }
+    .student-logout-btn span,
+    #mobileAuthUser button[onclick*="handleLogout"] { display: none; }
+}

@@ -12,12 +12,12 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <title>بروفايل المدرس | EDGE Academy</title>
     <link rel="stylesheet" href="/css/pages/teachers/teacher-profile.css?v=layout-3">
-    <link rel="stylesheet" href="edge-components.css?v=20261205-v1">
+    <link rel="stylesheet" href="edge-components.css?v=theme-toggle-v7">
     <link rel="stylesheet" href="/css/base/tokens.css?v=20261229-arch-v4">
-    <link rel="stylesheet" href="/css/components/loading-screen.css?v=20261229-arch-v4">
+    <link rel="stylesheet" href="/css/components/loading-screen.css?v=student-home-v3">
     <script src="/js/modules/courses.js?v=catalogue-v2" defer></script>
     <script src="/js/shared/dom-utils.js?v=20261229-arch-v4" defer></script>
-    <script src="/js/shared/loading-screen.js?v=20261229-arch-v4" defer></script>
+    <script src="/js/shared/loading-screen.js?v=student-home-v3" defer></script>
     <link rel="stylesheet" href="/css/base/responsive.css?v=20261229-layout-v2">
     <link rel="stylesheet" href="/css/components/catalogue-cards.css?v=2">
 </head>
@@ -86,8 +86,7 @@
 
             <!-- محول الأوضاع بتصميم كبسولة أنيقة (النهار / الليل) -->
             <div class="theme-capsule" aria-label="تبديل المظهر">
-                <button class="icon-btn theme-switcher" data-theme="light" aria-label="وضع النهار" title="وضع النهار">☀</button>
-                <button class="icon-btn theme-switcher" data-theme="dark" aria-label="وضع الظلام" title="وضع الظلام">🌙</button>
+                <button type="button" class="theme-toggle" aria-label="التبديل للوضع الداكن" aria-pressed="false" title="التبديل للوضع الداكن"></button>
             </div>
 
             <!-- زر الهامبرغر للموبايل -->
@@ -191,7 +190,7 @@
 
 <!-- SweetAlert2 -->
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-<script src="script.js?v=performance-v1" defer></script>
+<script src="script.js?v=home-no-banner-v8" defer></script>
 <script src="disable-inspect.js" defer></script>
 <script src="/js/pages/teachers/teacher-profile.js?v=catalogue-v2"></script>
 

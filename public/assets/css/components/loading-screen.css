@@ -15,10 +15,10 @@
     visibility: visible;
     overflow: hidden;
     font-family: var(--edge-font-main, 'Alexandria', 'Tajawal', sans-serif);
-    transition: opacity 0.52s cubic-bezier(0.22, 1, 0.36, 1),
-                visibility 0.52s cubic-bezier(0.22, 1, 0.36, 1),
-                backdrop-filter 0.52s ease,
-                -webkit-backdrop-filter 0.52s ease;
+    transition: opacity 0.18s ease,
+                visibility 0.18s ease,
+                backdrop-filter 0.18s ease,
+                -webkit-backdrop-filter 0.18s ease;
 }
 
 .edge-loader-overlay.is-dark,
