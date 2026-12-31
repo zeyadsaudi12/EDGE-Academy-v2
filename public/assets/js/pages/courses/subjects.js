@@ -24,7 +24,7 @@ const SUBJECT_ICONS_MAP = {
     "أحياء وجيولوجيا": "fa-dna",
     "جيولوجيا": "fa-mountain",
     "برمجه": "fa-laptop-code",
-    "برمجة": "fa-laptop-code",
+    "برمجة": "fa-code",
     "حاسب آلي": "fa-computer",
     "تاريخ": "fa-landmark",
     "جغرافيا": "fa-earth-africa",
@@ -58,6 +58,7 @@ function resolveCardImg(path, apiBase) {
 }
 
 let loadedTeachersList = [];
+let loadedSubjectCourses = null;
 let activeSubjectFilter = 'all';
 let studentRegisteredGrade = null;
 let studentEducationType = null;
@@ -66,6 +67,10 @@ let studentUniversity = '';
 async function initSubjectsDirectoryPage() {
     const apiBase = window.location.origin + (window.location.pathname.includes('/masar') ? '/masar' : '');
 
+    const courseRequest = fetch(`${apiBase}/api/courses`).then(response => {
+        if (!response.ok) throw new Error();
+        return response.json();
+    }).catch(() => null);
     try {
         const response = await fetch(`${apiBase}/api/teachers`);
         loadedTeachersList = await response.json();
@@ -73,6 +78,9 @@ async function initSubjectsDirectoryPage() {
         console.error('Error loading teachers:', err);
         loadedTeachersList = JSON.parse(localStorage.getItem('teachers') || '[]');
     }
+
+    const courseList = await courseRequest;
+    loadedSubjectCourses = Array.isArray(courseList) ? courseList : null;
 
     if (!Array.isArray(loadedTeachersList)) {
         loadedTeachersList = [];
@@ -220,6 +228,18 @@ function renderDirectory() {
         );
     }
 
+    const search = (document.getElementById('subjectDirectorySearch')?.value || '').trim().toLocaleLowerCase('ar');
+    if (search) {
+        displayedTeachers = displayedTeachers.filter(t =>
+            [t.name, t.subjectAr].some(value => String(value || '').toLocaleLowerCase('ar').includes(search)));
+    }
+    if (search && !displayedTeachers.length) {
+        loadingElem.style.display = 'none';
+        contentElem.style.display = 'block';
+        contentElem.innerHTML = '<div class="subjects-empty-state"><h3>لا توجد نتائج مطابقة</h3><p>جرّب كلمة بحث أخرى.</p></div>';
+        return;
+    }
+
     if (displayedTeachers.length === 0) {
         loadingElem.style.display = 'none';
         contentElem.style.display = 'block';
@@ -257,6 +277,52 @@ function renderDirectory() {
                 <h3>لا توجد مواد مضافة حتى الآن</h3>
             </div>
         `;
+        return;
+    }
+
+    if (activeSubjectFilter === 'all') {
+        const grid = document.createElement('div');
+        grid.className = 'catalogue-subject-grid';
+        entries.forEach(([subject, teachers]) => {
+            const card = document.createElement('article');
+            card.className = 'catalogue-subject-card';
+            const icon = document.createElement('span');
+            icon.className = 'catalogue-subject-icon';
+            const glyph = document.createElement('i');
+            glyph.className = 'fas ' + getSubjectIconClass(subject);
+            glyph.setAttribute('aria-hidden', 'true');
+            if (window.EdgeSubjectIcons) icon.innerHTML = window.EdgeSubjectIcons.svg(getSubjectIconClass(subject));
+            else icon.append(glyph);
+            const title = document.createElement('h2');
+            title.textContent = subject;
+            const count = document.createElement('p');
+            const teacherCount = teachers.length === 1 ? 'معلم واحد' : teachers.length === 2 ? 'معلمان' : teachers.length + ' معلمين';
+            let courseCount = null;
+            if (loadedSubjectCourses) {
+                courseCount = loadedSubjectCourses.filter(course => {
+                    const teacher = loadedTeachersList.find(t => String(t._id) === String(course.teacherId));
+                    const subjects = String(course.teacherSubject || teacher?.subjectAr || '').split('|').map(s => s.trim());
+                    const gradeMatches = ['university', 'professional'].includes(course.audienceType) ||
+                        !studentRegisteredGrade || !Array.isArray(course.grades) || !course.grades.length ||
+                        course.grades.includes(studentRegisteredGrade);
+                    return !course.hidden && gradeMatches && subjects.includes(subject);
+                }).length;
+            }
+            count.textContent = teacherCount + (courseCount === null ? '' : ' • ' + courseCount + (courseCount === 1 ? ' كورس' : ' كورس'));
+            const button = document.createElement('button');
+            button.type = 'button';
+            button.append(document.createTextNode('عرض الكل'));
+            const arrow = document.createElement('span');
+            arrow.setAttribute('aria-hidden', 'true');
+            arrow.textContent = '←';
+            button.append(arrow);
+            button.addEventListener('click', () => selectSubjectFilter(subject));
+            card.append(icon, title, count, button);
+            grid.append(card);
+        });
+        contentElem.replaceChildren(grid);
+        loadingElem.style.display = 'none';
+        contentElem.style.display = 'block';
         return;
     }
 
@@ -319,3 +385,5 @@ if (document.readyState === 'loading') {
 } else {
     initSubjectsDirectoryPage();
 }
+
+document.getElementById('subjectDirectorySearch')?.addEventListener('input', renderDirectory);

@@ -1,0 +1,153 @@
+/* Teacher profile and lesson player */
+body.teacher-profile-page, body.secure-video-page {
+    --ep-bg: #edf4ff;
+    --ep-panel: #ffffff;
+    --ep-panel-alt: #e7f0ff;
+    --ep-line: #c6d9f2;
+    --ep-ink: #142b4e;
+    --ep-muted: #526985;
+    --ep-accent: #1769d1;
+}
+body.teacher-profile-page.dark-mode, body.secure-video-page.dark-mode {
+    --ep-bg: #0b2040;
+    --ep-panel: #143363;
+    --ep-panel-alt: #0c2549;
+    --ep-line: #29518a;
+    --ep-ink: #f1f6ff;
+    --ep-muted: #b1c6e2;
+    --ep-accent: #4aa6ff;
+}
+.teacher-profile-shell, .watch-page-root {
+    box-sizing: border-box;
+    width: min(100%, 1600px);
+    margin-inline: auto;
+    padding: 28px clamp(16px, 3vw, 48px) 60px;
+    color: var(--ep-ink);
+}
+body.teacher-profile-page, body.secure-video-page { background: var(--ep-bg) !important; }
+.ep-breadcrumb {
+    display: flex; align-items: center; gap: 10px; color: var(--ep-muted);
+    font-size: .85rem; margin: 0 0 22px;
+}
+.ep-breadcrumb a { color: var(--ep-accent); text-decoration: none; }
+body.teacher-profile-page .tp-hero-section {
+    background: var(--ep-panel) !important; color: var(--ep-ink);
+    border: 1px solid var(--ep-line); border-radius: 22px;
+    padding: clamp(18px, 2.6vw, 38px); overflow: hidden;
+}
+body.teacher-profile-page .tp-hero-section::before { display: none; }
+body.teacher-profile-page .tp-hero-container {
+    max-width: none; display: grid; grid-template-columns: minmax(180px, 27%) minmax(0, 1fr);
+    gap: clamp(20px, 4vw, 60px); align-items: center;
+}
+body.teacher-profile-page .tp-avatar-box {
+    width: 100%; height: auto; aspect-ratio: 4 / 5;
+}
+body.teacher-profile-page .tp-avatar-img {
+    display: block; width: 100%; height: 100%; border: 1px solid var(--ep-line);
+    border-radius: 16px; object-fit: cover; object-position: center top; box-shadow: none;
+}
+body.teacher-profile-page .tp-avatar-badge {
+    width: 30px; height: 30px; bottom: 10px; left: 10px;
+    background: #087e68; border: 1px solid var(--ep-line);
+}
+body.teacher-profile-page .tp-hero-details { min-width: 0; }
+body.teacher-profile-page .tp-teacher-name {
+    font-size: clamp(1.8rem, 3.8vw, 3.5rem); line-height: 1.3; color: var(--ep-ink);
+    margin: 8px 0 12px;
+}
+body.teacher-profile-page .tp-subject-tag {
+    color: var(--ep-accent); background: var(--ep-panel-alt); border-color: var(--ep-line);
+    margin: 0; padding: 5px 12px; font-size: .8rem;
+}
+body.teacher-profile-page .tp-bio-text { color: var(--ep-muted); font-size: 1rem; line-height: 1.8; }
+body.teacher-profile-page .tp-stats-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+body.teacher-profile-page .tp-stat-pill {
+    min-width: 0; display: flex; flex-wrap: wrap; gap: 6px;
+    background: var(--ep-panel-alt); border: 1px solid var(--ep-line);
+    color: var(--ep-muted); border-radius: 13px; padding: 14px;
+}
+body.teacher-profile-page .tp-stat-pill strong { color: var(--ep-ink); font-size: 1.25rem; }
+body.teacher-profile-page .tp-hero-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+.tp-discovery-layout {
+    display: grid; grid-template-columns: minmax(0, 1fr) minmax(220px, 27%);
+    grid-template-areas: "content side"; gap: clamp(16px, 2.5vw, 36px); margin-top: 32px;
+}
+.tp-discovery-side { grid-area: side; display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+body.teacher-profile-page .tp-content-section { grid-area: content; width: 100%; max-width: none; padding: 0; margin: 0; min-width: 0; }
+body.teacher-profile-page .tp-filter-bar {
+    display: flex; flex-direction: column; align-items: stretch; gap: 12px;
+    background: var(--ep-panel); border: 1px solid var(--ep-line); border-radius: 16px;
+    padding: 16px; margin: 0; width: 100%; box-sizing: border-box;
+}
+body.teacher-profile-page .tp-grade-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+body.teacher-profile-page .tp-search-box { background: var(--ep-panel-alt); border-color: var(--ep-line); }
+body.teacher-profile-page .tp-search-input { color: var(--ep-ink); min-width: 0; }
+body.teacher-profile-page .tp-section-heading { color: var(--ep-ink); }
+body.teacher-profile-page .tp-courses-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+.ep-assistant-card {
+    padding: 18px; background: var(--ep-panel); color: var(--ep-ink);
+    border: 1px solid var(--ep-line); border-radius: 16px;
+}
+.ep-assistant-heading { display: flex; align-items: center; gap: 10px; }
+.ep-assistant-heading img { object-fit: contain; }
+.ep-assistant-card p { color: var(--ep-muted); font-size: .88rem; line-height: 1.7; }
+.ep-assistant-card button {
+    width: 100%; display: flex; align-items: center; justify-content: space-between;
+    background: var(--ep-panel-alt); color: var(--ep-accent); border: 1px solid var(--ep-line);
+    border-radius: 10px; padding: 10px 12px; font: inherit; font-size: .85rem; cursor: pointer;
+}
+.ep-assistant-card button:hover { border-color: var(--ep-accent); }
+body.secure-video-page .watch-page-root {
+    display: grid; grid-template-columns: minmax(0, 1fr) minmax(220px, 28%);
+    grid-template-areas: "heading heading" "main side"; gap: 20px;
+    background: transparent; min-height: 0;
+}
+.ep-watch-heading {
+    grid-area: heading; display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    padding: 18px 22px; background: var(--ep-panel); border: 1px solid var(--ep-line); border-radius: 16px;
+}
+.ep-watch-kicker { font-size: .78rem; color: var(--ep-accent); }
+body.secure-video-page .ep-watch-heading .watch-video-title {
+    color: var(--ep-ink); margin: 5px 0 0; font-size: clamp(1.3rem, 2.8vw, 2.4rem); line-height: 1.4;
+}
+.ep-watch-heading .watch-top-bar { flex: none; }
+body.secure-video-page .watch-left-col { grid-area: main; min-width: 0; }
+.ep-watch-side { grid-area: side; display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+body.secure-video-page .watch-right-col {
+    position: static; height: auto; max-height: 560px; background: var(--ep-panel);
+    border: 1px solid var(--ep-line); border-radius: 16px; box-shadow: none;
+}
+body.secure-video-page .right-col-header { background: transparent; border-color: var(--ep-line); }
+body.secure-video-page .right-col-header h3, body.secure-video-page .playlist-item-title-new { color: var(--ep-ink); }
+body.secure-video-page .playlist-item-new {
+    margin: 5px 12px; padding: 10px; border: 1px solid var(--ep-line);
+    border-radius: 10px; background: var(--ep-panel-alt);
+}
+body.secure-video-page .playlist-item-new.active { background: #1254a5; border-color: #3696fa; }
+body.secure-video-page .playlist-item-new.active .playlist-item-title-new,
+body.secure-video-page .playlist-item-new.active .playlist-item-num,
+body.secure-video-page .playlist-item-new.active .playlist-item-lbl { color: #fff; }
+body.secure-video-page .playlist-thumb-wrap { display: none; }
+body.secure-video-page .watch-details-area {
+    background: var(--ep-panel); border: 1px solid var(--ep-line); border-radius: 16px; box-shadow: none;
+}
+body.secure-video-page .video-theater { border: 1px solid var(--ep-line); border-radius: 18px; }
+@media (max-width: 900px) {
+    .tp-discovery-layout, body.secure-video-page .watch-page-root {
+        grid-template-columns: minmax(0, 1fr);
+    }
+    .tp-discovery-layout { grid-template-areas: "side" "content"; }
+    body.secure-video-page .watch-page-root { grid-template-areas: "heading" "main" "side"; }
+    .tp-discovery-side { display: block; }
+    .tp-discovery-side .ep-assistant-card { margin-top: 12px; }
+}
+@media (max-width: 600px) {
+    .teacher-profile-shell, body.secure-video-page .watch-page-root { padding: 16px 12px 32px; }
+    body.teacher-profile-page .tp-hero-container { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+    body.teacher-profile-page .tp-avatar-box { width: min(100%, 220px); }
+    body.teacher-profile-page .tp-hero-details { min-width: 0; }
+    body.teacher-profile-page .tp-stats-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    body.teacher-profile-page .tp-courses-grid { grid-template-columns: minmax(0, 1fr); }
+    .ep-watch-heading { flex-wrap: wrap; padding: 14px; }
+}

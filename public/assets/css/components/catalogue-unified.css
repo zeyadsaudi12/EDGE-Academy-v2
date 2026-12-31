@@ -1,0 +1,99 @@
+/* Shared catalogue layout */
+.catalogue-page { --cat-blue:#165ac5; --cat-bright:#2177e5; --cat-surface:var(--surface,#fff); --cat-line:var(--border,#cedcf0); }
+.catalogue-page .catalogue-hero {
+  position:relative; isolation:isolate; overflow:hidden; display:flex; flex-direction:column;
+  align-items:center; justify-content:center; text-align:center; min-height:206px; padding:35px 18px;
+  background:linear-gradient(115deg,#2174e0,#1457bf 58%,#124ba6)!important; color:#fff!important;
+}
+.catalogue-page .catalogue-hero::before {
+  content:""; position:absolute; inset:0; width:auto; height:auto; top:0; left:0; z-index:-1;
+  background:radial-gradient(ellipse at 12% 100%,#6bc6ff26,transparent 32%),
+    repeating-linear-gradient(135deg,transparent 0 35px,#ffffff08 36px 37px,transparent 38px 70px);
+  pointer-events:none;
+}
+.catalogue-page .catalogue-hero h1 { position:relative; z-index:2; margin:0 0 8px; color:#fff; font-size:clamp(1.6rem,3vw,2.45rem); font-weight:900; line-height:1.4; }
+.catalogue-page .catalogue-hero p { position:relative; z-index:2; margin:0; color:#e2efff; font-size:clamp(.88rem,1.4vw,1.08rem); line-height:1.6; }
+.catalogue-art { position:absolute; z-index:0; width:110px; height:110px; perspective:550px; pointer-events:none; opacity:.55; }
+.catalogue-art-start { right:9%; top:25%; transform:scale(.8); }
+.catalogue-art-end { left:10%; top:22%; transform:scale(1.05); }
+.catalogue-cube { position:absolute; inset:20px; transform-style:preserve-3d; transform:rotateX(-24deg) rotateY(-34deg) rotateZ(12deg); }
+.catalogue-cube i { position:absolute; display:block; width:70px; height:70px; border:1px solid #c5e8ff77; }
+.catalogue-cube i:nth-child(1) { background:linear-gradient(135deg,#64b5ff88,#3188ed88); transform:translateZ(35px); }
+.catalogue-cube i:nth-child(2) { background:linear-gradient(135deg,#5faaff99,#0750ad88); transform:rotateY(90deg) translateZ(35px); }
+.catalogue-cube i:nth-child(3) { background:linear-gradient(135deg,#a0d9ff99,#4aa2f999); transform:rotateX(90deg) translateZ(35px); }
+@media(prefers-reduced-motion:no-preference) {
+  .catalogue-cube { animation:catalogue-float 7s ease-in-out infinite alternate; }
+  .catalogue-art-end .catalogue-cube { animation-delay:-3s; }
+  @keyframes catalogue-float {
+    from { transform:translateY(0) rotateX(-24deg) rotateY(-34deg) rotateZ(12deg); }
+    to { transform:translateY(-7px) rotateX(-17deg) rotateY(-22deg) rotateZ(8deg); }
+  }
+}
+.catalogue-page :is(.courses-filter-bar,.subjects-grade-bar,.catalogue-filter-bar) {
+  display:flex; align-items:center; gap:12px; flex-wrap:wrap; position:relative; top:auto;
+  padding:18px 5%; background:var(--cat-surface); border:0; border-bottom:1px solid var(--cat-line);
+  box-shadow:none; backdrop-filter:none; z-index:1;
+}
+.catalogue-filter-bar strong { color:var(--text-dark); }
+.catalogue-search { display:flex; align-items:center; gap:8px; margin-inline-start:auto; border:1px solid var(--cat-line); border-radius:999px; background:var(--bg); color:var(--gray); padding:8px 14px; }
+.catalogue-search input { width:180px; max-width:100%; border:0; outline:0; background:transparent; color:var(--text-dark); font:inherit; font-size:.9rem; }
+.catalogue-search:focus-within { outline:2px solid var(--cat-bright); }
+.catalogue-page .courses-search-input { border-color:var(--cat-line); }
+.catalogue-page .teachers-directory-shell .glass-section-title { display:none; }
+.catalogue-page .royal-wrapper { display:block!important; margin:0!important; padding:0!important; max-width:none!important; }
+.catalogue-page .royal-content { width:100%!important; padding:24px 5% 60px!important; margin:0!important; background:transparent!important; border:0!important; box-shadow:none!important; }
+.catalogue-page .subjects-main-container { padding:24px 5% 60px!important; }
+.catalogue-page :is(.courses-library-grid,#allTeachersGrid,.catalogue-subject-grid) {
+  display:grid!important; grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),320px))!important;
+  gap:22px!important; justify-content:start!important; align-items:stretch;
+}
+.catalogue-page #allTeachersGrid { margin-top:8px!important; }
+.catalogue-page :is(.course-card-featured,.teacher-directory-card,.catalogue-subject-card,.teacher-side-card) {
+  border:1px solid var(--cat-line)!important; border-radius:18px!important;
+  background:var(--cat-surface)!important; overflow:hidden; box-shadow:0 8px 22px #1a60b51a!important;
+  transition:border-color .18s,box-shadow .18s;
+}
+.catalogue-page :is(.course-card-featured,.teacher-directory-card,.catalogue-subject-card,.teacher-side-card):hover {
+  border-color:var(--cat-bright)!important; box-shadow:0 10px 24px #1a60b52e!important;
+}
+.catalogue-page .teacher-directory-card { display:flex!important; flex-direction:column!important; width:100%!important; min-width:0; padding:0!important; }
+.catalogue-page .teacher-directory-card .teacher-avatar-container { width:100%!important; height:auto!important; aspect-ratio:16/9!important; margin:0!important; border-radius:0!important; overflow:hidden; }
+.catalogue-page .teacher-directory-card .teacher-avatar,
+.catalogue-page .teacher-directory-card .teacher-avatar img { width:100%!important; height:100%!important; border-radius:0!important; padding:0!important; object-fit:cover!important; object-position:center top!important; }
+.catalogue-page .teacher-directory-card .teacher-card-meta { min-height:80px!important; padding:14px 16px!important; }
+.catalogue-page .catalogue-subject-card { display:flex; flex-direction:column; padding:20px; gap:10px; color:var(--text-dark); }
+.catalogue-subject-icon { display:grid; place-items:center; width:48px; height:48px; border-radius:12px; background:var(--cat-blue); color:white; font-size:1.3rem; }
+.catalogue-subject-card h2,.catalogue-subject-card p { margin:0; }
+.catalogue-subject-card p { color:var(--gray); font-size:.9rem; }
+.catalogue-subject-card button { margin-top:auto; border:0; background:var(--surface-alt); color:var(--primary); border-radius:10px; padding:10px; font:inherit; font-weight:700; cursor:pointer; }
+.catalogue-subject-card button:hover { background:var(--primary); color:white; }
+.catalogue-page #directoryContent { display:block!important; }
+.catalogue-page #directoryContent[style*="display: none"] { display:none!important; }
+.catalogue-page .subject-row-block { border:0; padding:0; background:transparent; box-shadow:none; }
+.catalogue-page .subject-teachers-row { grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),320px)); gap:22px; }
+.catalogue-page .teacher-side-card { width:100%; max-width:none; padding:14px!important; }
+.catalogue-page .teacher-side-avatar-wrap { width:100%; height:auto; aspect-ratio:16/9; border-radius:12px; padding:0; overflow:hidden; }
+.catalogue-page .teacher-side-avatar { border-radius:12px; object-fit:cover; }
+.catalogue-page .teacher-side-btn { width:100%; margin-top:auto; }
+.site-footer { border-top:0!important; }
+@media(max-width:700px) {
+  .catalogue-page .catalogue-hero { min-height:150px; padding:25px 48px; }
+  .catalogue-art { opacity:.3; transform:scale(.45); top:10%; }
+  .catalogue-art-start { right:-30px; } .catalogue-art-end { left:-30px; }
+  .catalogue-page :is(.courses-filter-bar,.subjects-grade-bar,.catalogue-filter-bar) { padding:12px; gap:8px; }
+  .catalogue-search { margin-inline-start:0; width:100%; box-sizing:border-box; }
+  .catalogue-search input { width:100%; }
+  .catalogue-page :is(.courses-library-grid,#allTeachersGrid,.catalogue-subject-grid,.subject-teachers-row) { grid-template-columns:1fr!important; gap:14px!important; }
+}
+
+html .catalogue-page .teacher-directory-card .teacher-avatar-container,
+html:not([data-site-teacher-image="circle"]) .catalogue-page .teacher-directory-card .teacher-avatar-container {
+  aspect-ratio:16/9!important; height:auto!important; width:100%!important;
+}
+.catalogue-page .teacher-directory-card[hidden] { display:none!important; }
+.catalogue-teacher-empty { color:var(--gray); text-align:center; padding:20px; }
+
+body.catalogue-page { background:var(--bg,#f0f4ff)!important; color:var(--text-dark,#17263e)!important; }
+.catalogue-page .teacher-side-card { align-items:stretch; text-align:start; }
+.catalogue-page .teacher-side-name { white-space:normal; }
+.catalogue-page .teacher-side-subject-badge { align-self:start; }

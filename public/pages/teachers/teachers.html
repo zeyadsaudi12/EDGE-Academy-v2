@@ -1,6 +1,8 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
+    <script>try{var t=localStorage.getItem('theme');if(t!=='dark'&&t!=='light')t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.dataset.initialTheme=t;document.documentElement.style.backgroundColor=t==='dark'?'#0d1526':'#f0f4ff';document.documentElement.style.colorScheme=t}catch(e){}</script>
+
     <!-- EDGE Academy Favicon -->
     <link rel="icon" type="image/png" sizes="512x512" href="/imges/edge-tab-light.png?v=20261205-v3">
     <link rel="icon" type="image/png" sizes="512x512" media="(prefers-color-scheme: dark)" href="/imges/edge-tab-dark.png?v=20261205-v3">
@@ -8,7 +10,7 @@
 
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" href="style.css?v=student-unified-nav-v3">
+    <link rel="stylesheet" href="style.css?v=catalogue-paint-v4&amp;ambient=1">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <title>المعلمون | EDGE Academy</title>
     
@@ -17,12 +19,15 @@
     <link rel="stylesheet" href="/css/base/tokens.css?v=20261229-arch-v1">
     <link rel="stylesheet" href="/css/components/loading-screen.css?v=student-home-v3">
     <script src="/js/modules/courses.js?v=catalogue-v2" defer></script>
-    <script src="/js/shared/dom-utils.js?v=teacher-card-v1" defer></script>
+    <script src="/js/shared/dom-utils.js?v=teacher-card-v3" defer></script>
     <script src="/js/shared/loading-screen.js?v=student-home-v3" defer></script>
     <link rel="stylesheet" href="/css/base/responsive.css?v=20261229-layout-v2">
     <link rel="stylesheet" href="/css/components/catalogue-cards.css?v=6">
+    <link rel="stylesheet" href="/css/components/catalogue-unified.css?v=3">
+    <link rel="stylesheet" href="/css/components/edge-experience.css?v=2">
 </head>
-<body class="royal-dashboard">
+<body class="royal-dashboard catalogue-page">
+<script>if(document.documentElement.dataset.initialTheme==='dark')document.body.classList.add('dark-mode')</script>
 <header>
     <div class="header-inner">
         <!-- اليمين: شعار المنصة المتغير تلقائياً مع الثيم -->
@@ -120,6 +125,16 @@
 </header>
 
 
+<section class="catalogue-hero teachers-catalogue-hero">
+    <div class="catalogue-art catalogue-art-start" aria-hidden="true"><div class="catalogue-cube"><i></i><i></i><i></i></div></div>
+    <div class="catalogue-art catalogue-art-end" aria-hidden="true"><div class="catalogue-cube"><i></i><i></i><i></i></div></div>
+    <h1><i class="fas fa-users" aria-hidden="true"></i> دليل المعلمين</h1>
+    <p>اكتشف معلمي EDGE Academy واختر المدرس المناسب لك</p>
+</section>
+<div class="catalogue-filter-bar">
+    <strong>المعلمون</strong>
+    <label class="catalogue-search"><span aria-hidden="true">⌕</span><input id="teacherDirectorySearch" type="search" placeholder="ابحث باسم المعلم أو المادة" aria-label="ابحث باسم المعلم أو المادة"></label>
+</div>
     <div class="royal-wrapper">
         <!-- كارت تفاصيل المعلم -->
         <aside class="royal-sidebar" style="text-align: center;">
@@ -147,7 +162,7 @@
 
     <!-- SweetAlert2 -->
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-    <script src="/js/pages/teachers/teachers.js?v=teacher-card-v1"></script>
+    <script src="/js/pages/teachers/teachers.js?v=catalogue-unified-v2"></script>
 
 
 <footer class="site-footer">
@@ -179,7 +194,7 @@
 
 <!-- SweetAlert2 -->
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-<script src="script.js?v=platform-nav-v12" defer></script>
+<script src="script.js?v=theme-paint-v13" defer></script>
 <script src="disable-inspect.js" defer></script>
 
 </body>

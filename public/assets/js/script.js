@@ -711,6 +711,7 @@ async function loadDataFromDB() {
         } else if (key === 'courses') {
             courses = asList({ status: 'fulfilled', value }, 'courses', courses);
             window._allCourses = courses;
+            renderSubjects();
             if (typeof renderVideos === 'function') renderVideos();
             if (typeof renderCoursesLibrary === 'function') renderCoursesLibrary();
         } else if (key === 'codes') {
@@ -776,6 +777,9 @@ function initTheme() {
 }
 
 function applyTheme(theme) {
+    document.documentElement.dataset.initialTheme = theme;
+    document.documentElement.style.backgroundColor = theme === 'dark' ? '#0d1526' : '#f0f4ff';
+    document.documentElement.style.colorScheme = theme;
 
     document.body.classList.toggle('dark-mode', theme === 'dark');
 
@@ -1900,8 +1904,9 @@ function renderSubjects() {
         "أحياء وجيولوجيا": "fa-dna",
         "جيولوجيا": "fa-mountain",
 
-        "برمجه": "fa-laptop-code",
-        "برمجة": "fa-laptop-code",
+        "برمجه": "fa-code",
+        "البرمجة": "fa-code",
+        "برمجة": "fa-code",
         "حاسب آلي": "fa-computer",
         "معلوماتية": "fa-laptop-code",
 
@@ -1918,7 +1923,8 @@ function renderSubjects() {
 
     };
 
-    wrapper.innerHTML = subjectsList.map(subject => {
+    const showcaseSubjects = subjectsList.slice(0, 4);
+    wrapper.innerHTML = showcaseSubjects.map(subject => {
 
         const count = subjectCounts[subject];
 
@@ -1941,7 +1947,7 @@ function renderSubjects() {
 
             <div class="subject-card" onclick="window.location.href='${subjectUrl}'" style="cursor: pointer;" title="استعراض معلمي ${subject}">
 
-                <div class="subject-icon-container"><i class="fas ${iconClass}"></i></div>
+                <div class="subject-icon-container">${window.EdgeSubjectIcons?.svg(iconClass) || `<i class="fas ${iconClass}"></i>`}</div>
                 <div class="subject-card-content">
                     <h3>${escapeCardHtml(subject)}</h3>
                     <div class="subject-stats" aria-label="إحصاءات المادة">
@@ -1962,7 +1968,7 @@ function renderSubjects() {
 
     if (dotsContainer) {
 
-        dotsContainer.innerHTML = subjectsList.map((_, i) =>
+        dotsContainer.innerHTML = showcaseSubjects.map((_, i) =>
 
             `<span class="dot ${i === 0 ? 'active' : ''}" onclick="scrollToIndex(${i})"></span>`
 

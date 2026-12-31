@@ -167,6 +167,7 @@
             teacherStandaloneVideos = videosData.filter(video => String(video.teacherId) === String(teacherId) && !video.courseId && !video.hidden && studentCanSeeContent(video, teacher, currentUser));
 
             document.title = `${teacher.name} | EDGE Academy`;
+            document.getElementById('tpBreadcrumbName').textContent = teacher.name || 'بروفايل المدرس';
 
             // Build hero action buttons based on user role
             let actionButtonsHtml = '';
@@ -193,16 +194,17 @@
                     <span class="tp-avatar-badge"><i class="fas fa-check"></i></span>
                 </div>
                 <div class="tp-hero-details">
-                    <h1 class="tp-teacher-name">${escapeHtml(teacher.name)}</h1>
                     <span class="tp-subject-tag"><i class="fas fa-book"></i> ${escapeHtml(teacher.subjectAr || 'مدرس')}</span>
+                    <h1 class="tp-teacher-name">${escapeHtml(teacher.name)}</h1>
                     <p class="tp-bio-text">${escapeHtml(teacher.bio || 'مدرس متميز على منصة EDGE Academy.')}</p>
                     <div class="tp-stats-row">
                         <div class="tp-stat-pill"><i class="fas fa-layer-group"></i><strong>${teacherCourses.length + teacherStandaloneVideos.length}</strong> محتوى متاح</div>
                         <div class="tp-stat-pill"><i class="fas fa-users"></i><strong id="tpFollowersCount">${followerCount}</strong> متابع</div>
-                        <div class="tp-stat-pill"><i class="fas fa-star"></i><strong>${teacher.rating || 5}</strong> تقييم المعلم</div>
+                        ${Number(teacher.rating) > 0 ? `<div class="tp-stat-pill"><i class="fas fa-star"></i><strong>${escapeHtml(teacher.rating)}</strong> تقييم المعلم</div>` : ''}
                     </div>
                     <div class="tp-hero-actions">
                         ${actionButtonsHtml}
+                        <a class="tp-action-btn tp-action-outline" href="#tpCoursesGrid"><i class="fas fa-layer-group" aria-hidden="true"></i> تصفح الكورسات</a>
                     </div>
                 </div>
             `;

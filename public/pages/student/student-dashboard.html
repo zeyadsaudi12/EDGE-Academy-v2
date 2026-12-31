@@ -1,20 +1,23 @@
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
+    <script>try{var t=localStorage.getItem('theme');if(t!=='dark'&&t!=='light')t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.dataset.initialTheme=t;document.documentElement.style.backgroundColor=t==='dark'?'#0d1526':'#f0f4ff';document.documentElement.style.colorScheme=t}catch(e){}</script>
+
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>لوحة الطالب | EDGE Academy</title>
     <link rel="icon" href="/imges/edge-tab-light.png">
     <link rel="preload" as="image" href="/imges/edge-student-robot.webp">
-    <link rel="stylesheet" href="/style.css?v=student-unified-nav-v3">
+    <link rel="stylesheet" href="/style.css?v=catalogue-paint-v4&amp;ambient=1">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="/edge-components.css?v=theme-toggle-v7">
     <link rel="stylesheet" href="/css/base/responsive.css?v=20261229-layout-v2">
     <link rel="stylesheet" href="/css/pages/student/student-dashboard.css?v=8">
-    <script src="/script.js?v=platform-nav-v12" defer></script>
+    <script src="/script.js?v=theme-paint-v13" defer></script>
     <script src="/js/pages/student/student-dashboard.js?v=7" defer></script>
 </head>
 <body class="student-dashboard-page">
+<script>if(document.documentElement.dataset.initialTheme==='dark')document.body.classList.add('dark-mode')</script>
 <header>
     <div class="header-inner">
         <!-- اليمين: شعار المنصة المتغير تلقائياً مع الثيم -->

@@ -1,6 +1,8 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
+    <script>try{var t=localStorage.getItem('theme');if(t!=='dark'&&t!=='light')t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.dataset.initialTheme=t;document.documentElement.style.backgroundColor=t==='dark'?'#0d1526':'#f0f4ff';document.documentElement.style.colorScheme=t}catch(e){}</script>
+
     <!-- EDGE Academy Favicon -->
     <link rel="icon" type="image/png" sizes="512x512" href="/imges/edge-tab-light.png?v=20261205-v3">
     <link rel="icon" type="image/png" sizes="512x512" media="(prefers-color-scheme: dark)" href="/imges/edge-tab-dark.png?v=20261205-v3">
@@ -12,12 +14,13 @@
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.47.0/tabler-icons.min.css">
     <link rel="stylesheet" href="/css/pages/assistant/assistant-exams.css?v=layout-3">
-    <link rel="stylesheet" href="style.css?v=student-unified-nav-v3">
+    <link rel="stylesheet" href="style.css?v=catalogue-paint-v4&amp;ambient=1">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="edge-components.css?v=theme-toggle-v7">
     <link rel="stylesheet" href="/css/base/responsive.css?v=20261229-layout-v2">
 </head>
 <body>
+<script>if(document.documentElement.dataset.initialTheme==='dark')document.body.classList.add('dark-mode')</script>
 
 <!-- ════════════ OFFICIAL PLATFORM NAVBAR ════════════ -->
 <header>
@@ -267,6 +270,6 @@
 
 <script src="/js/pages/assistant/assistant-exams.js?v=layout-3"></script>
 
-<script src="script.js?v=platform-nav-v12"></script>
+<script src="script.js?v=theme-paint-v13"></script>
 </body>
 </html>

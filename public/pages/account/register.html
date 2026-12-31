@@ -2,6 +2,8 @@
 <html lang="ar" dir="rtl">
 
 <head>
+    <script>try{var t=localStorage.getItem('theme');if(t!=='dark'&&t!=='light')t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.dataset.initialTheme=t;document.documentElement.style.backgroundColor=t==='dark'?'#0d1526':'#f0f4ff';document.documentElement.style.colorScheme=t}catch(e){}</script>
+
     <!-- EDGE Academy Favicon -->
     <link rel="icon" type="image/png" sizes="512x512" href="/imges/edge-tab-light.png?v=20261205-v3">
     <link rel="icon" type="image/png" sizes="512x512" media="(prefers-color-scheme: dark)" href="/imges/edge-tab-dark.png?v=20261205-v3">
@@ -10,7 +12,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
-    <link rel="stylesheet" href="style.css?v=student-unified-nav-v3">
+    <link rel="stylesheet" href="style.css?v=catalogue-paint-v4&amp;ambient=1">
     <title>حساب جديد | EDGE Academy</title>
 
     <style id="auth-layout-override">
@@ -571,6 +573,7 @@
 </head>
 
 <body class="auth-body register-page">
+<script>if(document.documentElement.dataset.initialTheme==='dark')document.body.classList.add('dark-mode')</script>
     <header hidden style="display:none!important">
         <div class="header-inner">
             <!-- اليمين: شعار المنصة المتغير تلقائياً مع الثيم -->
@@ -1164,7 +1167,7 @@
 
     <!-- SweetAlert2 -->
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-    <script src="script.js?v=platform-nav-v12" defer></script>
+    <script src="script.js?v=theme-paint-v13" defer></script>
     <script src="disable-inspect.js" defer></script>
 </body>
 

@@ -1,0 +1,1 @@
+document.addEventListener("click",e=>{if(!e.target.closest("[data-open-edge-assistant]"))return;e.stopImmediatePropagation();const t=document.getElementById("masarChatbotBtn");t&&t.getAttribute("aria-expanded")!=="true"&&t.click(),t&&document.getElementById("chatbotInput")?.focus()});

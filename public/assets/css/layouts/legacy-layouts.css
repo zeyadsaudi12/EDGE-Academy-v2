@@ -511,7 +511,7 @@
     padding: 38px 5% 20px;
     direction: rtl;
     font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-    border-top: 3px solid var(--primary, #1A6BDB);
+    border-top: 0;
 }
 
 .footer-container {

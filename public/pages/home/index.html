@@ -2,6 +2,8 @@
 <html lang="ar" dir="rtl">
 
 <head>
+    <script>try{var t=localStorage.getItem('theme');if(t!=='dark'&&t!=='light')t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.dataset.initialTheme=t;document.documentElement.style.backgroundColor=t==='dark'?'#0d1526':'#f0f4ff';document.documentElement.style.colorScheme=t}catch(e){}</script>
+
     <script>
         try {
             const student = JSON.parse(localStorage.getItem('currentUser') || 'null');
@@ -21,7 +23,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
     <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-    <link rel="stylesheet" href="style.css?v=student-unified-nav-v3">
+    <link rel="stylesheet" href="style.css?v=catalogue-paint-v4&amp;ambient=1">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <title>EDGE Academy</title>
     <link rel="stylesheet" href="/css/pages/home/index.css?v=orbit-1">
@@ -29,15 +31,56 @@
     <link rel="stylesheet" href="/css/base/tokens.css?v=20261229-arch-v1">
     <link rel="stylesheet" href="/css/components/loading-screen.css?v=student-home-v3">
     <script src="/js/modules/courses.js?v=catalogue-v2" defer></script>
-    <script src="/js/modules/chatbot.js?v=orbit-1" defer></script>
-    <script src="/js/shared/dom-utils.js?v=teacher-card-v1" defer></script>
+    <script src="/js/modules/chatbot.js?v=right-2" defer></script>
+    <script src="/js/shared/dom-utils.js?v=teacher-card-v3" defer></script>
     <script src="/js/shared/loading-screen.js?v=student-home-v3" defer></script>
     <link rel="stylesheet" href="/css/base/responsive.css?v=20261229-layout-v2">
     <link rel="stylesheet" href="/css/components/catalogue-cards.css?v=6">
     <link rel="stylesheet" href="/css/pages/home/orbit.css?v=3">
+    <link rel="stylesheet" href="/css/components/subject-showcase.css?v=1">
+    <script src="/js/shared/subject-icons.js?v=1" defer></script>
+    <link rel="stylesheet" href="/css/components/edge-experience.css?v=8">
+    <script src="/js/shared/home-reveal.js?v=1" defer></script>
+    <script src="/js/shared/home-depth.js?v=1" defer></script>
 </head>
 
 <body class="home-page">
+    <div class="edge-depth-scene" aria-hidden="true">
+        <svg class="edge-flow edge-flow--blue" viewBox="0 0 600 360" fill="none" focusable="false">
+            <defs>
+                <linearGradient id="edgeFlowBlue" x1="0" y1="360" x2="570" y2="0" gradientUnits="userSpaceOnUse">
+                    <stop stop-color="#3e91f5" stop-opacity=".36"/>
+                    <stop offset=".55" stop-color="#61b9ed" stop-opacity=".2"/>
+                    <stop offset="1" stop-color="#8adbd6" stop-opacity="0"/>
+                </linearGradient>
+            </defs>
+            <g stroke="url(#edgeFlowBlue)" stroke-width="1.3">
+                <path d="M-40 305 C100 330 142 125 290 146 S452 235 630 30"/>
+                <path d="M-40 314 C100 339 146 136 292 155 S458 245 630 41"/>
+                <path d="M-40 323 C100 348 150 147 294 164 S464 255 630 52"/>
+                <path d="M-40 332 C100 357 154 158 296 173 S470 265 630 63"/>
+                <path d="M-40 341 C100 366 158 169 298 182 S476 275 630 74"/>
+                <path d="M-40 350 C100 375 162 180 300 191 S482 285 630 85"/>
+            </g>
+        </svg>
+        <svg class="edge-flow edge-flow--mint" viewBox="0 0 600 360" fill="none" focusable="false">
+            <defs>
+                <linearGradient id="edgeFlowMint" x1="600" y1="0" x2="40" y2="330" gradientUnits="userSpaceOnUse">
+                    <stop stop-color="#529cf5" stop-opacity=".32"/>
+                    <stop offset=".55" stop-color="#6acbc8" stop-opacity=".24"/>
+                    <stop offset="1" stop-color="#8c9ff0" stop-opacity="0"/>
+                </linearGradient>
+            </defs>
+            <g stroke="url(#edgeFlowMint)" stroke-width="1.2">
+                <path d="M-20 300 C120 330 185 110 328 105 S490 45 620 -30"/>
+                <path d="M-20 309 C120 339 189 119 332 114 S494 54 620 -21"/>
+                <path d="M-20 318 C120 348 193 128 336 123 S498 63 620 -12"/>
+                <path d="M-20 327 C120 357 197 137 340 132 S502 72 620 -3"/>
+                <path d="M-20 336 C120 366 201 146 344 141 S506 81 620 6"/>
+            </g>
+        </svg>
+    </div>
+    <script>if(document.documentElement.dataset.initialTheme==='dark')document.body.classList.add('dark-mode')</script>
     <header>
         <div class="header-inner">
             <!-- اليمين: شعار المنصة المتغير تلقائياً مع الثيم -->
@@ -195,6 +238,22 @@
     </div>
 
 
+    <section class="home-start-section" aria-labelledby="homeStartTitle">
+        <div class="home-start-inner">
+            <div class="home-start-heading">
+                <span class="home-start-kicker"><i class="fas fa-compass" aria-hidden="true"></i> رحلتك مع EDGE</span>
+                <h2 id="homeStartTitle">كيف تبدأ؟</h2>
+                <p>خطوات بسيطة توصلك للمحتوى المناسب وتساعدك تتابع تقدمك.</p>
+            </div>
+            <div class="home-start-grid">
+                <a class="home-start-step" href="subjects"><span class="home-step-icon"><i class="fas fa-book-open" aria-hidden="true"></i></span><span class="home-step-number" aria-hidden="true">01</span><h3>اكتشف المواد</h3><p>اختار المادة اللي حابب تذاكرها.</p></a>
+                <a class="home-start-step" href="teachers"><span class="home-step-icon"><i class="fas fa-chalkboard-user" aria-hidden="true"></i></span><span class="home-step-number" aria-hidden="true">02</span><h3>اختار مدرسك</h3><p>اتعرف على المدرسين وتخصصاتهم.</p></a>
+                <a class="home-start-step" href="courses"><span class="home-step-icon"><i class="fas fa-layer-group" aria-hidden="true"></i></span><span class="home-step-number" aria-hidden="true">03</span><h3>ابدأ الكورس</h3><p>استكشف الكورسات والمحاضرات المتاحة.</p></a>
+                <a class="home-start-step" href="exams"><span class="home-step-icon"><i class="fas fa-clipboard-check" aria-hidden="true"></i></span><span class="home-step-number" aria-hidden="true">04</span><h3>اختبر نفسك</h3><p>راجع مستواك من خلال الامتحانات.</p></a>
+            </div>
+        </div>
+    </section>
+
     <!-- قسم المعلمين -->
     <section class="teachers-section">
         <div class="section-container">
@@ -241,29 +300,11 @@
             <div class="teachers-dots-container" id="teachersDots"></div>
         </div>
     </section>
+    <div class="home-section-divider" aria-hidden="true"></div>
     <section class="subjects-section">
-        <div class="catalogue-section-heading">
-            <h2 class="section-title">المواد الدراسية</h2>
-            <div class="catalogue-section-controls">
-                <label class="catalogue-grade-filter" data-guest-grade-filter>
-                    <i class="fas fa-graduation-cap" aria-hidden="true"></i>
-                    <select aria-label="اختر الصف الدراسي" onchange="setGuestGradeFilter(this.value)">
-                        <option value="">كل الصفوف الدراسية</option>
-                        <option value="الصف الأول الإعدادي">الأول الإعدادي</option>
-                        <option value="الصف الثاني الإعدادي">الثاني الإعدادي</option>
-                        <option value="الصف الثالث الإعدادي">الثالث الإعدادي</option>
-                        <option value="الصف الأول الثانوي">الأول الثانوي</option>
-                        <option value="الصف الثاني الثانوي">الثاني الثانوي</option>
-                        <option value="الصف الثالث الثانوي">الثالث الثانوي</option>
-                    </select>
-                </label>
-                <div class="subjects-controls">
-                    <button type="button" class="edge-button edge-button--icon nav-btn prev" onclick="scrollSubjects(-1)" aria-label="السابق"><i
-                            class="fas fa-chevron-right"></i></button>
-                    <button type="button" class="edge-button edge-button--icon nav-btn next" onclick="scrollSubjects(1)" aria-label="التالي"><i
-                            class="fas fa-chevron-left"></i></button>
-                </div>
-            </div>
+        <div class="subject-showcase-heading">
+            <div><h2 class="section-title">المواد الدراسية</h2><p>اختر المادة واستكشف كل المدرسين والكورسات المتاحة</p></div>
+            <a class="subject-showcase-all" href="subjects">عرض كل المواد <span aria-hidden="true">←</span></a>
         </div>
 
         <div class="subjects-container">
@@ -422,7 +463,7 @@
 
     <!-- SweetAlert2 -->
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11" defer></script>
-    <script src="script.js?v=platform-nav-v12" defer></script>
+    <script src="script.js?v=subject-showcase-v15" defer></script>
     <script src="disable-inspect.js" defer></script>
 
 </body>

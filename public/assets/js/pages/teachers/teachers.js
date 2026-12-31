@@ -56,6 +56,27 @@ document.addEventListener('DOMContentLoaded', async () => {
                     grid.innerHTML = teachers.map(teacher =>
                         EdgeUI.teacherCard(teacher, resolveTeacherImg(teacher.imagePath || teacher.image))
                     ).join('');
+                    const search = document.getElementById('teacherDirectorySearch');
+                    if (search) {
+                        const empty = document.createElement('p');
+                        empty.className = 'catalogue-teacher-empty';
+                        empty.textContent = 'لا توجد نتائج مطابقة. جرّب كلمة بحث أخرى.';
+                        empty.hidden = true;
+                        grid.after(empty);
+                        const filter = () => {
+                            const term = search.value.trim().toLocaleLowerCase('ar');
+                            let visible = 0;
+                            grid.querySelectorAll('.teacher-directory-card').forEach(card => {
+                                const matches = card.textContent.toLocaleLowerCase('ar').includes(term);
+                                card.hidden = !matches;
+                                if (matches) visible++;
+                            });
+                            empty.hidden = visible > 0;
+                        };
+                        search.addEventListener('input', filter);
+                        filter();
+                    }
+
                 } catch (err) {
                     console.error(err);
                     const grid = document.getElementById('allTeachersGrid');

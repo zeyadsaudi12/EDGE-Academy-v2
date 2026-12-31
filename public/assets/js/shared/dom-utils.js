@@ -23,10 +23,10 @@
         return `<a class="teacher-card teacher-directory-card" href="${href}" aria-label="عرض صفحة ${name}">
             <div class="teacher-avatar-container"><div class="teacher-avatar">
                 <img src="${src}" alt="" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='/imges/teacher-placeholder.svg'">
-            </div></div>
+            </div><span class="teacher-card-subject-tag">${subject}</span></div>
             <div class="teacher-card-meta"><div class="teacher-card-info">
                 <h3 class="teacher-name">${name}</h3><span class="teacher-subject">${subject}</span>
-            </div><span class="teacher-directory-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5m7-7-7 7 7 7"/></svg></span></div>
+            </div><span class="teacher-card-action">عرض الملف الشخصي <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5m7-7-7 7 7 7"/></svg></span></div>
         </a>`;
     }
 

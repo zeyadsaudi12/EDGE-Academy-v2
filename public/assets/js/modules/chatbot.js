@@ -17,7 +17,8 @@ function initMasarChatbot(currentUser) {
     // Show floating assistant chatbot only on the home page
     const isHomePage = document.body.classList.contains('home-page')
         || /^\/(?:index(?:\.html)?)?$/.test(path);
-    if (!isHomePage) return;
+    if (!isHomePage && !document.body.classList.contains('teacher-profile-page')
+        && !document.body.classList.contains('secure-video-page')) return;
 
     if (!document.getElementById('masarChatbotStyles')) {
         const style = document.createElement('style');
@@ -545,6 +546,14 @@ function initMasarChatbot(currentUser) {
             }
             @media (prefers-reduced-motion: reduce) {
                 .masar-chatbot-btn, .edge-robot-bubble { animation: none; transition: none; }
+            }
+            .edge-robot-bubble { right: 0; transform: none; animation: none; }
+            .edge-robot-bubble::after { right: 23px; transform: none; }
+            .masar-chatbot-btn { left: auto; right: 28px; }
+            .masar-chatbot-window { left: auto; right: 28px; }
+            @media (max-width: 768px) {
+                body .masar-chatbot-btn { left: auto !important; right: max(18px, env(safe-area-inset-right)) !important; bottom: 82px; }
+                body .masar-chatbot-window { left: 10px !important; right: 10px !important; bottom: 145px; max-height: calc(100dvh - 160px); }
             }
         `;
         document.head.appendChild(style);

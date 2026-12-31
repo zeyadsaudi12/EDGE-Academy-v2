@@ -1,11 +1,13 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
+    <script>try{var t=localStorage.getItem('theme');if(t!=='dark'&&t!=='light')t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.dataset.initialTheme=t;document.documentElement.style.backgroundColor=t==='dark'?'#0d1526':'#f0f4ff';document.documentElement.style.colorScheme=t}catch(e){}</script>
+
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#1a6bdb">
     <link rel="icon" type="image/png" sizes="512x512" href="/imges/edge-tab-light.png?v=20261205-v3">
-    <link rel="stylesheet" href="style.css?v=student-unified-nav-v3">
+    <link rel="stylesheet" href="style.css?v=catalogue-paint-v4&amp;ambient=1">
     <script src="site-appearance.js?v=20261207-v6" defer data-edge-site-appearance="true"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <title>الدعم الفني | EDGE Academy</title>
@@ -15,6 +17,7 @@
     <link rel="stylesheet" href="/css/pages/student/support-student.css?v=layout-9">
 </head>
 <body class="support-page">
+<script>if(document.documentElement.dataset.initialTheme==='dark')document.body.classList.add('dark-mode')</script>
     <div class="support-topbar" role="banner">
         <a class="support-brand" href="/" aria-label="EDGE Academy - الرئيسية">
             <img class="support-logo-light" src="/imges/logo-light-mode.png" alt="EDGE Academy">
