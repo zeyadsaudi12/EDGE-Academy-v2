@@ -2316,8 +2316,8 @@ window.toggleMobileMenu = () => {
 // On phones, keep the primary destinations within thumb reach and move the
 // less-used links into the existing mobile menu.
 function initStudentNavigation(viewer, currentPage) {
-    const pages = ['student-dashboard', 'courses', 'course-view', 'watch', 'teachers',
-        'teacher-profile', 'subjects', 'exams', 'profile', 'play-study'];
+    const pages = ['courses', 'course-view', 'watch', 'teachers',
+        'teacher-profile', 'subjects', 'exams', 'play-study'];
     if (viewer?.role !== 'student' || !pages.includes(currentPage)) return false;
     if (document.querySelector('.student-main-nav')) return true;
     const paths = {
@@ -2437,10 +2437,6 @@ function initStudentNavigation(viewer, currentPage) {
 }
 
 function initMobileBottomNav() {
-    let viewer = null;
-    try { viewer = JSON.parse(localStorage.getItem("currentUser") || "null"); } catch (_) {}
-    const currentPage = location.pathname.replace(/\/$/, "").split("/").pop().replace(/\.html$/, "");
-    if (initStudentNavigation(viewer, currentPage)) return;
     const header = document.querySelector('header');
     const headerLinks = header?.querySelector('.header-center');
     const mobileMenu = document.getElementById('mobileNavMenu');
