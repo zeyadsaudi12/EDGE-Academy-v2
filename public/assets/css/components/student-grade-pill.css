@@ -1,0 +1,17 @@
+.edge-grade-pill {
+    display: inline-flex; align-items: center; justify-content: center; flex-wrap: wrap;
+    gap: 7px; width: fit-content; max-width: 100%; padding: 6px 16px;
+    margin: 12px auto 0; border: 1px solid rgba(255, 167, 113, .5);
+    background: rgba(255, 154, 92, .15); color: #ffba91;
+    border-radius: 999px; font-size: .85rem; font-weight: 700;
+    position: relative; z-index: 2; line-height: 1.6;
+}
+.edge-grade-pill[hidden] { display: none !important; }
+.welcome-hero .edge-grade-pill {
+    background: rgba(26,107,219,.10); border-color: rgba(26,107,219,.28);
+    color: var(--txt, #1a4f94); margin: 10px 0 0;
+}
+.dark-mode .welcome-hero .edge-grade-pill { color: #a8d3ff; }
+@media (max-width: 480px) {
+    .edge-grade-pill { font-size: .76rem; padding: 5px 10px; }
+}
