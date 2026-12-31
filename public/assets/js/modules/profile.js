@@ -567,6 +567,7 @@ window.EdgeProfileOverview = (function () {
     }
     function renderStats(payload) {
         const { data, errors, pending, watched } = payload;
+        if (payload.user) student = Object.assign({}, student || {}, payload.user);
         activitySnapshot = payload;
         catalogue = data;
         const total = data.lectures.length;

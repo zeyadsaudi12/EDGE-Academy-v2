@@ -463,6 +463,19 @@ body.dark-mode:not(.auth-body) > header .header-center {
         max-height: calc(100dvh - 120px) !important;
         overflow-y: auto !important;
     }
+
+    /* When bottom nav is active on mobile, hide duplicated primary links in the dropdown menu */
+    body.mobile-bottom-nav-enabled > header .mobile-nav-menu a[href="/"],
+    body.mobile-bottom-nav-enabled > header .mobile-nav-menu a[href="index"],
+    body.mobile-bottom-nav-enabled > header .mobile-nav-menu a[href="index.html"],
+    body.mobile-bottom-nav-enabled > header .mobile-nav-menu a[href="courses"],
+    body.mobile-bottom-nav-enabled > header .mobile-nav-menu a[href="/courses"],
+    body.mobile-bottom-nav-enabled > header .mobile-nav-menu a[href="teachers"],
+    body.mobile-bottom-nav-enabled > header .mobile-nav-menu a[href="/teachers"],
+    body.mobile-bottom-nav-enabled > header .mobile-nav-menu #mobileAuthUser a[href="profile"],
+    body.mobile-bottom-nav-enabled > header .mobile-nav-menu #mobileAuthUser a[href="/profile"] {
+        display: none !important;
+    }
 }
 
 @media (max-width: 768px) {

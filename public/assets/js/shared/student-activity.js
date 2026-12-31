@@ -8,9 +8,19 @@
     async function json(path) {
         const token = localStorage.getItem('token') || sessionStorage.getItem('token') || '';
         const headers = token ? { Authorization: `Bearer ${token}` } : {};
-        const response = await fetch(base() + path, { credentials: 'same-origin', headers, cache: 'no-store' });
+        const response = await fetch(base() + path, { credentials: 'include', headers, cache: 'no-store' });
         if (!response.ok) throw new Error('تعذر تحميل البيانات');
         return response.json();
+    }
+    function unwrapList(response, kind) {
+        if (Array.isArray(response)) return response;
+        if (!response || typeof response !== 'object') return null;
+        if (kind === 'courses' && Array.isArray(response.courses)) return response.courses;
+        if (kind === 'lectures' && Array.isArray(response.videos)) return response.videos;
+        if (kind === 'lectures' && Array.isArray(response.lectures)) return response.lectures;
+        if (kind === 'teachers' && Array.isArray(response.teachers)) return response.teachers;
+        if (Array.isArray(response.data)) return response.data;
+        return null;
     }
     async function results(userId) {
         try {
@@ -45,11 +55,12 @@
             ['results', null], ['teachers', '/api/teachers']
         ].map(async ([kind, path]) => {
             try {
-                const response = kind === 'results' ? await results(userId) : await json(path);
-                if (!Array.isArray(response)) throw new Error('بيانات غير متاحة');
-                data[kind] = kind === 'results' ? response.slice().sort((a,b) =>
+                const rawResponse = kind === 'results' ? await results(userId) : await json(path);
+                const list = kind === 'results' ? rawResponse : unwrapList(rawResponse, kind);
+                if (!Array.isArray(list)) throw new Error('بيانات غير متاحة');
+                data[kind] = kind === 'results' ? list.slice().sort((a,b) =>
                     (Date.parse(b.submittedAt) || 0) - (Date.parse(a.submittedAt) || 0)) :
-                    response.filter(item => {
+                    list.filter(item => {
                         const id = idOf(item._id);
                         if (kind === 'courses') return courses.has(id);
                         if (kind === 'teachers') return teachers.has(id);

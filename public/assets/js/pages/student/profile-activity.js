@@ -26,7 +26,18 @@
             ['محاضرات لم تُفتح', total === null ? '—' : total - opened, 'lectures']
         ].forEach(([label, value, section]) => {
             const card = el('a', 'student-activity-card');
-            card.href = 'student-dashboard#' + section;
+            if (section === 'results') {
+                card.href = 'exams';
+            } else {
+                const tabId = section === 'lectures' ? 'tab-my-subscriptions' : 'tab-my-courses';
+                card.href = '#' + tabId;
+                card.addEventListener('click', event => {
+                    if (typeof window.switchTab === 'function') {
+                        event.preventDefault();
+                        window.switchTab(tabId);
+                    }
+                });
+            }
             card.append(el('strong', '', value), el('span', '', label));
             grid.append(card);
         });
