@@ -120,10 +120,21 @@
                 code: state.code,
                 newPassword
             });
-            setFeedback(data.message || 'تم تغيير كلمة المرور بنجاح! جاري تحويلك لتسجيل الدخول...', 'success');
-            setTimeout(() => {
-                window.location.href = `login?phone=${encodeURIComponent(state.phone)}`;
-            }, 1300);
+            const isInline = Boolean(document.querySelector('[data-inline-password-reset="true"]'));
+            if (isInline) {
+                state.code = '';
+                ['pwResetCode', 'pwResetNewPassword', 'pwResetConfirmPassword'].forEach(id => {
+                    const input = qs(id);
+                    if (input) input.value = '';
+                });
+                setStep(1);
+                setFeedback(data.message || 'تم تغيير كلمة المرور بنجاح!', 'success');
+            } else {
+                setFeedback(data.message || 'تم تغيير كلمة المرور بنجاح! جاري تحويلك لتسجيل الدخول...', 'success');
+                setTimeout(() => {
+                    window.location.href = `login?phone=${encodeURIComponent(state.phone)}`;
+                }, 1300);
+            }
         } catch (error) {
             setFeedback(error.message, 'error');
         } finally {
@@ -135,7 +146,18 @@
         const params = new URLSearchParams(window.location.search);
         const initialPhone = params.get('phone');
         const phoneInput = qs('pwResetPhone');
+        const emailInput = qs('pwResetEmail');
         if (initialPhone && phoneInput) phoneInput.value = initialPhone;
+
+        try {
+            const storedUser = JSON.parse(localStorage.getItem('currentUser') || 'null');
+            if (storedUser) {
+                if (phoneInput && !phoneInput.value && storedUser.phone) phoneInput.value = storedUser.phone;
+                if (emailInput && !emailInput.value && storedUser.email && !String(storedUser.email).includes('@masar.edu')) {
+                    emailInput.value = storedUser.email;
+                }
+            }
+        } catch (_) {}
 
         setStep(1);
         qs('pwResetStep1Form')?.addEventListener('submit', handleSendCode);

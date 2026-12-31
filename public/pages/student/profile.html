@@ -21,6 +21,7 @@
     <script src="/js/modules/profile.js?v=eduvalu-overview-v7" defer></script>
     <script src="/js/shared/student-activity.js?v=20261231-overview" defer></script>
     <script src="/js/modules/codes.js?v=20261229-arch-v3" defer></script>
+    <script src="/js/modules/password-reset.js?v=inline-profile-v1" defer></script>
     <script src="/js/shared/dom-utils.js?v=teacher-card-v3" defer></script>
     <script src="/js/shared/loading-screen.js?v=student-home-v3" defer></script>
     <link rel="stylesheet" href="/css/base/responsive.css?v=20261229-layout-v2">
@@ -153,7 +154,7 @@
             <a class="side-item" href="support"><i class="fas fa-headset" aria-hidden="true"></i><span>تذاكر الدعم</span></a>
             <div class="sidebar-category-header">إدارة الحساب</div>
             <button class="side-item" type="button" onclick="switchTab('tab-edit-profile', this)"><i class="fas fa-user-pen" aria-hidden="true"></i><span>تعديل الملف الشخصي</span></button>
-            <a class="side-item" href="forgot-password"><i class="fas fa-lock" aria-hidden="true"></i><span>كلمة المرور</span></a>
+            <button class="side-item" type="button" onclick="switchTab('tab-password', this)"><i class="fas fa-lock" aria-hidden="true"></i><span>كلمة المرور</span></button>
             <div class="sidebar-category-header">خدمات الطالب</div>
             <button class="side-item" type="button" onclick="switchTab('tab-qr-card', this)"><i class="fas fa-id-card" aria-hidden="true"></i><span>كارت الحضور</span></button>
             <button class="side-item" type="button" onclick="switchTab('tab-wallet', this)"><i class="fas fa-wallet" aria-hidden="true"></i><span>المحفظة</span></button>
@@ -210,6 +211,70 @@
         <div id="tab-my-courses" class="profile-pane"><div class="glass-section-title"><h3><i class="fas fa-book-open"></i> كورساتي</h3></div><p class="overview-pane-description">كل الكورسات المسجل بها حسابك.</p><div id="studentCoursesList" class="overview-course-list"><p class="overview-empty-state">جاري تحميل الكورسات...</p></div></div>
         <div id="tab-my-subscriptions" class="profile-pane"><div class="glass-section-title"><h3><i class="fas fa-layer-group"></i> اشتراكاتي</h3></div><p class="overview-pane-description">الكورسات والمحاضرات المفعّلة على حسابك.</p><div id="studentSubscriptionsList" class="overview-course-list"><p class="overview-empty-state">جاري تحميل الاشتراكات...</p></div></div>
         <div id="tab-edit-profile" class="profile-pane"><div class="glass-section-title"><h3><i class="fas fa-user-pen"></i> تعديل الملف الشخصي</h3></div><p class="overview-pane-description">حدّث بيانات التواصل والبيانات الاختيارية لحسابك.</p><form id="studentProfileEditForm" class="overview-edit-form"><label>الاسم الأول<input name="firstName" required maxlength="60"></label><label>الاسم الثاني<input name="secondName" maxlength="60"></label><label>الاسم الثالث<input name="thirdName" maxlength="60"></label><label>اسم العائلة<input name="lastName" required maxlength="60"></label><label>رقم هاتف ولي الأمر<input name="parentPhone" type="tel" maxlength="20"></label><label>المحافظة<input name="governorate" maxlength="80"></label><label>القسم<input name="section" maxlength="80"></label><label>اللغة الثانية<input name="secondLanguage" maxlength="80"></label><button type="submit" class="overview-save-button"><i class="fas fa-floppy-disk"></i> حفظ التعديلات</button><p id="studentProfileEditMessage" role="status" aria-live="polite"></p></form></div>
+
+        <div id="tab-password" class="profile-pane" data-inline-password-reset="true">
+            <div class="glass-section-title"><h3><i class="fas fa-lock" aria-hidden="true"></i> تغيير كلمة المرور</h3></div>
+            <p class="overview-pane-description">غيّر كلمة مرور حسابك بأمان عبر كود تحقق يُرسل إلى بريدك الإلكتروني.</p>
+            <section class="overview-panel profile-password-card">
+                <div class="pw-reset-steps" aria-hidden="true">
+                    <span class="pw-reset-dot active" data-step-dot="1"></span>
+                    <span class="pw-reset-dot" data-step-dot="2"></span>
+                    <span class="pw-reset-dot" data-step-dot="3"></span>
+                </div>
+
+                <div class="pw-reset-feedback" id="pwResetFeedback" role="alert" aria-live="polite"></div>
+
+                <!-- Step 1: Phone + Email -->
+                <form id="pwResetStep1Form" class="pw-reset-step active" data-step="1">
+                    <div class="overview-edit-form">
+                        <label>رقم الهاتف المسجل
+                            <input type="tel" id="pwResetPhone" placeholder="010xxxxxxxx" dir="ltr" required>
+                        </label>
+                        <label>البريد الإلكتروني لاستلام الكود
+                            <input type="email" id="pwResetEmail" placeholder="example@gmail.com" dir="ltr" required>
+                        </label>
+                    </div>
+                    <div class="pw-reset-actions">
+                        <button type="submit" id="pwResetSendBtn" class="edge-button edge-button--primary btn-fill">إرسال كود التحقق</button>
+                    </div>
+                </form>
+
+                <!-- Step 2: Verify Code -->
+                <form id="pwResetStep2Form" class="pw-reset-step" data-step="2">
+                    <p class="overview-pane-description" style="margin:0 0 12px;">أدخل الكود المكون من حروف وأرقام والذي أُرسل إلى <b id="pwResetEmailHint" dir="ltr"></b></p>
+                    <div class="overview-edit-form">
+                        <label>كود التحقق
+                            <input type="text" id="pwResetCode" class="pw-reset-code-input" placeholder="A7K2M9X4" dir="ltr" maxlength="12" autocomplete="one-time-code" required>
+                        </label>
+                    </div>
+                    <div class="pw-reset-actions">
+                        <button type="submit" id="pwResetVerifyBtn" class="edge-button edge-button--primary btn-fill">التحقق من الكود</button>
+                        <button type="button" id="pwResetBackToStep1" class="edge-button edge-button--secondary btn-outline">تغيير البريد أو إعادة الإرسال</button>
+                    </div>
+                </form>
+
+                <!-- Step 3: New Password -->
+                <form id="pwResetStep3Form" class="pw-reset-step" data-step="3">
+                    <div class="overview-edit-form">
+                        <label>كلمة المرور الجديدة (8 أحرف على الأقل)
+                            <div class="password-field">
+                                <input type="password" id="pwResetNewPassword" placeholder="كلمة المرور الجديدة" minlength="8" required>
+                                <button type="button" class="password-toggle" onclick="togglePasswordVisibility(this)" aria-label="إظهار أو إخفاء كلمة المرور">👁️</button>
+                            </div>
+                        </label>
+                        <label>تأكيد كلمة المرور الجديدة
+                            <div class="password-field">
+                                <input type="password" id="pwResetConfirmPassword" placeholder="أعد كتابة كلمة المرور" minlength="8" required>
+                                <button type="button" class="password-toggle" onclick="togglePasswordVisibility(this)" aria-label="إظهار أو إخفاء كلمة المرور">👁️</button>
+                            </div>
+                        </label>
+                    </div>
+                    <div class="pw-reset-actions">
+                        <button type="submit" id="pwResetSaveBtn" class="edge-button edge-button--primary btn-fill">حفظ كلمة المرور الجديدة</button>
+                    </div>
+                </form>
+            </section>
+        </div>
 
         <div id="tab-wallet" class="profile-pane">
             <div class="glass-section-title"><h3><i class="fas fa-wallet" aria-hidden="true"></i> رصيد المحفظة</h3></div>

@@ -1991,6 +1991,92 @@ body.dark-mode .overview-panel-icon--gold { color: #fbbf24; }
 #studentProfileEditMessage[data-state="success"] { color: #10b981; }
 #studentProfileEditMessage[data-state="error"] { color: #ef4444; }
 
+/* Inline Password Reset Tab inside Profile */
+.profile-password-card {
+    max-width: 720px;
+}
+.profile-password-card .pw-reset-steps {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 18px;
+}
+.profile-password-card .pw-reset-dot {
+    flex: 1;
+    height: 6px;
+    border-radius: 999px;
+    background: var(--profile-border);
+    transition: background 0.25s ease;
+}
+.profile-password-card .pw-reset-dot.active {
+    background: var(--profile-primary);
+}
+.profile-password-card .pw-reset-dot.done {
+    background: var(--profile-accent, #00b894);
+}
+.profile-password-card .pw-reset-step {
+    display: none;
+}
+.profile-password-card .pw-reset-step.active {
+    display: block;
+}
+.profile-password-card .pw-reset-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 16px;
+}
+.profile-password-card .pw-reset-feedback {
+    display: none;
+    margin-bottom: 14px;
+    padding: 11px 14px;
+    border-radius: 12px;
+    font-size: 0.88rem;
+    font-weight: 700;
+}
+.profile-password-card .pw-reset-feedback.visible {
+    display: block;
+}
+.profile-password-card .pw-reset-feedback.error {
+    color: #ef4444;
+    background: rgba(239, 68, 68, 0.1);
+    border: 1px solid rgba(239, 68, 68, 0.25);
+}
+.profile-password-card .pw-reset-feedback.success {
+    color: #10b981;
+    background: rgba(16, 185, 129, 0.1);
+    border: 1px solid rgba(16, 185, 129, 0.25);
+}
+.profile-password-card .pw-reset-feedback.info {
+    color: var(--profile-primary);
+    background: var(--profile-primary-light);
+    border: 1px solid var(--profile-border);
+}
+.profile-password-card .pw-reset-code-input {
+    letter-spacing: 0.18em;
+    font-weight: 800;
+    text-align: center;
+    text-transform: uppercase;
+}
+.profile-password-card .password-field {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+.profile-password-card .password-field input {
+    width: 100%;
+    padding-left: 44px;
+}
+.profile-password-card .password-toggle {
+    position: absolute;
+    left: 10px;
+    background: transparent;
+    border: 0;
+    cursor: pointer;
+    font-size: 1rem;
+    padding: 4px;
+}
+
 @media (min-width: 993px) {
     body.profile-overview-page {
         padding-top: 90px !important;
@@ -2030,6 +2116,9 @@ body.dark-mode .overview-panel-icon--gold { color: #fbbf24; }
     body.profile-overview-page .site-footer { margin: 0 !important; }
     body.profile-overview-page .sidebar-mobile-toggle { display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
     .overview-main-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 768px) {
+    body.profile-overview-page { padding-top: calc(114px + env(safe-area-inset-top)) !important; }
 }
 @media (max-width: 680px) {
     .overview-topline { align-items: flex-start; flex-direction: column; gap: 10px; }
