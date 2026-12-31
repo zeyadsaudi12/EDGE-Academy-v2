@@ -1,1 +1,0 @@
-import React from "react";import {hydrateRoot} from "react-dom/client";import {flushSync} from "react-dom";import Page from "../../frontend/pages/subjects.jsx";flushSync(()=>hydrateRoot(document.body,React.createElement(Page)));
