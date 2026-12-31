@@ -13,17 +13,19 @@
     <link rel="stylesheet" href="style.css?v=catalogue-paint-v4&amp;ambient=1">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <title>الحساب الشخصي | EDGE Academy</title>
-    <link rel="stylesheet" href="/css/pages/student/profile.css?v=layout-3">
+    <link rel="stylesheet" href="/css/pages/student/profile.css?v=eduvalu-overview-v7">
+    <link rel="stylesheet" href="/css/pages/student/student-activity.css?v=20261231-overview">
     <link rel="stylesheet" href="edge-components.css?v=theme-toggle-v7">
     <link rel="stylesheet" href="/css/base/tokens.css?v=20261229-arch-v1">
     <link rel="stylesheet" href="/css/components/loading-screen.css?v=student-home-v3">
-    <script src="/js/modules/profile.js?v=student-dashboard-v2" defer></script>
+    <script src="/js/modules/profile.js?v=eduvalu-overview-v7" defer></script>
+    <script src="/js/shared/student-activity.js?v=20261231-overview" defer></script>
     <script src="/js/modules/codes.js?v=20261229-arch-v3" defer></script>
     <script src="/js/shared/dom-utils.js?v=teacher-card-v3" defer></script>
     <script src="/js/shared/loading-screen.js?v=student-home-v3" defer></script>
     <link rel="stylesheet" href="/css/base/responsive.css?v=20261229-layout-v2">
 </head>
-<body class="royal-dashboard">
+<body class="royal-dashboard profile-overview-page">
 <script>if(document.documentElement.dataset.initialTheme==='dark')document.body.classList.add('dark-mode')</script>
 <!-- Early teacher redirect: المدرس دايما يروح لوحة المعلم -->
 <script src="/js/pages/student/profile.js?v=layout-3"></script>
@@ -73,7 +75,7 @@
             <div class="user-dropdown-container" id="userDropdownArea" style="display: none;">
                 <button class="user-menu-btn" onclick="toggleUserMenu()">
                     <span id="navUserName">الطالب</span>
-                    <div class="user-icon-circle">👤</div>
+                    <div class="user-icon-circle"><img id="navUserAvatar" src="imges/man.webp" alt="" width="32" height="32" style="width:32px;height:32px;object-fit:cover;border-radius:50%;"></div>
                 </button>
                 <div class="user-dropdown-menu" id="userMenu">
                     <a href="admin" class="menu-item" id="adminMenuLink" style="display: none; color: #e76f51; font-weight: 800; border-bottom: 1px dashed var(--border);">
@@ -130,44 +132,41 @@
     <!-- القائمة الجانبية الموحدة -->
     <aside class="royal-sidebar" id="royalSidebar">
         <div class="sidebar-drawer-top-bar">
-            <div class="sidebar-drawer-title"><i class="fas fa-list-ul" aria-hidden="true"></i><span>قائمة حسابي</span></div>
-            <button class="sidebar-close-btn" type="button" onclick="toggleProfileSidebar(false)" aria-label="إغلاق القائمة">
-                <i class="fas fa-times" aria-hidden="true"></i>
-            </button>
+            <div class="sidebar-drawer-title"><i class="fas fa-list-ul" aria-hidden="true"></i><span>القائمة</span></div>
+            <button class="sidebar-close-btn" type="button" onclick="toggleProfileSidebar(false)" aria-label="إغلاق القائمة"><i class="fas fa-times" aria-hidden="true"></i></button>
         </div>
+        <a class="sidebar-brand" href="/" aria-label="EDGE Academy الرئيسية"><span class="sidebar-brand-mark"><i class="fas fa-graduation-cap" aria-hidden="true"></i></span><span>EDGE <b>ACADEMY</b></span></a>
         <div class="sidebar-user-header">
-            <div class="avatar-container" onclick="document.getElementById('avatarInput').click()" style="cursor: pointer;" title="تغيير الصورة الشخصية">
-                <img src="imges/man.webp" id="profileImg" class="sidebar-avatar" alt="الصورة الشخصية">
-                <span class="online-pulse"></span>
-                <div class="avatar-hover-overlay" aria-hidden="true">
-                    <i class="fas fa-camera"></i>
-                </div>
-                <input type="file" id="avatarInput" accept="image/*" style="display:none;">
+            <div class="avatar-container" onclick="document.getElementById('avatarInput').click()" title="تغيير الصورة الشخصية">
+                <img src="imges/man.webp" id="profileImg" class="sidebar-avatar" alt="الصورة الشخصية"><span class="online-pulse"></span>
+                <span class="avatar-hover-overlay" aria-hidden="true"><i class="fas fa-camera"></i></span>
+                <input type="file" id="avatarInput" accept="image/*" hidden>
             </div>
-            <div class="sidebar-user-copy">
-                <h4 id="sideUserName">طالب EDGE Academy</h4>
-                <p id="sideUserGrade">-</p>
-            </div>
+            <div class="sidebar-user-copy"><h4 id="sideUserName">طالب EDGE Academy</h4><p id="sideUserGrade">-</p></div>
         </div>
         <nav class="sidebar-nav" aria-label="أقسام حساب الطالب">
-            <a class="side-item" href="student-dashboard"><i class="fas fa-table-columns" aria-hidden="true"></i><span>لوحة الطالب</span></a>
-            <div class="sidebar-category-header"><span>حسابي</span></div>
-            <button class="side-item active" type="button" onclick="switchTab('tab-user', this)"><i class="fas fa-user-circle" aria-hidden="true"></i><span>ملف الطالب</span></button>
+            <div class="sidebar-category-header">القائمة الرئيسية</div>
+            <a class="side-item" href="/"><i class="fas fa-arrow-right-from-bracket" aria-hidden="true"></i><span>الرئيسية</span></a>
+            <button class="side-item active" type="button" onclick="switchTab('tab-user', this)"><i class="fas fa-chart-pie" aria-hidden="true"></i><span>نظرة عامة</span></button>
+            <button class="side-item" type="button" onclick="switchTab('tab-my-courses', this)"><i class="fas fa-book-open" aria-hidden="true"></i><span>كورساتي</span><b class="sidebar-count" id="sidebarCourseCount">0</b></button>
+            <button class="side-item" type="button" onclick="switchTab('tab-my-subscriptions', this)"><i class="fas fa-layer-group" aria-hidden="true"></i><span>اشتراكاتي</span></button>
+            <a class="side-item" href="support"><i class="fas fa-headset" aria-hidden="true"></i><span>تذاكر الدعم</span></a>
+            <div class="sidebar-category-header">إدارة الحساب</div>
+            <button class="side-item" type="button" onclick="switchTab('tab-edit-profile', this)"><i class="fas fa-user-pen" aria-hidden="true"></i><span>تعديل الملف الشخصي</span></button>
+            <a class="side-item" href="forgot-password"><i class="fas fa-lock" aria-hidden="true"></i><span>كلمة المرور</span></a>
+            <div class="sidebar-category-header">خدمات الطالب</div>
             <button class="side-item" type="button" onclick="switchTab('tab-qr-card', this)"><i class="fas fa-id-card" aria-hidden="true"></i><span>كارت الحضور</span></button>
-            <button class="side-item" type="button" onclick="switchTab('tab-wallet', this)"><i class="fas fa-wallet" aria-hidden="true"></i><span>رصيد المحفظة</span></button>
-
-            <div class="sidebar-category-header"><span>الاشتراكات والمدفوعات</span></div>
-            <button class="side-item" type="button" onclick="switchTab('tab-recharge', this)"><i class="fas fa-money-bill-wave" aria-hidden="true"></i><span>شحن كود السنتر</span></button>
-            <button class="side-item" type="button" onclick="switchTab('tab-invoices', this)"><i class="fas fa-file-invoice-dollar" aria-hidden="true"></i><span>سجل الفواتير</span></button>
-
-            <div class="sidebar-category-header"><span>المساعدة</span></div>
-            <button class="side-item" type="button" onclick="switchTab('tab-support', this)"><i class="fas fa-headset" aria-hidden="true"></i><span>الدعم الفني والتذاكر</span></button>
+            <button class="side-item" type="button" onclick="switchTab('tab-wallet', this)"><i class="fas fa-wallet" aria-hidden="true"></i><span>المحفظة</span></button>
+            <button class="side-item" type="button" onclick="switchTab('tab-invoices', this)"><i class="fas fa-receipt" aria-hidden="true"></i><span>الفواتير</span></button>
+            <a class="side-item" href="exams"><i class="fas fa-clipboard-check" aria-hidden="true"></i><span>الامتحانات</span></a>
+            <a class="side-item" href="play-study"><i class="fas fa-gamepad" aria-hidden="true"></i><span>Play &amp; Study</span></a>
         </nav>
+        <button class="sidebar-logout" type="button" onclick="handleLogout()"><i class="fas fa-arrow-right-from-bracket" aria-hidden="true"></i> تسجيل الخروج</button>
     </aside>
 
     
-
-
+    
+    
     <!-- زر فتح القائمة على الهاتف والتابلت فقط -->
     <button class="sidebar-mobile-toggle" id="profileSidebarToggleBtn" type="button" onclick="toggleProfileSidebar()" aria-controls="royalSidebar" aria-expanded="false" aria-label="القائمة الجانبية">
         <i class="fas fa-bars" aria-hidden="true"></i>
@@ -189,15 +188,28 @@
         
         <!-- البيانات الأساسية -->
         <div id="tab-user" class="profile-pane active">
-            <div class="glass-section-title"><h3><i class="fas fa-id-card"></i> ملف الطالب</h3></div>
-            <div class="user-info-display">
-                <div class="info-item"><span>الاسم:</span> <b id="u-name">-</b></div>
-                <div class="info-item"><span>الهاتف:</span> <b id="u-phone">-</b></div>
-                <div class="info-item"><span>البريد:</span> <b id="u-email">-</b></div>
-                <div class="info-item"><span>المرحلة التعليمية:</span> <b id="u-grade">-</b></div>
+            <div class="overview-topline"><div><span class="overview-breadcrumb">حساب الطالب <i class="fas fa-chevron-left"></i> نظرة عامة</span><h1>نظرة عامة</h1><p>تابع رحلتك التعليمية وبيانات حسابك من مكان واحد.</p></div><button class="overview-back" type="button" onclick="switchTab('tab-my-courses', this)"><i class="fas fa-book-open"></i> كورساتي</button></div>
+            <section class="overview-greeting"><div><span class="overview-eyebrow">أهلاً بيك من جديد</span><h2>أهلاً، <b id="overviewStudentName">الطالب</b> 👋</h2><p>مستعد تكمل رحلتك التعليمية؟ آخر نشاطك وبياناتك هنا.</p></div><button type="button" class="overview-edit-button" onclick="switchTab('tab-edit-profile', this)"><i class="fas fa-pen"></i> تعديل الملف</button><span class="overview-greeting-shape" aria-hidden="true"><i class="fas fa-graduation-cap"></i></span></section>
+            <div class="overview-kpis" aria-label="ملخص حساب الطالب">
+                <button type="button" class="overview-kpi" onclick="switchTab('tab-my-courses', this)"><span class="overview-kpi-icon overview-kpi-icon--blue"><i class="fas fa-book-open"></i></span><span><b id="overviewCourseCount">0</b><small>كورساتي</small></span><i class="fas fa-arrow-up-left-from-circle overview-kpi-arrow"></i></button>
+                <button type="button" class="overview-kpi" onclick="switchTab('tab-my-subscriptions', this)"><span class="overview-kpi-icon overview-kpi-icon--green"><i class="fas fa-circle-play"></i></span><span><b id="overviewLectureCount">0</b><small>محاضرات مفعّلة</small></span><i class="fas fa-arrow-up-left-from-circle overview-kpi-arrow"></i></button>
+                <a class="overview-kpi" href="exams"><span class="overview-kpi-icon overview-kpi-icon--gold"><i class="fas fa-file-circle-check"></i></span><span><b id="overviewExamCount">0</b><small>نتائج الامتحانات</small></span><i class="fas fa-arrow-up-left-from-circle overview-kpi-arrow"></i></a>
             </div>
+            <div class="overview-main-grid">
+                <section class="overview-panel overview-personal-panel"><div class="overview-panel-heading"><div><span class="overview-panel-icon"><i class="fas fa-address-card"></i></span><div><h2>البيانات الشخصية</h2><p>بيانات حسابك المسجلة على المنصة</p></div></div><button type="button" class="overview-text-action" onclick="switchTab('tab-edit-profile', this)">تعديل <i class="fas fa-arrow-left"></i></button></div>
+                    <div class="overview-personal-content"><div class="overview-qr-block"><img id="overviewStudentQr" src="" alt="QR الخاص بالطالب"><small id="overviewStudentCode">كود الطالب</small></div><div class="overview-fields">
+                        <div class="overview-field"><span>الاسم</span><b id="u-name">-</b></div><div class="overview-field"><span>رقم الهاتف</span><b id="u-phone">-</b></div><div class="overview-field"><span>البريد الإلكتروني</span><b id="u-email">-</b></div><div class="overview-field"><span>المرحلة الدراسية</span><b id="u-grade">-</b></div><div class="overview-field"><span>المحافظة</span><b id="overviewGovernorate">-</b></div><div class="overview-field"><span>القسم</span><b id="overviewSection">-</b></div><div class="overview-field"><span>اللغة الثانية</span><b id="overviewLanguage">-</b></div>
+                    </div></div>
+                </section>
+                <section class="overview-panel overview-subscription-panel"><div class="overview-panel-heading"><div><span class="overview-panel-icon overview-panel-icon--green"><i class="fas fa-clock-rotate-left"></i></span><div><h2>آخر اشتراك</h2><p>أحدث محتوى تعليمي انضممت إليه</p></div></div><button type="button" class="overview-icon-action" aria-label="عرض الاشتراكات" onclick="switchTab('tab-my-subscriptions', this)"><i class="fas fa-arrow-left"></i></button></div><div id="overviewLatestSubscription" class="overview-latest-subscription"><span class="overview-subscription-cover"><i class="fas fa-book-open"></i></span><div><b id="overviewLatestTitle">جاري تحميل اشتراكاتك...</b><small id="overviewLatestMeta">الكورسات والمحاضرات</small></div></div><button class="overview-wide-action" type="button" onclick="switchTab('tab-my-subscriptions', this)">عرض كل الاشتراكات <i class="fas fa-arrow-left"></i></button></section>
+            </div>
+            <section class="overview-panel overview-progress-panel"><div class="overview-panel-heading"><div><span class="overview-panel-icon overview-panel-icon--purple"><i class="fas fa-chart-line"></i></span><div><h2>تقدمي الأكاديمي</h2><p>مؤشرات نشاطك على المنصة</p></div></div><a class="overview-text-action" href="exams">الامتحانات <i class="fas fa-arrow-left"></i></a></div><div class="overview-progress-stats"><div><span class="overview-progress-ring overview-progress-ring--blue"><b id="overviewProgressPercent">0%</b></span><strong>المحاضرات</strong><small id="overviewProgressCaption">0 من 0</small></div><div><span class="overview-progress-ring overview-progress-ring--green"><b id="overviewWatchedPercent">0%</b></span><strong>متوسط النتائج</strong><small id="overviewAverageResult">لا توجد نتائج بعد</small></div><div><span class="overview-progress-ring overview-progress-ring--gold"><b id="overviewResultsPercent">0</b></span><strong>الامتحانات</strong><small>نتائج مسجلة</small></div></div><div class="overview-progress-bars"><div><span>المحاضرات التي تم فتحها</span><b id="overviewWatchedLabel">0 من 0</b><i><span id="overviewWatchedBar"></span></i></div><div><span>الكورسات المسجل بها</span><b id="overviewCoursesLabel">0 كورس</b><i><span id="overviewCoursesBar"></span></i></div></div></section>
+            <section class="overview-panel overview-dashboard-activity"><div class="overview-panel-heading"><div><span class="overview-panel-icon overview-panel-icon--gold"><i class="fas fa-bolt"></i></span><div><h2>آخر نشاط</h2><p>ملخص نشاطك التعليمي</p></div></div><button type="button" class="overview-text-action" onclick="switchTab('tab-my-courses', this)">كورساتي <i class="fas fa-arrow-left"></i></button></div><div id="studentProfileActivity" class="overview-activity-content">جاري تحميل نشاطك...</div></section>
+        </div>
 
-                    </div>
+        <div id="tab-my-courses" class="profile-pane"><div class="glass-section-title"><h3><i class="fas fa-book-open"></i> كورساتي</h3></div><p class="overview-pane-description">كل الكورسات المسجل بها حسابك.</p><div id="studentCoursesList" class="overview-course-list"><p class="overview-empty-state">جاري تحميل الكورسات...</p></div></div>
+        <div id="tab-my-subscriptions" class="profile-pane"><div class="glass-section-title"><h3><i class="fas fa-layer-group"></i> اشتراكاتي</h3></div><p class="overview-pane-description">الكورسات والمحاضرات المفعّلة على حسابك.</p><div id="studentSubscriptionsList" class="overview-course-list"><p class="overview-empty-state">جاري تحميل الاشتراكات...</p></div></div>
+        <div id="tab-edit-profile" class="profile-pane"><div class="glass-section-title"><h3><i class="fas fa-user-pen"></i> تعديل الملف الشخصي</h3></div><p class="overview-pane-description">حدّث بيانات التواصل والبيانات الاختيارية لحسابك.</p><form id="studentProfileEditForm" class="overview-edit-form"><label>الاسم الأول<input name="firstName" required maxlength="60"></label><label>الاسم الثاني<input name="secondName" maxlength="60"></label><label>الاسم الثالث<input name="thirdName" maxlength="60"></label><label>اسم العائلة<input name="lastName" required maxlength="60"></label><label>رقم هاتف ولي الأمر<input name="parentPhone" type="tel" maxlength="20"></label><label>المحافظة<input name="governorate" maxlength="80"></label><label>القسم<input name="section" maxlength="80"></label><label>اللغة الثانية<input name="secondLanguage" maxlength="80"></label><button type="submit" class="overview-save-button"><i class="fas fa-floppy-disk"></i> حفظ التعديلات</button><p id="studentProfileEditMessage" role="status" aria-live="polite"></p></form></div>
 
         <div id="tab-wallet" class="profile-pane">
             <div class="glass-section-title"><h3><i class="fas fa-wallet" aria-hidden="true"></i> رصيد المحفظة</h3></div>

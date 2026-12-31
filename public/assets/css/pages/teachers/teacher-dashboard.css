@@ -1332,15 +1332,15 @@
             display: none !important;
         }
 
-        /* Compact teacher navigation, with one clear active destination. */
+        /* Compact teacher navigation, unified full-width across the platform. */
         body.teacher-dashboard-page > header .header-inner {
-            width: calc(100% - 32px) !important;
-            max-width: 1540px !important;
-            min-height: 68px !important;
-            margin: 8px auto !important;
-            padding: 8px 16px !important;
+            width: 100% !important;
+            max-width: none !important;
+            min-height: 70px !important;
+            margin: 0 !important;
+            padding: 8px clamp(16px, 3vw, 32px) !important;
             gap: 12px !important;
-            border-radius: 22px !important;
+            border-radius: 0 0 18px 18px !important;
         }
 
         .teacher-dashboard-page .header-center {
@@ -1417,9 +1417,9 @@
         @media (max-width: 992px) {
             body.teacher-dashboard-page > header .header-inner {
                 width: 100% !important;
-                margin: 0 auto !important;
-                min-height: 60px !important;
-                border-radius: 18px !important;
+                margin: 0 !important;
+                min-height: 58px !important;
+                border-radius: 0 0 14px 14px !important;
             }
         }
 

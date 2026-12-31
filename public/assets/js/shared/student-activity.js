@@ -6,7 +6,9 @@
         ? (value.videoId?._id || value.videoId || value.courseId?._id || value.courseId || value.teacherId || value._id || '')
         : value || '');
     async function json(path) {
-        const response = await fetch(base() + path, { credentials: 'same-origin', cache: 'no-store' });
+        const token = localStorage.getItem('token') || sessionStorage.getItem('token') || '';
+        const headers = token ? { Authorization: `Bearer ${token}` } : {};
+        const response = await fetch(base() + path, { credentials: 'same-origin', headers, cache: 'no-store' });
         if (!response.ok) throw new Error('تعذر تحميل البيانات');
         return response.json();
     }

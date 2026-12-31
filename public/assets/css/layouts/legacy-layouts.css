@@ -1962,7 +1962,7 @@
 
     /* النافبار والهيدر على الموبايل */
     header {
-        padding: 10px 14px !important;
+        padding: 0 !important;
         /* Fixed is more reliable than sticky in mobile WebKit, especially when
            a page contains scrollable cards, transforms, or overflow wrappers. */
         position: fixed !important;
@@ -1973,14 +1973,16 @@
     }
 
     body:not(.auth-body) {
-        padding-top: 76px;
+        padding-top: 58px;
     }
 
     .header-inner {
-        padding: 6px 14px !important;
+        padding: 6px 12px !important;
         gap: 8px !important;
-        border-radius: 9999px !important;
-        min-height: 52px !important;
+        border-radius: 16px !important;
+        min-height: 56px !important;
+        width: 100% !important;
+        max-width: none !important;
     }
 
     /* إخفاء روابط التنقل المركزية على الموبايل لتوفير المساحة */

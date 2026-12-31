@@ -359,8 +359,8 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 function configureStudentHomeNavigation() {
-    document.querySelectorAll('header a[href="/"], header a[href="index.html"], header a[href="./"]').forEach(link => {
-        link.href = 'student-dashboard';
+    document.querySelectorAll('header a[href="index.html"], header a[href="./"]').forEach(link => {
+        link.href = '/';
     });
     const headerLeft = document.querySelector('header .header-left');
     const logout = document.querySelector('#userMenu .logout-btn');
@@ -853,6 +853,40 @@ function updateNavbarAuth(currentUser) {
     );
     const isStudent = Boolean(currentUser && currentUser.role === 'student' && !currentUser.isTeacherAccount && !currentUser.teacherId);
 
+    // Mount student notifications bell in navbar next to wallet/profile
+    let notifWrap = document.getElementById('navbarNotifWrap');
+    if (headerLeft && !notifWrap) {
+        notifWrap = document.createElement('div');
+        notifWrap.id = 'navbarNotifWrap';
+        notifWrap.className = 'navbar-notif-wrap';
+        notifWrap.innerHTML = `
+            <button type="button" class="navbar-notif-btn" id="navbarNotifBtn" aria-label="الإشعارات" aria-expanded="false" aria-controls="navbarNotifPanel" title="الإشعارات">
+                <i class="fas fa-bell" aria-hidden="true"></i>
+                <span class="navbar-notif-badge" id="navbarNotifBadge" hidden>0</span>
+            </button>
+            <div class="navbar-notif-panel" id="navbarNotifPanel" role="region" aria-label="إشعارات الطالب">
+                <div class="navbar-notif-head">
+                    <h4><i class="fas fa-bell" aria-hidden="true"></i> الإشعارات</h4>
+                    <button type="button" class="navbar-notif-mark-read" id="navbarNotifMarkRead">تحديد الكل كمقروء</button>
+                </div>
+                <div class="navbar-notif-list" id="navbarNotifList">
+                    <div class="navbar-notif-empty">جاري تحميل الإشعارات...</div>
+                </div>
+            </div>
+        `;
+        const anchor = document.getElementById('userDropdownArea') || headerLeft.firstChild;
+        headerLeft.insertBefore(notifWrap, anchor);
+        if (typeof window.initStudentNotificationsBell === 'function') {
+            window.initStudentNotificationsBell();
+        }
+    }
+    if (notifWrap) {
+        notifWrap.style.display = isStudent ? 'inline-flex' : 'none';
+        if (isStudent && typeof window.refreshStudentNotifications === 'function') {
+            window.refreshStudentNotifications(currentUser);
+        }
+    }
+
     if (adminPortalNavBtn) adminPortalNavBtn.style.display = isAdmin ? 'inline-flex' : 'none';
     if (adminMenuLink) adminMenuLink.style.display = isAdmin ? 'flex' : 'none';
     if (mobileAdminLink) mobileAdminLink.style.display = isAdmin ? 'block' : 'none';
@@ -875,6 +909,26 @@ function updateNavbarAuth(currentUser) {
             if (userPoints) userPoints.textContent = currentUser.balance !== undefined ? currentUser.balance : 0;
 
         }
+
+        // Sync student/user profile avatar across all pages and navbars
+        const rawAvatar = currentUser.profileImage || currentUser.imagePath || '';
+        const normalizedAvatar = rawAvatar
+            ? (/^(https?:|data:|\/)/i.test(rawAvatar) ? rawAvatar : `/${rawAvatar.replace(/^\.?\//, '')}`)
+            : '/imges/man.webp';
+        document.querySelectorAll('#navUserAvatar, .user-icon-circle img, .navbar-avatar, #profileImg').forEach(img => {
+            if (!img) return;
+            if (img.getAttribute('src') !== normalizedAvatar) {
+                img.src = normalizedAvatar;
+            }
+            if (!img.dataset.avatarFallbackBound) {
+                img.dataset.avatarFallbackBound = '1';
+                img.addEventListener('error', () => {
+                    if (!img.getAttribute('src')?.endsWith('/imges/man.webp')) {
+                        img.src = '/imges/man.webp';
+                    }
+                });
+            }
+        });
 
         if (walletLink) {
             walletLink.style.display = isStudent ? 'inline-flex' : 'none';
@@ -1321,7 +1375,7 @@ function handleLogin(event) {
                     window.location.href = 'assistant-hub';
                 } else {
                     showLoginFeedback('تم تسجيل الدخول بنجاح، أهلاً بك!', 'success');
-                    window.location.href = 'student-dashboard';
+                    window.location.href = '/';
                 }
             } else {
                 showLoginFeedback(data.message || 'بيانات الدخول غير صحيحة');
@@ -2346,7 +2400,7 @@ function initStudentNavigation(viewer, currentPage) {
     nav.className = 'student-main-nav';
     nav.setAttribute('aria-label', 'التنقل الرئيسي للطالب');
     const entries = [
-        ['home', 'الرئيسية', 'student-dashboard'],
+        ['home', 'الرئيسية', '/'],
         ['courses', 'الكورسات', 'courses'],
         ['teachers', 'المعلمون', 'teachers'],
         ['profile', 'حسابي', 'profile']
@@ -2359,16 +2413,6 @@ function initStudentNavigation(viewer, currentPage) {
         const text = document.createElement('span');
         text.textContent = label;
         link.append(makeIcon(key), text);
-        if (currentPage === 'student-dashboard' && key === 'home') {
-            link.addEventListener('click', event => {
-                if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
-                event.preventDefault();
-                const oldURL = location.href;
-                history.pushState(null, '', location.pathname + location.search);
-                window.dispatchEvent(new HashChangeEvent('hashchange', { oldURL, newURL: location.href }));
-                window.scrollTo({ top: 0, behavior: 'auto' });
-            });
-        }
         nav.append(link);
     });
     const more = document.createElement('button');
@@ -2386,7 +2430,7 @@ function initStudentNavigation(viewer, currentPage) {
     menu.className = 'student-more-menu';
     menu.hidden = true;
     const extras = [
-        ['محاضراتي', 'student-dashboard#lectures'], ['نتائج الامتحانات', 'student-dashboard#results'],
+        ['محاضراتي', 'profile'], ['نتائج الامتحانات', 'exams'],
         ['التقييمات والاختبارات', 'exams'], ['المواد الدراسية', 'subjects'],
         ['Play & Study', 'play-study'], ['الدعم الفني', 'support']
     ];
@@ -2412,9 +2456,8 @@ function initStudentNavigation(viewer, currentPage) {
         if (event.key === 'Escape' && !menu.hidden) { close(); more.focus(); }
     });
     function sync() {
-        const hash = location.hash.slice(1);
-        const active = currentPage === 'student-dashboard'
-            ? (['courses', 'teachers'].includes(hash) ? hash : ['lectures', 'results'].includes(hash) ? 'more' : 'home')
+        const active = (currentPage === 'index' || currentPage === '')
+            ? 'home'
             : ['courses', 'course-view', 'watch'].includes(currentPage) ? 'courses'
             : ['teachers', 'teacher-profile'].includes(currentPage) ? 'teachers'
             : currentPage === 'profile' ? 'profile' : 'more';
@@ -3060,6 +3103,415 @@ window.addEventListener('click', (e) => {
     }
 
 });
+
+// =========================================================
+// Student Navbar Notifications (subscriptions, exams, wallet)
+// =========================================================
+(() => {
+    let _lastNotifItems = [];
+    let _notifLoadedForUser = '';
+    let _notifInFlight = false;
+
+    function seenKey(userId) {
+        return `edge_notif_seen_${userId}`;
+    }
+
+    function getSeenIds(userId) {
+        try {
+            const raw = JSON.parse(localStorage.getItem(seenKey(userId)) || '[]');
+            return new Set(Array.isArray(raw) ? raw : []);
+        } catch (_) {
+            return new Set();
+        }
+    }
+
+    function saveSeenIds(userId, items) {
+        try {
+            const ids = items.map(item => item.id);
+            localStorage.setItem(seenKey(userId), JSON.stringify(ids));
+        } catch (_) {}
+    }
+
+    function renderNotifications(userId, items) {
+        const list = document.getElementById('navbarNotifList');
+        const badge = document.getElementById('navbarNotifBadge');
+        if (!list) return;
+        const seen = getSeenIds(userId);
+        const unreadCount = items.filter(item => !seen.has(item.id)).length;
+        if (badge) {
+            badge.textContent = unreadCount > 9 ? '9+' : String(unreadCount);
+            badge.hidden = unreadCount === 0;
+        }
+        if (!items.length) {
+            list.innerHTML = '<div class="navbar-notif-empty"><i class="fas fa-bell-slash" aria-hidden="true" style="display:block;font-size:1.4rem;margin-bottom:6px;opacity:.6;"></i>لا توجد إشعارات جديدة حالياً.</div>';
+            return;
+        }
+        list.innerHTML = items.map(item => {
+            const isUnread = !seen.has(item.id);
+            return `
+                <a class="navbar-notif-item${isUnread ? ' unread' : ''}" href="${escapeCardHtml(item.href || 'profile')}">
+                    <span class="navbar-notif-icon navbar-notif-icon--${escapeCardHtml(item.kind || 'sub')}">
+                        <i class="fas ${escapeCardHtml(item.icon || 'fa-bell')}" aria-hidden="true"></i>
+                    </span>
+                    <span class="navbar-notif-body">
+                        <strong>${escapeCardHtml(item.title)}</strong>
+                        <span>${escapeCardHtml(item.text)}</span>
+                    </span>
+                </a>
+            `;
+        }).join('');
+    }
+
+    async function fetchJsonSafe(url) {
+        try {
+            const token = localStorage.getItem('token') || sessionStorage.getItem('token') || '';
+            const headers = token ? { Authorization: `Bearer ${token}` } : {};
+            const res = await fetch(url, { credentials: 'include', headers, cache: 'no-store' });
+            if (!res.ok) return null;
+            return await res.json();
+        } catch (_) {
+            return null;
+        }
+    }
+
+    window.refreshStudentNotifications = async function (currentUser, force = false) {
+        const userId = String(currentUser?._id || '');
+        if (!userId || currentUser?.role !== 'student') return;
+        if (_notifInFlight) return;
+        if (!force && _notifLoadedForUser === userId && _lastNotifItems.length) {
+            renderNotifications(userId, _lastNotifItems);
+            return;
+        }
+        _notifInFlight = true;
+        try {
+            const apiBase = typeof API_URL !== 'undefined' ? API_URL : '';
+            const [resultsData, examsData, walletData] = await Promise.all([
+                fetchJsonSafe(`${apiBase}/api/exams/student/${encodeURIComponent(userId)}/results`),
+                fetchJsonSafe(`${apiBase}/api/exams`),
+                fetchJsonSafe(`${apiBase}/api/wallet/deposits`)
+            ]);
+
+            const items = [];
+            const subsCourses = Array.isArray(currentUser.subscribedCourses) ? currentUser.subscribedCourses : [];
+            const subsVideos = Array.isArray(currentUser.subscribedVideos) ? currentUser.subscribedVideos : [];
+            const totalSubs = subsCourses.length + subsVideos.length;
+
+            if (totalSubs > 0) {
+                items.push({
+                    id: `subs:${totalSubs}`,
+                    kind: 'sub',
+                    icon: 'fa-graduation-cap',
+                    title: 'اشتراكاتك النشطة',
+                    text: `لديك ${subsCourses.length} كورس و${subsVideos.length} محاضرة مفعّلة على حسابك.`,
+                    href: 'profile?tab=my-courses'
+                });
+            }
+
+            const results = Array.isArray(resultsData?.results) ? resultsData.results : [];
+            const completedExamIds = new Set(results.map(r => String(r.examId || '')));
+            results.slice(0, 3).forEach(r => {
+                const pendingEssay = r.isGraded === false;
+                items.push({
+                    id: `exam-res:${r.examId}:${r.percentage ?? 0}:${pendingEssay ? 'p' : 'g'}`,
+                    kind: 'exam',
+                    icon: pendingEssay ? 'fa-hourglass-half' : 'fa-award',
+                    title: pendingEssay ? `امتحان قيد التصحيح: ${r.examTitle || 'امتحان'}` : `نتيجة ${r.examTitle || 'امتحان'}`,
+                    text: pendingEssay ? 'بانتظار مراجعة الأسئلة المقالية من المدرس.' : `حصلت على ${Math.round(Number(r.percentage) || 0)}%.`,
+                    href: 'exams'
+                });
+            });
+
+            const allExams = Array.isArray(examsData?.exams) ? examsData.exams : [];
+            const openExams = allExams.filter(ex => ex && ex.isActive !== false && !completedExamIds.has(String(ex._id)));
+            if (openExams.length > 0) {
+                items.push({
+                    id: `open-exams:${openExams.length}:${openExams[0]._id}`,
+                    kind: 'exam',
+                    icon: 'fa-file-signature',
+                    title: `${openExams.length} امتحان متاح لك الآن`,
+                    text: `أحدثها: ${openExams[0].title || 'امتحان جديد'} — ابدأه الآن!`,
+                    href: 'exams'
+                });
+            }
+
+            const deposits = Array.isArray(walletData?.deposits) ? walletData.deposits : [];
+            deposits.slice(0, 3).forEach(d => {
+                const statusMap = {
+                    approved: { label: 'تم اعتماد شحن المحفظة', icon: 'fa-circle-check', kind: 'sub' },
+                    rejected: { label: 'تم رفض طلب شحن المحفظة', icon: 'fa-circle-xmark', kind: 'alert' },
+                    pending: { label: 'طلب شحن قيد المراجعة', icon: 'fa-clock', kind: 'wallet' }
+                };
+                const meta = statusMap[d.status] || statusMap.pending;
+                items.push({
+                    id: `wallet:${d.id}:${d.status}`,
+                    kind: meta.kind,
+                    icon: meta.icon,
+                    title: meta.label,
+                    text: `مبلغ ${Number(d.amount || 0).toLocaleString('ar-EG')} ج.م${d.status === 'rejected' && d.adminNote ? ` — ${d.adminNote}` : ''}`,
+                    href: 'profile?tab=wallet'
+                });
+            });
+
+            if (!items.length) {
+                items.push({
+                    id: `welcome:${userId}`,
+                    kind: 'sub',
+                    icon: 'fa-sparkles',
+                    title: 'أهلاً بك في EDGE Academy',
+                    text: 'تصفّح الكورسات والامتحانات المتاحة وابدأ رحلتك التعليمية الآن.',
+                    href: 'courses'
+                });
+            }
+
+            _lastNotifItems = items;
+            _notifLoadedForUser = userId;
+            renderNotifications(userId, items);
+        } finally {
+            _notifInFlight = false;
+        }
+    };
+
+    window.initStudentNotificationsBell = function () {
+        const btn = document.getElementById('navbarNotifBtn');
+        const panel = document.getElementById('navbarNotifPanel');
+        const markRead = document.getElementById('navbarNotifMarkRead');
+        if (!btn || !panel || btn.dataset.bound === '1') return;
+        btn.dataset.bound = '1';
+
+        const closePanel = () => {
+            panel.classList.remove('open');
+            btn.setAttribute('aria-expanded', 'false');
+        };
+
+        btn.addEventListener('click', event => {
+            event.stopPropagation();
+            const willOpen = !panel.classList.contains('open');
+            panel.classList.toggle('open', willOpen);
+            btn.setAttribute('aria-expanded', String(willOpen));
+            if (willOpen) {
+                const user = typeof getStoredCurrentUser === 'function' ? getStoredCurrentUser() : null;
+                if (user?._id) {
+                    window.refreshStudentNotifications(user, true);
+                }
+            }
+        });
+
+        markRead?.addEventListener('click', event => {
+            event.stopPropagation();
+            const user = typeof getStoredCurrentUser === 'function' ? getStoredCurrentUser() : null;
+            if (user?._id && _lastNotifItems.length) {
+                saveSeenIds(String(user._id), _lastNotifItems);
+                renderNotifications(String(user._id), _lastNotifItems);
+            }
+        });
+
+        document.addEventListener('click', event => {
+            if (!event.target.closest('#navbarNotifWrap')) closePanel();
+        });
+        document.addEventListener('keydown', event => {
+            if (event.key === 'Escape') closePanel();
+        });
+    };
+})();
+
+// =========================================================
+// Global Navbar Search (next to logo)
+// =========================================================
+(function initGlobalNavbarSearch() {
+    let _searchCache = null;
+    let _searchPromise = null;
+
+    function esc(value) {
+        if (typeof escapeCardHtml === 'function') return escapeCardHtml(value);
+        return String(value ?? '').replace(/[&<>"']/g, ch => ({
+            '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+        })[ch]);
+    }
+
+    async function ensureSearchIndex() {
+        if (_searchCache) return _searchCache;
+        if (_searchPromise) return _searchPromise;
+        const base = typeof API_URL !== 'undefined' ? API_URL : '';
+        _searchPromise = Promise.allSettled([
+            fetch(`${base}/api/courses`, { credentials: 'include' }).then(r => r.ok ? r.json() : null),
+            fetch(`${base}/api/teachers`, { credentials: 'include' }).then(r => r.ok ? r.json() : null),
+            fetch(`${base}/api/videos`, { credentials: 'include' }).then(r => r.ok ? r.json() : null)
+        ]).then(([cRes, tRes, vRes]) => {
+            const cData = cRes.status === 'fulfilled' ? cRes.value : null;
+            const tData = tRes.status === 'fulfilled' ? tRes.value : null;
+            const vData = vRes.status === 'fulfilled' ? vRes.value : null;
+            _searchCache = {
+                courses: Array.isArray(cData?.courses) ? cData.courses : (Array.isArray(cData) ? cData : []),
+                teachers: Array.isArray(tData?.teachers) ? tData.teachers : (Array.isArray(tData) ? tData : []),
+                videos: Array.isArray(vData?.videos) ? vData.videos : (Array.isArray(vData) ? vData : [])
+            };
+            return _searchCache;
+        }).catch(() => ({ courses: [], teachers: [], videos: [] }));
+        return _searchPromise;
+    }
+
+    function filterByAudienceAndGrade(items, user, grade) {
+        return items.filter(item => {
+            if (typeof isAudienceVisibleToUser === 'function' && !isAudienceVisibleToUser(item, user)) return false;
+            if (grade && Array.isArray(item.grades) && item.grades.length > 0) {
+                const normalized = item.grades.map(g => String(g).trim());
+                if (!normalized.includes(grade)) return false;
+            }
+            return true;
+        });
+    }
+
+    function mountSearch() {
+        if (document.body.classList.contains('auth-body')) return;
+        const headerRight = document.querySelector('body > header .header-right');
+        if (!headerRight || document.getElementById('navbarSearchWrap')) return;
+
+        const wrap = document.createElement('div');
+        wrap.id = 'navbarSearchWrap';
+        wrap.className = 'navbar-search-wrap';
+        wrap.innerHTML = `
+            <div class="navbar-search-box" role="search">
+                <i class="fas fa-search navbar-search-icon" aria-hidden="true"></i>
+                <input type="search" id="navbarSearchInput" class="navbar-search-input" placeholder="ابحث عن كورس أو معلم..." autocomplete="off" aria-label="بحث في المنصة" aria-expanded="false" aria-controls="navbarSearchResults">
+            </div>
+            <div id="navbarSearchResults" class="navbar-search-results" role="listbox" aria-label="نتائج البحث"></div>
+        `;
+
+        const brand = headerRight.querySelector('.header-brand');
+        if (brand && brand.nextSibling) {
+            headerRight.insertBefore(wrap, brand.nextSibling);
+        } else {
+            headerRight.appendChild(wrap);
+        }
+
+        const input = wrap.querySelector('#navbarSearchInput');
+        const resultsEl = wrap.querySelector('#navbarSearchResults');
+        let debounceTimer = null;
+
+        const close = () => {
+            resultsEl.classList.remove('open');
+            input.setAttribute('aria-expanded', 'false');
+        };
+
+        const renderResults = (query, items) => {
+            if (!query) {
+                close();
+                resultsEl.innerHTML = '';
+                return;
+            }
+            if (!items.length) {
+                resultsEl.innerHTML = `<div class="navbar-search-empty">لا توجد نتائج مطابقة لـ "${esc(query)}"</div>`;
+                resultsEl.classList.add('open');
+                input.setAttribute('aria-expanded', 'true');
+                return;
+            }
+            resultsEl.innerHTML = items.slice(0, 8).map(item => `
+                <a class="navbar-search-item" href="${esc(item.href)}" role="option">
+                    <span class="navbar-search-item-icon navbar-search-item-icon--${esc(item.type)}"><i class="fas ${esc(item.icon)}" aria-hidden="true"></i></span>
+                    <span class="navbar-search-item-body">
+                        <strong>${esc(item.title)}</strong>
+                        <small>${esc(item.meta)}</small>
+                    </span>
+                </a>
+            `).join('');
+            resultsEl.classList.add('open');
+            input.setAttribute('aria-expanded', 'true');
+        };
+
+        const runSearch = async () => {
+            const q = input.value.trim();
+            if (!q) {
+                close();
+                return;
+            }
+            const lower = q.toLocaleLowerCase();
+            const user = typeof getStoredCurrentUser === 'function' ? getStoredCurrentUser() : null;
+            const grade = typeof getCatalogueGrade === 'function' ? getCatalogueGrade(user) : null;
+            const index = await ensureSearchIndex();
+
+            const results = [];
+            filterByAudienceAndGrade(index.courses, user, grade).forEach(course => {
+                const title = String(course.title || '').trim();
+                const subject = String(course.subject || '').trim();
+                const teacher = String(course.teacherName || '').trim();
+                if (title.toLocaleLowerCase().includes(lower) || subject.toLocaleLowerCase().includes(lower) || teacher.toLocaleLowerCase().includes(lower)) {
+                    results.push({
+                        type: 'course',
+                        icon: 'fa-book-open',
+                        title: title || 'كورس',
+                        meta: ['كورس', subject, teacher].filter(Boolean).join(' · '),
+                        href: `course-view?id=${encodeURIComponent(course._id)}`
+                    });
+                }
+            });
+
+            filterByAudienceAndGrade(index.teachers, user, grade).forEach(t => {
+                const name = String(t.name || '').trim();
+                const subject = String(t.subject || '').trim();
+                if (name.toLocaleLowerCase().includes(lower) || subject.toLocaleLowerCase().includes(lower)) {
+                    results.push({
+                        type: 'teacher',
+                        icon: 'fa-chalkboard-user',
+                        title: name || 'معلم',
+                        meta: ['معلم', subject].filter(Boolean).join(' · '),
+                        href: `teacher-profile?id=${encodeURIComponent(t._id)}`
+                    });
+                }
+            });
+
+            filterByAudienceAndGrade(index.videos, user, grade).forEach(v => {
+                const title = String(v.title || '').trim();
+                const subject = String(v.subject || '').trim();
+                if (title.toLocaleLowerCase().includes(lower) || subject.toLocaleLowerCase().includes(lower)) {
+                    results.push({
+                        type: 'video',
+                        icon: 'fa-circle-play',
+                        title: title || 'محاضرة',
+                        meta: ['محاضرة', subject].filter(Boolean).join(' · '),
+                        href: `watch?id=${encodeURIComponent(v._id)}`
+                    });
+                }
+            });
+
+            if (input.value.trim() === q) {
+                renderResults(q, results);
+            }
+        };
+
+        input.addEventListener('focus', () => {
+            ensureSearchIndex();
+            if (input.value.trim()) runSearch();
+        });
+
+        input.addEventListener('input', () => {
+            clearTimeout(debounceTimer);
+            debounceTimer = setTimeout(runSearch, 180);
+        });
+
+        input.addEventListener('keydown', event => {
+            if (event.key === 'Escape') {
+                close();
+                input.blur();
+            } else if (event.key === 'Enter') {
+                const first = resultsEl.querySelector('.navbar-search-item');
+                if (first) {
+                    event.preventDefault();
+                    window.location.href = first.getAttribute('href');
+                }
+            }
+        });
+
+        document.addEventListener('click', event => {
+            if (!event.target.closest('#navbarSearchWrap')) close();
+        });
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', mountSearch);
+    } else {
+        mountSearch();
+    }
+})();
 
 
 

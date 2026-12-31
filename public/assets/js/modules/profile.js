@@ -57,6 +57,23 @@ async function loadFullProfile() {
     const sideUserName = document.getElementById('sideUserName');
 
     const sideUserGrade = document.getElementById('sideUserGrade');
+    const navUserName = document.getElementById('navUserName');
+    if (navUserName) navUserName.textContent = user.firstName || 'الطالب';
+    const rawProfileImage = user.profileImage || user.imagePath || '';
+    const profileImage = rawProfileImage
+        ? (/^(https?:|data:|\/)/i.test(rawProfileImage) ? rawProfileImage : `/${rawProfileImage.replace(/^\.?\//, '')}`)
+        : '/imges/man.webp';
+    document.querySelectorAll('#profileImg, #navUserAvatar, .user-icon-circle img, .navbar-avatar').forEach(img => {
+        img.src = profileImage;
+        if (!img.dataset.avatarFallbackBound) {
+            img.dataset.avatarFallbackBound = '1';
+            img.addEventListener('error', () => {
+                if (!img.getAttribute('src')?.endsWith('/imges/man.webp')) {
+                    img.src = '/imges/man.webp';
+                }
+            });
+        }
+    });
 
     const uName = document.getElementById('u-name');
 
@@ -66,9 +83,24 @@ async function loadFullProfile() {
 
     const uGrade = document.getElementById('u-grade');
 
-    if (sideUserName) sideUserName.textContent = user.firstName || '';
+    if (sideUserName) sideUserName.textContent = fullName;
+    if (navUserName) navUserName.textContent = user.firstName || 'الطالب';
 
     if (sideUserGrade) sideUserGrade.textContent = academicLabel;
+
+    const overviewName = document.getElementById('overviewStudentName');
+    if (overviewName) overviewName.textContent = user.firstName || 'الطالب';
+    const overviewQr = document.getElementById('overviewStudentQr');
+    if (overviewQr) overviewQr.src = qrUrl;
+    const overviewStudentCode = document.getElementById('overviewStudentCode');
+    if (overviewStudentCode) overviewStudentCode.textContent = user.username || 'كود الطالب';
+    const setOverviewValue = (id, value) => {
+        const node = document.getElementById(id);
+        if (node) node.textContent = value || '—';
+    };
+    setOverviewValue('overviewGovernorate', user.governorate);
+    setOverviewValue('overviewSection', user.section);
+    setOverviewValue('overviewLanguage', user.secondLanguage);
 
     if (uName) uName.textContent = fullName;
 
@@ -84,13 +116,18 @@ async function loadFullProfile() {
 
     if (uGrade) uGrade.textContent = academicLabel;
 
+    const profileForm = document.getElementById('studentProfileEditForm');
+    if (profileForm) {
+        ['firstName', 'secondName', 'thirdName', 'lastName', 'parentPhone', 'governorate', 'section', 'secondLanguage'].forEach(field => {
+            const input = profileForm.elements.namedItem(field);
+            if (input) input.value = user[field] || '';
+        });
+    }
 
-    if (user.profileImage) {
-
+    if (user.profileImage || user.imagePath) {
         const pImg = document.getElementById('profileImg');
-
-        if (pImg) pImg.src = user.profileImage;
-
+        const rawSrc = user.profileImage || user.imagePath;
+        if (pImg) pImg.src = /^(https?:|data:|\/)/i.test(rawSrc) ? rawSrc : `/${rawSrc.replace(/^\.?\//, '')}`;
     }
 
     const avatarInput = document.getElementById('avatarInput');
@@ -114,13 +151,16 @@ async function loadFullProfile() {
                 const data = await res.json();
                 if (data.success && data.imagePath) {
                     user.profileImage = data.imagePath;
+                    user.imagePath = data.imagePath;
                     localStorage.setItem('currentUser', JSON.stringify(user));
-                    if (pImg) {
-                        pImg.src = data.imagePath;
-                        pImg.style.opacity = '1';
-                    }
-                    const navAvatar = document.querySelector('.navbar-avatar');
-                    if (navAvatar) navAvatar.src = data.imagePath;
+                    const safeUploaded = /^(https?:|data:|\/)/i.test(data.imagePath)
+                        ? data.imagePath
+                        : `/${data.imagePath.replace(/^\.?\//, '')}`;
+                    document.querySelectorAll('#profileImg, #navUserAvatar, .user-icon-circle img, .navbar-avatar').forEach(img => {
+                        img.src = safeUploaded;
+                        img.style.opacity = '1';
+                    });
+                    if (typeof updateNavbarAuth === 'function') updateNavbarAuth(user);
                     alert('✅ تم تحديث الصورة الشخصية بنجاح!');
                 } else {
                     alert('❌ خطأ: ' + (data.message || 'فشل رفع الصورة'));
@@ -220,6 +260,7 @@ window.switchTab = function (tabId, element) {
         setTimeout(() => target.classList.add('active'), 10);
         if (tabId === 'tab-wallet') loadStudentWallet();
         if (tabId === 'tab-invoices') loadStudentInvoices();
+        if (tabId === 'tab-my-courses' || tabId === 'tab-my-subscriptions') window.EdgeProfileOverview?.load();
         if (tabId === 'tab-support') {
             const frame = document.getElementById('profileSupportFrame');
             if (frame && !frame.getAttribute('src')) {
@@ -284,7 +325,8 @@ document.addEventListener('DOMContentLoaded', () => {
         const activeSide = document.querySelector('.side-item.active');
 
         const requestedTab = new URLSearchParams(window.location.search).get('tab');
-        const tabId = requestedTab === 'wallet' && document.getElementById('tab-wallet') ? 'tab-wallet' : 'tab-user';
+        const tabMap = { wallet: 'tab-wallet', invoices: 'tab-invoices', courses: 'tab-my-courses', subscriptions: 'tab-my-subscriptions', edit: 'tab-edit-profile', attendance: 'tab-qr-card' };
+        const tabId = tabMap[requestedTab] && document.getElementById(tabMap[requestedTab]) ? tabMap[requestedTab] : 'tab-user';
         const targetSide = document.querySelector('.side-item[onclick*="' + tabId + '"]') || activeSide;
         if (targetSide) switchTab(tabId, targetSide);
 
@@ -454,3 +496,143 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 });
 
+
+
+// Overview dashboard data: subscriptions, academic progress, and profile edits.
+window.EdgeProfileOverview = (function () {
+    let student = null;
+    let catalogue = { courses: [], videos: [], results: [] };
+    let activitySnapshot = null;
+    const byId = items => new Map(items.map(item => [String(item._id), item]));
+    const escape = value => {
+        const node = document.createElement('span');
+        node.textContent = String(value ?? '');
+        return node.innerHTML;
+    };
+    const setText = (id, value) => {
+        const element = document.getElementById(id);
+        if (element) element.textContent = value;
+    };
+    const percentage = (value, total) => total ? Math.round(value / total * 100) : 0;
+    function renderCourseRows() {
+        const courseMap = byId(catalogue.courses);
+        const watchedSet = activitySnapshot?.watched || new Set((student?.watchedVideos || []).map(entry => String(entry.videoId?._id || entry.videoId || entry._id || '')));
+        const videosByCourse = new Map();
+        catalogue.videos.forEach(video => {
+            const courseId = String(video.courseId?._id || video.courseId || '');
+            if (!courseId) return;
+            if (!videosByCourse.has(courseId)) videosByCourse.set(courseId, []);
+            videosByCourse.get(courseId).push(video);
+        });
+        const subscriptions = (student?.subscribedCourses || []).map(entry => typeof entry === 'string' ? { courseId: entry } : entry);
+        const watched = new Set([...(activitySnapshot?.watched || [])].map(String));
+        const courses = subscriptions.map(entry => courseMap.get(String(entry.courseId?._id || entry.courseId || entry._id || ''))).filter(Boolean);
+        setText('overviewCourseCount', String(courses.length));
+        setText('sidebarCourseCount', String(courses.length));
+        setText('overviewLectureCount', String((student?.subscribedVideos || []).length));
+        const courseContainer = document.getElementById('studentCoursesList');
+        if (courseContainer) courseContainer.innerHTML = courses.length ? courses.map(course => {
+            const lessons = videosByCourse.get(String(course._id)) || [];
+            const watchedCount = lessons.filter(video => watched.has(String(video._id))).length;
+            const courseProgress = percentage(watchedCount, lessons.length);
+            return `<a class="overview-course-row" href="course-view?id=${encodeURIComponent(course._id)}"><span class="overview-course-thumb"><i class="fas fa-book-open"></i></span><span class="overview-course-row-copy"><b>${escape(course.title || 'كورس دراسي')}</b><small>${escape(course.subject || 'كورس مشترك به')} · ${escape(course.teacherName || 'EDGE Academy')}</small><i class="overview-course-progress"><span style="width:${courseProgress}%"></span></i></span><span class="overview-course-percent">${courseProgress}%</span></a>`;
+        }).join('') : '<div class="overview-empty-card"><i class="fas fa-book-open"></i><b>لسه مفيش كورسات مسجل بها</b><a href="courses">استكشف الكورسات</a></div>';
+        const videoEntries = (student?.subscribedVideos || []).map(entry => typeof entry === 'string' ? { videoId: entry } : entry);
+        const videoMap = byId(catalogue.videos);
+        const latest = [...subscriptions].sort((a, b) => (Date.parse(b.purchasedAt) || 0) - (Date.parse(a.purchasedAt) || 0))[0];
+        const latestCourse = latest && courseMap.get(String(latest.courseId?._id || latest.courseId || latest._id || ''));
+        const latestVideoEntry = [...videoEntries].sort((a, b) => (Date.parse(b.purchasedAt || b.activatedAt) || 0) - (Date.parse(a.purchasedAt || a.activatedAt) || 0))[0];
+        const latestVideo = latestVideoEntry && videoMap.get(String(latestVideoEntry.videoId?._id || latestVideoEntry.videoId || latestVideoEntry._id || ''));
+        const latestTime = Date.parse(latest?.purchasedAt) || 0;
+        const latestVideoTime = Date.parse(latestVideoEntry?.purchasedAt || latestVideoEntry?.activatedAt) || 0;
+        const latestTitle = latestVideoTime > latestTime && latestVideo ? latestVideo.title : latestCourse?.title;
+        setText('overviewLatestTitle', latestTitle || 'لا توجد اشتراكات حتى الآن');
+        setText('overviewLatestMeta', latestTitle ? (latestVideoTime > latestTime ? 'محاضرة مفعّلة' : `كورس · ${latestCourse.teacherName || 'EDGE Academy'}`) : 'ابدأ باستكشاف الكورسات والمحاضرات');
+        const subscriptionContainer = document.getElementById('studentSubscriptionsList');
+        const rows = subscriptions.map(entry => {
+            const id = String(entry.courseId?._id || entry.courseId || entry._id || '');
+            const course = courseMap.get(id);
+            if (!course) return '';
+            return `<a class="overview-course-row" href="course-view?id=${encodeURIComponent(id)}"><span class="overview-course-thumb"><i class="fas fa-book-open"></i></span><span><b>${escape(course.title || 'كورس')}</b><small>كورس · اشتراك نشط</small></span><i class="fas fa-arrow-left"></i></a>`;
+        });
+        videoEntries.forEach(entry => {
+            const id = String(entry.videoId?._id || entry.videoId || entry._id || '');
+            const video = videoMap.get(id);
+            if (video) rows.push(`<a class="overview-course-row" href="video-view?id=${encodeURIComponent(id)}"><span class="overview-course-thumb overview-course-thumb--video"><i class="fas fa-circle-play"></i></span><span><b>${escape(video.title || 'محاضرة')}</b><small>محاضرة · اشتراك نشط</small></span><i class="fas fa-arrow-left"></i></a>`);
+        });
+        if (subscriptionContainer) subscriptionContainer.innerHTML = rows.filter(Boolean).length ? rows.filter(Boolean).join('') : '<div class="overview-empty-card"><i class="fas fa-layer-group"></i><b>لا توجد اشتراكات نشطة حتى الآن</b><a href="courses">تصفح الكورسات</a></div>';
+        const coursesBar = document.getElementById('overviewCoursesBar');
+        if (coursesBar) coursesBar.style.width = courses.length ? '100%' : '0%';
+        setText('overviewCoursesLabel', `${courses.length} كورس`);
+    }
+    function renderStats(payload) {
+        const { data, errors, pending, watched } = payload;
+        activitySnapshot = payload;
+        catalogue = data;
+        const total = data.lectures.length;
+        const opened = total ? data.lectures.filter(video => watched.has(String(video._id))).length : 0;
+        const openPercent = percentage(opened, total);
+        setText('overviewLectureCount', pending.has('lectures') ? '…' : String(total));
+        const graded = data.results.filter(result => result.isGraded !== false && result.percentage != null && Number.isFinite(Number(result.percentage)));
+        const average = graded.length ? Math.round(graded.reduce((sum, result) => sum + Number(result.percentage), 0) / graded.length) : null;
+        setText('overviewExamCount', pending.has('results') ? '…' : String(data.results.length));
+        setText('overviewResultsPercent', pending.has('results') ? '…' : String(data.results.length));
+        setText('overviewProgressPercent', pending.has('lectures') ? '…' : `${openPercent}%`);
+        setText('overviewProgressCaption', pending.has('lectures') ? 'جاري التحميل' : `${opened} من ${total}`);
+        setText('overviewWatchedPercent', pending.has('results') ? '…' : (average === null ? '—' : `${average}%`));
+        setText('overviewAverageResult', pending.has('results') ? 'جاري التحميل' : (average === null ? 'لا توجد نتائج بعد' : `${graded.length} نتيجة مصححة`));
+        setText('overviewWatchedLabel', `${opened} من ${total}`);
+        const watchedBar = document.getElementById('overviewWatchedBar');
+        if (watchedBar) watchedBar.style.width = `${openPercent}%`;
+        const ring = document.querySelector('.overview-progress-ring--blue');
+        if (ring) ring.style.setProperty('--ring-progress', `${openPercent}%`);
+        const greenRing = document.querySelector('.overview-progress-ring--green');
+        if (greenRing) greenRing.style.setProperty('--ring-progress', `${average || 0}%`);
+        const resultsRing = document.querySelector('.overview-progress-ring--gold');
+        if (resultsRing) resultsRing.style.setProperty('--ring-progress', `${Math.min(data.results.length * 12, 100)}%`);
+        if (student) renderCourseRows();
+        if (errors.size) setText('overviewProgressCaption', 'بعض البيانات غير متاحة الآن');
+    }
+    async function load() {
+        try {
+            const user = JSON.parse(localStorage.getItem('currentUser') || 'null');
+            if (!user?._id || !window.EdgeStudentActivity) return;
+            student = user;
+            await window.EdgeStudentActivity.load(user._id, renderStats);
+        } catch (error) {
+            console.warn('تعذر تحميل ملخص نشاط الطالب:', error);
+        }
+    }
+    function bindProfileEdit() {
+        const form = document.getElementById('studentProfileEditForm');
+        if (!form || form.dataset.bound) return;
+        form.dataset.bound = 'true';
+        form.addEventListener('submit', async event => {
+            event.preventDefault();
+            const message = document.getElementById('studentProfileEditMessage');
+            const button = form.querySelector('[type="submit"]');
+            const fields = ['firstName', 'secondName', 'thirdName', 'lastName', 'parentPhone', 'governorate', 'section', 'secondLanguage'];
+            const update = Object.fromEntries(fields.map(field => [field, String(form.elements.namedItem(field)?.value || '').trim()]));
+            if (button) button.disabled = true;
+            if (message) { message.textContent = 'جارٍ حفظ التعديلات...'; message.dataset.state = 'pending'; }
+            try {
+                const user = JSON.parse(localStorage.getItem('currentUser') || 'null');
+                const response = await fetch(`${API_URL}/api/users/${encodeURIComponent(user._id)}`, walletRequestOptions({ method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(update) }));
+                const result = await response.json();
+                if (!response.ok || !result.success || !result.user) throw new Error(result.message || 'تعذر حفظ تعديلات الملف الشخصي.');
+                const updated = { ...user, ...result.user };
+                localStorage.setItem('currentUser', JSON.stringify(updated));
+                student = updated;
+                await loadFullProfile();
+                if (window.EdgeProfileOverview) await window.EdgeProfileOverview.load();
+                if (message) { message.textContent = 'تم حفظ بياناتك بنجاح.'; message.dataset.state = 'success'; }
+            } catch (error) {
+                if (message) { message.textContent = error.message || 'حصلت مشكلة أثناء الحفظ.'; message.dataset.state = 'error'; }
+            } finally {
+                if (button) button.disabled = false;
+            }
+        });
+    }
+    document.addEventListener('DOMContentLoaded', () => { bindProfileEdit(); load(); });
+    return { load, render: renderStats };
+})();

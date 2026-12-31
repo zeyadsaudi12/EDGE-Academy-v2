@@ -1277,14 +1277,17 @@ body:not(.dark-mode) .teacher-directory-card:hover {
 
 @media (max-width: 992px) {
     body:not(.auth-body):not(.secure-video-page) {
-        padding-top: 84px !important;
+        padding-top: 60px !important;
     }
     header {
-        padding: 10px 16px !important;
+        padding: 0 !important;
     }
     .header-inner {
         padding: 8px 14px !important;
         min-height: 58px !important;
+        border-radius: 0 0 14px 14px !important;
+        width: 100% !important;
+        max-width: none !important;
     }
     .header-center,
     #authActions,
