@@ -924,3 +924,106 @@ exports.getTeacherStudentRecord = async (req, res, next) => {
         next(err);
     }
 };
+
+exports.getCoordinatorStudents = async (req, res, next) => {
+    try {
+        const teacherId = String(req.params.id || '').trim();
+        if (!mongoose.Types.ObjectId.isValid(teacherId)) {
+            return res.status(400).json({ success: false, message: 'معرّف المدرس غير صالح.' });
+        }
+
+        const teacher = await Teacher.findById(teacherId).select('_id name subject').lean();
+        if (!teacher) {
+            return res.status(404).json({ success: false, message: 'المدرس غير موجود.' });
+        }
+
+        const [videos, courses, exams] = await Promise.all([
+            Video.find({ teacherId }).select('_id').lean(),
+            Course.find({ teacherId }).select('_id').lean(),
+            Exam.find({ teacherId }).select('results.studentId').lean()
+        ]);
+
+        const videoIds = videos.map(v => String(v._id));
+        const videoObjectIds = videos.map(v => v._id);
+        const courseIds = courses.map(c => String(c._id));
+        const resultStudentIds = exams.flatMap(exam => (exam.results || []).map(r => String(r.studentId || '')).filter(Boolean));
+
+        const [followerStudents, directStudents, courseStudents, videoStudents, watcherStudents, attendances] = await Promise.all([
+            User.find({ role: 'student', followedTeachers: teacherId }).select('_id').lean(),
+            User.find({ role: 'student', teacherId }).select('_id').lean(),
+            courseIds.length ? User.find({ role: 'student', 'subscribedCourses.courseId': { $in: courseIds } }).select('_id').lean() : [],
+            videoIds.length ? User.find({ role: 'student', subscribedVideos: { $in: videoIds } }).select('_id').lean() : [],
+            videoObjectIds.length ? User.find({ role: 'student', 'watchedVideos.videoId': { $in: videoObjectIds } }).select('_id').lean() : [],
+            Attendance.find({
+                $or: [
+                    { teacherId },
+                    ...(videoIds.length ? [{ videoId: { $in: videoIds } }] : [])
+                ]
+            }).select('studentId').lean()
+        ]);
+
+        const uniqueIds = new Set([
+            ...followerStudents.map(s => String(s._id)),
+            ...directStudents.map(s => String(s._id)),
+            ...courseStudents.map(s => String(s._id)),
+            ...videoStudents.map(s => String(s._id)),
+            ...watcherStudents.map(s => String(s._id)),
+            ...resultStudentIds,
+            ...attendances.map(a => String(a.studentId || '')).filter(Boolean)
+        ]);
+
+        const validObjectIds = [...uniqueIds].filter(id => mongoose.Types.ObjectId.isValid(id));
+        const students = validObjectIds.length
+            ? await User.find({ role: 'student', _id: { $in: validObjectIds } })
+                .select('_id firstName secondName thirdName lastName phone grade educationType university governorate')
+                .lean()
+            : [];
+
+        const groupedMap = new Map();
+        const normalizedStudents = students.map(s => {
+            const fullName = [s.firstName, s.secondName, s.thirdName, s.lastName]
+                .map(part => String(part || '').trim())
+                .filter(Boolean)
+                .join(' ') || 'طالب';
+            const grade = getStudentAcademicLabel(s) || 'غير محدد';
+            const record = {
+                id: String(s._id),
+                fullName,
+                phone: String(s.phone || '').trim() || '—',
+                grade,
+                governorate: String(s.governorate || '').trim() || ''
+            };
+            if (!groupedMap.has(grade)) groupedMap.set(grade, []);
+            groupedMap.get(grade).push(record);
+            return record;
+        });
+
+        const gradeOrder = [
+            'الصف الأول الإعدادي', 'الصف الثاني الإعدادي', 'الصف الثالث الإعدادي',
+            'الصف الأول الثانوي', 'الصف الثاني الثانوي', 'الصف الثالث الثانوي'
+        ];
+        const groups = [...groupedMap.entries()]
+            .sort(([a], [b]) => {
+                const ia = gradeOrder.indexOf(a);
+                const ib = gradeOrder.indexOf(b);
+                if (ia !== -1 && ib !== -1) return ia - ib;
+                if (ia !== -1) return -1;
+                if (ib !== -1) return 1;
+                return a.localeCompare(b, 'ar');
+            })
+            .map(([grade, list]) => ({
+                grade,
+                count: list.length,
+                students: list.sort((a, b) => a.fullName.localeCompare(b.fullName, 'ar'))
+            }));
+
+        res.json({
+            success: true,
+            teacher,
+            totalStudents: normalizedStudents.length,
+            groups
+        });
+    } catch (err) {
+        next(err);
+    }
+};

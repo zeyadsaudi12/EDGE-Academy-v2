@@ -178,6 +178,9 @@
                 if (name === 'banners') {
                     loadAdminBanners();
                 }
+                if (name === 'coordinators') {
+                    loadCoordinators();
+                }
                 if (name === 'support') {
                     const frame = document.getElementById('adminSupportFrame');
                     if (frame && !frame.getAttribute('src')) {
@@ -219,6 +222,7 @@
                     exams: ['إدارة الامتحانات', 'عرض وتعديل وحذف الامتحانات ونتائج الطلاب'],
                     'manage-exams': ['إدارة الامتحانات', 'عرض وتعديل وحذف الامتحانات ونتائج الطلاب'],
                     banners: ['إعلانات الهيرو', 'إدارة الصور الإعلانية على الصفحة الرئيسية'],
+                    coordinators: ['حسابات المتابعة', 'إنشاء وإدارة حسابات بوابة متابعة طلاب المعلمين'],
                     'site-appearance': ['هوية وشكل المنصة', 'تخصيص الألوان والخطوط والبطاقات لجميع صفحات المنصة'],
                     'play-study': ['لوحة تحكم ومراقبة Play & Study', 'مراقبة محاولات ونقاط الطلاب، التصدي لمحاولات الغش، إيقاف اللعبة وحظر الطلاب المخالفين، وتعديل النقاط ورصيد الطاقة'],
                     'add-course': ['إضافة كورس', 'أضف كورساً جديداً للمنصة'],
@@ -230,6 +234,65 @@
             }
 
             // Wallet deposits module loaded from /js/admin/wallet.js
+            async function loadCoordinators() {
+                const container = document.getElementById('coordinators-list');
+                if (!container) return;
+                container.innerHTML = '<p style="color:var(--txt3); text-align:center; padding: 20px 0;">جاري تحميل الحسابات...</p>';
+                try {
+                    const res = await fetch(`${API}/api/users/coordinators`, { credentials: 'include', cache: 'no-store' });
+                    const d = await res.json();
+                    if (!res.ok || !d.success) throw new Error(d.message || 'تعذر تحميل الحسابات');
+                    const list = d.coordinators || [];
+                    if (!list.length) {
+                        container.innerHTML = '<p style="color:var(--txt3); text-align:center; padding: 20px 0;">لا توجد حسابات متابعة بعد.</p>';
+                        return;
+                    }
+                    const esc = s => String(s ?? '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch]);
+                    container.innerHTML = list.map(c => `
+                        <div style="display:flex; align-items:center; justify-content:space-between; gap:12px; padding:12px 14px; border-radius:12px; background:var(--bg3); border:1px solid var(--border2);">
+                            <div style="min-width:0;">
+                                <div style="font-weight:800; color:var(--txt); font-size:14px;">${esc([c.firstName, c.lastName].filter(Boolean).join(' '))}</div>
+                                <div style="font-size:12px; color:var(--txt3); direction:ltr; text-align:right; margin-top:2px;">${esc(c.phone)}</div>
+                            </div>
+                            <span style="padding:4px 10px; border-radius:999px; font-size:11px; font-weight:800; background:rgba(61,142,240,0.14); color:var(--blue, #3d8ef0);">متابعة</span>
+                        </div>
+                    `).join('');
+                } catch (err) {
+                    container.innerHTML = `<p style="color:#ef4444; text-align:center; padding: 20px 0;">${err.message}</p>`;
+                }
+            }
+
+            async function createCoordinatorAccount() {
+                const firstName = (document.getElementById('coord-first-name')?.value || '').trim();
+                const lastName = (document.getElementById('coord-last-name')?.value || '').trim();
+                const phone = (document.getElementById('coord-phone')?.value || '').trim();
+                const password = document.getElementById('coord-password')?.value || '';
+                if (!firstName || !phone || !password) {
+                    toast('أكمل الاسم الأول ورقم الموبايل وكلمة المرور', 'error');
+                    return;
+                }
+                try {
+                    const res = await fetch(`${API}/api/users/coordinators`, {
+                        method: 'POST',
+                        credentials: 'include',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ firstName, lastName, phone, password })
+                    });
+                    const d = await res.json();
+                    if (res.ok && d.success) {
+                        toast('تم إنشاء حساب المتابعة بنجاح ✅', 'success');
+                        ['coord-first-name', 'coord-last-name', 'coord-phone', 'coord-password'].forEach(id => {
+                            const el = document.getElementById(id);
+                            if (el) el.value = '';
+                        });
+                        loadCoordinators();
+                    } else {
+                        toast(d.message || 'تعذر إنشاء الحساب', 'error');
+                    }
+                } catch (_) {
+                    toast('خطأ في الاتصال بالخادم', 'error');
+                }
+            }
             // ===== TEACHER DROPDOWN =====
             function toggleTeachersDropdown() {
                 const dropdown = document.getElementById('nav-teachers-dropdown');

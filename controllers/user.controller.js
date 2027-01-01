@@ -921,3 +921,63 @@ exports.pendingSessions = async (req, res, next) => {
         next(err);
     }
 };
+
+exports.listCoordinators = async (_req, res, next) => {
+    try {
+        const coordinators = await User.find({ role: 'coordinator' })
+            .select('_id firstName lastName phone username createdAt')
+            .sort({ createdAt: -1 })
+            .lean();
+        res.json({ success: true, coordinators });
+    } catch (err) {
+        next(err);
+    }
+};
+
+exports.createCoordinator = async (req, res, next) => {
+    try {
+        const firstName = normalizeName(req.body?.firstName || '');
+        const lastName = normalizeName(req.body?.lastName || '') || 'متابع';
+        const phone = String(req.body?.phone || '').trim();
+        const password = String(req.body?.password || '');
+
+        if (firstName.length < 2 || !SAFE_NAME_PATTERN.test(firstName)) {
+            return res.status(400).json({ success: false, message: 'أدخل اسماً صحيحاً لمسؤول المتابعة.' });
+        }
+        if (!/^01[0125]\d{8}$/.test(phone)) {
+            return res.status(400).json({ success: false, message: 'أدخل رقم هاتف مصري صحيح مكون من 11 رقماً.' });
+        }
+        if (password.length < 6) {
+            return res.status(400).json({ success: false, message: 'كلمة المرور يجب ألا تقل عن 6 أحرف.' });
+        }
+
+        const existing = await User.findOne({ phone }).lean();
+        if (existing) {
+            return res.status(409).json({ success: false, message: 'رقم الهاتف مسجل بالفعل لحساب آخر.' });
+        }
+
+        const suffix = `${Date.now().toString().slice(-6)}${Math.floor(100 + Math.random() * 900)}`;
+        const coordinator = await User.create({
+            username: `coord_${suffix}`,
+            firstName,
+            lastName,
+            birthDate: new Date('1995-01-01'),
+            phone,
+            nationalId: `9${suffix.padEnd(13, '0').slice(0, 13)}`,
+            governorate: 'القاهرة',
+            grade: 'متابعة',
+            educationType: 'school',
+            password,
+            role: 'coordinator'
+        });
+
+        const safe = coordinator.toObject();
+        delete safe.password;
+        res.status(201).json({ success: true, coordinator: safe, message: 'تم إنشاء حساب مسؤول المتابعة بنجاح.' });
+    } catch (err) {
+        if (err && err.code === 11000) {
+            return res.status(409).json({ success: false, message: 'بيانات الحساب مسجلة بالفعل.' });
+        }
+        next(err);
+    }
+};

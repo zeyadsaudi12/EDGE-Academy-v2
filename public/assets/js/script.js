@@ -1394,7 +1394,9 @@ function handleLogin(event) {
                     window.location.href = 'admin';
                 } else if (data.user.role === 'teacher' || data.user.isTeacherAccount) {
                     window.location.href = 'teacher-dashboard';
-                } else if (data.user.role === 'assistant' || data.user.role === 'teacher') {
+                } else if (data.user.role === 'coordinator') {
+                    window.location.href = 'coordinator';
+                } else if (data.user.role === 'assistant') {
                     window.location.href = 'assistant-hub';
                 } else {
                     showLoginFeedback('تم تسجيل الدخول بنجاح، أهلاً بك!', 'success');
@@ -3601,6 +3603,122 @@ window.addEventListener('click', (e) => {
         document.addEventListener('DOMContentLoaded', mountSearch);
     } else {
         mountSearch();
+    }
+})();
+
+// =========================================================
+// Home Hero Banners Slider (rich teacher & platform ads)
+// =========================================================
+(function initHomeHeroBanners() {
+    function esc(value) {
+        if (typeof escapeCardHtml === 'function') return escapeCardHtml(value);
+        return String(value ?? '').replace(/[&<>"']/g, ch => ({
+            '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+        })[ch]);
+    }
+
+    function safeBannerHref(raw) {
+        const value = String(raw || '').trim();
+        if (!value) return '';
+        if (/^(https?:\/\/|\/|[a-z0-9_-]+(?:\?[^#\s]*)?(?:#[^\s]*)?$)/i.test(value)) return value;
+        return '';
+    }
+
+    async function load() {
+        const section = document.getElementById('homeHeroBannersSection');
+        const track = document.getElementById('homeHeroBannersTrack');
+        const dotsWrap = document.getElementById('homeHeroBannersDots');
+        const prevBtn = document.getElementById('homeBannerPrev');
+        const nextBtn = document.getElementById('homeBannerNext');
+        if (!section || !track) return;
+
+        const base = typeof API_URL !== 'undefined' ? API_URL : '';
+        try {
+            const res = await fetch(`${base}/api/banners`, { cache: 'no-store' });
+            const data = await res.json().catch(() => null);
+            const banners = (data?.success && Array.isArray(data.banners)) ? data.banners : [];
+            if (!banners.length) {
+                section.hidden = true;
+                return;
+            }
+
+            track.innerHTML = banners.map((b, i) => {
+                const imgSrc = b.imagePath
+                    ? (/^(https?:|data:|\/)/i.test(b.imagePath) ? b.imagePath : `/${b.imagePath.replace(/^\.?\//, '')}`)
+                    : '/imges/edge-banner.webp';
+                const href = safeBannerHref(b.link);
+                const hasDetails = Boolean(b.title || b.subtitle || b.badge || b.teacherName || b.grade || href);
+                const ctaLabel = b.ctaText || (b.teacherName ? 'عرض المدرس' : 'التفاصيل');
+                const slideBody = `
+                    <div class="home-banner-slide${i === 0 ? ' active' : ''}" data-slide-index="${i}">
+                        <img class="home-banner-img" src="${esc(imgSrc)}" alt="${esc(b.title || 'إعلان')}" loading="${i === 0 ? 'eager' : 'lazy'}">
+                        ${hasDetails ? `
+                            <div class="home-banner-overlay">
+                                <div class="home-banner-meta">
+                                    ${b.badge ? `<span class="home-banner-badge">${esc(b.badge)}</span>` : ''}
+                                    ${b.teacherName ? `<span class="home-banner-chip"><i class="fas fa-chalkboard-user" aria-hidden="true"></i> ${esc(b.teacherName)}</span>` : ''}
+                                    ${b.grade ? `<span class="home-banner-chip"><i class="fas fa-graduation-cap" aria-hidden="true"></i> ${esc(b.grade)}</span>` : ''}
+                                </div>
+                                ${b.title ? `<h3 class="home-banner-title">${esc(b.title)}</h3>` : ''}
+                                ${b.subtitle ? `<p class="home-banner-subtitle">${esc(b.subtitle)}</p>` : ''}
+                                ${href ? `<a class="edge-button edge-button--primary btn-fill home-banner-cta" href="${esc(href)}">${esc(ctaLabel)} <i class="fas fa-arrow-left" aria-hidden="true"></i></a>` : ''}
+                            </div>
+                        ` : ''}
+                    </div>
+                `;
+                return slideBody;
+            }).join('');
+
+            section.hidden = false;
+
+            const slides = Array.from(track.querySelectorAll('.home-banner-slide'));
+            let current = 0;
+            let timer = null;
+
+            const show = idx => {
+                current = (idx + slides.length) % slides.length;
+                slides.forEach((s, i) => s.classList.toggle('active', i === current));
+                dotsWrap?.querySelectorAll('button').forEach((d, i) => d.classList.toggle('active', i === current));
+            };
+
+            if (slides.length <= 1) {
+                if (prevBtn) prevBtn.hidden = true;
+                if (nextBtn) nextBtn.hidden = true;
+                if (dotsWrap) dotsWrap.hidden = true;
+                return;
+            }
+
+            if (prevBtn) prevBtn.hidden = false;
+            if (nextBtn) nextBtn.hidden = false;
+            if (dotsWrap) {
+                dotsWrap.hidden = false;
+                dotsWrap.innerHTML = slides.map((_, i) =>
+                    `<button type="button" class="${i === 0 ? 'active' : ''}" aria-label="الإعلان ${i + 1}"></button>`
+                ).join('');
+                dotsWrap.querySelectorAll('button').forEach((dot, i) => {
+                    dot.addEventListener('click', () => show(i));
+                });
+            }
+
+            prevBtn?.addEventListener('click', () => show(current - 1));
+            nextBtn?.addEventListener('click', () => show(current + 1));
+
+            const startAuto = () => {
+                clearInterval(timer);
+                timer = setInterval(() => show(current + 1), 5500);
+            };
+            section.addEventListener('mouseenter', () => clearInterval(timer));
+            section.addEventListener('mouseleave', startAuto);
+            startAuto();
+        } catch (_) {
+            section.hidden = true;
+        }
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', load);
+    } else {
+        load();
     }
 })();
 

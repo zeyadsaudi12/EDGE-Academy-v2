@@ -24,7 +24,7 @@ const userSchema = new mongoose.Schema({
     balance: { type: Number, default: 0 },
     // Legacy field retained for existing records; content purchases use the wallet.
     contentPoints: { type: Number, default: 0, min: 0 },
-    role: { type: String, enum: ['student', 'admin', 'teacher', 'assistant'], default: 'student' },
+    role: { type: String, enum: ['student', 'admin', 'teacher', 'assistant', 'coordinator'], default: 'student' },
     // True only for the private account created for the teacher himself.  It
     // keeps that account distinct from the attendance assistant account.
     isTeacherAccount: { type: Boolean, default: false },

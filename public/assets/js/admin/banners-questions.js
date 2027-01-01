@@ -13,9 +13,14 @@
 
             async function uploadBanner() {
                 const fileInput = document.getElementById('banner-image-file');
-                const title = document.getElementById('banner-title').value.trim();
-                const link = document.getElementById('banner-link').value.trim();
-                const order = document.getElementById('banner-order').value;
+                const title = (document.getElementById('banner-title')?.value || '').trim();
+                const subtitle = (document.getElementById('banner-subtitle')?.value || '').trim();
+                const badge = (document.getElementById('banner-badge')?.value || '').trim();
+                const teacherName = (document.getElementById('banner-teacher')?.value || '').trim();
+                const grade = (document.getElementById('banner-grade')?.value || '').trim();
+                const ctaText = (document.getElementById('banner-cta-text')?.value || '').trim();
+                const link = (document.getElementById('banner-link')?.value || '').trim();
+                const order = document.getElementById('banner-order')?.value || '0';
 
                 if (!fileInput.files || !fileInput.files[0]) {
                     toast('يرجى اختيار صورة', 'error'); return;
@@ -24,20 +29,29 @@
                 const formData = new FormData();
                 formData.append('image', fileInput.files[0]);
                 formData.append('title', title);
+                formData.append('subtitle', subtitle);
+                formData.append('badge', badge);
+                formData.append('teacherName', teacherName);
+                formData.append('grade', grade);
+                formData.append('ctaText', ctaText);
                 formData.append('link', link);
                 formData.append('order', order);
 
                 try {
                     toast('جاري رفع الإعلان...', 'info');
-                    const res = await fetch(`${API}/api/banners`, { method: 'POST', body: formData });
+                    const res = await fetch(`${API}/api/banners`, { method: 'POST', credentials: 'include', body: formData });
                     const d = await res.json();
                     if (d.success) {
                         toast('تم رفع الإعلان بنجاح ✅', 'success');
                         fileInput.value = '';
-                        document.getElementById('banner-title').value = '';
-                        document.getElementById('banner-link').value = '';
-                        document.getElementById('banner-order').value = '0';
-                        document.getElementById('banner-preview-box').style.display = 'none';
+                        ['banner-title', 'banner-subtitle', 'banner-badge', 'banner-teacher', 'banner-grade', 'banner-cta-text', 'banner-link'].forEach(id => {
+                            const el = document.getElementById(id);
+                            if (el) el.value = '';
+                        });
+                        const orderEl = document.getElementById('banner-order');
+                        if (orderEl) orderEl.value = '0';
+                        const previewBox = document.getElementById('banner-preview-box');
+                        if (previewBox) previewBox.style.display = 'none';
                         loadAdminBanners();
                     } else {
                         toast('خطأ: ' + d.message, 'error');
@@ -134,17 +148,21 @@
                         container.innerHTML = '<p style="color:var(--txt3); text-align:center; padding: 30px 0;">لا توجد إعلانات حالياً</p>';
                         return;
                     }
+                    const esc = s => String(s ?? '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch]);
                     container.innerHTML = d.banners.map(b => {
                         const bImg = (b.imagePath && (b.imagePath.startsWith('http') || b.imagePath.startsWith('data:'))) ? b.imagePath : (b.imagePath ? (API + (b.imagePath.startsWith('/') ? '' : '/') + b.imagePath) : 'imges/man.webp');
+                        const metaParts = [b.badge, b.teacherName, b.grade].filter(Boolean).map(esc).join(' · ');
                         return `
                         <div style="display:flex; align-items:center; gap:12px; background:var(--bg3); border:1px solid var(--border2); border-radius:10px; padding:10px; overflow:hidden;">
-                            <img src="${bImg}" alt="" style="width:90px; height:60px; object-fit:cover; border-radius:7px; flex-shrink:0; background:#222;" onerror="this.src='imges/man.webp'">
+                            <img src="${esc(bImg)}" alt="" style="width:96px; height:64px; object-fit:cover; border-radius:7px; flex-shrink:0; background:#222;" onerror="this.src='imges/man.webp'">
                             <div style="flex:1; min-width:0;">
-                                <div style="font-weight:700; font-size:13px; color:var(--txt); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${b.title || '(بدون عنوان)'}</div>
-                                ${b.link ? `<div style="font-size:11px; color:var(--teal); margin-top:3px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${b.link}</div>` : ''}
-                                <div style="font-size:11px; color:var(--txt3); margin-top:2px;">الترتيب: ${b.order}</div>
+                                <div style="font-weight:700; font-size:13px; color:var(--txt); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${esc(b.title || '(بدون عنوان)')}</div>
+                                ${metaParts ? `<div style="font-size:11px; color:var(--blue, #3d8ef0); margin-top:2px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${metaParts}</div>` : ''}
+                                ${b.subtitle ? `<div style="font-size:11px; color:var(--txt2); margin-top:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${esc(b.subtitle)}</div>` : ''}
+                                ${b.link ? `<div style="font-size:11px; color:var(--teal); margin-top:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${esc(b.ctaText ? `${b.ctaText}: ` : '')}${esc(b.link)}</div>` : ''}
+                                <div style="font-size:11px; color:var(--txt3); margin-top:2px;">الترتيب: ${Number(b.order) || 0}</div>
                             </div>
-                            <button onclick="deleteBanner('${b._id}')" style="background:rgba(230,57,70,0.12); border:1px solid rgba(230,57,70,0.3); color:#ff6b6b; border-radius:7px; padding:6px 10px; cursor:pointer; font-size:13px; flex-shrink:0;">
+                            <button onclick="deleteBanner('${esc(b._id)}')" style="background:rgba(230,57,70,0.12); border:1px solid rgba(230,57,70,0.3); color:#ff6b6b; border-radius:7px; padding:6px 10px; cursor:pointer; font-size:13px; flex-shrink:0;">
                                 <i class="ti ti-trash"></i>
                             </button>
                         </div>

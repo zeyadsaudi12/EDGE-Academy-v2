@@ -28,16 +28,21 @@ exports.getAllBanners = async (req, res, next) => {
 
 exports.createBanner = async (req, res, next) => {
     try {
-        const { title, link, order } = req.body;
+        const { title, subtitle, badge, teacherName, grade, ctaText, link, order } = req.body;
         // req.file.path = Cloudinary URL بعد الرفع عبر multer-storage-cloudinary
         const imagePath = req.file ? req.file.path : req.body.imagePath;
         if (!imagePath) return res.status(400).json({ success: false, message: 'الصورة مطلوبة' });
         
         const banner = new Banner({ 
             imagePath,   // Cloudinary URL مثل: https://res.cloudinary.com/...
-            title: title || '', 
-            link: link || '', 
-            order: parseInt(order) || 0 
+            title: String(title || '').trim(),
+            subtitle: String(subtitle || '').trim(),
+            badge: String(badge || '').trim(),
+            teacherName: String(teacherName || '').trim(),
+            grade: String(grade || '').trim(),
+            ctaText: String(ctaText || '').trim(),
+            link: String(link || '').trim(), 
+            order: parseInt(order, 10) || 0 
         });
         await banner.save();
         res.status(201).json({ success: true, banner });

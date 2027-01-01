@@ -10,6 +10,8 @@ const staffRoles = allowRoles('admin', 'teacher', 'assistant');
 router.post('/grant-attendance', authenticate, staffRoles, userController.registerAttendance);
 router.post('/sync-attendance', authenticate, staffRoles, userController.syncOfflineAttendance);
 
+router.get('/coordinators', authenticate, allowRoles('admin'), userController.listCoordinators);
+router.post('/coordinators', authenticate, allowRoles('admin'), userController.createCoordinator);
 router.get('/', authenticate, allowRoles('admin'), userController.getAllUsers);
 router.get('/:id', authenticate, ownUserOr('admin'), userController.getUserById);
 router.delete('/:id', authenticate, allowRoles('admin'), userController.deleteUser);

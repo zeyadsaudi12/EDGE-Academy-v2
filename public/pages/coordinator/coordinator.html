@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <script>try{var t=localStorage.getItem('theme');if(t!=='dark'&&t!=='light')t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.dataset.initialTheme=t;document.documentElement.style.backgroundColor=t==='dark'?'#0d1526':'#f0f4ff';document.documentElement.style.colorScheme=t}catch(e){}</script>
+    <link rel="icon" type="image/png" sizes="512x512" href="/imges/edge-tab-light.png?v=20261205-v3">
+    <link rel="icon" type="image/png" sizes="512x512" media="(prefers-color-scheme: dark)" href="/imges/edge-tab-dark.png?v=20261205-v3">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>بوابة متابعة الطلاب | EDGE Academy</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="/css/pages/coordinator/coordinator.css?v=20270101-v1">
+</head>
+
+<body class="coordinator-page">
+    <script>if(document.documentElement.dataset.initialTheme==='dark')document.body.classList.add('dark-mode')</script>
+
+    <header class="coord-header">
+        <div class="coord-header-inner">
+            <div class="coord-brand">
+                <img src="/imges/logo-light-mode.png" alt="EDGE Academy" class="coord-logo coord-logo-light">
+                <img src="/imges/logo-dark-mode.png" alt="EDGE Academy" class="coord-logo coord-logo-dark">
+                <span class="coord-badge"><i class="fas fa-users-viewfinder" aria-hidden="true"></i> بوابة متابعة الطلاب</span>
+            </div>
+            <div class="coord-header-actions">
+                <span class="coord-user-chip" id="coordUserName"><i class="fas fa-user-shield" aria-hidden="true"></i> مسؤول المتابعة</span>
+                <button type="button" class="coord-icon-btn" id="coordThemeToggle" aria-label="تبديل المظهر" title="تبديل المظهر">
+                    <i class="fas fa-moon" aria-hidden="true"></i>
+                </button>
+                <button type="button" class="coord-logout-btn" id="coordLogoutBtn">
+                    <i class="fas fa-right-from-bracket" aria-hidden="true"></i>
+                    <span>خروج</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="coord-main">
+        <section class="coord-hero">
+            <div>
+                <h1>دليل طلاب المعلمين</h1>
+                <p>اختر المعلم لعرض جميع طلابه مصنّفين تلقائياً حسب المرحلة الدراسية مع الاسم الكامل ورقم الموبايل.</p>
+            </div>
+            <div class="coord-export-actions">
+                <button type="button" class="coord-btn coord-btn--secondary" id="coordPrintBtn" disabled>
+                    <i class="fas fa-print" aria-hidden="true"></i> طباعة
+                </button>
+                <button type="button" class="coord-btn coord-btn--primary" id="coordExportCsvBtn" disabled>
+                    <i class="fas fa-file-csv" aria-hidden="true"></i> تصدير CSV
+                </button>
+            </div>
+        </section>
+
+        <section class="coord-controls-card">
+            <div class="coord-control-group coord-control-group--teacher">
+                <label for="coordTeacherSelect"><i class="fas fa-chalkboard-user" aria-hidden="true"></i> اختر المعلم</label>
+                <select id="coordTeacherSelect">
+                    <option value="">جاري تحميل قائمة المعلمين...</option>
+                </select>
+            </div>
+            <div class="coord-control-group coord-control-group--search">
+                <label for="coordSearchInput"><i class="fas fa-search" aria-hidden="true"></i> بحث باسم الطالب أو رقم الموبايل</label>
+                <input type="search" id="coordSearchInput" placeholder="اكتب اسم الطالب أو رقم هاتفه..." disabled>
+            </div>
+        </section>
+
+        <section class="coord-kpis" id="coordKpis" hidden>
+            <article class="coord-kpi">
+                <span class="coord-kpi-icon coord-kpi-icon--blue"><i class="fas fa-users" aria-hidden="true"></i></span>
+                <div><strong id="coordTotalStudents">0</strong><small>إجمالي طلاب المعلم</small></div>
+            </article>
+            <article class="coord-kpi">
+                <span class="coord-kpi-icon coord-kpi-icon--green"><i class="fas fa-layer-group" aria-hidden="true"></i></span>
+                <div><strong id="coordTotalGrades">0</strong><small>عدد المراحل الدراسية</small></div>
+            </article>
+            <article class="coord-kpi">
+                <span class="coord-kpi-icon coord-kpi-icon--gold"><i class="fas fa-filter" aria-hidden="true"></i></span>
+                <div><strong id="coordFilteredCount">0</strong><small>الطلاب المعروضون</small></div>
+            </article>
+        </section>
+
+        <div class="coord-grade-pills" id="coordGradePills" hidden></div>
+
+        <section id="coordResults" class="coord-results">
+            <div class="coord-empty">
+                <i class="fas fa-chalkboard-user" aria-hidden="true"></i>
+                <h3>اختر معلماً لبدء عرض الطلاب</h3>
+                <p>سيتم عرض جميع طلاب المعلم المختار مرتبين ومصنّفين حسب المرحلة الدراسية.</p>
+            </div>
+        </section>
+    </main>
+
+    <div class="coord-toast" id="coordToast" role="status" aria-live="polite"></div>
+
+    <script src="/js/pages/coordinator/coordinator.js?v=20270101-v1" defer></script>
+</body>
+
+</html>

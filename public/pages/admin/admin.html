@@ -208,6 +208,9 @@
                 <button class="nav-item" onclick="showSection('banners', this)">
                     <i class="ti ti-photo"></i> إعلانات الهيرو
                 </button>
+                <button class="nav-item" onclick="showSection('coordinators', this)">
+                    <i class="ti ti-users-group"></i> حسابات المتابعة
+                </button>
                 <button class="nav-item" onclick="showSection('ai-assistant', this); loadChatKnowledge(); loadRagFiles();">
                     <i class="ti ti-robot"></i> معرفة المساعد الذكي
                 </button>
@@ -2279,11 +2282,35 @@
                                 </div>
                                 <div class="form-field">
                                     <label>عنوان الإعلان (اختياري)</label>
-                                    <input type="text" id="banner-title" placeholder="مثال: تسجيل الآن للعام الدراسي 2025/2026">
+                                    <input type="text" id="banner-title" placeholder="مثال: مراجعة ليلة الامتحان في الفيزياء">
+                                </div>
+                                <div class="form-field">
+                                    <label>وصف قصير للإعلان (اختياري)</label>
+                                    <textarea id="banner-subtitle" rows="2" placeholder="مثال: شرح شامل وحل أهم الأسئلة والامتحانات المتوقعة"></textarea>
+                                </div>
+                                <div class="form-row">
+                                    <div class="form-field">
+                                        <label>شارة الإعلان (اختياري)</label>
+                                        <input type="text" id="banner-badge" placeholder="مثال: جديد / عرض خاص">
+                                    </div>
+                                    <div class="form-field">
+                                        <label>اسم المدرس (اختياري)</label>
+                                        <input type="text" id="banner-teacher" placeholder="مثال: أ. محمد أحمد">
+                                    </div>
+                                </div>
+                                <div class="form-row">
+                                    <div class="form-field">
+                                        <label>المرحلة الدراسية (اختياري)</label>
+                                        <input type="text" id="banner-grade" placeholder="مثال: الصف الثالث الثانوي">
+                                    </div>
+                                    <div class="form-field">
+                                        <label>نص الزر (اختياري)</label>
+                                        <input type="text" id="banner-cta-text" placeholder="مثال: اشترك الآن">
+                                    </div>
                                 </div>
                                 <div class="form-field">
                                     <label>رابط عند الضغط (اختياري)</label>
-                                    <input type="text" id="banner-link" placeholder="https://...">
+                                    <input type="text" id="banner-link" placeholder="مثال: teacher-profile?id=... أو https://...">
                                 </div>
                                 <div class="form-field">
                                     <label>الترتيب</label>
@@ -2301,11 +2328,61 @@
                                 <h3><i class="ti ti-photo-search"></i> الإعلانات الحالية</h3>
                                 <p>البانرات المعروضة على الصفحة الرئيسية</p>
                             </div>
-                            <div class="form-body" id="banners-list" style="display:flex; flex-direction:column; gap:14px; max-height: 480px; overflow-y: auto;">
+                            <div class="form-body" id="banners-list" style="display:flex; flex-direction:column; gap:14px; max-height: 540px; overflow-y: auto;">
                                 <p style="color:var(--txt3); text-align:center; padding: 30px 0;">جاري تحميل الإعلانات...</p>
                             </div>
                         </div>
 
+                    </div>
+                </div>
+
+                <!-- ===== COORDINATORS SECTION ===== -->
+                <div id="section-coordinators" class="section" style="padding: 28px 32px;">
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 24px; align-items: start;">
+                        <div class="form-card">
+                            <div class="form-header">
+                                <h3><i class="ti ti-user-plus"></i> إنشاء حساب متابعة جديد</h3>
+                                <p>يدخل هذا الحساب مباشرة إلى <a href="/coordinator" target="_blank" style="color:var(--blue, #3d8ef0);">بوابة متابعة الطلاب</a> فقط لاختيار المعلم وعرض طلابه مصنّفين حسب المرحلة.</p>
+                            </div>
+                            <div class="form-body">
+                                <div class="form-row">
+                                    <div class="form-field">
+                                        <label>الاسم الأول *</label>
+                                        <input type="text" id="coord-first-name" placeholder="مثال: أحمد">
+                                    </div>
+                                    <div class="form-field">
+                                        <label>اسم العائلة</label>
+                                        <input type="text" id="coord-last-name" placeholder="مثال: محمود">
+                                    </div>
+                                </div>
+                                <div class="form-field">
+                                    <label>رقم الموبايل (لتسجيل الدخول) *</label>
+                                    <input type="tel" id="coord-phone" placeholder="010xxxxxxxx" dir="ltr">
+                                </div>
+                                <div class="form-field">
+                                    <label>كلمة المرور *</label>
+                                    <input type="password" id="coord-password" placeholder="6 أحرف على الأقل" dir="ltr">
+                                </div>
+                                <button class="edge-button edge-button--primary btn-primary" style="width:100%; margin-top: 8px;" onclick="createCoordinatorAccount()">
+                                    <i class="ti ti-user-plus"></i> إنشاء الحساب
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="form-card">
+                            <div class="form-header" style="display:flex; align-items:center; justify-content:space-between; gap:12px;">
+                                <div>
+                                    <h3><i class="ti ti-users-group"></i> حسابات المتابعة الحالية</h3>
+                                    <p>الحسابات التي تملك صلاحية عرض دليل طلاب المعلمين</p>
+                                </div>
+                                <a href="/coordinator" target="_blank" class="topbar-btn" style="text-decoration:none; white-space:nowrap;">
+                                    <i class="ti ti-external-link"></i> فتح البوابة
+                                </a>
+                            </div>
+                            <div class="form-body" id="coordinators-list" style="display:flex; flex-direction:column; gap:12px;">
+                                <p style="color:var(--txt3); text-align:center; padding: 24px 0;">جاري تحميل الحسابات...</p>
+                            </div>
+                        </div>
                     </div>
                 </div>
         

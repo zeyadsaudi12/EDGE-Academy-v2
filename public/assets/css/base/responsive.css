@@ -938,6 +938,193 @@ body.dark-mode:not(.auth-body) > header .header-center {
 }
 
 /* =========================================================
+ * 6. Home Hero Banners Carousel (rich teacher & platform ads)
+ * ========================================================= */
+.home-banners-section {
+    max-width: 1280px;
+    margin: 22px auto 8px;
+    padding: 0 clamp(14px, 3vw, 24px);
+}
+
+.home-banners-shell {
+    position: relative;
+    border-radius: 22px;
+    overflow: hidden;
+    border: 1px solid rgba(26, 107, 219, 0.16);
+    background: #0d1526;
+    box-shadow: 0 16px 38px rgba(15, 23, 42, 0.16);
+}
+
+.home-banners-track {
+    position: relative;
+    aspect-ratio: 16 / 6;
+    min-height: 240px;
+    max-height: 440px;
+    width: 100%;
+}
+
+.home-banner-slide {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.45s ease;
+}
+
+.home-banner-slide.active {
+    opacity: 1;
+    pointer-events: auto;
+    z-index: 1;
+}
+
+.home-banner-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.home-banner-overlay {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    align-items: flex-start;
+    gap: 10px;
+    padding: clamp(18px, 3.5vw, 38px);
+    background: linear-gradient(90deg, rgba(10, 18, 34, 0.25) 0%, rgba(10, 18, 34, 0.78) 65%, rgba(10, 18, 34, 0.92) 100%);
+    color: #ffffff;
+    text-align: right;
+}
+
+.home-banner-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+}
+
+.home-banner-badge {
+    padding: 4px 12px;
+    border-radius: 999px;
+    background: #00b894;
+    color: #ffffff;
+    font-size: 0.76rem;
+    font-weight: 800;
+}
+
+.home-banner-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 11px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.14);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    backdrop-filter: blur(8px);
+    color: #eef5ff;
+    font-size: 0.76rem;
+    font-weight: 700;
+}
+
+.home-banner-title {
+    margin: 0;
+    font-size: clamp(1.2rem, 2.8vw, 2rem);
+    font-weight: 900;
+    line-height: 1.3;
+    max-width: 680px;
+    color: #ffffff;
+}
+
+.home-banner-subtitle {
+    margin: 0;
+    font-size: clamp(0.84rem, 1.4vw, 1rem);
+    color: rgba(232, 239, 254, 0.9);
+    max-width: 620px;
+    line-height: 1.65;
+}
+
+.home-banner-cta {
+    margin-top: 4px;
+    display: inline-flex !important;
+    align-items: center;
+    gap: 8px;
+    text-decoration: none;
+}
+
+.home-banners-nav {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, 0.26);
+    background: rgba(13, 21, 38, 0.62);
+    backdrop-filter: blur(8px);
+    color: #ffffff;
+    cursor: pointer;
+    display: grid;
+    place-items: center;
+    z-index: 3;
+    transition: background 0.2s ease;
+}
+
+.home-banners-nav:hover {
+    background: rgba(26, 107, 219, 0.88);
+}
+
+.home-banners-nav--prev { right: 14px; }
+.home-banners-nav--next { left: 14px; }
+
+.home-banners-dots {
+    position: absolute;
+    bottom: 12px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    gap: 7px;
+    z-index: 3;
+}
+
+.home-banners-dots button {
+    width: 9px;
+    height: 9px;
+    border-radius: 999px;
+    border: 0;
+    padding: 0;
+    background: rgba(255, 255, 255, 0.42);
+    cursor: pointer;
+    transition: width 0.2s ease, background 0.2s ease;
+}
+
+.home-banners-dots button.active {
+    width: 24px;
+    background: #3d8ef0;
+}
+
+@media (max-width: 768px) {
+    .home-banners-track {
+        aspect-ratio: 16 / 10;
+        min-height: 220px;
+    }
+
+    .home-banners-nav {
+        width: 32px;
+        height: 32px;
+        font-size: 0.82rem;
+    }
+
+    .home-banner-subtitle {
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+    }
+}
+
+/* =========================================================
  * 6. Accessibility & Print
  * ========================================================= */
 @media (prefers-reduced-motion: reduce) {
