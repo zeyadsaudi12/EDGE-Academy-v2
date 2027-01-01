@@ -344,7 +344,7 @@ a.edge-btn,
 /* =========================================================
  * 5.5 Unified Wide Rounded Navbar (All Platform Pages)
  * ========================================================= */
-body:not(.auth-body) {
+body:not(.auth-body):not(.admin-dashboard-page) {
     padding-top: 92px;
 }
 
@@ -399,7 +399,7 @@ body.dark-mode:not(.auth-body) > header .header-center {
 }
 
 @media (max-width: 992px) {
-    body:not(.auth-body) {
+    body:not(.auth-body):not(.admin-dashboard-page) {
         padding-top: 74px !important;
     }
 
@@ -479,7 +479,7 @@ body.dark-mode:not(.auth-body) > header .header-center {
 }
 
 @media (max-width: 768px) {
-    body:not(.auth-body):not(.secure-video-page):not(.support-page):not(.teacher-dashboard-page) {
+    body:not(.auth-body):not(.admin-dashboard-page):not(.secure-video-page):not(.support-page):not(.teacher-dashboard-page) {
         padding-top: calc(74px + env(safe-area-inset-top)) !important;
     }
 

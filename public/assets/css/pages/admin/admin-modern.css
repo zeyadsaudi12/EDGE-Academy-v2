@@ -1739,3 +1739,120 @@ body {
 }
 .admin-nav-group[open] > summary::after { transform: rotate(225deg); }
 .admin-nav-group > summary:focus-visible { outline: 2px solid var(--accent, #3989ef); }
+
+/* =========================================================
+ * Dedicated Admin Command Bar (distinct from student navbar)
+ * ========================================================= */
+body.admin-dashboard-page {
+    padding-top: 68px !important;
+    margin: 0 !important;
+}
+
+body.admin-dashboard-page #adminNavbar.masar-navbar {
+    position: fixed !important;
+    top: 0 !important;
+    left: 0 !important;
+    right: 0 !important;
+    width: 100% !important;
+    height: 68px !important;
+    min-height: 68px !important;
+    padding: 0 22px !important;
+    margin: 0 !important;
+    border-radius: 0 !important;
+    border: 0 !important;
+    border-top: 2px solid #3d8ef0 !important;
+    border-bottom: 1px solid rgba(61, 142, 240, 0.22) !important;
+    background: linear-gradient(90deg, rgba(11, 19, 34, 0.97) 0%, rgba(16, 28, 49, 0.97) 100%) !important;
+    backdrop-filter: blur(18px) !important;
+    -webkit-backdrop-filter: blur(18px) !important;
+    box-shadow: 0 8px 28px rgba(0, 0, 0, 0.32) !important;
+    z-index: 1000 !important;
+    box-sizing: border-box !important;
+}
+
+body.admin-dashboard-page.light-mode #adminNavbar.masar-navbar {
+    background: rgba(255, 255, 255, 0.97) !important;
+    border-top: 2px solid #1a6bdb !important;
+    border-bottom: 1px solid rgba(26, 107, 219, 0.16) !important;
+    box-shadow: 0 6px 22px rgba(15, 23, 42, 0.08) !important;
+}
+
+body.admin-dashboard-page #adminNavbar .masar-nav-inner {
+    height: 100% !important;
+    max-width: none !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 16px !important;
+}
+
+body.admin-dashboard-page #adminNavbar .masar-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 12px;
+    border-radius: 8px;
+    font-size: 0.78rem;
+    font-weight: 800;
+    color: #93c5fd;
+    background: rgba(61, 142, 240, 0.14);
+    border: 1px solid rgba(61, 142, 240, 0.28);
+}
+
+body.admin-dashboard-page.light-mode #adminNavbar .masar-badge {
+    color: #1a6bdb;
+    background: rgba(26, 107, 219, 0.08);
+    border-color: rgba(26, 107, 219, 0.2);
+}
+
+body.admin-dashboard-page .sidebar {
+    top: 68px !important;
+    bottom: 0 !important;
+    height: calc(100dvh - 68px) !important;
+    z-index: 950 !important;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(61, 142, 240, 0.35) transparent;
+}
+
+body.admin-dashboard-page .sidebar::-webkit-scrollbar {
+    width: 6px;
+}
+
+body.admin-dashboard-page .sidebar::-webkit-scrollbar-thumb {
+    background: rgba(61, 142, 240, 0.35);
+    border-radius: 999px;
+}
+
+body.admin-dashboard-page .sidebar::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+body.admin-dashboard-page .sidebar::-webkit-scrollbar-button {
+    display: none;
+    height: 0;
+}
+
+body.admin-dashboard-page .topbar {
+    top: 68px !important;
+}
+
+@media (max-width: 768px) {
+    body.admin-dashboard-page {
+        padding-top: 62px !important;
+    }
+
+    body.admin-dashboard-page #adminNavbar.masar-navbar {
+        height: 62px !important;
+        min-height: 62px !important;
+        padding: 0 12px !important;
+    }
+
+    body.admin-dashboard-page .sidebar {
+        top: 62px !important;
+        height: calc(100dvh - 62px) !important;
+    }
+
+    body.admin-dashboard-page .topbar {
+        top: 62px !important;
+    }
+}
