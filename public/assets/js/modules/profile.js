@@ -501,9 +501,14 @@ document.addEventListener('DOMContentLoaded', () => {
 // Overview dashboard data: subscriptions, academic progress, and profile edits.
 window.EdgeProfileOverview = (function () {
     let student = null;
-    let catalogue = { courses: [], videos: [], results: [] };
+    let catalogue = { courses: [], lectures: [], results: [] };
     let activitySnapshot = null;
-    const byId = items => new Map(items.map(item => [String(item._id), item]));
+    const byId = items => new Map((Array.isArray(items) ? items : []).filter(item => item && item._id != null).map(item => [String(item._id), item]));
+    const entryId = entry => {
+        if (!entry) return '';
+        if (typeof entry === 'string') return entry;
+        return String(entry.courseId?._id || entry.courseId || entry.videoId?._id || entry.videoId || entry._id || '');
+    };
     const escape = value => {
         const node = document.createElement('span');
         node.textContent = String(value ?? '');
@@ -515,21 +520,29 @@ window.EdgeProfileOverview = (function () {
     };
     const percentage = (value, total) => total ? Math.round(value / total * 100) : 0;
     function renderCourseRows() {
+        const lectures = Array.isArray(catalogue.lectures) ? catalogue.lectures : (Array.isArray(catalogue.videos) ? catalogue.videos : []);
         const courseMap = byId(catalogue.courses);
-        const watchedSet = activitySnapshot?.watched || new Set((student?.watchedVideos || []).map(entry => String(entry.videoId?._id || entry.videoId || entry._id || '')));
+        const videoMap = byId(lectures);
         const videosByCourse = new Map();
-        catalogue.videos.forEach(video => {
-            const courseId = String(video.courseId?._id || video.courseId || '');
+        lectures.forEach(video => {
+            const courseId = String(video?.courseId?._id || video?.courseId || '');
             if (!courseId) return;
             if (!videosByCourse.has(courseId)) videosByCourse.set(courseId, []);
             videosByCourse.get(courseId).push(video);
         });
-        const subscriptions = (student?.subscribedCourses || []).map(entry => typeof entry === 'string' ? { courseId: entry } : entry);
-        const watched = new Set([...(activitySnapshot?.watched || [])].map(String));
-        const courses = subscriptions.map(entry => courseMap.get(String(entry.courseId?._id || entry.courseId || entry._id || ''))).filter(Boolean);
+        const rawWatched = activitySnapshot?.watched instanceof Set
+            ? [...activitySnapshot.watched]
+            : (Array.isArray(student?.watchedVideos) ? student.watchedVideos.map(entryId) : []);
+        const watched = new Set(rawWatched.map(String).filter(Boolean));
+        const subscriptions = (Array.isArray(student?.subscribedCourses) ? student.subscribedCourses : [])
+            .filter(Boolean)
+            .map(entry => typeof entry === 'string' ? { courseId: entry } : entry);
+        const courses = subscriptions.map(entry => courseMap.get(entryId(entry))).filter(Boolean);
         setText('overviewCourseCount', String(courses.length));
         setText('sidebarCourseCount', String(courses.length));
-        setText('overviewLectureCount', String((student?.subscribedVideos || []).length));
+        const videoEntries = (Array.isArray(student?.subscribedVideos) ? student.subscribedVideos : [])
+            .filter(Boolean)
+            .map(entry => typeof entry === 'string' ? { videoId: entry } : entry);
         const courseContainer = document.getElementById('studentCoursesList');
         if (courseContainer) courseContainer.innerHTML = courses.length ? courses.map(course => {
             const lessons = videosByCourse.get(String(course._id)) || [];
@@ -537,30 +550,33 @@ window.EdgeProfileOverview = (function () {
             const courseProgress = percentage(watchedCount, lessons.length);
             return `<a class="overview-course-row" href="course-view?id=${encodeURIComponent(course._id)}"><span class="overview-course-thumb"><i class="fas fa-book-open"></i></span><span class="overview-course-row-copy"><b>${escape(course.title || 'كورس دراسي')}</b><small>${escape(course.subject || 'كورس مشترك به')} · ${escape(course.teacherName || 'EDGE Academy')}</small><i class="overview-course-progress"><span style="width:${courseProgress}%"></span></i></span><span class="overview-course-percent">${courseProgress}%</span></a>`;
         }).join('') : '<div class="overview-empty-card"><i class="fas fa-book-open"></i><b>لسه مفيش كورسات مسجل بها</b><a href="courses">استكشف الكورسات</a></div>';
-        const videoEntries = (student?.subscribedVideos || []).map(entry => typeof entry === 'string' ? { videoId: entry } : entry);
-        const videoMap = byId(catalogue.videos);
-        const latest = [...subscriptions].sort((a, b) => (Date.parse(b.purchasedAt) || 0) - (Date.parse(a.purchasedAt) || 0))[0];
-        const latestCourse = latest && courseMap.get(String(latest.courseId?._id || latest.courseId || latest._id || ''));
-        const latestVideoEntry = [...videoEntries].sort((a, b) => (Date.parse(b.purchasedAt || b.activatedAt) || 0) - (Date.parse(a.purchasedAt || a.activatedAt) || 0))[0];
-        const latestVideo = latestVideoEntry && videoMap.get(String(latestVideoEntry.videoId?._id || latestVideoEntry.videoId || latestVideoEntry._id || ''));
+        const latest = [...subscriptions].sort((a, b) => (Date.parse(b?.purchasedAt) || 0) - (Date.parse(a?.purchasedAt) || 0))[0];
+        const latestCourse = latest ? courseMap.get(entryId(latest)) : null;
+        const latestVideoEntry = [...videoEntries].sort((a, b) => (Date.parse(b?.purchasedAt || b?.activatedAt) || 0) - (Date.parse(a?.purchasedAt || a?.activatedAt) || 0))[0];
+        const latestVideo = latestVideoEntry ? videoMap.get(entryId(latestVideoEntry)) : null;
         const latestTime = Date.parse(latest?.purchasedAt) || 0;
         const latestVideoTime = Date.parse(latestVideoEntry?.purchasedAt || latestVideoEntry?.activatedAt) || 0;
-        const latestTitle = latestVideoTime > latestTime && latestVideo ? latestVideo.title : latestCourse?.title;
-        setText('overviewLatestTitle', latestTitle || 'لا توجد اشتراكات حتى الآن');
-        setText('overviewLatestMeta', latestTitle ? (latestVideoTime > latestTime ? 'محاضرة مفعّلة' : `كورس · ${latestCourse.teacherName || 'EDGE Academy'}`) : 'ابدأ باستكشاف الكورسات والمحاضرات');
+        const useVideo = Boolean(latestVideo && (latestVideoTime > latestTime || !latestCourse));
+        const latestTitle = useVideo ? latestVideo.title : latestCourse?.title;
+        const isPending = Boolean(activitySnapshot?.pending?.has('courses') || activitySnapshot?.pending?.has('lectures'));
+        setText('overviewLatestTitle', latestTitle || (isPending ? 'جاري تحميل اشتراكاتك...' : 'لا توجد اشتراكات حتى الآن'));
+        setText('overviewLatestMeta', latestTitle
+            ? (useVideo ? 'محاضرة مفعّلة' : `كورس · ${latestCourse?.teacherName || 'EDGE Academy'}`)
+            : (isPending ? 'الكورسات والمحاضرات' : 'ابدأ باستكشاف الكورسات والمحاضرات'));
         const subscriptionContainer = document.getElementById('studentSubscriptionsList');
-        const rows = subscriptions.map(entry => {
-            const id = String(entry.courseId?._id || entry.courseId || entry._id || '');
+        const rows = [];
+        subscriptions.forEach(entry => {
+            const id = entryId(entry);
             const course = courseMap.get(id);
-            if (!course) return '';
-            return `<a class="overview-course-row" href="course-view?id=${encodeURIComponent(id)}"><span class="overview-course-thumb"><i class="fas fa-book-open"></i></span><span><b>${escape(course.title || 'كورس')}</b><small>كورس · اشتراك نشط</small></span><i class="fas fa-arrow-left"></i></a>`;
+            if (!course) return;
+            rows.push(`<a class="overview-course-row" href="course-view?id=${encodeURIComponent(id)}"><span class="overview-course-thumb"><i class="fas fa-book-open"></i></span><span><b>${escape(course.title || 'كورس')}</b><small>كورس · اشتراك نشط</small></span><i class="fas fa-arrow-left"></i></a>`);
         });
         videoEntries.forEach(entry => {
-            const id = String(entry.videoId?._id || entry.videoId || entry._id || '');
+            const id = entryId(entry);
             const video = videoMap.get(id);
             if (video) rows.push(`<a class="overview-course-row" href="video-view?id=${encodeURIComponent(id)}"><span class="overview-course-thumb overview-course-thumb--video"><i class="fas fa-circle-play"></i></span><span><b>${escape(video.title || 'محاضرة')}</b><small>محاضرة · اشتراك نشط</small></span><i class="fas fa-arrow-left"></i></a>`);
         });
-        if (subscriptionContainer) subscriptionContainer.innerHTML = rows.filter(Boolean).length ? rows.filter(Boolean).join('') : '<div class="overview-empty-card"><i class="fas fa-layer-group"></i><b>لا توجد اشتراكات نشطة حتى الآن</b><a href="courses">تصفح الكورسات</a></div>';
+        if (subscriptionContainer) subscriptionContainer.innerHTML = rows.length ? rows.join('') : (isPending ? '<p class="overview-empty-state">جاري تحميل الاشتراكات...</p>' : '<div class="overview-empty-card"><i class="fas fa-layer-group"></i><b>لا توجد اشتراكات نشطة حتى الآن</b><a href="courses">تصفح الكورسات</a></div>');
         const coursesBar = document.getElementById('overviewCoursesBar');
         if (coursesBar) coursesBar.style.width = courses.length ? '100%' : '0%';
         setText('overviewCoursesLabel', `${courses.length} كورس`);
@@ -569,15 +585,17 @@ window.EdgeProfileOverview = (function () {
         const { data, errors, pending, watched } = payload;
         if (payload.user) student = Object.assign({}, student || {}, payload.user);
         activitySnapshot = payload;
-        catalogue = data;
-        const total = data.lectures.length;
-        const opened = total ? data.lectures.filter(video => watched.has(String(video._id))).length : 0;
+        catalogue = data || { courses: [], lectures: [], results: [] };
+        const lectures = Array.isArray(catalogue.lectures) ? catalogue.lectures : [];
+        const results = Array.isArray(catalogue.results) ? catalogue.results : [];
+        const total = lectures.length;
+        const opened = total ? lectures.filter(video => watched?.has?.(String(video._id))).length : 0;
         const openPercent = percentage(opened, total);
         setText('overviewLectureCount', pending.has('lectures') ? '…' : String(total));
-        const graded = data.results.filter(result => result.isGraded !== false && result.percentage != null && Number.isFinite(Number(result.percentage)));
+        const graded = results.filter(result => result.isGraded !== false && result.percentage != null && Number.isFinite(Number(result.percentage)));
         const average = graded.length ? Math.round(graded.reduce((sum, result) => sum + Number(result.percentage), 0) / graded.length) : null;
-        setText('overviewExamCount', pending.has('results') ? '…' : String(data.results.length));
-        setText('overviewResultsPercent', pending.has('results') ? '…' : String(data.results.length));
+        setText('overviewExamCount', pending.has('results') ? '…' : String(results.length));
+        setText('overviewResultsPercent', pending.has('results') ? '…' : String(results.length));
         setText('overviewProgressPercent', pending.has('lectures') ? '…' : `${openPercent}%`);
         setText('overviewProgressCaption', pending.has('lectures') ? 'جاري التحميل' : `${opened} من ${total}`);
         setText('overviewWatchedPercent', pending.has('results') ? '…' : (average === null ? '—' : `${average}%`));
@@ -590,9 +608,9 @@ window.EdgeProfileOverview = (function () {
         const greenRing = document.querySelector('.overview-progress-ring--green');
         if (greenRing) greenRing.style.setProperty('--ring-progress', `${average || 0}%`);
         const resultsRing = document.querySelector('.overview-progress-ring--gold');
-        if (resultsRing) resultsRing.style.setProperty('--ring-progress', `${Math.min(data.results.length * 12, 100)}%`);
+        if (resultsRing) resultsRing.style.setProperty('--ring-progress', `${Math.min(results.length * 12, 100)}%`);
         if (student) renderCourseRows();
-        if (errors.size) setText('overviewProgressCaption', 'بعض البيانات غير متاحة الآن');
+        if (errors.size && !pending.size) setText('overviewProgressCaption', 'بعض البيانات غير متاحة الآن');
     }
     async function load() {
         try {

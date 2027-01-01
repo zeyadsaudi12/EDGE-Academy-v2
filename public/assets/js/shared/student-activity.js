@@ -49,7 +49,10 @@
         const courses = ids('subscribedCourses'), videos = ids('subscribedVideos');
         const watched = ids('watchedVideos'), teachers = ids('followedTeachers');
         const snapshot = () => ({ user, data, errors, pending, watched });
-        onUpdate?.(snapshot());
+        const notify = () => {
+            try { onUpdate?.(snapshot()); } catch (err) { console.warn('StudentActivity listener error:', err); }
+        };
+        notify();
         await Promise.all([
             ['courses', '/api/courses'], ['lectures', '/api/videos'],
             ['results', null], ['teachers', '/api/teachers']
@@ -67,7 +70,7 @@
                         return videos.has(id) || watched.has(id) || (item.courseId && courses.has(idOf(item.courseId)));
                     });
             } catch (_) { errors.add(kind); }
-            finally { pending.delete(kind); onUpdate?.(snapshot()); }
+            finally { pending.delete(kind); notify(); }
         }));
         return snapshot();
     }
