@@ -1,6 +1,40 @@
 /* EDGE Academy — Admin Banners & Video Questions Module (extracted from admin/core.js) */
 
             // ===== BANNERS =====
+            let _bannerTeachersCache = [];
+
+            async function loadBannerTeachersSelect() {
+                const select = document.getElementById('banner-teacher-select');
+                if (!select) return;
+                try {
+                    const res = await fetch(`${API}/api/teachers`, { credentials: 'include', cache: 'no-store' });
+                    const data = await res.json().catch(() => null);
+                    const list = Array.isArray(data) ? data : (Array.isArray(data?.teachers) ? data.teachers : []);
+                    _bannerTeachersCache = list;
+                    const esc = s => String(s ?? '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch]);
+                    const prev = select.value;
+                    select.innerHTML = '<option value="">— إعلان عام للمنصة (بدون مدرس) —</option>' + list
+                        .map(t => `<option value="${esc(t._id)}">${esc(t.name || 'معلم')}${t.subject ? ` — ${esc(t.subject)}` : ''}</option>`)
+                        .join('');
+                    if (prev) select.value = prev;
+                } catch (_) {}
+            }
+
+            function onBannerTeacherSelected(select) {
+                const id = select?.value || '';
+                const teacher = _bannerTeachersCache.find(t => String(t._id) === String(id));
+                const nameEl = document.getElementById('banner-teacher');
+                const subjectEl = document.getElementById('banner-teacher-subject');
+                const linkEl = document.getElementById('banner-link');
+                const ctaEl = document.getElementById('banner-cta-text');
+                if (teacher) {
+                    if (nameEl) nameEl.value = teacher.name || '';
+                    if (subjectEl) subjectEl.value = teacher.subject || '';
+                    if (linkEl && !linkEl.value.trim()) linkEl.value = `teacher-profile?id=${teacher._id}`;
+                    if (ctaEl && !ctaEl.value.trim()) ctaEl.value = 'عرض المدرس والكورسات';
+                }
+            }
+
             function previewBannerImage(input) {
                 const box = document.getElementById('banner-preview-box');
                 const img = document.getElementById('banner-preview-img');
@@ -16,7 +50,9 @@
                 const title = (document.getElementById('banner-title')?.value || '').trim();
                 const subtitle = (document.getElementById('banner-subtitle')?.value || '').trim();
                 const badge = (document.getElementById('banner-badge')?.value || '').trim();
+                const teacherId = (document.getElementById('banner-teacher-select')?.value || '').trim();
                 const teacherName = (document.getElementById('banner-teacher')?.value || '').trim();
+                const teacherSubject = (document.getElementById('banner-teacher-subject')?.value || '').trim();
                 const grade = (document.getElementById('banner-grade')?.value || '').trim();
                 const ctaText = (document.getElementById('banner-cta-text')?.value || '').trim();
                 const link = (document.getElementById('banner-link')?.value || '').trim();
@@ -31,7 +67,9 @@
                 formData.append('title', title);
                 formData.append('subtitle', subtitle);
                 formData.append('badge', badge);
+                formData.append('teacherId', teacherId);
                 formData.append('teacherName', teacherName);
+                formData.append('teacherSubject', teacherSubject);
                 formData.append('grade', grade);
                 formData.append('ctaText', ctaText);
                 formData.append('link', link);
@@ -44,7 +82,7 @@
                     if (d.success) {
                         toast('تم رفع الإعلان بنجاح ✅', 'success');
                         fileInput.value = '';
-                        ['banner-title', 'banner-subtitle', 'banner-badge', 'banner-teacher', 'banner-grade', 'banner-cta-text', 'banner-link'].forEach(id => {
+                        ['banner-title', 'banner-subtitle', 'banner-badge', 'banner-teacher-select', 'banner-teacher', 'banner-teacher-subject', 'banner-grade', 'banner-cta-text', 'banner-link'].forEach(id => {
                             const el = document.getElementById(id);
                             if (el) el.value = '';
                         });

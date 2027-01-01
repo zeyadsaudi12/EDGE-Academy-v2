@@ -177,6 +177,7 @@
                 }
                 if (name === 'banners') {
                     loadAdminBanners();
+                    if (typeof loadBannerTeachersSelect === 'function') loadBannerTeachersSelect();
                 }
                 if (name === 'coordinators') {
                     loadCoordinators();

@@ -3630,8 +3630,14 @@ window.addEventListener('click', (e) => {
     }
 
     function findMatchingTeacher(banner, teacherList) {
+        if (!Array.isArray(teacherList)) return null;
+        const id = String(banner?.teacherId || '').trim();
+        if (id) {
+            const byId = teacherList.find(t => String(t?._id) === id);
+            if (byId) return byId;
+        }
         const name = String(banner?.teacherName || '').trim().toLocaleLowerCase();
-        if (!name || !Array.isArray(teacherList)) return null;
+        if (!name) return null;
         return teacherList.find(t => String(t?.name || '').trim().toLocaleLowerCase() === name)
             || teacherList.find(t => String(t?.name || '').trim().toLocaleLowerCase().includes(name))
             || null;
@@ -3700,7 +3706,7 @@ window.addEventListener('click', (e) => {
                             <div class="home-banner-teacher-info">
                                 <small>مقدّم الإعلان</small>
                                 <strong>${esc(teacherDisplayName)}</strong>
-                                ${teacher?.subject ? `<span>${esc(teacher.subject)}</span>` : ''}
+                                ${(b.teacherSubject || teacher?.subject) ? `<span>${esc(b.teacherSubject || teacher.subject)}</span>` : ''}
                             </div>
                             ${teacherHref ? '<i class="fas fa-arrow-left" aria-hidden="true"></i>' : ''}
                         </${teacherHref ? 'a' : 'div'}>

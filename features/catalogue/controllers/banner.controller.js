@@ -28,7 +28,7 @@ exports.getAllBanners = async (req, res, next) => {
 
 exports.createBanner = async (req, res, next) => {
     try {
-        const { title, subtitle, badge, teacherName, grade, ctaText, link, order } = req.body;
+        const { title, subtitle, badge, teacherId, teacherName, teacherSubject, grade, ctaText, link, order } = req.body;
         // req.file.path = Cloudinary URL بعد الرفع عبر multer-storage-cloudinary
         const imagePath = req.file ? req.file.path : req.body.imagePath;
         if (!imagePath) return res.status(400).json({ success: false, message: 'الصورة مطلوبة' });
@@ -38,7 +38,9 @@ exports.createBanner = async (req, res, next) => {
             title: String(title || '').trim(),
             subtitle: String(subtitle || '').trim(),
             badge: String(badge || '').trim(),
+            teacherId: String(teacherId || '').trim(),
             teacherName: String(teacherName || '').trim(),
+            teacherSubject: String(teacherSubject || '').trim(),
             grade: String(grade || '').trim(),
             ctaText: String(ctaText || '').trim(),
             link: String(link || '').trim(), 
