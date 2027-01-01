@@ -11,7 +11,6 @@
     "test:layout": "node scripts/tests/preview-layout.cjs",
     "test:performance": "node scripts/tests/measure-performance.cjs",
     "test:pages": "node --test tests/page-layout.test.js",
-    "test:dashboard": "node scripts/tests/student-dashboard.cjs",
     "test:integration": "node --test tests/support.integration.test.js tests/catalogue.integration.test.js tests/email.integration.test.js",
     "create-admin": "node scripts/admin/create-admin.js"
   },

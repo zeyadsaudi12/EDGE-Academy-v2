@@ -3688,11 +3688,15 @@ window.addEventListener('click', (e) => {
                 const href = safeBannerHref(b.link) || teacherHref;
                 const ctaLabel = b.ctaText || (teacherDisplayName ? 'عرض المدرس والكورسات' : 'اكتشف التفاصيل');
 
+                const gradeChips = (Array.isArray(b.grades) && b.grades.length ? b.grades : (b.grade ? [b.grade] : []))
+                    .map(g => `<span class="home-banner-chip"><i class="fas fa-graduation-cap" aria-hidden="true"></i> ${esc(g)}</span>`)
+                    .join('');
+
                 detailsCard.innerHTML = `
                     <div class="home-banner-details-top">
                         <div class="home-banner-meta">
                             <span class="home-banner-badge">${esc(b.badge || 'إعلان مميز')}</span>
-                            ${b.grade ? `<span class="home-banner-chip"><i class="fas fa-graduation-cap" aria-hidden="true"></i> ${esc(b.grade)}</span>` : ''}
+                            ${gradeChips}
                         </div>
                         <span class="home-banner-counter">${idx + 1} / ${banners.length}</span>
                     </div>

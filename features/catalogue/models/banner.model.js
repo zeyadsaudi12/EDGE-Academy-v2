@@ -9,6 +9,7 @@ const bannerSchema = new mongoose.Schema({
     teacherName: { type: String, default: '' },
     teacherSubject: { type: String, default: '' },
     grade: { type: String, default: '' },
+    grades: { type: [String], default: [] },
     ctaText: { type: String, default: '' },
     link: { type: String, default: '' },
     order: { type: Number, default: 0 },

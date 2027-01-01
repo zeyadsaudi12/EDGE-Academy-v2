@@ -2266,16 +2266,17 @@
                 <div id="section-banners" class="section" style="padding: 28px 32px;">
                     <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 24px; align-items: start;">
 
-                        <!-- رفع بانر جديد -->
-                        <div class="form-card">
+                        <!-- رفع / تعديل بانر -->
+                        <div class="form-card" id="banner-form-card">
                             <div class="form-header">
-                                <h3><i class="ti ti-photo-plus"></i> رفع إعلان جديد</h3>
-                                <p>ارفع صورة إعلانية تظهر في قسم الهيرو على الصفحة الرئيسية</p>
+                                <h3 id="banner-form-title"><i class="ti ti-photo-plus"></i> رفع إعلان جديد</h3>
+                                <p id="banner-form-sub">ارفع صورة إعلانية تظهر في قسم الإعلانات على الصفحة الرئيسية</p>
                             </div>
                             <div class="form-body">
+                                <input type="hidden" id="banner-edit-id" value="">
                                 <div class="form-field">
-                                    <label>صورة الإعلان * <small style="color:var(--txt3);font-weight:500;">(المقاس المثالي 1920×1080 — 16:9)</small></label>
-                                    <input type="file" id="banner-image-file" accept="image/*" required onchange="previewBannerImage(this)">
+                                    <label>صورة الإعلان <small id="banner-image-req-note" style="color:var(--txt3);font-weight:500;">* (المقاس المثالي 1920×1080 — 16:9)</small></label>
+                                    <input type="file" id="banner-image-file" accept="image/*" onchange="previewBannerImage(this)">
                                 </div>
                                 <div id="banner-preview-box" style="display:none; margin: 10px 0; border-radius: 10px; overflow: hidden; aspect-ratio: 16 / 9; background: #0d1526;">
                                     <img id="banner-preview-img" style="width:100%; height:100%; object-fit:contain;" src="" alt="معاينة">
@@ -2297,15 +2298,22 @@
                                         <input type="text" id="banner-teacher" placeholder="يتعبّأ تلقائياً عند الاختيار">
                                     </div>
                                 </div>
-                                <div class="form-row">
-                                    <div class="form-field">
-                                        <label>المادة الدراسية <small style="color:var(--txt3);font-weight:500;">(تظهر في كارت المدرس)</small></label>
-                                        <input type="text" id="banner-teacher-subject" placeholder="مثال: فيزياء / رياضيات / برمجة">
+                                <div class="form-field">
+                                    <label>المادة الدراسية <small style="color:var(--txt3);font-weight:500;">(تظهر في كارت المدرس)</small></label>
+                                    <input type="text" id="banner-teacher-subject" placeholder="مثال: فيزياء / رياضيات / برمجة">
+                                </div>
+                                <div class="form-field">
+                                    <label>المراحل الدراسية المستهدفة <small style="color:var(--txt3);font-weight:500;">(اختر مرحلة أو أكثر)</small></label>
+                                    <div id="banner-grades-pills" style="display:flex; flex-wrap:wrap; gap:8px; margin-top:4px;">
+                                        <label class="grade-pill" style="cursor:pointer;"><input type="checkbox" name="banner-grade-opt" value="الصف الأول الإعدادي" style="display:none;"><span>أولى إعدادي</span></label>
+                                        <label class="grade-pill" style="cursor:pointer;"><input type="checkbox" name="banner-grade-opt" value="الصف الثاني الإعدادي" style="display:none;"><span>تانية إعدادي</span></label>
+                                        <label class="grade-pill" style="cursor:pointer;"><input type="checkbox" name="banner-grade-opt" value="الصف الثالث الإعدادي" style="display:none;"><span>تالتة إعدادي</span></label>
+                                        <label class="grade-pill" style="cursor:pointer;"><input type="checkbox" name="banner-grade-opt" value="الصف الأول الثانوي" style="display:none;"><span>أولى ثانوي</span></label>
+                                        <label class="grade-pill" style="cursor:pointer;"><input type="checkbox" name="banner-grade-opt" value="الصف الثاني الثانوي" style="display:none;"><span>تانية ثانوي</span></label>
+                                        <label class="grade-pill" style="cursor:pointer;"><input type="checkbox" name="banner-grade-opt" value="الصف الثالث الثانوي" style="display:none;"><span>تالتة ثانوي</span></label>
+                                        <label class="grade-pill" style="cursor:pointer;"><input type="checkbox" name="banner-grade-opt" value="جامعي" style="display:none;"><span>جامعي</span></label>
                                     </div>
-                                    <div class="form-field">
-                                        <label>المرحلة الدراسية المستهدفة</label>
-                                        <input type="text" id="banner-grade" placeholder="مثال: الصف الثالث الثانوي">
-                                    </div>
+                                    <input type="hidden" id="banner-grade" value="">
                                 </div>
                                 <div class="form-field">
                                     <label>عنوان الإعلان الرئيسي</label>
@@ -2329,9 +2337,14 @@
                                     <label>رابط عند الضغط <small style="color:var(--txt3);font-weight:500;">(يتعبّأ تلقائياً لصفحة المدرس)</small></label>
                                     <input type="text" id="banner-link" placeholder="مثال: teacher-profile?id=... أو courses">
                                 </div>
-                                <button class="edge-button edge-button--primary btn-primary" style="width:100%; margin-top: 8px;" onclick="uploadBanner()">
-                                    <i class="ti ti-upload"></i> رفع الإعلان
-                                </button>
+                                <div style="display:flex; gap:10px; margin-top: 10px;">
+                                    <button id="banner-submit-btn" class="edge-button edge-button--primary btn-primary" style="flex:1;" onclick="uploadBanner()">
+                                        <i class="ti ti-upload"></i> رفع الإعلان
+                                    </button>
+                                    <button id="banner-cancel-edit-btn" type="button" class="edge-button edge-button--secondary topbar-btn" style="display:none;" onclick="resetBannerForm()">
+                                        إلغاء التعديل
+                                    </button>
+                                </div>
                             </div>
                         </div>
 
