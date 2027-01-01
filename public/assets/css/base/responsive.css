@@ -523,8 +523,52 @@ body.dark-mode:not(.auth-body) > header .header-center {
         margin-right: auto !important;
         display: flex !important;
         align-items: center !important;
-        gap: 6px !important;
+        gap: 8px !important;
         flex-shrink: 0 !important;
+    }
+
+    /* Keep mobile header clean & uncrowded: Logo on right, Search + Bell + Theme on left */
+    body:not(.auth-body) > header .student-logout-btn,
+    body:not(.auth-body) > header .navbar-wallet-link {
+        display: none !important;
+    }
+
+    /* When bottom nav bar provides the "المزيد" button, hide duplicate top hamburger */
+    body.mobile-bottom-nav-enabled:not(.auth-body) > header .hamburger-btn {
+        display: none !important;
+    }
+
+    /* Ensure mobile menu dropdown/sheet is always interactive and visible */
+    body:not(.auth-body) > header .mobile-nav-menu {
+        pointer-events: auto !important;
+        z-index: 10040 !important;
+    }
+
+    body.mobile-bottom-nav-enabled:not(.auth-body) > header .mobile-nav-menu.active {
+        display: flex !important;
+        flex-direction: column !important;
+        position: fixed !important;
+        top: auto !important;
+        bottom: calc(82px + env(safe-area-inset-bottom, 0px)) !important;
+        left: 10px !important;
+        right: 10px !important;
+        width: auto !important;
+        max-height: calc(100dvh - 170px) !important;
+        overflow-y: auto !important;
+        padding: 12px !important;
+        border-radius: 18px !important;
+        box-shadow: 0 -10px 36px rgba(0, 0, 0, 0.35) !important;
+        pointer-events: auto !important;
+        z-index: 10040 !important;
+    }
+
+    body:not(.auth-body) > header .navbar-notif-badge {
+        top: -3px !important;
+        left: -3px !important;
+        min-width: 17px !important;
+        height: 17px !important;
+        line-height: 17px !important;
+        font-size: 0.65rem !important;
     }
 
     body:not(.auth-body) > header .navbar-search-toggle {

@@ -2204,7 +2204,7 @@ body.dark-mode .overview-panel-icon--gold { color: #fbbf24; }
         transform: scale(0.96) !important;
     }
     body.mobile-bottom-nav-enabled.profile-overview-page .sidebar-mobile-toggle {
-        bottom: calc(78px + env(safe-area-inset-bottom, 0px)) !important;
+        bottom: calc(86px + env(safe-area-inset-bottom, 0px)) !important;
     }
     .overview-main-grid { grid-template-columns: 1fr; }
 }

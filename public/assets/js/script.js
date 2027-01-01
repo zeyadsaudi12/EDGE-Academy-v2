@@ -2536,7 +2536,10 @@ function initMobileBottomNav() {
         document.body.classList.add('mobile-bottom-nav-has-footer');
     }
     document.body.appendChild(nav);
-    nav.querySelector('.mobile-more-button')?.addEventListener('click', () => window.toggleMobileMenu());
+    nav.querySelector('.mobile-more-button')?.addEventListener('click', (event) => {
+        event.stopPropagation();
+        window.toggleMobileMenu();
+    });
 
     // Keep only the secondary/remaining destinations inside the mobile "المزيد" menu
     // so items already in the bottom bar aren't duplicated in two places.
