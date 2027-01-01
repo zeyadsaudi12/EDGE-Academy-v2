@@ -534,8 +534,34 @@ body.dark-mode:not(.auth-body) > header .header-center {
     }
 
     body:not(.auth-body) > header .navbar-search-box {
-        height: 36px !important;
-        border-radius: 10px !important;
+        height: 38px !important;
+        border-radius: 12px !important;
+        width: 100% !important;
+        box-sizing: border-box !important;
+    }
+
+    body:not(.auth-body) > header .navbar-search-input {
+        -webkit-appearance: none !important;
+        appearance: none !important;
+        padding: 0 34px 0 12px !important;
+        font-size: 14px !important;
+        min-width: 0 !important;
+    }
+
+    body:not(.auth-body) > header .navbar-search-input::-webkit-search-decoration,
+    body:not(.auth-body) > header .navbar-search-input::-webkit-search-cancel-button,
+    body:not(.auth-body) > header .navbar-search-input::-webkit-search-results-button,
+    body:not(.auth-body) > header .navbar-search-input::-webkit-search-results-decoration {
+        -webkit-appearance: none !important;
+        display: none !important;
+    }
+
+    /* Hide floating chatbot button while mobile menu is open so it never overlaps menu links */
+    body:has(#mobileNavMenu.active) .masar-chatbot-btn,
+    body:has(#mobileNavMenu.active) .masar-chatbot-widget,
+    body:has(#mobileNavMenu.active) .chatbot-toggle-btn {
+        opacity: 0 !important;
+        pointer-events: none !important;
     }
 
     body:not(.auth-body) > header .navbar-search-results {
@@ -634,9 +660,11 @@ body.dark-mode:not(.auth-body) > header .header-center {
 }
 
 .navbar-search-input {
+    -webkit-appearance: none;
+    appearance: none;
     width: 100%;
     height: 100%;
-    padding: 0 32px 0 12px;
+    padding: 0 34px 0 12px;
     border: 0;
     outline: none;
     background: transparent;
@@ -644,6 +672,14 @@ body.dark-mode:not(.auth-body) > header .header-center {
     font-family: inherit;
     font-size: 0.82rem;
     font-weight: 600;
+}
+
+.navbar-search-input::-webkit-search-decoration,
+.navbar-search-input::-webkit-search-cancel-button,
+.navbar-search-input::-webkit-search-results-button,
+.navbar-search-input::-webkit-search-results-decoration {
+    -webkit-appearance: none;
+    display: none;
 }
 
 .navbar-search-input::placeholder {

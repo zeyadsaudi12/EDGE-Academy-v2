@@ -2537,6 +2537,29 @@ function initMobileBottomNav() {
     }
     document.body.appendChild(nav);
     nav.querySelector('.mobile-more-button')?.addEventListener('click', () => window.toggleMobileMenu());
+
+    // Keep only the secondary/remaining destinations inside the mobile "المزيد" menu
+    // so items already in the bottom bar aren't duplicated in two places.
+    const dupHrefs = new Set(['', '/', 'index', 'index.html', 'courses', 'teachers', 'profile']);
+    mobileMenu.querySelectorAll('a[href]').forEach(link => {
+        const raw = (link.getAttribute('href') || '').trim().replace(/^\/+/, '');
+        if (raw.includes('?tab=wallet')) return;
+        if (dupHrefs.has(raw) || raw === '') {
+            link.remove();
+        }
+    });
+    if (!mobileMenu.querySelector('a[href="support"], a[href="/support"]')) {
+        const supportLink = document.createElement('a');
+        supportLink.href = 'support';
+        supportLink.className = 'mobile-nav-link';
+        supportLink.innerHTML = '<i class="fas fa-headset" aria-hidden="true"></i> الدعم الفني';
+        const authUser = mobileMenu.querySelector('#mobileAuthUser');
+        if (authUser) {
+            mobileMenu.insertBefore(supportLink, authUser);
+        } else {
+            mobileMenu.appendChild(supportLink);
+        }
+    }
 }
 
 // تحديث قائمة الموبايل بحسب حالة تسجيل الدخول

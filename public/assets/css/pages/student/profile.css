@@ -1991,11 +1991,13 @@ body.dark-mode .overview-panel-icon--gold { color: #fbbf24; }
 #studentProfileEditMessage[data-state="success"] { color: #10b981; }
 #studentProfileEditMessage[data-state="error"] { color: #ef4444; }
 
-/* Inline Password Reset Tab inside Profile */
+/* Inline Password Reset Tab inside Profile — full width matching all other tabs */
 .profile-password-card {
     width: 100%;
-    max-width: 860px;
+    max-width: none;
     padding: 26px 28px;
+    border-radius: 18px;
+    box-sizing: border-box;
 }
 .profile-password-card .pw-reset-steps {
     display: flex;
