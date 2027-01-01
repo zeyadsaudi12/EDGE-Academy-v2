@@ -278,3 +278,9 @@ async function resetSiteAppearance() {
         Swal.fire({ icon: 'error', title: 'تعذر الاستعادة', text: error.message });
     }
 }
+
+document.addEventListener('DOMContentLoaded', () => {
+    if (document.getElementById('section-site-appearance')) {
+        loadSiteAppearanceSettings();
+    }
+});

@@ -192,6 +192,9 @@
                     if (typeof loadExamsAdmin === 'function') loadExamsAdmin();
                 }
                 if (name === 'wallet-deposits') loadWalletDeposits();
+                if (name === 'site-appearance' && typeof loadSiteAppearanceSettings === 'function') {
+                    loadSiteAppearanceSettings();
+                }
                 if (name === 'add-course') {
                     // Populate teacher selects with already-loaded teachers
                     if (typeof populateCourseTeacherSelects === 'function' && _teachers.length > 0) {
@@ -216,6 +219,7 @@
                     exams: ['إدارة الامتحانات', 'عرض وتعديل وحذف الامتحانات ونتائج الطلاب'],
                     'manage-exams': ['إدارة الامتحانات', 'عرض وتعديل وحذف الامتحانات ونتائج الطلاب'],
                     banners: ['إعلانات الهيرو', 'إدارة الصور الإعلانية على الصفحة الرئيسية'],
+                    'site-appearance': ['هوية وشكل المنصة', 'تخصيص الألوان والخطوط والبطاقات لجميع صفحات المنصة'],
                     'play-study': ['لوحة تحكم ومراقبة Play & Study', 'مراقبة محاولات ونقاط الطلاب، التصدي لمحاولات الغش، إيقاف اللعبة وحظر الطلاب المخالفين، وتعديل النقاط ورصيد الطاقة'],
                     'add-course': ['إضافة كورس', 'أضف كورساً جديداً للمنصة'],
                     'manage-courses': ['عرض وإدارة الكورسات', 'تعديل وإخفاء وحذف الكورسات وفيديوهاتها']
