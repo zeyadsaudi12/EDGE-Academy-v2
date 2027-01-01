@@ -232,12 +232,25 @@
 
 
     <!-- قسم إعلانات الهيرو (يُعرض تلقائياً عند وجود إعلانات مرفوعة من الأدمن) -->
-    <section class="home-banners-section" id="homeHeroBannersSection" aria-label="إعلانات المنصة والمدرسين" hidden>
-        <div class="home-banners-shell">
-            <div class="home-banners-track" id="homeHeroBannersTrack"></div>
-            <button type="button" class="home-banners-nav home-banners-nav--prev" id="homeBannerPrev" aria-label="الإعلان السابق"><i class="fas fa-chevron-right" aria-hidden="true"></i></button>
-            <button type="button" class="home-banners-nav home-banners-nav--next" id="homeBannerNext" aria-label="الإعلان التالي"><i class="fas fa-chevron-left" aria-hidden="true"></i></button>
-            <div class="home-banners-dots" id="homeHeroBannersDots" aria-label="اختيار الإعلان"></div>
+    <section class="home-banners-section" id="homeHeroBannersSection" aria-labelledby="homeBannersHeading" hidden>
+        <div class="home-banners-header">
+            <div>
+                <span class="home-banners-kicker"><i class="fas fa-bullhorn" aria-hidden="true"></i> أحدث الإعلانات والعروض</span>
+                <h2 id="homeBannersHeading">أبرز إعلانات المدرسين والمراجعات</h2>
+                <p>تابع أحدث الكورسات والمراجعات النهائية والعروض الحصرية من مدرسي EDGE Academy.</p>
+            </div>
+            <div class="home-banners-header-controls">
+                <button type="button" class="edge-button edge-button--icon home-banners-ctrl" id="homeBannerPrev" aria-label="الإعلان السابق"><i class="fas fa-chevron-right" aria-hidden="true"></i></button>
+                <button type="button" class="edge-button edge-button--icon home-banners-ctrl" id="homeBannerNext" aria-label="الإعلان التالي"><i class="fas fa-chevron-left" aria-hidden="true"></i></button>
+            </div>
+        </div>
+
+        <div class="home-banners-showcase">
+            <div class="home-banners-media">
+                <div class="home-banners-track" id="homeHeroBannersTrack"></div>
+                <div class="home-banners-dots" id="homeHeroBannersDots" aria-label="اختيار الإعلان"></div>
+            </div>
+            <aside class="home-banner-details-card" id="homeBannerDetailsCard" aria-live="polite"></aside>
         </div>
     </section>
 

@@ -3624,9 +3624,23 @@ window.addEventListener('click', (e) => {
         return '';
     }
 
+    function normalizeMediaUrl(raw, fallback) {
+        if (!raw) return fallback;
+        return /^(https?:|data:|\/)/i.test(raw) ? raw : `/${String(raw).replace(/^\.?\//, '')}`;
+    }
+
+    function findMatchingTeacher(banner, teacherList) {
+        const name = String(banner?.teacherName || '').trim().toLocaleLowerCase();
+        if (!name || !Array.isArray(teacherList)) return null;
+        return teacherList.find(t => String(t?.name || '').trim().toLocaleLowerCase() === name)
+            || teacherList.find(t => String(t?.name || '').trim().toLocaleLowerCase().includes(name))
+            || null;
+    }
+
     async function load() {
         const section = document.getElementById('homeHeroBannersSection');
         const track = document.getElementById('homeHeroBannersTrack');
+        const detailsCard = document.getElementById('homeBannerDetailsCard');
         const dotsWrap = document.getElementById('homeHeroBannersDots');
         const prevBtn = document.getElementById('homeBannerPrev');
         const nextBtn = document.getElementById('homeBannerNext');
@@ -3634,8 +3648,13 @@ window.addEventListener('click', (e) => {
 
         const base = typeof API_URL !== 'undefined' ? API_URL : '';
         try {
-            const res = await fetch(`${base}/api/banners`, { cache: 'no-store' });
-            const data = await res.json().catch(() => null);
+            const [bRes, tRes] = await Promise.allSettled([
+                fetch(`${base}/api/banners`, { cache: 'no-store' }).then(r => r.ok ? r.json() : null),
+                fetch(`${base}/api/teachers`, { cache: 'no-store' }).then(r => r.ok ? r.json() : null)
+            ]);
+            const data = bRes.status === 'fulfilled' ? bRes.value : null;
+            const tData = tRes.status === 'fulfilled' ? tRes.value : null;
+            const teacherList = Array.isArray(tData) ? tData : (Array.isArray(tData?.teachers) ? tData.teachers : []);
             const banners = (data?.success && Array.isArray(data.banners)) ? data.banners : [];
             if (!banners.length) {
                 section.hidden = true;
@@ -3643,31 +3662,55 @@ window.addEventListener('click', (e) => {
             }
 
             track.innerHTML = banners.map((b, i) => {
-                const imgSrc = b.imagePath
-                    ? (/^(https?:|data:|\/)/i.test(b.imagePath) ? b.imagePath : `/${b.imagePath.replace(/^\.?\//, '')}`)
-                    : '/imges/edge-banner.webp';
+                const imgSrc = normalizeMediaUrl(b.imagePath, '/imges/edge-banner.webp');
                 const href = safeBannerHref(b.link);
-                const hasDetails = Boolean(b.title || b.subtitle || b.badge || b.teacherName || b.grade || href);
-                const ctaLabel = b.ctaText || (b.teacherName ? 'عرض المدرس' : 'التفاصيل');
-                const slideBody = `
+                const imgTag = `<img class="home-banner-img" src="${esc(imgSrc)}" alt="${esc(b.title || 'إعلان')}" loading="${i === 0 ? 'eager' : 'lazy'}">`;
+                return `
                     <div class="home-banner-slide${i === 0 ? ' active' : ''}" data-slide-index="${i}">
-                        <img class="home-banner-img" src="${esc(imgSrc)}" alt="${esc(b.title || 'إعلان')}" loading="${i === 0 ? 'eager' : 'lazy'}">
-                        ${hasDetails ? `
-                            <div class="home-banner-overlay">
-                                <div class="home-banner-meta">
-                                    ${b.badge ? `<span class="home-banner-badge">${esc(b.badge)}</span>` : ''}
-                                    ${b.teacherName ? `<span class="home-banner-chip"><i class="fas fa-chalkboard-user" aria-hidden="true"></i> ${esc(b.teacherName)}</span>` : ''}
-                                    ${b.grade ? `<span class="home-banner-chip"><i class="fas fa-graduation-cap" aria-hidden="true"></i> ${esc(b.grade)}</span>` : ''}
-                                </div>
-                                ${b.title ? `<h3 class="home-banner-title">${esc(b.title)}</h3>` : ''}
-                                ${b.subtitle ? `<p class="home-banner-subtitle">${esc(b.subtitle)}</p>` : ''}
-                                ${href ? `<a class="edge-button edge-button--primary btn-fill home-banner-cta" href="${esc(href)}">${esc(ctaLabel)} <i class="fas fa-arrow-left" aria-hidden="true"></i></a>` : ''}
-                            </div>
-                        ` : ''}
+                        ${href ? `<a href="${esc(href)}" class="home-banner-img-link" aria-label="${esc(b.title || 'عرض الإعلان')}">${imgTag}</a>` : imgTag}
                     </div>
                 `;
-                return slideBody;
             }).join('');
+
+            const renderDetails = (idx) => {
+                if (!detailsCard) return;
+                const b = banners[idx] || banners[0];
+                const teacher = findMatchingTeacher(b, teacherList);
+                const teacherHref = teacher?._id ? `teacher-profile?id=${encodeURIComponent(teacher._id)}` : '';
+                const teacherImg = normalizeMediaUrl(teacher?.imagePath, '/imges/man.webp');
+                const teacherDisplayName = b.teacherName || teacher?.name || '';
+                const href = safeBannerHref(b.link) || teacherHref;
+                const ctaLabel = b.ctaText || (teacherDisplayName ? 'عرض المدرس والكورسات' : 'اكتشف التفاصيل');
+
+                detailsCard.innerHTML = `
+                    <div class="home-banner-details-top">
+                        <div class="home-banner-meta">
+                            <span class="home-banner-badge">${esc(b.badge || 'إعلان مميز')}</span>
+                            ${b.grade ? `<span class="home-banner-chip"><i class="fas fa-graduation-cap" aria-hidden="true"></i> ${esc(b.grade)}</span>` : ''}
+                        </div>
+                        <span class="home-banner-counter">${idx + 1} / ${banners.length}</span>
+                    </div>
+
+                    <h3 class="home-banner-title">${esc(b.title || 'إعلان جديد من EDGE Academy')}</h3>
+                    <p class="home-banner-subtitle">${esc(b.subtitle || 'استكشف تفاصيل الإعلان وتابع أحدث المحاضرات والمراجعات المتاحة لك الآن على المنصة.')}</p>
+
+                    ${teacherDisplayName ? `
+                        <${teacherHref ? `a href="${esc(teacherHref)}"` : 'div'} class="home-banner-teacher-card">
+                            <img src="${esc(teacherImg)}" alt="${esc(teacherDisplayName)}" onerror="this.src='/imges/man.webp'">
+                            <div class="home-banner-teacher-info">
+                                <small>مقدّم الإعلان</small>
+                                <strong>${esc(teacherDisplayName)}</strong>
+                                ${teacher?.subject ? `<span>${esc(teacher.subject)}</span>` : ''}
+                            </div>
+                            ${teacherHref ? '<i class="fas fa-arrow-left" aria-hidden="true"></i>' : ''}
+                        </${teacherHref ? 'a' : 'div'}>
+                    ` : ''}
+
+                    <div class="home-banner-details-actions">
+                        ${href ? `<a class="edge-button edge-button--primary btn-fill home-banner-cta" href="${esc(href)}">${esc(ctaLabel)} <i class="fas fa-arrow-left" aria-hidden="true"></i></a>` : '<a class="edge-button edge-button--primary btn-fill home-banner-cta" href="courses">تصفح الكورسات <i class="fas fa-arrow-left" aria-hidden="true"></i></a>'}
+                    </div>
+                `;
+            };
 
             section.hidden = false;
 
@@ -3679,7 +3722,10 @@ window.addEventListener('click', (e) => {
                 current = (idx + slides.length) % slides.length;
                 slides.forEach((s, i) => s.classList.toggle('active', i === current));
                 dotsWrap?.querySelectorAll('button').forEach((d, i) => d.classList.toggle('active', i === current));
+                renderDetails(current);
             };
+
+            renderDetails(0);
 
             if (slides.length <= 1) {
                 if (prevBtn) prevBtn.hidden = true;
@@ -3705,7 +3751,7 @@ window.addEventListener('click', (e) => {
 
             const startAuto = () => {
                 clearInterval(timer);
-                timer = setInterval(() => show(current + 1), 5500);
+                timer = setInterval(() => show(current + 1), 6500);
             };
             section.addEventListener('mouseenter', () => clearInterval(timer));
             section.addEventListener('mouseleave', startAuto);
