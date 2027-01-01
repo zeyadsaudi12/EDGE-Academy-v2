@@ -1856,3 +1856,50 @@ body.admin-dashboard-page .topbar {
         top: 62px !important;
     }
 }
+
+/* Banner Multi-Grade Selection Pills */
+#banner-grades-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 6px;
+}
+
+#banner-grades-pills .grade-pill {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 8px 14px;
+    border-radius: 10px;
+    border: 1px solid var(--border2, rgba(61, 142, 240, 0.28));
+    background: var(--bg3, rgba(255, 255, 255, 0.04));
+    color: var(--txt2, #cbd5e1);
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+    user-select: none;
+    transition: all 0.18s ease;
+}
+
+#banner-grades-pills .grade-pill:hover {
+    border-color: var(--blue, #3d8ef0);
+    color: var(--txt, #ffffff);
+}
+
+#banner-grades-pills .grade-pill.selected,
+#banner-grades-pills .grade-pill.active,
+#banner-grades-pills .grade-pill:has(input:checked) {
+    background: rgba(26, 107, 219, 0.22);
+    border-color: #3d8ef0;
+    color: #ffffff;
+    box-shadow: 0 0 0 2px rgba(61, 142, 240, 0.2);
+}
+
+body.light-mode #banner-grades-pills .grade-pill.selected,
+body.light-mode #banner-grades-pills .grade-pill.active,
+body.light-mode #banner-grades-pills .grade-pill:has(input:checked) {
+    background: #1a6bdb;
+    border-color: #1a6bdb;
+    color: #ffffff;
+}

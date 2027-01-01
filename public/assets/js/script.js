@@ -3661,7 +3661,26 @@ window.addEventListener('click', (e) => {
             const data = bRes.status === 'fulfilled' ? bRes.value : null;
             const tData = tRes.status === 'fulfilled' ? tRes.value : null;
             const teacherList = Array.isArray(tData) ? tData : (Array.isArray(tData?.teachers) ? tData.teachers : []);
-            const banners = (data?.success && Array.isArray(data.banners)) ? data.banners : [];
+            const allBanners = (data?.success && Array.isArray(data.banners)) ? data.banners : [];
+
+            // Filter banners by student's grade when logged in as a student.
+            // Guests (not logged in) and staff (admin/teacher/assistant) see all banners.
+            const viewer = typeof getStoredCurrentUser === 'function' ? getStoredCurrentUser() : null;
+            const isStudentViewer = Boolean(viewer && viewer.role === 'student' && !viewer.isTeacherAccount && !viewer.teacherId);
+            const studentGradeKey = isStudentViewer
+                ? (viewer.educationType === 'university' ? 'جامعي' : String(viewer.grade || '').trim())
+                : '';
+
+            const banners = allBanners.filter(b => {
+                if (!isStudentViewer || !studentGradeKey) return true;
+                const bGrades = Array.isArray(b.grades) && b.grades.length
+                    ? b.grades.map(g => String(g || '').trim()).filter(Boolean)
+                    : (b.grade ? String(b.grade).split('·').map(g => g.trim()).filter(Boolean) : []);
+                // Banners with no specific grades selected are shown to everyone.
+                if (!bGrades.length) return true;
+                return bGrades.some(g => g === studentGradeKey || g.includes(studentGradeKey) || studentGradeKey.includes(g));
+            });
+
             if (!banners.length) {
                 section.hidden = true;
                 return;
