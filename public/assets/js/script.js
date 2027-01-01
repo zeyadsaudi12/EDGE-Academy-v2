@@ -915,7 +915,30 @@ function updateNavbarAuth(currentUser) {
         const normalizedAvatar = rawAvatar
             ? (/^(https?:|data:|\/)/i.test(rawAvatar) ? rawAvatar : `/${rawAvatar.replace(/^\.?\//, '')}`)
             : '/imges/man.webp';
-        document.querySelectorAll('#navUserAvatar, .user-icon-circle img, .navbar-avatar, #profileImg').forEach(img => {
+        document.querySelectorAll('.user-icon-circle').forEach(circle => {
+            let img = circle.querySelector('img');
+            if (!img) {
+                img = document.createElement('img');
+                img.id = 'navUserAvatar';
+                img.alt = '';
+                img.width = 32;
+                img.height = 32;
+                img.style.cssText = 'width:32px;height:32px;object-fit:cover;border-radius:50%;display:block;';
+                circle.replaceChildren(img);
+            }
+            if (img.getAttribute('src') !== normalizedAvatar) {
+                img.src = normalizedAvatar;
+            }
+            if (!img.dataset.avatarFallbackBound) {
+                img.dataset.avatarFallbackBound = '1';
+                img.addEventListener('error', () => {
+                    if (!img.getAttribute('src')?.endsWith('/imges/man.webp')) {
+                        img.src = '/imges/man.webp';
+                    }
+                });
+            }
+        });
+        document.querySelectorAll('#navUserAvatar, .navbar-avatar, #profileImg').forEach(img => {
             if (!img) return;
             if (img.getAttribute('src') !== normalizedAvatar) {
                 img.src = normalizedAvatar;
