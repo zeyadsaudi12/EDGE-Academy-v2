@@ -2209,7 +2209,7 @@ body.dark-mode .overview-panel-icon--gold { color: #fbbf24; }
     .overview-main-grid { grid-template-columns: 1fr; }
 }
 @media (max-width: 768px) {
-    body.profile-overview-page { padding-top: calc(114px + env(safe-area-inset-top)) !important; }
+    body.profile-overview-page { padding-top: calc(74px + env(safe-area-inset-top)) !important; }
 }
 @media (max-width: 680px) {
     .overview-topline { align-items: flex-start; flex-direction: column; gap: 10px; }

@@ -3396,6 +3396,7 @@ window.addEventListener('click', (e) => {
             <div class="navbar-search-box" role="search">
                 <i class="fas fa-search navbar-search-icon" aria-hidden="true"></i>
                 <input type="search" id="navbarSearchInput" class="navbar-search-input" placeholder="ابحث عن كورس أو معلم..." autocomplete="off" aria-label="بحث في المنصة" aria-expanded="false" aria-controls="navbarSearchResults">
+                <button type="button" class="navbar-search-close" id="navbarSearchClose" aria-label="إغلاق البحث"><i class="fas fa-times" aria-hidden="true"></i></button>
             </div>
             <div id="navbarSearchResults" class="navbar-search-results" role="listbox" aria-label="نتائج البحث"></div>
         `;
@@ -3407,14 +3408,53 @@ window.addEventListener('click', (e) => {
             headerRight.appendChild(wrap);
         }
 
+        // Mobile search toggle button inside header-left (shown only <= 768px)
+        const headerLeft = document.querySelector('body > header .header-left');
+        let toggleBtn = document.getElementById('navbarSearchToggle');
+        if (headerLeft && !toggleBtn) {
+            toggleBtn = document.createElement('button');
+            toggleBtn.type = 'button';
+            toggleBtn.id = 'navbarSearchToggle';
+            toggleBtn.className = 'navbar-search-toggle';
+            toggleBtn.setAttribute('aria-label', 'بحث');
+            toggleBtn.setAttribute('aria-expanded', 'false');
+            toggleBtn.setAttribute('aria-controls', 'navbarSearchWrap');
+            toggleBtn.innerHTML = '<i class="fas fa-search" aria-hidden="true"></i>';
+            headerLeft.insertBefore(toggleBtn, headerLeft.firstChild);
+        }
+
         const input = wrap.querySelector('#navbarSearchInput');
         const resultsEl = wrap.querySelector('#navbarSearchResults');
+        const closeBtn = wrap.querySelector('#navbarSearchClose');
         let debounceTimer = null;
 
-        const close = () => {
+        const close = (hideMobileBar = false) => {
             resultsEl.classList.remove('open');
             input.setAttribute('aria-expanded', 'false');
+            if (hideMobileBar) {
+                document.body.classList.remove('mobile-search-open');
+                toggleBtn?.setAttribute('aria-expanded', 'false');
+            }
         };
+
+        toggleBtn?.addEventListener('click', event => {
+            event.stopPropagation();
+            const willOpen = !document.body.classList.contains('mobile-search-open');
+            document.body.classList.toggle('mobile-search-open', willOpen);
+            toggleBtn.setAttribute('aria-expanded', String(willOpen));
+            if (willOpen) {
+                setTimeout(() => input.focus(), 60);
+            } else {
+                close(false);
+            }
+        });
+
+        closeBtn?.addEventListener('click', event => {
+            event.stopPropagation();
+            input.value = '';
+            resultsEl.innerHTML = '';
+            close(true);
+        });
 
         const renderResults = (query, items) => {
             if (!query) {
@@ -3513,7 +3553,7 @@ window.addEventListener('click', (e) => {
 
         input.addEventListener('keydown', event => {
             if (event.key === 'Escape') {
-                close();
+                close(true);
                 input.blur();
             } else if (event.key === 'Enter') {
                 const first = resultsEl.querySelector('.navbar-search-item');
@@ -3525,7 +3565,9 @@ window.addEventListener('click', (e) => {
         });
 
         document.addEventListener('click', event => {
-            if (!event.target.closest('#navbarSearchWrap')) close();
+            if (!event.target.closest('#navbarSearchWrap') && !event.target.closest('#navbarSearchToggle')) {
+                close(true);
+            }
         });
     }
 
